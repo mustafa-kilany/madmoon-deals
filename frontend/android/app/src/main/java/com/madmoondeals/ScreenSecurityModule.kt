@@ -1,4 +1,4 @@
-package com.sahla
+package com.madmoondeals
 
 import android.view.WindowManager
 import com.facebook.react.BaseReactPackage

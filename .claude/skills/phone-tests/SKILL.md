@@ -12,7 +12,7 @@ The flows are in `frontend/.maestro/` (`01` to `11`). `frontend/.maestro/README.
 1. **Ask before starting anything heavy.** The emulator takes about 4 GB and this PC kills other processes when memory runs out. If the owner has a game or Android Studio builds running, say so and wait.
 2. Emulator up: `adb devices` shows one device. If not, ask the owner to start **Medium_Phone_API_37.0** from Android Studio → Device Manager.
 3. Metro up: `curl -s http://localhost:8081/status` answers `packager-status:running`. If not, `npm start` in `frontend/` in the background. A Metro that stopped answering shows as a white screen and every flow failing at "Welcome to Madmoon Deals": restart it.
-4. The debug app is installed: `adb shell pm list packages | grep -i sahla`. If not, `npm run android` in `frontend/` once.
+4. The debug app is installed: `adb shell pm list packages | grep -i madmoon`. If not, `npm run android` in `frontend/` once.
 5. **Port 4000 must be free.** The runner starts its own backend there. `netstat -ano | findstr :4000`: if something is listening, it is probably the owner's own `npm run dev`. Ask before stopping it.
 
 ## Run

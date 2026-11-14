@@ -1,6 +1,6 @@
 # Android photo picker (Android 13+): tap the newest photo. The flow adds a
 # test photo with addMedia first, so the gallery is never empty.
-appId: com.sahla
+appId: com.madmoondeals
 ---
 - extendedWaitUntil:
     visible: "Photo taken on.*"

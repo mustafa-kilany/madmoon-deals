@@ -1,5 +1,5 @@
 # The seller's bank account (S3.7) and a copy of one's data (S8.4).
-appId: com.sahla
+appId: com.madmoondeals
 name: Bank account, download my data
 ---
 - runFlow: subflows/launch.yaml

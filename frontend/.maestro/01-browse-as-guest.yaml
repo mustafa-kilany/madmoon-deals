@@ -1,5 +1,5 @@
 # Guest browsing: search by model, open a listing, see brand + model, save it.
-appId: com.sahla
+appId: com.madmoondeals
 name: Browse as a guest
 tags: [smoke]
 ---

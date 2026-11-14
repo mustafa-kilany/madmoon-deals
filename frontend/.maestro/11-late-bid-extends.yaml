@@ -1,6 +1,6 @@
 # A late bid adds time, part 2: with under 30 seconds left, a rival bids, and within seconds this screen
 # shows over a minute left. The app hears it over the live connection.
-appId: com.sahla
+appId: com.madmoondeals
 name: A late bid adds 45 seconds, on the screen of someone watching
 ---
 # The new, nearer end arrives with the next backup check (a real end never gets nearer).

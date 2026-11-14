@@ -2,7 +2,7 @@
 # model fills the title), a description, the shop test certificate, price,
 # publish, finds it in My Listings, then edits its price (B15.2). Against the
 # real backend: the server checks the certificate (fake reader without a key).
-appId: com.sahla
+appId: com.madmoondeals
 name: Sell an item
 ---
 - addMedia:

@@ -1,4 +1,4 @@
-package com.sahla
+package com.madmoondeals
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -2,7 +2,7 @@
 # while Ahmad is elsewhere: the number comes to the Chats tab and the list by itself, opening the chat
 # clears it, and a message written with the chat open just appears. Timeouts are shorter than any poll
 # (30 s with the connection up), so a pass means the live connection did it.
-appId: com.sahla
+appId: com.madmoondeals
 name: A message and its unread number arrive on their own
 ---
 - runFlow: subflows/launch.yaml

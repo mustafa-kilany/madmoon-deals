@@ -1,6 +1,6 @@
 # Buy a listing with the saved card. Params: QUERY (search words), TITLE (exact
 # listing title). Fills the address only when checkout asks (the first time).
-appId: com.sahla
+appId: com.madmoondeals
 ---
 - repeat: # back to the tabs from wherever we are
     times: 5

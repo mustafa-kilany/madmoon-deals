@@ -1,7 +1,7 @@
 # An offer through to payment on the real backend: the buyer offers and writes, the seller
 # (scripts/seller-answers.js) counters and answers, the buyer sees both while the chat
 # refreshes, accepts the counter and pays exactly that price.
-appId: com.sahla
+appId: com.madmoondeals
 name: Offer, counter, chat, pay the agreed price
 ---
 - runFlow: subflows/launch.yaml

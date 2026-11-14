@@ -1,5 +1,5 @@
 # Fresh start: wipe app data (session, saved items, language) and open Home.
-appId: com.sahla
+appId: com.madmoondeals
 ---
 - launchApp:
     clearState: true

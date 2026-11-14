@@ -67,9 +67,9 @@ test('S6.5 every screen with a delivery PIN, card number or bank account hides f
     expect([file, readFileSync(file, 'utf8').includes('useSecureScreen(')]).toEqual([file, true]);
   // The profile's card form too, while it's open.
   expect(readFileSync('src/features/auth/screens/ProfileScreen.tsx', 'utf8')).toContain('useSecureScreen(');
-  const native = readFileSync('android/app/src/main/java/com/sahla/ScreenSecurityModule.kt', 'utf8');
+  const native = readFileSync('android/app/src/main/java/com/madmoondeals/ScreenSecurityModule.kt', 'utf8');
   expect(native).toContain('FLAG_SECURE');
-  expect(readFileSync('android/app/src/main/java/com/sahla/MainApplication.kt', 'utf8')).toContain('ScreenSecurityPackage');
+  expect(readFileSync('android/app/src/main/java/com/madmoondeals/MainApplication.kt', 'utf8')).toContain('ScreenSecurityPackage');
 });
 
 test('S6.9 the app asks only for the permissions it uses', () => {

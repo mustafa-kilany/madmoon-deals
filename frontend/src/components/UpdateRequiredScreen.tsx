@@ -7,8 +7,8 @@ import { Icon } from '@/components/icons';
 import { Button, Heading, Text } from '@/components/ui';
 import { colors } from '@/theme/colors';
 
-const PLAY_APP = 'market://details?id=com.sahla';
-const PLAY_WEB = 'https://play.google.com/store/apps/details?id=com.sahla';
+const PLAY_APP = 'market://details?id=com.madmoondeals';
+const PLAY_WEB = 'https://play.google.com/store/apps/details?id=com.madmoondeals';
 
 export const openStore = () =>
   Linking.openURL(PLAY_APP).catch(() => Linking.openURL(PLAY_WEB));

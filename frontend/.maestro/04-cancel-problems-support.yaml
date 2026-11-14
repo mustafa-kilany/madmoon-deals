@@ -5,7 +5,7 @@
 #    the buyer sees why it wasn't delivered;
 # 3. the buyer writes to support from that order.
 # Before running: `npm run db:seed` in backend/.
-appId: com.sahla
+appId: com.madmoondeals
 name: Cancel, problem at the door, delivery failed, support
 ---
 - runFlow: subflows/launch.yaml

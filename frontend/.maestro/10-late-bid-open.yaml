@@ -1,6 +1,6 @@
 # A late bid adds time, part 1: open a live auction. Then run-all.cjs moves its end to 44 seconds away
 # (SOON), and 11 carries on from this same screen.
-appId: com.sahla
+appId: com.madmoondeals
 name: Open an auction that's about to end
 ---
 - runFlow: subflows/launch.yaml

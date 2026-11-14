@@ -1,6 +1,6 @@
 # Part 2: the auction ended and Ahmad led. No push is needed: the win is on the Auctions tab and on
 # Profile, and he pays the winning price.
-appId: com.sahla
+appId: com.madmoondeals
 name: The winner finds the win and pays
 ---
 - runFlow: subflows/launch.yaml

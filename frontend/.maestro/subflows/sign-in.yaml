@@ -1,5 +1,5 @@
 # Log in with email from the Profile tab. Params: EMAIL, PASSWORD.
-appId: com.sahla
+appId: com.madmoondeals
 ---
 - tapOn: "Profile"
 - tapOn: "Sign In"
