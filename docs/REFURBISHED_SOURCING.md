@@ -1,5 +1,8 @@
 # Certified Refurbished: what it is and where the stock comes from
 
+> The full plan (six options, Jordanian vendors to contact, Jordan's rules, the vendor contract, the build list)
+> is in `REFURBISHED_PLAN.md` (2026-11-27). This file is the short version.
+
 ## What "refurbished" means on Madmoon Deals
 
 **Devices a customer returned to the vendor (usually for a defect), that the vendor repaired, tested and
