@@ -26,9 +26,9 @@ maestro test .maestro/02-buy-and-deliver.yaml      # one flow
 maestro studio                                     # point-and-click flow builder in the browser
 ```
 
-**The app gets its JavaScript from Metro on this PC's port 8081, whatever `adb reverse` says:** a Metro that has stopped answering shows as a blank white screen and every flow failing at "Welcome to Sahla". Restart it.
+**The app gets its JavaScript from Metro on this PC's port 8081, whatever `adb reverse` says:** a Metro that has stopped answering shows as a blank white screen and every flow failing at "Welcome to Madmoon Deals". Restart it.
 
-**Against the real backend, all of it in one go:** `npm run e2e:backend` (stop any other backend on port 4000 first; it uses its own `sahla_e2e_test` database). 05–09 cover offers and chat, an auction from bid to win, and the bank account. On a PC short of memory, close other programs: the emulator alone takes about 4 GB.
+**Against the real backend, all of it in one go:** `npm run e2e:backend` (stop any other backend on port 4000 first; it uses its own `madmoon_e2e_test` database). 05–09 cover offers and chat, an auction from bid to win, and the bank account; 10–11 a late bid extending an auction; 12 the notification inbox (an outbid notice arrives with pushes off, opening the inbox reads it); 13 the update screen (the runner restarts the backend with `MIN_APP_BUILD` above the app's build first, so 13 runs last: alone, `node .maestro/run-all.cjs OLD_APP 13-update-required`). On a PC short of memory, close other programs: the emulator alone takes about 4 GB.
 
 The auction takes two parts with one step between them (an auction can't end sooner than an hour by itself):
 

@@ -1,7 +1,8 @@
-// npm run e2e:backend: every Maestro flow against a fresh backend (its own sahla_e2e_test database, re-seeded), with
+// npm run e2e:backend: every Maestro flow against a fresh backend (its own madmoon_e2e_test database, re-seeded), with
 // the auction's end between its two parts. Needs the emulator, Metro and nothing else on the port.
 //   node .maestro/run-all.cjs                 all flows
 //   node .maestro/run-all.cjs 08-bank-account-and-data
+//   node .maestro/run-all.cjs OLD_APP 13-update-required   (OLD_APP: restart the backend with MIN_APP_BUILD above the app's)
 // Port 4000 is what debug builds call, so stop any other backend first.
 
 const { spawn, spawnSync, execFileSync } = require('child_process');
@@ -12,7 +13,7 @@ const path = require('path');
 const front = path.join(__dirname, '..');
 const backend = path.join(front, '../backend');
 const url = new URL(fs.readFileSync(path.join(backend, '.env'), 'utf8').match(/^DATABASE_URL="?([^"\r\n]+)"?/m)[1]);
-url.pathname = '/sahla_e2e_test';
+url.pathname = '/madmoon_e2e_test';
 const PORT = process.env.E2E_PORT ?? '4000';
 const env = {
   ...process.env,
@@ -35,7 +36,7 @@ inBackend(['prisma', 'migrate', 'deploy']);
 inBackend(['tsx', 'scripts/empty-db.ts']);
 inBackend(['tsx', 'scripts/seed.ts']);
 
-const server = spawn('npx', ['tsx', 'src/server.ts'], { cwd: backend, env, shell: true, stdio: 'ignore' });
+let server = spawn('npx', ['tsx', 'src/server.ts'], { cwd: backend, env, shell: true, stdio: 'ignore' });
 const stop = () => {
   try {
     if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
@@ -45,17 +46,30 @@ const stop = () => {
   }
 };
 
-const FLOWS = ['01-browse-as-guest', '02-buy-and-deliver', '03-sell-an-item', '04-cancel-problems-support', '05-offer-counter-chat', '06-auction-bid', 'END', '07-auction-win-pay', '08-bank-account-and-data', '09-live-chat-unread', '10-late-bid-open', 'SOON', '11-late-bid-extends'];
+const FLOWS = ['01-browse-as-guest', '02-buy-and-deliver', '03-sell-an-item', '04-cancel-problems-support', '05-offer-counter-chat', '06-auction-bid', 'END', '07-auction-win-pay', '08-bank-account-and-data', '09-live-chat-unread', '10-late-bid-open', 'SOON', '11-late-bid-extends', '12-notification-inbox', 'OLD_APP', '13-update-required'];
 const flows = process.argv.length > 2 ? process.argv.slice(2) : FLOWS;
 const maestroPath = `${process.env.PATH}${path.delimiter}${path.join(os.homedir(), 'maestro/bin')}`;
 
-(async () => {
+const healthy = async () => {
   for (let i = 0; i < 120; i++) {
-    if (await fetch(`http://localhost:${PORT}/v1/health`).then(r => r.ok, () => false)) break;
+    if (await fetch(`http://localhost:${PORT}/v1/health`).then(r => r.ok, () => false)) return;
     await new Promise(resolve => setTimeout(resolve, 500));
   }
+};
+
+(async () => {
+  await healthy();
   const results = [];
   for (const flow of flows) {
+    if (flow === 'OLD_APP') {
+      // 13: the app's build (config.ts appBuild) is now below the minimum.
+      stop();
+      while (await fetch(`http://localhost:${PORT}/v1/health`).then(() => true, () => false)) await new Promise(resolve => setTimeout(resolve, 300));
+      server = spawn('npx', ['tsx', 'src/server.ts'], { cwd: backend, env: { ...env, MIN_APP_BUILD: '999999' }, shell: true, stdio: 'ignore' });
+      await healthy();
+      console.log('backend restarted with MIN_APP_BUILD=999999');
+      continue;
+    }
     if (flow === 'SOON') {
       console.log(inBackend(['tsx', 'scripts/e2e-end-auction.ts', 'auction-hobbies', '44']).trim().split('\n').pop());
       continue;

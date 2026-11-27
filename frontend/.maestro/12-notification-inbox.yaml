@@ -1,0 +1,50 @@
+# The notification inbox (BACKEND_REVIEW M2) on the real backend. Ahmad is outbid on an auction no
+# other flow uses (scripts/outbid-ahmad.js), with pushes off: the inbox gets it anyway. The bell shows
+# a dot, the inbox lists the outbid notice, opening it reads it, the dot goes, and tapping the notice
+# opens the auction.
+appId: com.madmoondeals
+name: Every push also lands in the inbox
+---
+- runFlow: subflows/launch.yaml
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: ahmad@sahla.jo
+      PASSWORD: sahla1234
+- runFlow: subflows/accept-terms.yaml
+
+- runScript:
+    file: scripts/outbid-ahmad.js
+    env:
+      LISTING: auction-vehicles
+      API: ${API}
+
+- tapOn: "Home"
+- extendedWaitUntil:
+    visible:
+      id: "notification-dot"
+    timeout: 20000 # the live connection, or the inbox's own poll
+
+- tapOn:
+    id: "notification-bell"
+- extendedWaitUntil:
+    visible: "Notifications"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*You've been outbid.*"
+    timeout: 10000
+
+# Opening the inbox reads it: back on Home, no dot.
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: "notification-dot"
+    timeout: 10000
+
+# A notice opens the screen its push would: the auction.
+- tapOn:
+    id: "notification-bell"
+- tapOn: ".*You've been outbid.*"
+- extendedWaitUntil:
+    visible: "(Place Bid|Minimum required bid.*)"
+    timeout: 10000

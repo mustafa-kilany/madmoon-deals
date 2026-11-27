@@ -1,0 +1,15 @@
+# An old build is told to update (BACKEND_REVIEW M3). run-all.cjs restarts the backend with
+# MIN_APP_BUILD above this build's (config.ts appBuild) before this flow, so it runs last:
+# the first request answers 426, and the whole app is the update screen.
+appId: com.madmoondeals
+name: A build below the minimum shows only the update screen
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "Time to update Madmoon Deals"
+    timeout: 60000 # first launch of a debug build loads the JS bundle
+- assertVisible: ".*Update it from Google Play.*"
+- assertVisible: "Update"
+- assertNotVisible: "Home"
