@@ -7,7 +7,7 @@ import { fakePayments } from './fake';
 // The bank's card check (3-D Secure) happens in the phone's browser. The bank
 // then sends the buyer here; this page says how it went, and the app (polling
 // GET /orders/:id) shows the order paid. Registered with the provider as
-// https://api.sahla.jo/v1/payments/callback.
+// https://api.madmoondeals.com/v1/payments/callback.
 
 export const paymentRoutes = Router();
 

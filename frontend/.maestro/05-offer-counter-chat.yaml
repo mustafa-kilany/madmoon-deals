@@ -8,8 +8,8 @@ name: Offer, counter, chat, pay the agreed price
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 - tapOn: "Home"
@@ -48,7 +48,7 @@ name: Offer, counter, chat, pay the agreed price
 - runScript:
     file: scripts/seller-answers.js
     env:
-      SELLER: sami@demo.sahla.jo
+      SELLER: sami@demo.madmoondeals.com
       COUNTER: "60000"
       API: ${API}
 

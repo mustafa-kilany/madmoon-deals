@@ -23,13 +23,13 @@ const tappable = (text: string) => {
 };
 
 test('S6.3 no secret key in the app: only the public Google client id', () => {
-  const secret = /AIza[0-9A-Za-z_-]{20,}|sk-ant-|POSTMARK|GOOGLE_VISION|GOOGLE_MAPS_API_KEY|-----BEGIN|sahla_sk_[A-Za-z0-9]/;
+  const secret = /AIza[0-9A-Za-z_-]{20,}|sk-ant-|POSTMARK|GOOGLE_VISION|GOOGLE_MAPS_API_KEY|-----BEGIN|madmoon_sk_[A-Za-z0-9]/;
   for (const { file, text } of files) expect([file, secret.test(text)]).toEqual([file, false]);
 });
 
 test('S6.2 release builds use only the real API over https, and no service is on mock data', () => {
   const config = readFileSync('src/config.ts', 'utf8');
-  expect(config).toMatch(/apiBaseUrl: __DEV__ \? 'http:\/\/10\.0\.2\.2:4000\/v1' : 'https:\/\/api.sahla.jo\/v1'/);
+  expect(config).toMatch(/apiBaseUrl: __DEV__ \? 'http:\/\/10\.0\.2\.2:4000\/v1' : 'https:\/\/api.madmoondeals.com\/v1'/);
   const mock = config.slice(config.indexOf('mock: {'), config.indexOf('},', config.indexOf('mock: {')));
   expect(mock).not.toMatch(/: true/);
   // Nothing else in the app hard-codes a test address.

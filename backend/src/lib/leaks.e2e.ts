@@ -9,7 +9,7 @@ import { cleanUp, DELIVERY, newListing, newPerson, paidOrder, PICKUP, startApi, 
 
 const api = startApi();
 const { call } = api;
-const EMAILS = ['leak.seller@example.com', 'leak.buyer@example.com', 'leak.stranger@example.com', 'e2e.leak.rider@sahla.jo', 'leak.owner@sahla.jo'];
+const EMAILS = ['leak.seller@example.com', 'leak.buyer@example.com', 'leak.stranger@example.com', 'e2e.leak.rider@madmoondeals.com', 'leak.owner@madmoondeals.com'];
 const LISTINGS = ['leak-sale', 'leak-sold', 'leak-auction'];
 let seller: Person, buyer: Person, stranger: Person, rider: Person, owner: Person;
 let orderId = '';

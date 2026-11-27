@@ -11,7 +11,7 @@ export const config = {
    * Base URL of the Madmoon Deals REST API. Debug builds use the local contract
    * server; release builds the real API (address from the backend developer).
    */
-  apiBaseUrl: __DEV__ ? 'http://10.0.2.2:4000/v1' : 'https://api.sahla.jo/v1',
+  apiBaseUrl: __DEV__ ? 'http://10.0.2.2:4000/v1' : 'https://api.madmoondeals.com/v1',
   /**
    * Google sign-in: the WEB OAuth client id of Firebase project
    * sahla-project-75cb2 (client_type 3 in android/app/google-services.json).

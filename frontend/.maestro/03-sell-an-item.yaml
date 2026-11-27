@@ -11,8 +11,8 @@ name: Sell an item
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 - tapOn: "Sell"
 - assertVisible: "List an Item"

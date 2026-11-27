@@ -6,7 +6,7 @@ const FILES = '/files/';
 /**
  * Absolute URL of a file. Uploaded files ("/files/…") come from the public bucket's
  * address when there is one (FILES_PUBLIC_URL). Everything else is on this server:
- * PUBLIC_URL in production (https://api.sahla.jo); otherwise the address the caller used,
+ * PUBLIC_URL in production (https://api.madmoondeals.com); otherwise the address the caller used,
  * so the Android emulator gets http://10.0.2.2:4000/… and a browser localhost.
  */
 export const publicUrl = (req: Request, path: string) =>

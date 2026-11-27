@@ -9,8 +9,8 @@ name: A message and its unread number arrive on their own
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 - tapOn: "Home"
@@ -24,7 +24,7 @@ name: A message and its unread number arrive on their own
 - runScript:
     file: scripts/seller-writes.js
     env:
-      SELLER: sami@demo.sahla.jo
+      SELLER: sami@demo.madmoondeals.com
       TEXTS: "first live message|second live message"
       API: ${API}
 - extendedWaitUntil:
@@ -52,7 +52,7 @@ name: A message and its unread number arrive on their own
 - runScript:
     file: scripts/seller-writes.js
     env:
-      SELLER: sami@demo.sahla.jo
+      SELLER: sami@demo.madmoondeals.com
       TEXTS: "written while it is open"
       API: ${API}
 - extendedWaitUntil:

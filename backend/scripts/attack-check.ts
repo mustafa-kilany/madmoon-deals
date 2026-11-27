@@ -21,15 +21,15 @@ Object.assign(process.env, {
   PORT: String(PORT),
   JWT_SECRET: secret(),
   ID_HASH_SECRET: secret(),
-  PUBLIC_URL: 'https://api.sahla.example',
-  ADMIN_ORIGIN: 'https://admin.sahla.example',
+  PUBLIC_URL: 'https://api.madmoondeals.example',
+  ADMIN_ORIGIN: 'https://admin.madmoondeals.example',
   STORAGE: 's3',
   S3_ENDPOINT: 'http://127.0.0.1:9', // nothing there: uploads fail safely
   S3_ACCESS_KEY_ID: 'k',
   S3_SECRET_ACCESS_KEY: 's',
   S3_PUBLIC_BUCKET: 'pub',
   S3_PRIVATE_BUCKET: 'priv',
-  FILES_PUBLIC_URL: 'https://files.sahla.example',
+  FILES_PUBLIC_URL: 'https://files.madmoondeals.example',
   MAIL_MODE: 'postmark',
   POSTMARK_SERVER_TOKEN: 'none',
   DEV_EMAIL_CODE: '',
@@ -118,8 +118,8 @@ try {
   const hash = await hashPassword(password);
   const customer = await prisma.user.create({ data: { name: 'Customer', email: 'attack.customer@example.com', passwordHash: hash } });
   const victim = await prisma.user.create({ data: { name: 'Victim', email: 'attack.victim@example.com', passwordHash: hash } });
-  const courier = await prisma.user.create({ data: { name: 'Courier', email: 'attack.courier@sahla.jo', passwordHash: hash, role: 'courier' } });
-  const admin = await prisma.user.create({ data: { name: 'Admin', email: 'attack.admin@sahla.jo', passwordHash: hash, role: 'admin', adminRole: 'owner' } });
+  const courier = await prisma.user.create({ data: { name: 'Courier', email: 'attack.courier@madmoondeals.com', passwordHash: hash, role: 'courier' } });
+  const admin = await prisma.user.create({ data: { name: 'Admin', email: 'attack.admin@madmoondeals.com', passwordHash: hash, role: 'admin', adminRole: 'owner' } });
   const tokens = {
     customer: await issueToken(customer.id),
     courier: await issueToken(courier.id),
@@ -176,7 +176,7 @@ try {
     `${header('none')}.${payload({ sid: session.id })}.`,
     signed('', payload({ sid: session.id })),
     signed('secret', payload({ sid: session.id })),
-    signed('sahla', payload({ sid: session.id })),
+    signed('madmoon', payload({ sid: session.id })),
     tokens.admin.split('.').slice(0, 2).join('.') + '.',
     tokens.customer.replace(/\.[^.]+$/, `.${randomBytes(32).toString('base64url')}`),
   ];
@@ -192,7 +192,7 @@ try {
   expect(!evil.headers.get('access-control-allow-origin'), 'CORS allows another origin');
   const preflight = await call('OPTIONS', '/admin/orders', { headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' } });
   expect(!preflight.headers.get('access-control-allow-origin'), 'CORS preflight allows another origin');
-  const app2 = await call('GET', '/listings', { headers: { Origin: 'https://admin.sahla.example' } });
+  const app2 = await call('GET', '/listings', { headers: { Origin: 'https://admin.madmoondeals.example' } });
   expect(!app2.headers.get('access-control-allow-origin'), 'CORS on the app’s endpoints');
 
   // ── SQL injection, in search and every filter ──

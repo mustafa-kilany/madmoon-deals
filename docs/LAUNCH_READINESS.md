@@ -155,7 +155,7 @@ Answered 2026-11-07 (built as `BACKEND_PLAN.md` B15):
 
 ## 6. External (waiting on accounts) — for completeness
 
-⏸ Domain `sahla.jo` (blocks email, staff domain D9, HTTPS hosts) · ⏸ Postmark approval (B9.1) · ⏸ payment
+⏸ Domain `madmoondeals.com` (blocks email, staff domain D9, HTTPS hosts) · ⏸ Postmark approval (B9.1) · ⏸ payment
 provider + merchant account (D2, B7.9) · ⏸ hosting + managed PostgreSQL (D4, B12) · ⏸ R2 bucket (D1) · ⏸
 Google Vision key (real OCR) · ⏸ Sentry · ⏸ MoDEE / Sanad (B11) · ⏸ Google Play Console (release SHA-1, store
 listing) · ⏸ Apple Developer account (iOS build, Apple sign-in, APNs).

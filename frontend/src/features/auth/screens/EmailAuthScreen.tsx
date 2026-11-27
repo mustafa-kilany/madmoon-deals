@@ -317,7 +317,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
               {/* Debug builds only, so these words aren't in a release at all. */}
               {__DEV__ && step === 'credentials' && !isSignUp && config.mock.auth && (
                 <Text className="text-center text-xs text-brand-warmgray">
-                  Demo account: ahmad@sahla.jo / sahla1234
+                  Demo account: ahmad@madmoondeals.com / madmoon1234
                 </Text>
               )}
               {__DEV__ && step === 'otp' && (

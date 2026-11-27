@@ -156,7 +156,7 @@ DEV_EMAIL_CODE=<six digits of your own choosing, not 123456>
 
 `${{Postgres.DATABASE_URL}}` is Railway's way of saying "the database from step 4"; if the database has another name in the project, use that name. Then the test is run with the same code: `$env:CODE="<the six digits>"`.
 
-**Development mode on a public address, for a day:** anyone who knows the address and the code can sign up, and the demo accounts' passwords are in this repo (including `admin@sahla.jo`). Only made-up data is there, but keep the address to yourself and delete the project when the tests are done (T5). Never use these settings for the copy real people use: that one is Part C of `NEXT_STEPS.md`, in production mode.
+**Development mode on a public address, for a day:** anyone who knows the address and the code can sign up, and the demo accounts' passwords are in this repo (including `admin@madmoondeals.com`). Only made-up data is there, but keep the address to yourself and delete the project when the tests are done (T5). Never use these settings for the copy real people use: that one is Part C of `NEXT_STEPS.md`, in production mode.
 | 8 | **Deploy**, then `https://<address>/v1/health` in a browser answers | ⬜ |
 | 9 | Give Claude the address | ⬜ |
 
@@ -176,4 +176,4 @@ DEV_EMAIL_CODE=<six digits of your own choosing, not 123456>
 1. Build and run Stage 1. Rough estimate: 1 to 2 hours.
 2. Fix whatever it finds, add the results to `docs/INTERNAL_READINESS_PLAN.md`.
 3. Choose the host (D4), deploy the test copy, run Stage 2.
-4. Later, `api.sahla.jo` is a settings change only (`PUBLIC_URL`, the DNS record), then step 1 and 5 of Stage 2 again.
+4. Later, `api.madmoondeals.com` is a settings change only (`PUBLIC_URL`, the DNS record), then step 1 and 5 of Stage 2 again.

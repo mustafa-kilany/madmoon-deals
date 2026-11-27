@@ -112,7 +112,7 @@ function NewCourier({ onAdded }: { onAdded: () => void }) {
         </label>
         <label>
           Company email
-          <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="name@sahla.jo" required />
+          <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="name@madmoondeals.com" required />
         </label>
         {error && <p className="error">{error}</p>}
         {added && (

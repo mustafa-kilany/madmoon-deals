@@ -13,7 +13,7 @@ import { adminToken } from './testing';
 
 let base = '';
 const server = app.listen(0);
-const EMAILS = ['stats.seller@example.com', 'stats.buyer@example.com', 'e2e.stats.admin@sahla.jo'];
+const EMAILS = ['stats.seller@example.com', 'stats.buyer@example.com', 'e2e.stats.admin@madmoondeals.com'];
 const LISTING = 'analytics-lamp';
 let admin = '';
 let buyer = '';

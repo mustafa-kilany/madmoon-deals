@@ -12,8 +12,8 @@ name: Cancel, problem at the door, delivery failed, support
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 # 1. Buy the office chair, then cancel before pickup
@@ -48,8 +48,8 @@ name: Cancel, problem at the door, delivery failed, support
 - runFlow:
     file: subflows/sign-in-courier.yaml
     env:
-      EMAIL: courier@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: courier@madmoondeals.com
+      PASSWORD: madmoon1234
 - extendedWaitUntil:
     visible: ${output.orderId}
     timeout: 35000
@@ -69,8 +69,8 @@ name: Cancel, problem at the door, delivery failed, support
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - tapOn: "Home"
 - tapOn: "Open menu"
 - tapOn: "My Purchases"
@@ -108,8 +108,8 @@ name: Cancel, problem at the door, delivery failed, support
 - runFlow:
     file: subflows/sign-in-courier.yaml
     env:
-      EMAIL: courier@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: courier@madmoondeals.com
+      PASSWORD: madmoon1234
 - extendedWaitUntil:
     visible: ${output.orderId}
     timeout: 35000

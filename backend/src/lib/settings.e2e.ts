@@ -8,7 +8,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 
-const ADMIN_ORIGIN = 'https://admin.sahla.example';
+const ADMIN_ORIGIN = 'https://admin.madmoondeals.example';
 process.env.ADMIN_ORIGIN = ADMIN_ORIGIN; // before the app reads its settings
 let base = '';
 let server: Server;
@@ -33,7 +33,7 @@ const GOOD_2 = 'Zq9Xw2Ev7Rt4Yu1Io6Pa3Sd8Fg5Hj0Kl';
 /** Starts the settings check alone with these variables; its exit code and output. */
 function startWith(vars: Record<string, string>) {
   const r = spawnSync(process.execPath, ['--import', 'tsx', '-e', "import('./src/env.ts').then(() => console.log('started'))"], {
-    env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.sahla.jo', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.sahla.jo', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '', MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', ADMIN_2FA: 'on', ...vars },
+    env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.madmoondeals.com', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.madmoondeals.com', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '', MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', ADMIN_2FA: 'on', ...vars },
     encoding: 'utf8',
   });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
@@ -43,8 +43,8 @@ test('S0.4 production needs an https PUBLIC_URL', () => {
   const missing = startWith({ PUBLIC_URL: '' });
   assert.equal(missing.code, 1);
   assert.match(missing.out, /PUBLIC_URL/);
-  assert.equal(startWith({ PUBLIC_URL: 'http://api.sahla.jo' }).code, 1);
-  const ok = startWith({ PUBLIC_URL: 'https://api.sahla.jo' });
+  assert.equal(startWith({ PUBLIC_URL: 'http://api.madmoondeals.com' }).code, 1);
+  const ok = startWith({ PUBLIC_URL: 'https://api.madmoondeals.com' });
   assert.match(ok.out, /started/);
 });
 
@@ -71,14 +71,14 @@ test('S0.5 production needs cloud storage with a separate private bucket', () =>
   assert.match(startWith({ STORAGE: 'local' }).out, /STORAGE=s3 is required/);
   assert.match(startWith({ S3_SECRET_ACCESS_KEY: '' }).out, /S3_ENDPOINT/);
   assert.match(startWith({ S3_PRIVATE_BUCKET: 'pub' }).out, /own private bucket/);
-  assert.match(startWith({ FILES_PUBLIC_URL: 'http://files.sahla.jo' }).out, /must be https/);
+  assert.match(startWith({ FILES_PUBLIC_URL: 'http://files.madmoondeals.com' }).out, /must be https/);
 });
 
 test('S5.2 the demo seed refuses to run in production', () => {
   const r = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/seed.ts'], {
     env: {
-      ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.sahla.jo', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com',
-      S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.sahla.jo', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '',
+      ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.madmoondeals.com', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com',
+      S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.madmoondeals.com', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '',
       MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', ADMIN_2FA: 'on',
     },
     encoding: 'utf8',

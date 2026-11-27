@@ -62,7 +62,7 @@ after(async () => {
 });
 
 test('S1.2 a common password is refused at sign-up', async () => {
-  for (const weak of ['password123', 'Password123', '12345678', 'sahla1234']) {
+  for (const weak of ['password123', 'Password123', '12345678', 'madmoon1234']) {
     const r = await signup(EMAILS[1], weak);
     assert.equal(r.status, 422, weak);
     assert.match((await r.json()).error.message, /too common/);

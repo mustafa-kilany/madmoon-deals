@@ -49,5 +49,5 @@ a privacy policy), so start early.
 
 **Adding it:** write a second `PaymentProvider` next to `src/modules/payments/fake.ts` (charge,
 status, refund, save / delete card), add its mode to `PAYMENT_MODE` in `src/env.ts` and its keys to
-`.env`, and register our callback URL with them: `https://api.sahla.jo/v1/payments/callback`.
+`.env`, and register our callback URL with them: `https://api.madmoondeals.com/v1/payments/callback`.
 The orders code doesn't change.

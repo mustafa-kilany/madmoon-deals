@@ -7,6 +7,8 @@ import { env } from '../env';
 // - dataSeal / dataUnseal: people's data that must survive changing JWT_SECRET after a
 //   leak (sellers' IBANs), key from ID_HASH_SECRET, which never changes.
 
+// The labels keep the app's old name on purpose: they are part of the key, so a new label
+// would make every secret already sealed (admins' 2FA, sellers' IBANs) unreadable.
 const keyFrom = (secret: string, label: string) => Buffer.from(hkdfSync('sha256', secret, '', label, 32));
 const key = keyFrom(env.JWT_SECRET, 'sahla-sealed-v1');
 const dataKey = keyFrom(env.ID_HASH_SECRET ?? env.JWT_SECRET, 'sahla-data-v1');

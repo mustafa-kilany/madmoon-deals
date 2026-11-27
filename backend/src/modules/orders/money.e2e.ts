@@ -11,7 +11,7 @@ import { fakePayments } from '../payments/fake';
 
 const api = startApi();
 const { call } = api;
-const EMAILS = ['money.seller@example.com', 'money.buyer@example.com', 'money.buyer2@example.com', 'money.owner@sahla.jo', 'e2e.money.rider@sahla.jo'];
+const EMAILS = ['money.seller@example.com', 'money.buyer@example.com', 'money.buyer2@example.com', 'money.owner@madmoondeals.com', 'e2e.money.rider@madmoondeals.com'];
 let seller: Person, buyer: Person, buyer2: Person, owner: Person, rider: Person;
 const listings: string[] = [];
 const listing = async (id: string, extra = {}) => {

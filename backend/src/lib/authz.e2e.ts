@@ -15,7 +15,7 @@ import { hashKey } from '../modules/refurbished/storeKeys';
 
 const api = startApi();
 const { call, raw } = api;
-const EMAILS = ['authz.a@example.com', 'authz.b@example.com', 'e2e.authz.rider@sahla.jo', 'e2e.authz.rider2@sahla.jo', 'authz.admin@sahla.jo'];
+const EMAILS = ['authz.a@example.com', 'authz.b@example.com', 'e2e.authz.rider@madmoondeals.com', 'e2e.authz.rider2@madmoondeals.com', 'authz.admin@madmoondeals.com'];
 const LISTINGS = ['authz-a', 'authz-offer', 'authz-order', 'authz-delivery', 'authz-store-a', 'authz-store-b'];
 let a: Person, b: Person, rider: Person, rider2: Person, admin: Person;
 
@@ -259,7 +259,7 @@ test('S2.3 a seller never sees the buyer’s phone or address; a courier only du
 
 test('S2.5 a store’s key only touches its own store; a revoked key is dead', async () => {
   await prisma.store.createMany({ data: [{ id: 'authz-store-1', nameEn: 'One', nameAr: 'واحد' }, { id: 'authz-store-2', nameEn: 'Two', nameAr: 'اثنان' }] });
-  const secret = 'sahla_sk_authz-store-one-secret-key';
+  const secret = 'madmoon_sk_authz-store-one-secret-key';
   await prisma.storeApiKey.create({ data: { storeId: 'authz-store-1', keyHash: hashKey(secret), label: 'test' } });
   await newListing(a.id, 'authz-store-b', { sellerUserId: null, storeId: 'authz-store-2', sku: 'SKU-2', condition: 'refurbished_good' });
   const store = { token: secret };

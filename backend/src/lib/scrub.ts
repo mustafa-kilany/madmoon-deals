@@ -7,7 +7,7 @@ const PATTERNS: [RegExp, string][] = [
   [/Bearer\s+[\w.~+/=-]+/gi, 'Bearer [removed]'],
   [/\beyJ[\w-]+\.[\w-]+\.[\w-]*/g, '[token]'],
   [/AIza[\w-]{20,}/g, '[key]'],
-  [/sahla_sk_[\w-]+/g, '[key]'],
+  [/(?:madmoon|sahla)_sk_[\w-]+/g, '[key]'],
   [/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]'],
   [/\bJO\d{2}[A-Z0-9]{26}\b/gi, '[iban]'],
   [/\b\d{12,19}\b/g, '[number]'],

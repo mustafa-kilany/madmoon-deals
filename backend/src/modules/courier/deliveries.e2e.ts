@@ -13,7 +13,7 @@ import { hashPassword } from '../auth/password';
 
 let base = '';
 const server = app.listen(0);
-const EMAILS = ['route.seller@example.com', 'route.buyer@example.com', 'route.admin@example.com', 'e2e.van@sahla.jo', 'e2e.van2@sahla.jo'];
+const EMAILS = ['route.seller@example.com', 'route.buyer@example.com', 'route.admin@example.com', 'e2e.van@madmoondeals.com', 'e2e.van2@madmoondeals.com'];
 const people: { id: string; token: string }[] = [];
 const [seller, buyer, admin, courier, courier2] = [0, 1, 2, 3, 4].map(i => () => people[i]);
 const LISTING = 'route-washer';
@@ -35,7 +35,7 @@ before(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   const passwordHash = await hashPassword('longenough');
   for (const email of EMAILS) {
-    const role = email.endsWith('@sahla.jo') ? 'courier' : email.startsWith('route.admin') ? 'admin' : undefined;
+    const role = email.endsWith('@madmoondeals.com') ? 'courier' : email.startsWith('route.admin') ? 'admin' : undefined;
     await prisma.user.create({ data: { name: email.split('@')[0], email, passwordHash, ...(role && { role }), ...(role === 'admin' && { adminRole: 'owner' as const }) } });
     const r = await fetch(`${base}/auth/login`, {
       method: 'POST',

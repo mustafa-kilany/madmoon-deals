@@ -42,7 +42,7 @@ added later for the stamp and for hard cases.
 
 ## Setting up Google Vision (when you're ready)
 
-1. Go to https://console.cloud.google.com, create a project (e.g. "sahla"), and turn on **billing**.
+1. Go to https://console.cloud.google.com, create a project (e.g. "madmoon-deals"), and turn on **billing**.
    The free tier still needs a card.
 2. **APIs & Services → Library →** search **"Cloud Vision API" → Enable**.
 3. **APIs & Services → Credentials → Create credentials → API key.** Click the key → **API

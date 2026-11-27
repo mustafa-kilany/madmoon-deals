@@ -126,12 +126,12 @@ the All / Buy now / Auctions tabs.
 
 ### 1. Update `src/config.ts`
 
-Open [`src/config.ts`](file:///C:/Users/mustafa/Desktop/Sahla/Sahla/src/config.ts) and set `apiBaseUrl` and toggles for `mock`:
+Open [`src/config.ts`](../frontend/src/config.ts) and set `apiBaseUrl` and toggles for `mock`:
 
 ```ts
 export const config = {
   /** Debug builds → local server; release builds → the production API. */
-  apiBaseUrl: __DEV__ ? 'http://10.0.2.2:4000/v1' : 'https://api.sahla.jo/v1',
+  apiBaseUrl: __DEV__ ? 'http://10.0.2.2:4000/v1' : 'https://api.madmoondeals.com/v1',
 
   /** true = in-app mock data; false = the real HTTP endpoints below. */
   mock: {
@@ -166,7 +166,7 @@ export const config = {
   * Standard JSON endpoints automatically include `Accept: application/json` and `Content-Type: application/json`.
   * Upload endpoints (e.g. `idPhoto`, `avatar`) use `FormData` (`multipart/form-data`). The client automatically lets the platform set the correct boundary header.
 * **Authentication Tokens:**
-  * When signed in, the app keeps the bearer token in the device keychain (iOS Keychain / Android Keystore) via [`tokenStorage`](file:///C:/Users/mustafa/Desktop/Sahla/Sahla/src/services/api/tokenStorage.ts). Tokens should be long-lived (e.g. 30–90 days) and revoked by `POST /auth/logout`; the app has no refresh-token flow, so an expired token simply signs the user out.
+  * When signed in, the app keeps the bearer token in the device keychain (iOS Keychain / Android Keystore) via [`tokenStorage`](../frontend/src/services/api/tokenStorage.ts). Tokens should be long-lived (e.g. 30–90 days) and revoked by `POST /auth/logout`; the app has no refresh-token flow, so an expired token simply signs the user out.
   * Every outgoing HTTP request automatically appends the header:
     `Authorization: Bearer <token>`
 * **Automatic Sign-Out on Expired/Invalid Tokens (401):**
@@ -242,7 +242,7 @@ type User = {
 
 #### 1. `POST /auth/signup`
 Creates a new account. The app first calls `POST /auth/send-otp`; the user types the emailed code here, which proves they own the address.
-* **Request Body:** `{ "name": "Ahmad", "email": "ahmad@sahla.jo", "password": "password123", "code": "482913", "acceptTerms": true }`
+* **Request Body:** `{ "name": "Ahmad", "email": "ahmad@madmoondeals.com", "password": "password123", "code": "482913", "acceptTerms": true }`
 * **Rules:** `acceptTerms: true` is required (B15.8: the screen shows the Terms and Privacy Policy with the button;
   the server stores the current version and time). Name ≥ 2 characters, password ≥ 8 characters, email stored lower-cased. `VALIDATION` first, then the code, then `EMAIL_TAKEN` (so nobody can test which emails have accounts).
 * **Response (200 or 201):** `Session`
@@ -250,7 +250,7 @@ Creates a new account. The app first calls `POST /auth/send-otp`; the user types
 
 #### 2. `POST /auth/login`
 Authenticates an existing user.
-* **Request Body:** `{ "email": "ahmad@sahla.jo", "password": "password123" }`
+* **Request Body:** `{ "email": "ahmad@madmoondeals.com", "password": "password123" }`
 * **Response (200):** `Session`
 * **Errors:** `INVALID_CREDENTIALS` (401), `VALIDATION` (400/422)
 
@@ -277,19 +277,19 @@ The same with Apple's identity token (Apple's public keys, audience = the app's 
 
 #### 5. `POST /auth/send-otp`
 Emails a 6-digit code to a **new** address, before sign-up.
-* **Request Body:** `{ "email": "user@sahla.jo" }`
+* **Request Body:** `{ "email": "user@madmoondeals.com" }`
 * **Response:** 204 No Content
 * **Errors:** `EMAIL_TAKEN` (409), `VALIDATION` (422)
 * **Codes (also for password reset):** random 6 digits, valid ~10 minutes, ~5 wrong tries then a new code is needed, resend at most once a minute per email.
 
 #### 6. `POST /auth/forgot-password`
 Emails a 6-digit reset code if the address has an account.
-* **Request Body:** `{ "email": "user@sahla.jo" }`
+* **Request Body:** `{ "email": "user@madmoondeals.com" }`
 * **Response:** 204 No Content, **whether or not the account exists** (so it can't be used to find out who uses Madmoon Deals).
 
 #### 7. `POST /auth/reset-password`
 Sets a new password with the emailed code and signs in.
-* **Request Body:** `{ "email": "user@sahla.jo", "code": "482913", "password": "newpassword" }`
+* **Request Body:** `{ "email": "user@madmoondeals.com", "code": "482913", "password": "newpassword" }`
 * **Response (200):** `Session`. Revoke the account's other sessions (the old password may have leaked).
 * **Errors:** `INVALID_CODE` (422, also when there is no such account), `VALIDATION` (422)
 
@@ -564,7 +564,7 @@ the listing with the returned URLs.
 
 * **`POST /uploads/listing-photo` *(Authenticated)***
   * **Request:** `multipart/form-data` with one field `photo` (JPEG/PNG/WebP, up to 10 MB).
-  * **Response (201):** `{ "url": "https://cdn.sahla.jo/listings/…jpg" }` — a public URL the app can show.
+  * **Response (201):** `{ "url": "https://cdn.madmoondeals.com/listings/…jpg" }` — a public URL the app can show.
   * **Backend notes:** check the real file type from its bytes, not the name; strip EXIF (it can
     contain the seller's GPS position); resize (e.g. 1600 px long side) and serve from a CDN.
     Uploads that no listing uses within ~24 h can be deleted.
@@ -871,7 +871,7 @@ Where a seller's money goes after delivery (an admin sends a bank transfer, `POS
 ### Couriers (drivers) *(backend: BACKEND_PLAN B14.3–B14.6; the app's courier mode: B14.7)*
 
 Couriers are Madmoon Deals staff. **Nobody signs up as a courier:** an admin creates the account with a company
-email (the staff domain, e.g. `@sahla.jo`) and an invite code is emailed; the courier sets a password with
+email (the staff domain, e.g. `@madmoondeals.com`) and an invite code is emailed; the courier sets a password with
 `POST /auth/reset-password` (the app's normal "forgot password" screens) and then logs in with
 `POST /auth/login`. `POST /auth/send-otp` and `POST /auth/signup` refuse staff-domain emails (`VALIDATION`).
 With `role: "courier"` the app shows only these screens; every customer endpoint (listings, offers, chats,
@@ -1059,7 +1059,7 @@ An endpoint the type doesn't open is `FORBIDDEN` (403); an admin without a type 
   is emailed (they set a password, then the authenticator on the first log-in). Already an admin: `EMAIL_TAKEN`.
 * **`POST /admin/admins/:id/role`** `{ adminRole }`, **`/disable`** (signs them out at once), **`/enable`** *(owner)*.
   Not on yourself (`VALIDATION`); the last active owner can't lose the type. All in the audit log.
-  From the terminal: `npm run staff -- admin "Name" name@sahla.jo [owner|operations|support|finance]` (default owner).
+  From the terminal: `npm run staff -- admin "Name" name@madmoondeals.com [owner|operations|support|finance]` (default owner).
 
 **Overview.** **`GET /admin/stats`** *(admin)* → business numbers for the dashboard's first page (technical
 health is in the error tracker and the host's metrics, not here):
@@ -1181,7 +1181,7 @@ the audit log) unless said otherwise. Queues return at most 100 entries.
   normalized. Where couriers collect this store's orders: copied onto each new order (orders already placed
   keep theirs). `GET /admin/refurbished/stores` returns it as `pickup` (`null` until set).
 * **`POST /admin/refurbished/stores/:id/keys`** *(admin)* → Body: `{ "label": "Apple stock system" }` → 201,
-  `StoreKey & { key }`: the only time `key` (`sahla_sk_…`) is shown; only its hash is kept.
+  `StoreKey & { key }`: the only time `key` (`madmoon_sk_…`) is shown; only its hash is kept.
 * **`POST /admin/refurbished/stores/:id/keys/:keyId/revoke`** *(admin)* → the key, revoked (it gets 401 at once).
 * **`GET /admin/refurbished/stores/:id/imports`** *(admin)* → the latest 50 imports: `{ id, source ("Admin: Sara",
   "Key: Apple stock system", "Command line"), mode, created, updated, withdrawn, errors, createdAt }[]`. Previews
@@ -1312,7 +1312,7 @@ type SupportMessage = {
 };
 ```
 
-* **`GET /support`** *(Authenticated, customers and couriers)* → `{ "email": "support@sahla.jo", "messages": SupportMessage[] }`
+* **`GET /support`** *(Authenticated, customers and couriers)* → `{ "email": "support@madmoondeals.com", "messages": SupportMessage[] }`
   (oldest first, the latest 200). Opening it marks support's answers read. `email` is the server's `SUPPORT_EMAIL`.
 * **`POST /support/messages`** *(Authenticated)* → Body: `{ "text": "...", "orderId"?: "SA-123456" }` → 201 `SupportMessage`.
   `orderId` must be one of the person's orders (as buyer, seller or driver), else `VALIDATION`. Writing reopens a
@@ -1336,7 +1336,7 @@ npm run contract-server
 ```
 
 To run the mobile app against it:
-1. In [`src/config.ts`](file:///C:/Users/mustafa/Desktop/Sahla/Sahla/src/config.ts), set:
+1. In [`src/config.ts`](../frontend/src/config.ts), set:
    ```ts
    apiBaseUrl: 'http://10.0.2.2:4000/v1',
    mock: { catalog: true, auth: false, negotiation: true, orders: true }

@@ -16,8 +16,8 @@ import { fakePushes } from './push';
 
 let base = '';
 const server = app.listen(0);
-const ADMIN_EMAIL = 'e2e.push.admin@sahla.jo';
-const EMAILS = ['push.seller@example.com', 'push.buyer@example.com', 'push.bidder@example.com', 'e2e.push.rider@sahla.jo'];
+const ADMIN_EMAIL = 'e2e.push.admin@madmoondeals.com';
+const EMAILS = ['push.seller@example.com', 'push.buyer@example.com', 'push.bidder@example.com', 'e2e.push.rider@madmoondeals.com'];
 const people: { id: string; token: string; phone: string }[] = [];
 const [seller, buyer, bidder, courier] = [0, 1, 2, 3].map(i => () => people[i]);
 const LANGS = ['ar', 'en', 'en', 'en'] as const;
@@ -48,7 +48,7 @@ before(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   const passwordHash = await hashPassword('longenough');
   for (const [i, email] of EMAILS.entries()) {
-    const staff = email.endsWith('@sahla.jo');
+    const staff = email.endsWith('@madmoondeals.com');
     await prisma.user.create({ data: { name: ['Huda', 'Omar', 'Lina', 'Rider'][i], email, passwordHash, ...(staff && { role: 'courier' }) } });
     const r = await fetch(`${base}/auth/login`, {
       method: 'POST',

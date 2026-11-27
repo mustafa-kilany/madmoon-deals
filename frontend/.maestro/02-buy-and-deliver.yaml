@@ -10,8 +10,8 @@ name: Buy, driver picks up and delivers with the PIN
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 # Find a fixed-price listing and pay with the saved card
@@ -70,8 +70,8 @@ name: Buy, driver picks up and delivers with the PIN
 - runFlow:
     file: subflows/sign-in-courier.yaml
     env:
-      EMAIL: courier@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: courier@madmoondeals.com
+      PASSWORD: madmoon1234
 - extendedWaitUntil:
     visible: ${output.orderId}
     timeout: 35000 # the list refreshes every 30 s

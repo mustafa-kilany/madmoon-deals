@@ -82,7 +82,7 @@ const { cleanUp, newPerson, startApi, PICKUP } = await import('./testkit');
 const { privateStorage } = await import('./storage');
 
 const api = startApi();
-const EMAILS = ['s3.seller@example.com', 's3.buyer@example.com', 's3.admin@sahla.jo'];
+const EMAILS = ['s3.seller@example.com', 's3.buyer@example.com', 's3.admin@madmoondeals.com'];
 type P = Awaited<ReturnType<typeof newPerson>>;
 let seller: P, buyer: P, admin: P;
 const keys = (prefix: string) => [...objects.keys()].filter(k => k.startsWith(prefix));

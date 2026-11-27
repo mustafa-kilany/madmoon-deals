@@ -46,7 +46,7 @@ courier or seller, someone who steals a phone or an admin's laptop, a leaked key
 | S0.5 | 🔨 code ✅, bucket ⏸ | **Photos are on the API server's disk** (`lib/storage.ts`, D1 not built). On Railway/Render-style hosting the disk is wiped on deploy, and private certificate originals sit next to the app. | Build the R2/S3 storage behind the same interface: a **public** bucket for listing photos (random names), a **private** bucket for certificate originals (dashboard reads via short-lived signed URLs or the existing proxy). | Upload, redeploy, photo still there; a certificate original's URL without a signature → 403. |
 | S0.6 | 🔴 | **Google Maps key was pasted in a chat** (2026-11-02). | Regenerate it in Google Cloud, restrict it to the Geocoding API (+ the server's outgoing IP once hosted), set a daily quota and a budget alert. | Old key → `REQUEST_DENIED`; Cloud console shows the restrictions. |
 | S0.7 | 🟠 | **Firebase API key is in git** (`frontend/android/app/google-services.json`). This is normal for Firebase (it is a client id, not a secret) **only if** it is restricted. | In Google Cloud → Credentials: restrict that key to Android apps (`package name` + release SHA-1) and to the Firebase APIs it needs. Check whether the GitHub repo is private. | Key's page shows "Android apps" restriction. |
-| S0.8 | ✅ | **No CORS rule yet**, needed when the dashboard moves to `admin.sahla.jo` (B8.6). The risk is the opposite fix: `origin: *`. | Allow exactly `https://admin.sahla.jo` (and `http://localhost:5174` only outside production), on `/v1/admin/*` only. The phone app needs no CORS. | `curl -H "Origin: https://evil.example" …/v1/admin/me -I` → no `Access-Control-Allow-Origin`. |
+| S0.8 | ✅ | **No CORS rule yet**, needed when the dashboard moves to `admin.madmoondeals.com` (B8.6). The risk is the opposite fix: `origin: *`. | Allow exactly `https://admin.madmoondeals.com` (and `http://localhost:5174` only outside production), on `/v1/admin/*` only. The phone app needs no CORS. | `curl -H "Origin: https://evil.example" …/v1/admin/me -I` → no `Access-Control-Allow-Origin`. |
 | S0.9 | ✅ | **Rate limits are kept in memory**: they reset on restart and don't add up across 2+ servers. | Fine with one server. With 2+ (B12), use a shared store (PostgreSQL table or Redis) for `express-rate-limit`. Done 2026-11-10: every budget in the `RateLimit` table (`lib/rateLimit.ts` `SharedStore`); only the flood fence stays per server. | `sharedLimits.e2e.ts`: 5 card tries split across two servers, the 6th refused. |
 | S0.10 | 🔨 API ✅, app + dashboard + project ⏸ | **No error tracking or alerts** (Sentry pending, B12.1/B12.4). Attacks show up as error spikes nobody sees. | Sentry on backend + app + dashboard (scrub tokens, passwords, PINs, card data, coordinates); uptime check; alert on 5xx rate and on 401/429 spikes. | A thrown test error appears in Sentry with no secrets in it. |
 | S0.11 | ⏸ owner | **The Apple button on Android sends no token** (`AuthScreen.tsx` → `logInApple.mutate(undefined)`): it always fails. Not a hole, but a broken auth path is where people add quick hacks. | ~~Hide the button~~ **Owner's decision 2026-11-07: keep it; Apple sign-in is finished before production** (Apple Developer account; on Android it needs Sign in with Apple JS / a Services ID). | Apple sign-in works on each platform where the button shows. |
@@ -101,7 +101,7 @@ refunds admin-only and logged · ✅ cards tokenised by the provider (`User.card
 | # | Check | How |
 |---|---|---|
 | ✅ S3.1 | Card-testing limit (= S0.1). | See S0.1. |
-| 🔨 S3.2 | **Card numbers never reach our server.** With the real provider (D2) use its hosted page or SDK card field, so we stay in PCI **SAQ A**. Today the app has a typed card field → `tokenizeCard`; check where that number goes. | Read `frontend/src/services/payments`; with D2, network capture: no PAN in any request to `api.sahla.jo`. |
+| 🔨 S3.2 | **Card numbers never reach our server.** With the real provider (D2) use its hosted page or SDK card field, so we stay in PCI **SAQ A**. Today the app has a typed card field → `tokenizeCard`; check where that number goes. | Read `frontend/src/services/payments`; with D2, network capture: no PAN in any request to `api.madmoondeals.com`. |
 | ⬜ S3.3 | The real provider's callback / webhook is **signed** and the signature is checked; amounts and currency compared to the order. | Code review at B7.9; e2e with a forged callback → ignored. |
 | ✅ S3.4 | Idempotency: pay twice, refund twice, mark payout sent twice, confirm delivery twice → one effect. | e2e double calls in parallel (`Promise.all`). |
 | ✅ S3.5 | Amounts in integer fils everywhere; no negative or zero prices, offers or bids; max price cap. | zod schemas; e2e with `-1`, `0`, `1e15`. |
@@ -132,8 +132,8 @@ Already in place: ✅ password → 5-minute ticket → TOTP code (secret AES-GCM
 | # | Check | How |
 |---|---|---|
 | ⬜ S5.1 | **Turn 2FA back on** before hosting (remove `ADMIN_2FA=off`), each admin scans a new QR. | Production start refuses `off` ✅; log in once to confirm. |
-| ✅ S5.2 | Change the seeded `admin@sahla.jo / sahla1234`: **the seed must never run in production**. Create real admins with `npm run staff`. | `db:seed` refuses when `NODE_ENV=production`; no `sahla1234` account in production. |
-| ⬜ S5.3 | Dashboard hosting headers: strict **Content-Security-Policy** (no inline scripts), `frame-ancestors 'none'`, HSTS, `Referrer-Policy: no-referrer`. A CSP is what protects the `sessionStorage` token from XSS. | securityheaders.com on `admin.sahla.jo` → A. |
+| ✅ S5.2 | Change the seeded `admin@madmoondeals.com / madmoon1234`: **the seed must never run in production**. Create real admins with `npm run staff`. | `db:seed` refuses when `NODE_ENV=production`; no `madmoon1234` account in production. |
+| ⬜ S5.3 | Dashboard hosting headers: strict **Content-Security-Policy** (no inline scripts), `frame-ancestors 'none'`, HSTS, `Referrer-Policy: no-referrer`. A CSP is what protects the `sessionStorage` token from XSS. | securityheaders.com on `admin.madmoondeals.com` → A. |
 | ✅ S5.4 | XSS: user text (listing titles, chat, report reasons, names) shown in the dashboard is escaped (React does this; check no `dangerouslySetInnerHTML`). | `grep -r dangerouslySetInnerHTML admin/src`; create a listing titled `<img src=x onerror=alert(1)>` and open it in the dashboard. |
 | ⬜ S5.5 | Optional: allow `/v1/admin/*` only from the office IP or a VPN / Cloudflare Access. Decide at B12. | Decision note. |
 | ✅ S5.6 | Least privilege (built: B15.7 admin types): decide if all admins need refunds + payouts, or split roles (support vs finance). | Decision note; roles later if needed. |
@@ -149,7 +149,7 @@ coordinates stored.
 | # | Check | How |
 |---|---|---|
 | 🔴 S6.1 | Release keystore + Play App Signing (= S0.3). | See S0.3. |
-| ✅ S6.2 | Release build talks only to `https://api.sahla.jo` (no `10.0.2.2`, no contract server, no `mock: true` services). | Decompile the release APK (`jadx`) and search `10.0.2.2`, `mock`; check `config.ts` at build time. |
+| ✅ S6.2 | Release build talks only to `https://api.madmoondeals.com` (no `10.0.2.2`, no contract server, no `mock: true` services). | Decompile the release APK (`jadx`) and search `10.0.2.2`, `mock`; check `config.ts` at build time. |
 | ✅ S6.3 | No secrets in the app bundle: only public ids (Google web client id, Firebase config). No Maps/Vision/Postmark keys. | `jadx` + grep `AIza`, `sk-`, `postmark` in the APK; only the restricted Firebase key should appear. |
 | ✅ S6.4 | Logs: no tokens, PINs, emails or card digits in `console.log` in release (strip with babel `transform-remove-console`). | `adb logcat` while signing in / paying on a release build. |
 | ✅ S6.5 | The delivery PIN and card screens hide from screenshots / the app switcher (`FLAG_SECURE` on those screens). | Take a screenshot on the PIN screen → blocked. |
@@ -166,7 +166,7 @@ without query strings, headers or bodies · ✅ `.env` refuses dangerous product
 
 | # | Check | How |
 |---|---|---|
-| ⬜ S7.1 | HTTPS only (`api.sahla.jo`, `admin.sahla.jo`), HSTS, TLS 1.2+. | ssllabs.com → A. |
+| ⬜ S7.1 | HTTPS only (`api.madmoondeals.com`, `admin.madmoondeals.com`), HSTS, TLS 1.2+. | ssllabs.com → A. |
 | ⬜ S7.2 | Database not reachable from the internet (private network / IP allow list), its own strong password, TLS, the app's DB user is not a superuser. | `psql` from home → refused. |
 | ✅ S7.3 | Every secret only in the host's secret store: `JWT_SECRET`, `ID_HASH_SECRET`, `DATABASE_URL`, Postmark, Maps, Vision, Firebase service account, Anthropic, payment keys, the TOTP sealing key. Listed with who can see it and how to rotate it. | Table at the end of this file; `git log -p` + `gitleaks detect` → nothing. |
 | ✅ S7.4 | Raw SQL (`$queryRaw`) only with tagged templates, never string-built (`$queryRawUnsafe`). | `grep -rn "queryRawUnsafe\|executeRawUnsafe" backend/src` → none, or each reviewed. |
@@ -194,10 +194,10 @@ without query strings, headers or bodies · ✅ `.env` refuses dangerous product
 2. **Manual API test** with two customer accounts, one courier, one admin, using Postman/Bruno or `curl`:
    the S2 table, S3.4 double calls, S3.5 bad amounts, S1.3 enumeration, S4 upload tricks.
 3. **Mobile check**: release APK through **MobSF** (free, static analysis) + the S6 items by hand.
-4. **Dashboard check**: ZAP against `admin.sahla.jo` staging + the S5 items.
+4. **Dashboard check**: ZAP against `admin.madmoondeals.com` staging + the S5 items.
 5. **Load + abuse**: B12.5 load test, plus a burst on each S0.2 endpoint to see the 429s.
 6. **Optional, after launch revenue**: a paid penetration test by a Jordanian or regional firm, and a
-   small bug-bounty / `security.txt` contact (`https://sahla.jo/.well-known/security.txt`).
+   small bug-bounty / `security.txt` contact (`https://madmoondeals.com/.well-known/security.txt`).
 
 ## S10 — Launch gate (all must be ✅)
 
@@ -263,7 +263,7 @@ Newest first. Each entry: what was done, the commit, how it was checked.
 - 2026-11-08: **Live auction connection (`GET /v1/listings/:id/live`).** A new way into the server that skips Express, so it has its own protection: only public data (the same as `GET /listings/:id/bids`, checked by a test), no log-in and nothing can be sent (64-byte limit, any message closes it), real auctions only, foreign browser origins refused, limits per address, in total and per minute, following `TRUST_PROXY`; compression off; phones that stop reading or answering are dropped; a database link that dies or silently stops delivering is noticed. `live.e2e.ts`, 13 more cases in `check:mutations`. Not covered yet: `check:attack` only walks Express routes, and the connection hasn't run on a real phone or through a real load balancer.
 - 2026-11-08: **Proof runs.** `npm run check:mutations`: 39 protections broken one at a time, all caught; the first pass found two test gaps, now closed: nothing checked that an **admin's app token** can't skip the dashboard's second step (the code was right), and the card-number test passed thanks to the fake provider rather than our guard. `npm run check:apk` on the built release: **found the demo password hint, demo accounts and mock services in the bundle** (unused, but shipped), removed. The merged manifest adds only normal-level permissions from libraries (`USE_BIOMETRIC` and `USE_FINGERPRINT` from the keychain library, unused; `WAKE_LOCK`, `ACCESS_NETWORK_STATE`, push). Results and what's still unproven: `INTERNAL_READINESS_PLAN.md`. **Not done: S9's ZAP and MobSF scans (outside programs), and the emulator and dashboard runs listed there.**
 - 2026-11-08: **The app (`INTERNAL_READINESS_PLAN.md` phase 4).** **S6.5 checked on the emulator:** `adb screencap` on the bank account screen gives a completely black image while the screen keeps working
-  (`ScreenSecurityModule.kt`; also the order with its PIN, the driver's PIN screen, checkout, and the profile's card field while typing). **S6.4:** release builds strip `console.*`. **S6.2, S6.3, S6.9 + accessibility:** `__tests__/appSecurity.test.ts` reads the source and manifest: release uses only `https://api.sahla.jo/v1`, no service on mock data, no secret key, only 4 permissions in our manifest, all 81 tappable elements are buttons to a screen reader and icon-only ones have labels.
+  (`ScreenSecurityModule.kt`; also the order with its PIN, the driver's PIN screen, checkout, and the profile's card field while typing). **S6.4:** release builds strip `console.*`. **S6.2, S6.3, S6.9 + accessibility:** `__tests__/appSecurity.test.ts` reads the source and manifest: release uses only `https://api.madmoondeals.com/v1`, no service on mock data, no secret key, only 4 permissions in our manifest, all 81 tappable elements are buttons to a screen reader and icon-only ones have labels.
   **Still to check on a built release APK:** the merged manifest (libraries add permissions), and the bundle's contents. **S6.6:** push texts read: no PIN, address or chat text. **S6.7:** a push only opens a screen; the server's checks decide (S2.1). **Found while testing:** an auction winner had no way to find a win without the push: `GET /me/auctions-won`, shown on the Auctions tab and Profile.
 - 2026-11-08: **Server and files (`INTERNAL_READINESS_PLAN.md` phase 3).**
   * **Found by the new load test, the worst bug of this work:** `placeBid` asked for a second database connection while its transaction held one. **120 bids at once: all 120 answered 500, and the whole
@@ -274,7 +274,7 @@ Newest first. Each entry: what was done, the commit, how it was checked.
   * **S7.6, S7.8, S0.10:** Prisma's error messages quote the query's values: a real password hash was seen in one. `lib/scrub.ts` keeps only the kind of database error; emails, phones, card numbers, IBANs, tokens and keys are
     removed from all others; push tokens are out of logged paths. Error reports: `lib/errorReporter.ts` (no SDK, so we decide what leaves: the scrubbed error and the route's pattern only), tested on a stand-in Sentry; off until there is a DSN. **The app and dashboard have no error reports yet** (needs the Sentry project + a native SDK).
   * **S7.5:** every outgoing call has a timeout (read each `fetch`); none takes a URL a user typed. The Vision key moved from the URL to a header.
-  * **F3:** an overall limit per address; a NUL byte or broken address is a 4xx. **S4.5:** imported cells can't start like a formula. **S4.4:** `nosniff` on API files (checked by the attack script) and sent to storage; on `files.sahla.jo` it needs the Cloudflare rule in `STORAGE.md`.
+  * **F3:** an overall limit per address; a NUL byte or broken address is a 4xx. **S4.5:** imported cells can't start like a formula. **S4.4:** `nosniff` on API files (checked by the attack script) and sent to storage; on `files.madmoondeals.com` it needs the Cloudflare rule in `STORAGE.md`.
   * **G4, the attack script (`npm run check:attack`):** a real server in production mode; checks headers, that fake and dev routes are gone, traversal, 6 kinds of forged token, CORS, 10 injections on 15 filters (with timing), floods, huge and deep bodies, prototype pollution, mass assignment, then **8 408 junk requests across all 118 routes as nobody, customer, courier and admin** (108 routes reached their code; only 8 stopped by a limit, so the fuzzing was real).
     First run: **1 problem**, a deep-JSON stack overflow in my own new NUL check, fixed. Now: **17 511 checks, 0 problems**.
   * **S7.3, S7.10:** `npm run check:secrets` over all 97 commits and 554 files: **none found** (the Maps key from the 2026-11-02 chat never reached git). The script checks its own patterns first. CI gets gitleaks, `npm audit`, CodeQL and Dependabot: **these run only once the branch is on GitHub, so they haven't run yet.**
@@ -334,7 +334,7 @@ Newest first. Each entry: what was done, the commit, how it was checked.
   Checked: `gradlew :app:tasks` configures. **Open (owner):** create the key (a password only the owner knows).
   **S0.11** changed by the owner: the Apple button stays; Apple sign-in must work before production.
 - 2026-11-07: **S0.4, S0.8, S2.2 done.** S0.4: production refuses to start without an `https://` `PUBLIC_URL`.
-  S0.8: `ADMIN_ORIGIN` (e.g. `https://admin.sahla.jo`) is the only origin that gets CORS headers, and only on
+  S0.8: `ADMIN_ORIGIN` (e.g. `https://admin.madmoondeals.com`) is the only origin that gets CORS headers, and only on
   `/v1/admin/*` (written in `app.ts`, no new package); the app's endpoints never send CORS headers. S2.2 (**found
   during B15**): a courier could confirm a paid order that was **not assigned to anyone** if they knew the order
   number and PIN; now only the assigned courier can (`courier/delivery.ts`). Checked by `src/lib/settings.e2e.ts`

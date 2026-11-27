@@ -47,7 +47,7 @@ Each failure leaves screenshots and the screen layout in `%USERPROFILE%\.maestro
   https://github.com/mobile-dev-inc/maestro/releases.
 - Flows run in **English** (the emulator's language) and start from a wiped app
   (`clearState`), so they don't depend on what you did by hand before.
-- Demo accounts (contract server): `ahmad@sahla.jo` and `courier@sahla.jo`, password `sahla1234`.
+- Demo accounts (contract server): `ahmad@madmoondeals.com` and `courier@madmoondeals.com`, password `madmoon1234`.
 - If the first launch times out on "Loading from 10.0.2.2:8081", Metro is still
   building or stuck: restart `npm start` and run again.
 - Selectors are the visible English texts and screen-reader labels. If you

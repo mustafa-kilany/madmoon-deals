@@ -46,13 +46,13 @@ Later, the admin dashboard does the same thing with an upload button (it calls t
 npm run store -- key store-apple "Apple stock system"
 ```
 
-This prints a key (`sahla_sk_…`) **once**. Send it to them privately (never by plain email), together
+This prints a key (`madmoon_sk_…`) **once**. Send it to them privately (never by plain email), together
 with [`docs/API.md` → Certified Refurbished import](../../docs/API.md#certified-refurbished-import-admin-dashboard--brand-systems).
 They call:
 
 ```
-POST https://api.sahla.jo/v1/admin/refurbished/import
-Authorization: Bearer sahla_sk_…
+POST https://api.madmoondeals.com/v1/admin/refurbished/import
+Authorization: Bearer madmoon_sk_…
 { "storeId": "store-apple", "mode": "upsert", "items": [ … up to 1000 … ] }
 ```
 

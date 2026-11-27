@@ -5,7 +5,7 @@
 import { createMMKV } from 'react-native-mmkv';
 import { createJSONStorage, type StateStorage } from 'zustand/middleware';
 
-export const storage = createMMKV({ id: 'sahla' });
+export const storage = createMMKV({ id: 'madmoondeals' });
 
 const stateStorage: StateStorage = {
   getItem: key => storage.getString(key) ?? null,

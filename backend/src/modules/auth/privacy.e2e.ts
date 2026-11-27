@@ -19,7 +19,7 @@ import path from 'node:path';
 
 const api = startApi();
 const { call, raw } = api;
-const EMAILS = ['priv.known@example.com', 'priv.google@example.com', 'priv.gone@example.com', 'priv.other@example.com', 'priv.money@example.com', 'priv.bid@example.com', 'priv.rider@sahla.jo', 'priv.admin@sahla.jo', 'priv.late@example.com'];
+const EMAILS = ['priv.known@example.com', 'priv.google@example.com', 'priv.gone@example.com', 'priv.other@example.com', 'priv.money@example.com', 'priv.bid@example.com', 'priv.rider@madmoondeals.com', 'priv.admin@madmoondeals.com', 'priv.late@example.com'];
 const LISTINGS = ['priv-sold', 'priv-live', 'priv-bought', 'priv-owed', 'priv-held', 'priv-auction', 'priv-copy', 'priv-late'];
 let other: Person, rider: Person, admin: Person;
 

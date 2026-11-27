@@ -10,7 +10,7 @@ const optional = z
 
 /** Long, varied, and not a placeholder someone forgot to replace. */
 const strongSecret = (value: string) =>
-  value.length >= 32 && new Set(value).size >= 16 && !/secret|change|example|password|sahla|test/i.test(value);
+  value.length >= 32 && new Set(value).size >= 16 && !/secret|change|example|password|madmoon|sahla|test/i.test(value);
 
 /** A URL setting: a blank line in the host's settings means "not set", not "invalid". */
 const optionalUrl = optional.pipe(z.url().optional());
@@ -30,9 +30,9 @@ const schema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     // fatal, error, warn, info, debug. Default: info (silent in tests).
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).optional(),
-    // Production: the public address, e.g. https://api.sahla.jo (for file URLs).
+    // Production: the public address, e.g. https://api.madmoondeals.com (for file URLs).
     PUBLIC_URL: optional,
-    // S0.8: the dashboard's address in production (e.g. https://admin.sahla.jo): the only website allowed
+    // S0.8: the dashboard's address in production (e.g. https://admin.madmoondeals.com): the only website allowed
     // to call /v1/admin/* from a browser (CORS). Development uses Vite's proxy and needs none.
     ADMIN_ORIGIN: optionalUrl,
     // Signs the log-in tokens (JWT). Long and random; changing it signs everyone out.
@@ -47,7 +47,7 @@ const schema = z
     MAIL_MODE: z.enum(['console', 'postmark']).default('console'),
     POSTMARK_SERVER_TOKEN: optional,
     // The sender: an address at a domain verified in Postmark.
-    MAIL_FROM: z.string().min(3).default('Madmoon Deals <no-reply@sahla.jo>'),
+    MAIL_FROM: z.string().min(3).default('Madmoon Deals <no-reply@madmoondeals.com>'),
     // Uploaded files (SECURITY_PLAN S0.5, backend/docs/STORAGE.md). local = backend/uploads, development only;
     // s3 = any S3-compatible service (Cloudflare R2, AWS S3, MinIO).
     STORAGE: z.enum(['local', 's3']).default('local'),
@@ -57,7 +57,7 @@ const schema = z
     S3_SECRET_ACCESS_KEY: optional,
     S3_PUBLIC_BUCKET: optional,
     S3_PRIVATE_BUCKET: optional,
-    // The public bucket's web address, no trailing slash (e.g. https://files.sahla.jo).
+    // The public bucket's web address, no trailing slash (e.g. https://files.madmoondeals.com).
     FILES_PUBLIC_URL: optionalUrl.transform(url => url?.replace(/\/$/, '')),
     // Error reports (SECURITY_PLAN S0.10). Blank = off. Reports are scrubbed: lib/errorReporter.ts.
     SENTRY_DSN: optionalUrl,
@@ -67,7 +67,7 @@ const schema = z
     // Tests only: multiplies the per-user rate limits (src/lib/rateLimit.ts). Always 1 in production.
     RATE_LIMIT_MULTIPLIER: z.coerce.number().int().min(1).max(1000).default(1),
     // B15.6: where people can write to Madmoon Deals' support team (shown in the app next to the support chat).
-    SUPPORT_EMAIL: z.email().default('support@sahla.jo'),
+    SUPPORT_EMAIL: z.email().default('support@madmoondeals.com'),
     // The dashboard's second log-in step, the authenticator app code (BACKEND_PLAN B8.1).
     // off = email + password only: local development until the dashboard is hosted (B8.6).
     // Never off in production (the server refuses to start).
@@ -75,8 +75,8 @@ const schema = z
     // Staff (couriers, admins) have emails at this domain; public sign-up refuses it.
     STAFF_EMAIL_DOMAIN: z
       .string()
-      .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, 'a domain like sahla.jo')
-      .default('sahla.jo'),
+      .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, 'a domain like madmoondeals.com')
+      .default('madmoondeals.com'),
     // Google / Apple sign-in (BACKEND_PLAN B10): the app's client ids, comma-separated.
     // Google: the OAuth client ids (Android, iOS, web) from Google Cloud Console.
     // Apple: the app's bundle id (and a Services ID if there's a web sign-in).

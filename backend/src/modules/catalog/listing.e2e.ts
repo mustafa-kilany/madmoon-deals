@@ -31,7 +31,7 @@ before(async () => {
   await new Promise(resolve => server.once('listening', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   await prisma.user.create({
-    data: { id: sellerId, name: 'Rana', email: 'rana.e2e@sahla.jo', passwordHash: await hashPassword('sahla1234') },
+    data: { id: sellerId, name: 'Rana', email: 'rana.e2e@madmoondeals.com', passwordHash: await hashPassword('madmoon1234') },
   });
   await prisma.listing.createMany({
     data: [listing('e2e-old', 'sold', 30), listing('e2e-new', 'active', 5), listing('e2e-gone', 'withdrawn', 1)],
@@ -39,7 +39,7 @@ before(async () => {
   const login = await fetch(`${base}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'rana.e2e@sahla.jo', password: 'sahla1234' }),
+    body: JSON.stringify({ email: 'rana.e2e@madmoondeals.com', password: 'madmoon1234' }),
   });
   token = (await login.json()).token;
 });

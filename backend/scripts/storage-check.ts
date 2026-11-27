@@ -10,7 +10,7 @@ if (env.STORAGE !== 's3') {
 }
 
 const name = `storage-check/${Date.now()}.jpg`;
-const content = Buffer.from(`sahla storage check ${name}`);
+const content = Buffer.from(`madmoon storage check ${name}`);
 let failed = 0;
 const check = (label: string, ok: boolean, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `: ${detail}` : ''}`);

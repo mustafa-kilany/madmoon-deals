@@ -89,7 +89,7 @@ No item is ✅ until its own test exists. Each phase must then pass gates 1–3;
 
 ## Not in this plan (needs an outside account)
 
-Domain `sahla.jo` · Postmark · payment provider (D2) · hosting (D4) · R2 bucket · Google Vision · Sentry project ·
+Domain `madmoondeals.com` · Postmark · payment provider (D2) · hosting (D4) · R2 bucket · Google Vision · Sentry project ·
 MoDEE / Sanad · Play Console · Apple Developer · regenerating the Maps key and restricting the Firebase key.
 **The owner still has to:** create the upload key, give the real support email, and have a lawyer read the legal text.
 

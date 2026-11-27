@@ -5,9 +5,9 @@ import { safeError, safePath, scrubText } from './scrub';
 test('secrets and personal data are taken out of text', () => {
   const text = scrubText(
     'POST https://vision.googleapis.com/x?key=AIzaSyDUMMYDUMMYDUMMYDUMMYDUMMY for lina.h@example.com, phone 0791234567, ' +
-      'card 4242424242424242, iban JO94CBJO0010000000000131000302, Bearer abc.def.ghi, eyJhbGciOi.eyJzdWIi.sig, sahla_sk_abc123, /geocode?lat=31.95&lng=35.91',
+      'card 4242424242424242, iban JO94CBJO0010000000000131000302, Bearer abc.def.ghi, eyJhbGciOi.eyJzdWIi.sig, madmoon_sk_abc123, /geocode?lat=31.95&lng=35.91',
   );
-  for (const secret of ['AIza', 'lina.h', '0791234567', '4242424242424242', 'JO94', 'abc.def', 'eyJhbG', 'sahla_sk_', '31.95', '35.91'])
+  for (const secret of ['AIza', 'lina.h', '0791234567', '4242424242424242', 'JO94', 'abc.def', 'eyJhbG', 'madmoon_sk_', '31.95', '35.91'])
     assert.ok(!text.includes(secret), `${secret} in: ${text}`);
 });
 

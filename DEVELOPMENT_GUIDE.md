@@ -400,7 +400,7 @@ screen → hook (features/*/hooks, TanStack Query) → service interface (servic
 - The mock behaves like a server: simulated latency, accounts and sessions stored on the device,
   the token read like an `Authorization` header, and the contract's error codes
   (`EMAIL_TAKEN`, `INVALID_CREDENTIALS`, …). Loading and error states are therefore real today.
-  Demo account: `ahmad@sahla.jo` / `sahla1234`.
+  Demo account: `ahmad@madmoondeals.com` / `madmoon1234`.
 - `http.ts` files are written to the contract and map wire format to app types (e.g. ISO dates →
   timestamps, `imageUrl` → image source). `__tests__/apiClient.test.ts` checks them with a fake
   `fetch`.
@@ -484,7 +484,7 @@ Each phase ends with a working build on an Android emulator (and iOS, see §6.3)
 - Order tracking (`features/orders`): order number, escrow timeline, delivery PIN, pull to refresh.
 - Courier: same app, `user.role === 'courier'` (decision §8 #7). "Confirm a Delivery" in the
   menu → order number + PIN → server validates → escrow released. Demo courier:
-  `courier@sahla.jo` / `sahla1234` (mock backend).
+  `courier@madmoondeals.com` / `madmoon1234` (mock backend).
 - **Still open:** the real payment provider SDK and its card field replace the typed card number
   once the provider is chosen (§8 #4); won-auction checkout waits for auction closing on the
   server (Phase 7); the contract server has no `/orders` routes yet.

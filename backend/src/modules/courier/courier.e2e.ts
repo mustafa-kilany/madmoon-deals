@@ -12,7 +12,7 @@ import { hashPassword } from '../auth/password';
 
 let base = '';
 const server = app.listen(0);
-const EMAILS = ['deliver.seller@example.com', 'deliver.buyer@example.com', 'e2e.rider@sahla.jo', 'e2e.rider2@sahla.jo'];
+const EMAILS = ['deliver.seller@example.com', 'deliver.buyer@example.com', 'e2e.rider@madmoondeals.com', 'e2e.rider2@madmoondeals.com'];
 const people: { id: string; token: string }[] = [];
 const [seller, buyer, courier, courier2] = [0, 1, 2, 3].map(i => () => people[i]);
 const LISTINGS = ['deliver-oven', 'deliver-fan'];
@@ -41,7 +41,7 @@ before(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   const passwordHash = await hashPassword('longenough');
   for (const email of EMAILS) {
-    const staff = email.endsWith('@sahla.jo');
+    const staff = email.endsWith('@madmoondeals.com');
     await prisma.user.create({ data: { name: email.split('@')[0], email, passwordHash, ...(staff && { role: 'courier' }) } });
     const r = await fetch(`${base}/auth/login`, {
       method: 'POST',

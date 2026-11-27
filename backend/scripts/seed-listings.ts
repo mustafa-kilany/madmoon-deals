@@ -63,7 +63,7 @@ export async function seedListings(now = Date.now()) {
   const refurbished = buildRefurbishedItems();
 
   // Demo sellers: one account per mock seller; verified when most of their listings say so.
-  const passwordHash = await hashPassword('sahla1234');
+  const passwordHash = await hashPassword('madmoon1234');
   const sellers = new Map<string, { name: string; verified: number; total: number }>();
   for (const item of items) {
     const seller = sellers.get(item.sellerId) ?? { name: item.seller.en, verified: 0, total: 0 };
@@ -79,7 +79,7 @@ export async function seedListings(now = Date.now()) {
       create: {
         id,
         ...data,
-        email: `${id.replace(/^user-/, '')}@demo.sahla.jo`,
+        email: `${id.replace(/^user-/, '')}@demo.madmoondeals.com`,
         passwordHash,
         method: 'email',
       },

@@ -39,7 +39,7 @@ Read from this file, `BACKEND_REVIEW.md`, git and `gh` on 2026-11-11. Nothing wa
 
 **The owner, alongside, starting now** 👤
 
-* B1 to B4, slowest first: the payment provider (with the seven questions in Part E), the MoDEE packet, `sahla.jo`, the Google Play account. None is started and everything after Part A waits for them.
+* B1 to B4, slowest first: the payment provider (with the seven questions in Part E), the MoDEE packet, `madmoondeals.com`, the Google Play account. None is started and everything after Part A waits for them.
 * A5.2 the upload key and its two copies; A5.5 a copy of `backend/.env` off this PC.
 * Three decisions: A5.1 (the toast over the Quick Add row), A6.5 (M5, a `shared/` folder), and the ones under Part E (the hold after delivery, who pays the delivery fee on a cancel, who holds the money).
 
@@ -111,7 +111,7 @@ The emulator has no real radio, camera, GPS or notification tray. Nothing has ev
 |---|---|---|---|
 | A5.1 | Decide: the error toast on the auction screen covers the Quick Add row until it goes. Move the toast above the row, or leave it. | 👤 decides, 🤖 builds | ⬜ |
 | A5.2 | Create the upload key by `RELEASE_SIGNING.md`. Copy the key file and its passwords to two places that aren't this PC (a USB stick and a password manager). Losing it means never updating the app on Google Play. | 👤 | ⬜ |
-| A5.3 | The real support email (now the default `support@sahla.jo`) and the staff email domain (D9). Both wait for the domain, B3. | 👤 | ⬜ |
+| A5.3 | The real support email (now the default `support@madmoondeals.com`) and the staff email domain (D9). Both wait for the domain, B3. | 👤 | ⬜ |
 | A5.4 | `LAUNCH_READINESS.md` §4: its boxes still say ⬜ for work finished since. Bring it up to date or point it here. | 🤖 | ✅ 2026-11-10 |
 | A5.5 | A copy of `backend/.env` somewhere safe that isn't this PC: it isn't in git, and `ID_HASH_SECRET` can never change once real IDs are stored. | 👤 | ⬜ |
 | A5.6 | Rerun Maestro 01 to 11 once on the merged `main` (02 to 05, 08 and 09 last ran before the auction extension). | 🤖 | ⬜ |
@@ -138,7 +138,7 @@ Start B1 to B4 this week: they take days or weeks and nothing in Part A waits fo
 |---|---|---|---|---|
 | B1 | **Payment provider** (D2) 👤 | 1. Ask two or three (a Jordanian bank's gateway, HyperPay, PayTabs) for: JOD, cards with 3-D Secure, **holding money until delivery then paying the seller**, fees, the papers they need. Also the questions in Part E, above all whether **they** hold the money and pay sellers (a "marketplace" or "split payment" product). 2. Choose (D2). 3. Company papers, contract. 4. Test keys → 🤖 builds B7.9 against their test mode. 5. Live keys. | Real money | Longest |
 | B2 | **MoDEE / Sanad** 👤 | Send the packet written 2026-11-04. Then 🤖 builds B11 against their test system. | Identity verification | Long |
-| B3 | **`sahla.jo`** 👤 | Register at dns.jo (available on 2026-11-04; the report has the papers and prices). Then 🤖 lists the DNS records as each service needs them. | Email, staff domain, final addresses | Days |
+| B3 | **`madmoondeals.com`** 👤 | Chosen 2026-11-27, after the rename. Check it is free, then buy it (about $11 a year; a `.com` needs no company papers). `madmoondeals.jo` at dns.jo (50 JOD a year, the company registration certificate) is the alternative. Then 🤖 lists the DNS records as each service needs them. | Email, staff domain, final addresses | Days |
 | B4 | **Google Play Console** 👤 | Account, the one-time fee, identity check. Then: app entry, Play App Signing, its SHA-1 into Firebase (Google sign-in breaks in release without it), store text and screenshots in Arabic and English, data-safety form, privacy policy address. | Releasing | Days |
 | B5 | **Host + database** (D4) 👥 | 1. Check on the pricing page: price, PostgreSQL 18, WebSockets, a region near Jordan, the database's connection limit. 2. One small server, one small database, **test copy**. 3. Settings by `DEPLOY.md`. 4. `/v1/health` answers. | Part C | 2–4 hours |
 | B6 | **Cloudflare R2** (D1) 👥 | Public and private buckets, keys, `npm run check:storage`. | Photos in production | 20 min |
@@ -161,7 +161,7 @@ Start B1 to B4 this week: they take days or weeks and nothing in Part A waits fo
 | C6 | An uptime monitor on `/v1/health` (a free one is enough) that emails the owner. | 👥 | ⬜ |
 | C7 | The dashboard deployed with `VITE_API_URL`, `ADMIN_ORIGIN` set to its address; sign in with the authenticator code. | 👥 | ⬜ |
 | C8 | `check:attack` against the test copy from outside. | 🤖 | ⬜ |
-| C9 | When B3, B7, B1 are in: `api.sahla.jo` and `admin.sahla.jo`, real email, one real payment in the provider's test mode from pay to payout. | 👥 | ⬜ |
+| C9 | When B3, B7, B1 are in: `api.madmoondeals.com` and `admin.madmoondeals.com`, real email, one real payment in the provider's test mode from pay to payout. | 👥 | ⬜ |
 
 ## Part E: real payments (B7.9), designed from the review
 

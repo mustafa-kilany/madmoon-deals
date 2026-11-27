@@ -49,10 +49,10 @@ before(async () => {
   tokens.customer = (
     await json('/auth/signup', { name: 'Photo Tester', email: 'photos@example.com', password: 'longenough', acceptTerms: true, code: '123456' })
   ).token;
-  await createCourier({ name: 'E2E Photo Courier', email: 'e2e.photo.courier@sahla.jo' });
-  const admin = await createAdmin({ name: 'E2E Photo Admin', email: 'e2e.photo.admin@sahla.jo' }, 'owner');
+  await createCourier({ name: 'E2E Photo Courier', email: 'e2e.photo.courier@madmoondeals.com' });
+  const admin = await createAdmin({ name: 'E2E Photo Admin', email: 'e2e.photo.admin@madmoondeals.com' }, 'owner');
   tokens.courier = (
-    await json('/auth/reset-password', { email: 'e2e.photo.courier@sahla.jo', code: '123456', password: 'staffpass1' })
+    await json('/auth/reset-password', { email: 'e2e.photo.courier@madmoondeals.com', code: '123456', password: 'staffpass1' })
   ).token;
   tokens.admin = await adminToken(admin.id);
 });
@@ -62,7 +62,7 @@ after(async () => {
   for (const url of created) await storage.remove(url.replace(origin, ''));
   await prisma.category.deleteMany();
   await prisma.upload.deleteMany();
-  await prisma.user.deleteMany({ where: { email: { in: ['photos@example.com', 'e2e.photo.courier@sahla.jo', 'e2e.photo.admin@sahla.jo'] } } });
+  await prisma.user.deleteMany({ where: { email: { in: ['photos@example.com', 'e2e.photo.courier@madmoondeals.com', 'e2e.photo.admin@madmoondeals.com'] } } });
   await prisma.$disconnect();
 });
 

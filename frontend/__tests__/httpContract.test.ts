@@ -484,7 +484,7 @@ const rows: Row[] = [
   {
     endpoint: 'GET /support',
     call: () => supportService.getChat(),
-    reply: { email: 'support@sahla.jo', messages: [] },
+    reply: { email: 'support@madmoondeals.com', messages: [] },
     url: '/support',
   },
   {

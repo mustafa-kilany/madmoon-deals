@@ -6,7 +6,7 @@
 import * as Keychain from 'react-native-keychain';
 import { storage } from '@/lib/storage';
 
-const SERVICE = 'jo.sahla.session';
+const SERVICE = 'com.madmoondeals.session';
 /** Builds before Phase 7 kept the token in MMKV; moved on first launch. */
 const LEGACY_KEY = 'auth.token';
 

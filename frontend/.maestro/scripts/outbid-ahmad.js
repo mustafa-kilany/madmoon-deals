@@ -3,7 +3,7 @@
 const base = (typeof API !== 'undefined' ? API : 'http://localhost:4000') + '/v1';
 const headers = { 'Content-Type': 'application/json' };
 function signIn(email) {
-  const r = http.post(base + '/auth/login', { headers: headers, body: JSON.stringify({ email: email, password: 'sahla1234' }) });
+  const r = http.post(base + '/auth/login', { headers: headers, body: JSON.stringify({ email: email, password: 'madmoon1234' }) });
   const token = json(r.body).token;
   if (!token) throw new Error('Log-in failed for ' + email + ': ' + r.body);
   return { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
@@ -14,5 +14,5 @@ function bid(auth, who) {
   const r = http.post(base + '/listings/' + LISTING + '/bids', { headers: auth, body: JSON.stringify({ amountFils: amount }) });
   if (r.status !== 201) throw new Error(who + "'s bid failed: " + r.status + ' ' + r.body);
 }
-bid(signIn('ahmad@sahla.jo'), 'Ahmad');
-bid(signIn('sami@demo.sahla.jo'), 'Sami');
+bid(signIn('ahmad@madmoondeals.com'), 'Ahmad');
+bid(signIn('sami@demo.madmoondeals.com'), 'Sami');

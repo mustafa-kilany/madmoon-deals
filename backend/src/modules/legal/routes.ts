@@ -5,7 +5,7 @@ import { env } from '../../env';
 
 // The privacy policy and terms as public web pages (BACKEND_PLAN B15.8), from the
 // same text as the app's screens (frontend/src/legal). The Play Store and App
-// Store need the privacy policy's address: https://api.sahla.jo/v1/legal/privacy.
+// Store need the privacy policy's address: https://api.madmoondeals.com/v1/legal/privacy.
 
 export const legalRoutes = Router();
 

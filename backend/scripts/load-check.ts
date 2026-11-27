@@ -26,7 +26,7 @@ async function fill() {
   await prisma.user.upsert({
     where: { id: SELLER },
     update: {},
-    create: { id: SELLER, name: 'Load check', email: 'load-check@test.sahla.jo' },
+    create: { id: SELLER, name: 'Load check', email: 'load-check@test.madmoondeals.com' },
   });
   const now = Date.now();
   for (let done = 0; done < count; done += 1000) {

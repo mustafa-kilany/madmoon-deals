@@ -19,8 +19,8 @@ Written so it is one setting away once the host is chosen (decision D4). Everyth
    | `NODE_ENV` | `production` |
    | `DATABASE_URL` | From the database. A user that isn't a superuser. |
    | `JWT_SECRET`, `ID_HASH_SECRET` | From step 3 |
-   | `PUBLIC_URL` | `https://api.sahla.jo` |
-   | `ADMIN_ORIGIN` | `https://admin.sahla.jo` |
+   | `PUBLIC_URL` | `https://api.madmoondeals.com` |
+   | `ADMIN_ORIGIN` | `https://admin.madmoondeals.com` |
    | `TRUST_PROXY` | `1` behind the host's load balancer (rate limits use the real address) |
    | `STORAGE` + `S3_*` + `FILES_PUBLIC_URL` | `docs/STORAGE.md` |
    | `MAIL_MODE=postmark`, `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | `docs/EMAIL.md` |
@@ -44,7 +44,7 @@ Written so it is one setting away once the host is chosen (decision D4). Everyth
 ## The first admin
 
 ```
-npm run staff -- admin "Your Name" you@sahla.jo owner
+npm run staff -- admin "Your Name" you@madmoondeals.com owner
 ```
 Set the password with the emailed code, then the dashboard's first log-in shows the QR code. `npm run db:seed` refuses to run in production.
 

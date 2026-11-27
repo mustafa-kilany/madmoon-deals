@@ -216,8 +216,8 @@ function createStore() {
   const store = { users, sessions };
   addAccount(store, {
     name: 'Ahmad',
-    email: 'ahmad@sahla.jo',
-    password: 'sahla1234',
+    email: 'ahmad@madmoondeals.com',
+    password: 'madmoon1234',
     method: 'email',
     verified: false,
     card: { brand: 'visa', last4: '4242' },
@@ -225,8 +225,8 @@ function createStore() {
   // Demo courier (as in src/services/mock/users.ts): sees "Confirm a Delivery".
   addAccount(store, {
     name: 'Madmoon Deals Courier',
-    email: 'courier@sahla.jo',
-    password: 'sahla1234',
+    email: 'courier@madmoondeals.com',
+    password: 'madmoon1234',
     method: 'email',
     verified: true,
     role: 'courier',
@@ -640,7 +640,7 @@ if (require.main === module) {
   createContractServer().listen(port, '0.0.0.0', () =>
     console.log(
       `Madmoon Deals contract server on http://localhost:${port}${PREFIX} ` +
-        `(emulator: http://10.0.2.2:${port}${PREFIX}). Demo: ahmad@sahla.jo / sahla1234`,
+        `(emulator: http://10.0.2.2:${port}${PREFIX}). Demo: ahmad@madmoondeals.com / madmoon1234`,
     ),
   );
 }

@@ -13,7 +13,7 @@ const api = startApi();
 const { call } = api;
 const IBAN = 'JO94CBJO0010000000000131000302';
 const IBAN2 = 'JO71CBJO0000000000001234567890';
-const EMAILS = ['payout.seller@example.com', 'payout.google@example.com', 'payout.buyer@example.com', 'payout.finance@sahla.jo', 'payout.support@sahla.jo', 'e2e.payout.rider@sahla.jo'];
+const EMAILS = ['payout.seller@example.com', 'payout.google@example.com', 'payout.buyer@example.com', 'payout.finance@madmoondeals.com', 'payout.support@madmoondeals.com', 'e2e.payout.rider@madmoondeals.com'];
 let seller: Person, google: Person, buyer: Person, finance: Person, support: Person, rider: Person;
 const LISTINGS = ['payout-a', 'money-a', 'money-b'];
 

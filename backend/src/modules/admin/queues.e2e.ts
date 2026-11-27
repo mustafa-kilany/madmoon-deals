@@ -22,7 +22,7 @@ const EMAILS = [
   'queue.r2@example.com',
   'queue.r3@example.com',
   'queue.r4@example.com',
-  'e2e.queue.admin@sahla.jo',
+  'e2e.queue.admin@madmoondeals.com',
 ];
 type Person = { id: string; token: string };
 const people: Person[] = [];
@@ -57,7 +57,7 @@ before(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   const passwordHash = await hashPassword('longenough');
   for (const email of EMAILS) {
-    const isAdmin = email.endsWith('@sahla.jo');
+    const isAdmin = email.endsWith('@madmoondeals.com');
     const user = await prisma.user.create({ data: { name: email.split('@')[0]!, email, passwordHash, ...(isAdmin && { role: 'admin', adminRole: 'owner' }) } });
     const token = isAdmin
       ? await adminToken(user.id)
