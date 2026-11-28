@@ -17,6 +17,9 @@ import Svg, {
   Rect,
 } from 'react-native-svg';
 import { colors } from '@/theme/colors';
+import type { IconName } from './names';
+
+export type { IconName } from './names';
 
 const paths = {
   Home: (
@@ -302,9 +305,7 @@ const paths = {
       <Circle cx="12" cy="19" r="1" />
     </>
   ),
-} satisfies Record<string, ReactElement>;
-
-export type IconName = keyof typeof paths;
+} satisfies Record<IconName, ReactElement>; // exactly the names in names.ts
 
 type IconProps = {
   name: IconName;

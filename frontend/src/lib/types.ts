@@ -2,10 +2,13 @@
 // changes: catalog text is stored in both languages (`Localized`) instead of
 // being translated at creation time, and money is integer fils (1 JOD = 1000).
 
-import type { ImageSourcePropType } from 'react-native';
-import type { IconName } from '@/components/icons';
+// No React Native here: the backend and the website share this file (web-app/PLAN.md W0.4).
+import type { IconName } from '@/components/icons/names';
 
 export type Lang = 'ar' | 'en';
+
+/** A picture: one bundled with the app (require(...) gives a number) or one at a web address. */
+export type ImageSource = number | { uri: string };
 
 /** Catalog text that comes with the data (titles, names), in both languages. */
 export type Localized = { ar: string; en: string };
@@ -24,7 +27,7 @@ export type Category = {
   id: CategoryId;
   name: Localized;
   /** Square product photo used as the category tile (bundled). */
-  image: ImageSourcePropType;
+  image: ImageSource;
   /** Line icon shown if the image fails to load. */
   icon: IconName;
 };
@@ -121,7 +124,7 @@ export type Item = {
 /** A shop's test report that passed the server's check, as buyers see it. */
 export type TestCertificate = {
   /** The photo of the stamped paper. */
-  image: ImageSourcePropType;
+  image: ImageSource;
   /** As read off the stamp / letterhead. */
   shopName: string;
   /** Epoch ms of the date printed on the report. */
