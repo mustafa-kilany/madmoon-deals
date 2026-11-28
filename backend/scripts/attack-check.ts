@@ -23,6 +23,7 @@ Object.assign(process.env, {
   ID_HASH_SECRET: secret(),
   PUBLIC_URL: 'https://api.madmoondeals.example',
   ADMIN_ORIGIN: 'https://admin.madmoondeals.example',
+  WEB_ORIGIN: 'https://madmoondeals.example',
   STORAGE: 's3',
   S3_ENDPOINT: 'http://127.0.0.1:9', // nothing there: uploads fail safely
   S3_ACCESS_KEY_ID: 'k',

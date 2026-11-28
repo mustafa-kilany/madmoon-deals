@@ -64,6 +64,23 @@ app.use('/v1/admin', (req, res, next) => {
   next();
 });
 
+// W1.1 (web-app/PLAN.md): the customer website may call the customer API from a browser, with the
+// session cookie (credentials). Only that one origin, never the admin API, never '*'.
+app.use('/v1', (req, res, next) => {
+  if (!env.WEB_ORIGIN || req.path === '/admin' || req.path.startsWith('/admin/')) return next();
+  res.vary('Origin'); // a cache must never hand the website's answer to another origin, or the reverse
+  if (req.get('origin') !== env.WEB_ORIGIN) return next();
+  res.set({
+    'Access-Control-Allow-Origin': env.WEB_ORIGIN,
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Device-Id, X-Requested-With',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+    'Access-Control-Max-Age': '600',
+  });
+  if (req.method === 'OPTIONS') return void res.status(204).end();
+  next();
+});
+
 // Files this server hosts (moves to a CDN with photo storage, BACKEND_PLAN B3).
 app.use('/static/categories', express.static(categoryImageDir, { maxAge: '7d' }));
 // Uploaded photos, when they are on this server's disk (development). Names are random. Production: the public bucket.

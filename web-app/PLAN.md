@@ -109,13 +109,13 @@ Signed-in pages are marked *noindex* and are never rendered on the server.
 | W0.6 | Security headers like `admin/securityHeaders.ts`: a strict Content-Security-Policy, no framing, HTTPS only in production. | ✅ 2026-11-28: `src/security.ts` + `src/entry.server.tsx` (React Router's own entry plus the headers): a fresh nonce per page, `script-src 'self' 'nonce-…'` (no unsafe-inline/eval), `connect-src` only the API and its live socket, no framing, HSTS + upgrade when the API is https, location allowed for checkout only. The development server gets the other headers but no script policy. Checked in Chrome on the built site: the page starts with 0 violations; with the nonce taken out of the policy it doesn't start and Chrome logs 5 |
 | W0.7 | CI: a `web-app` job in `.github/workflows/ci.yml` (types, lint, unit tests, build). A section in `HOW_TO_RUN.txt`. A row in `CLAUDE.md`. | ✅ 2026-11-28: the job deliberately doesn't install `frontend/`, so React Native creeping into the website fails it; `npm audit` and weekly Dependabot for `web-app/`. Run on this PC with `frontend/node_modules` hidden: it found that Vite read the app's `tsconfig.json` (which extends a React Native package) for shared files, fixed with `tsconfig: './tsconfig.json'` in the Vite and Vitest configs; then types, lint, tests and build all pass without the app's packages. Not run on GitHub yet (needs a push) |
 
-### W1. The backend, for browsers ⬜ 🤖
+### W1. The backend, for browsers 🔨 🤖
 
 Every item gets an end-to-end test that fails without it (CLAUDE.md), and a line in `SECURITY_PLAN.md` (new part: S12 Web).
 
 | # | Task | Status |
 |---|---|---|
-| W1.1 | `WEB_ORIGIN` in `env.ts` (required in production, `https://`). CORS with credentials for that origin only. The dashboard's `ADMIN_ORIGIN` stays as it is. | ⬜ |
+| W1.1 | `WEB_ORIGIN` in `env.ts` (required in production, `https://`). CORS with credentials for that origin only. The dashboard's `ADMIN_ORIGIN` stays as it is. | ✅ 2026-11-28: never on `/v1/admin`, look-alike origins get nothing, `Vary: Origin` always; production refuses to start without an https one. `settings.e2e.ts` (fails without the change), full e2e 284, `check:attack` clean. S12.1 in `SECURITY_PLAN.md` |
 | W1.2 | Cookie sessions: the log-in, sign-up, Google and Apple answers set a `madmoon_session` cookie (httpOnly, Secure, SameSite=Lax, domain `.madmoondeals.com`, 60 days like the app) when the request comes from `WEB_ORIGIN`. `requireUser` accepts the bearer header **or** the cookie. Log-out clears it. Phone requests work exactly as before. | ⬜ |
 | W1.3 | Protection against forged requests from other sites: a request that changes something and is signed in by cookie must come from `WEB_ORIGIN` (Origin header) and be JSON or carry `X-Requested-With`. Tests from a foreign origin, with no origin, and as a plain form post. | ⬜ |
 | W1.4 | The live socket (`/v1/me/live`) takes the cookie too, with the same origin check. | ⬜ |

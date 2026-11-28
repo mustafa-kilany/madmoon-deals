@@ -223,6 +223,22 @@ without query strings, headers or bodies · ✅ `.env` refuses dangerous product
 
 ---
 
+## S12 — The customer website (`web-app/`, `web-app/PLAN.md`)
+
+The website signs people in with a cookie the browser sends by itself, which is new: every other client sends a token it holds. The risks that brings are forged requests from other sites and stolen cookies.
+
+| # | Item | Status |
+|---|---|---|
+| S12.1 | CORS: only `WEB_ORIGIN` (https, required in production) gets CORS headers with credentials, on the customer API only, never `/v1/admin`, never `*`; `Vary: Origin` on every answer so a cache can't mix origins up (W1.1). | ✅ |
+| S12.2 | The session cookie: httpOnly, Secure, SameSite=Lax, on `.madmoondeals.com`; the same `Session` rows as the app, so log-out, password reset, deletion and suspension end it (W1.2). | ⬜ |
+| S12.3 | Forged requests: a change signed in by cookie must come from `WEB_ORIGIN` and carry `X-Requested-With` or a JSON body; a plain form post from another site is refused (W1.3). | ⬜ |
+| S12.4 | The live socket with the cookie: the same origin check (W1.4). | ⬜ |
+| S12.5 | Return addresses after Sanad and the bank's page: an allow-list only, never a free `returnTo` (W1.5). | ⬜ |
+| S12.6 | The website's headers: a nonce-based Content-Security-Policy, no framing, HSTS (W0.6). | ✅ |
+| S12.7 | `check:attack` covers the cookie: no origin, a foreign origin, a replay after log-out (W1.7). | ⬜ |
+
+---
+
 ## Breach plan (S8.5)
 
 If you think data or a secret leaked. Do these in order; note the time of each step.
@@ -258,6 +274,7 @@ Who: the owner decides; [ask the owner: a second person who can act if the owner
 
 ## Log
 Newest first. Each entry: what was done, the commit, how it was checked.
+- 2026-11-28: **S12.1 CORS for the customer website, S12.6 its headers.** New setting `WEB_ORIGIN` (the server refuses to start in production without an https one). Only that origin gets `Access-Control-Allow-Origin` + `Allow-Credentials`, on the customer API; `/v1/admin` stays the dashboard's alone; look-alikes (`…example.evil.com`, the http address, `null`) get nothing; `Vary: Origin` on every answer. `settings.e2e.ts` (2 new tests, each failing without its part of the change); full e2e 284 pass; `check:attack` 18 039 checks, no problems. The website's own headers (W0.6): a nonce per page, checked in Chrome (0 violations; with the nonce taken out of the policy the page doesn't start and Chrome reports 5).
 - 2026-11-10: **S0.9 rate limits shared by every server.** Every budget (cards, payments, sign-in and codes, dashboard sign-in, uploads, chats, bids, offers, reports, geocoding) is counted in the `RateLimit` table, so two servers can't double them; the flood fence alone stays per server. Keys are stored only as a hash: the first version kept emails and user ids, and S1.9's test caught them left behind after an account deletion. `sharedLimits.e2e.ts` (5 card tries split across two servers, the 6th refused; the per-address fence; refused tries given back), 2 more cases in `check:mutations`; both tests fail on the old code. Daily jobs now run on one server (`jobs.e2e.ts`). Two servers behind a balancer: `npm run balancer-test`, 12 of 12 twice (`INTERNAL_READINESS_PLAN.md`).
 - 2026-11-09: **Live chat (`GET /v1/me/live`).** A signed-in connection that only says what changed (a chat's id), never the content: messages are still fetched through the normal endpoints and their checks, and never pass through database notifications. The token goes in a header, never the address; admin tokens don't open it; a session that ended (log-out, password reset, deletion, suspension, expiry) closes its connection within 25 seconds; 5 connections a person. Read markers (`POST /chats/:id/read`) are private: only that person's phones hear of them. `liveChat.e2e.ts`, 18 more cases in `check:mutations`. Not yet run on a real phone or through a real load balancer.
 - 2026-11-08: **Live auction connection (`GET /v1/listings/:id/live`).** A new way into the server that skips Express, so it has its own protection: only public data (the same as `GET /listings/:id/bids`, checked by a test), no log-in and nothing can be sent (64-byte limit, any message closes it), real auctions only, foreign browser origins refused, limits per address, in total and per minute, following `TRUST_PROXY`; compression off; phones that stop reading or answering are dropped; a database link that dies or silently stops delivering is noticed. `live.e2e.ts`, 13 more cases in `check:mutations`. Not covered yet: `check:attack` only walks Express routes, and the connection hasn't run on a real phone or through a real load balancer.

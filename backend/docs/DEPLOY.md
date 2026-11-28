@@ -21,6 +21,7 @@ Written so it is one setting away once the host is chosen (decision D4). Everyth
    | `JWT_SECRET`, `ID_HASH_SECRET` | From step 3 |
    | `PUBLIC_URL` | `https://api.madmoondeals.com` |
    | `ADMIN_ORIGIN` | `https://admin.madmoondeals.com` |
+   | `WEB_ORIGIN` | `https://madmoondeals.com` (the customer website; required) |
    | `TRUST_PROXY` | `1` behind the host's load balancer (rate limits use the real address) |
    | `STORAGE` + `S3_*` + `FILES_PUBLIC_URL` | `docs/STORAGE.md` |
    | `MAIL_MODE=postmark`, `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | `docs/EMAIL.md` |

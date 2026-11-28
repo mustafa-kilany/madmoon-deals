@@ -35,6 +35,9 @@ const schema = z
     // S0.8: the dashboard's address in production (e.g. https://admin.madmoondeals.com): the only website allowed
     // to call /v1/admin/* from a browser (CORS). Development uses Vite's proxy and needs none.
     ADMIN_ORIGIN: optionalUrl,
+    // The customer website (web-app/PLAN.md W1.1), e.g. https://madmoondeals.com: the only origin a
+    // browser may call the customer API from, with the session cookie. Required (https) in production.
+    WEB_ORIGIN: optionalUrl.transform(url => url?.replace(/\/$/, '')),
     // Signs the log-in tokens (JWT). Long and random; changing it signs everyone out.
     JWT_SECRET: z.string().min(32, 'at least 32 characters (npm run secret makes one)'),
     // How long a log-in lasts. docs/API.md: 30–90 days, no refresh tokens.
@@ -144,6 +147,11 @@ const schema = z
   .refine(e => !(e.NODE_ENV === 'production' && !e.PUBLIC_URL?.startsWith('https://')), {
     message: 'PUBLIC_URL (https://…) is required in production',
     path: ['PUBLIC_URL'],
+  })
+  // W1.1: the website and the app launch together; an http origin would let the cookie travel unencrypted.
+  .refine(e => !(e.NODE_ENV === 'production' && !e.WEB_ORIGIN?.startsWith('https://')), {
+    message: 'WEB_ORIGIN (https://…, the customer website) is required in production',
+    path: ['WEB_ORIGIN'],
   })
   .refine(e => !(e.NODE_ENV === 'production' && e.DEV_EMAIL_CODE), {
     message: 'DEV_EMAIL_CODE must not be set in production',
