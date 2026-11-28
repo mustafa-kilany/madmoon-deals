@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useParams } from 'react-router';
 import markUrl from '@app-assets/logo/madmoon-mark.svg?url';
 import type { Route } from './+types/root';
 import { defaultLang, dirOf, i18nFor, isLang } from './i18n';
+import { useNonce } from './nonce';
 import './app.css';
 
 export const links: Route.LinksFunction = () => [{ rel: 'icon', type: 'image/svg+xml', href: markUrl }];
@@ -14,6 +16,7 @@ function usePageLang() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const lang = usePageLang();
+  const nonce = useNonce();
   return (
     <html lang={lang} dir={dirOf(lang)}>
       <head>
@@ -24,14 +27,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
-        <ScrollRestoration />
-        <Scripts />
+        <ScrollRestoration nonce={nonce} />
+        <Scripts nonce={nonce} />
       </body>
     </html>
   );
 }
 
 export default function App() {
+  // Marks the page as started in the browser: browser tests wait for it (W8).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true';
+  }, []);
   return <Outlet />;
 }
 
