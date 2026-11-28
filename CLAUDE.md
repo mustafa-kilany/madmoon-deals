@@ -7,6 +7,7 @@ A marketplace for Jordan: buy, sell, offers, auctions, delivery by couriers. Thr
 | `frontend/` | The phone app (Android now, iOS later) | React Native 0.88 (New Architecture, no Expo), TanStack Query, NativeWind, zustand |
 | `backend/` | The API | Express 5, TypeScript run by `tsx`, Prisma 7, PostgreSQL 18, `ws` |
 | `admin/` | The staff dashboard website | Vite + React |
+| `web-app/` | The customer website (madmoondeals.com): `web-app/PLAN.md` | React Router 8 (server-rendered, Vite), Tailwind 4 reading the app's `frontend/src/theme` |
 
 ## The owner
 
@@ -18,6 +19,7 @@ New to React Native and Android tooling. Works in the VS Code terminal, which is
 * `docs/BACKEND_PLAN.md` (features, decisions D1–D9), `docs/SECURITY_PLAN.md` (log each security item in its Log section), `docs/INTERNAL_READINESS_PLAN.md` (test gates and results), `docs/LOAD_BALANCER_TEST_PLAN.md`, `docs/BACKEND_REVIEW.md` (design problems found by reading the code, the payment path above all: read it before touching payments).
 * `backend/docs/`: one file per outside service (DEPLOY, STORAGE, EMAIL, PUSH, PAYMENTS, BACKUPS).
 * `docs/API.md`: the contract between app and API.
+* `web-app/PLAN.md`: the website (decisions W-D1–W-D12, phases W0–W9).
 
 ## Commands
 
@@ -35,6 +37,7 @@ Run each in its project's folder.
 | `frontend` | `npm run e2e:backend` | Every Maestro flow against a fresh backend (see the `phone-tests` skill) |
 | `frontend` | `npm run check:apk` | Inspects the release APK |
 | `admin` | `npm run dev`, `npm run build`, `npm run check:pages` | Dashboard |
+| `web-app` | `npm run dev` (port 5175), `npm run typecheck`, `npm run build` | Customer website |
 
 ## Rules
 

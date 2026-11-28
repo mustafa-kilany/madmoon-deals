@@ -1,0 +1,16 @@
+import { reactRouter } from '@react-router/dev/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+
+// Port 5175: 5173 is the figma-prototype, 5174 the dashboard, 4000 the API.
+export default defineConfig({
+  plugins: [tailwindcss(), reactRouter()],
+  // The aliases in tsconfig.json (~/, @app/, @app-assets/) work here too.
+  resolve: { tsconfigPaths: true },
+  server: {
+    port: 5175,
+    strictPort: true,
+    // The website uses the phone app's own theme, words, fonts and logo (PLAN.md W-D12).
+    fs: { allow: ['.', '../frontend/src', '../frontend/assets'] },
+  },
+});

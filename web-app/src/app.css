@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+/* The phone app's colours and fonts, read from frontend/src/theme (see tailwind.config.ts). */
+@config '../tailwind.config.ts';
+
+/* The app's own font files (frontend/assets/fonts). Each family is named after the file, as in the
+   app, so font-heading-black is Cairo-Black and font-sans-bold is IBMPlexSansArabic-Bold. */
+@font-face { font-family: 'Cairo-SemiBold'; src: url('../../frontend/assets/fonts/Cairo-SemiBold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cairo-Bold'; src: url('../../frontend/assets/fonts/Cairo-Bold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cairo-ExtraBold'; src: url('../../frontend/assets/fonts/Cairo-ExtraBold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cairo-Black'; src: url('../../frontend/assets/fonts/Cairo-Black.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-Regular'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-Medium'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-SemiBold'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-Bold'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); font-display: swap; }
+
+@layer base {
+  /* The app's screen background (RootNavigator contentStyle: colors.lightgray) and body text. */
+  body {
+    @apply bg-brand-lightgray text-brand-espresso font-sans-regular antialiased;
+  }
+}
