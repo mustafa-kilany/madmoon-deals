@@ -17,6 +17,7 @@ import { burnPasswordCheck, hashPassword, passwordMatches } from './password';
 import { currentUser, requireUser } from './requireUser';
 import { accountFor, verifyIdToken } from './social';
 import { issueToken } from './tokens';
+import { clearSessionCookie, fromWebsite, setSessionCookie } from './webSession';
 import { LEGAL_VERSION } from '@/legal';
 import { isCommonPassword } from '@/lib/commonPasswords';
 
@@ -54,6 +55,15 @@ async function session(userId: string, req: Request) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   queueRiskCheck(user.id); // a new account, or a phone other accounts used
   return { token: await issueToken(user.id, req), user: toApiUser(user, req) };
+}
+
+// W1.2: the website gets the session as a cookie its scripts can't read, and no token in the
+// answer; the phone gets the token, as before.
+async function answerWithSession(req: Request, res: Response, userId: string, status = 200) {
+  const { token, user } = await session(userId, req);
+  if (!fromWebsite(req)) return void res.status(status).json({ token, user });
+  setSessionCookie(res, token);
+  res.status(status).json({ user });
 }
 
 const emailTaken = () => new ApiError(409, 'EMAIL_TAKEN', 'Email already registered');
@@ -121,7 +131,7 @@ authRoutes.post('/auth/signup', ...limited('signup', 10), async (req, res) => {
       if (error?.code === 'P2002') throw emailTaken();
       throw error;
     });
-  res.status(201).json(await session(user.id, req));
+  await answerWithSession(req, res, user.id, 201);
 });
 
 authRoutes.post('/auth/login', ...limited('login', 10), async (req, res) => {
@@ -132,7 +142,7 @@ authRoutes.post('/auth/login', ...limited('login', 10), async (req, res) => {
   if (!user || !(await passwordMatches(body.password, user.passwordHash)))
     throw new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong email or password');
   if (user.suspended) throw new ApiError(403, 'FORBIDDEN', 'This account is suspended');
-  res.json(await session(user.id, req));
+  await answerWithSession(req, res, user.id);
 });
 
 // Google / Apple: the app sends the ID token from the provider's SDK (social.ts).
@@ -148,7 +158,7 @@ for (const provider of ['google', 'apple'] as const)
     const body = socialBody.parse(req.body);
     const user = await accountFor(await verifyIdToken(provider, body.idToken), body.name, body.acceptTerms === true);
     if (user.suspended) throw new ApiError(403, 'FORBIDDEN', 'This account is suspended');
-    res.json(await session(user.id, req));
+    await answerWithSession(req, res, user.id);
   });
 
 // S1.3: 204 whether or not the account exists, at once: the email goes out after the
@@ -175,11 +185,12 @@ authRoutes.post('/auth/reset-password', ...limited('reset-password', 10), async 
     }),
     prisma.session.deleteMany({ where: { userId: user.id } }),
   ]);
-  res.json(await session(user.id, req));
+  await answerWithSession(req, res, user.id);
 });
 
 authRoutes.post('/auth/logout', requireUser, async (_req, res) => {
   await prisma.session.delete({ where: { id: res.locals.sessionId } });
+  clearSessionCookie(res);
   res.status(204).end();
 });
 
@@ -208,6 +219,7 @@ authRoutes.patch('/me', requireUser, async (req, res) => {
 
 authRoutes.delete('/me', requireUser, async (_req, res) => {
   await deleteAccount(currentUser(res.locals));
+  clearSessionCookie(res);
   res.status(204).end();
 });
 

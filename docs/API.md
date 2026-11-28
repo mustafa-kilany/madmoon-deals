@@ -4,6 +4,14 @@ This document defines the REST API contract expected by the **Madmoon Deals** mo
 
 The app's HTTP service layer (`frontend/src/services/*/http.ts`) and API client (`frontend/src/services/api/client.ts`) are fully implemented and integrated. Connecting to a real API server requires only a configuration update in `frontend/src/config.ts`. The API itself is in `backend/`.
 
+## Changes on 2026-11-28 (the customer website, `web-app/PLAN.md` W1)
+
+Nothing changes for the phone app. For requests from the customer website (`Origin` = the server's `WEB_ORIGIN`):
+
+* **CORS with credentials** on every customer endpoint, never on `/v1/admin`. Allowed request headers: `Content-Type`, `X-Device-Id`, `X-Requested-With`.
+* **The session is a cookie, `__Host-madmoon_session`** (HttpOnly, Secure, SameSite=Lax, Path=/, 60 days), set by `POST /auth/signup`, `/auth/login`, `/auth/google`, `/auth/apple` and `/auth/reset-password`. Their answer is then `{ "user": … }` **with no `token`**. Every signed-in endpoint accepts the cookie as it accepts `Authorization: Bearer` (the header wins if both are sent); `/v1/admin` never does. `POST /auth/logout` and `DELETE /me` clear it; a request whose cookie session has ended gets 401 and the cookie cleared.
+* The website sends `X-Requested-With: madmoon-web` on every change and no `X-App-Build`.
+
 ## Changes on 2026-11-10 (minimum app build, BACKEND_REVIEW M3)
 
 * **`X-App-Build: <Android versionCode>` on every request** (`config.appBuild` in the app, the same number as `versionCode` in `android/app/build.gradle`).
