@@ -2,11 +2,12 @@ MADMOON DEALS - HOW TO RUN THE APP FROM ZERO (Windows, Android emulator)
 =================================================================
 
 Type all commands in the VS Code terminal (PowerShell).
-The project has two parts, each in its own folder:
-    C:\Users\mustafa\Desktop\Sahla\Sahla\frontend   the app (run app commands here)
-    C:\Users\mustafa\Desktop\Sahla\Sahla\backend    the API (see backend\README.md)
-    C:\Users\mustafa\Desktop\Sahla\Sahla\admin      the admin dashboard website
-A new terminal starts in the Sahla folder, so for app commands first type:   cd frontend
+The project has four parts, each in its own folder:
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\frontend   the app (run app commands here)
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\backend    the API (see backend\README.md)
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\admin      the admin dashboard website
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\web-app    the customer website (see web-app\README.md)
+A new terminal starts in the MadmoonDeals folder, so for app commands first type:   cd frontend
 
 
 -----------------------------------------------------------------
@@ -40,8 +41,8 @@ PART 1 - ONE-TIME SETUP (only on a new computer)
    (On this PC it already exists: Medium_Phone_API_37.0)
 
 5. Get the code and install the packages:
-       git clone <repo-url>
-       cd Sahla\frontend
+       git clone <repo-url> MadmoonDeals
+       cd MadmoonDeals\frontend
        npm install
 
 6. Check everything works (optional):
@@ -112,7 +113,7 @@ Login says "No connection"
    (the courier demo account courier@madmoondeals.com / madmoon1234 only works this way).
 
 Build fails with a path that is too long (CMake / 260 characters)
-   Keep the project in a short folder path, e.g. C:\Users\<you>\Desktop\Sahla\Sahla
+   Keep the project in a short folder path, e.g. C:\Users\<you>\Desktop\MadmoonDeals\MadmoonDeals
 
 Strange errors after pulling new code
        cd frontend
@@ -131,7 +132,7 @@ USEFUL COMMANDS (app: in the frontend folder)
    npm run lint              check code style
 
 Android Studio: to open the Android project, open the folder  frontend\android
-(not the Sahla folder).
+(not the MadmoonDeals folder).
 
 More detail: DEVELOPMENT_GUIDE.md (section 6), docs/API.md (backend endpoints),
 backend\README.md (the API).
