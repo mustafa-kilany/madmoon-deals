@@ -1,7 +1,7 @@
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useParams } from 'react-router';
 import markUrl from '@app-assets/logo/madmoon-mark.svg?url';
 import type { Route } from './+types/root';
-import { defaultLang, dirOf, isLang, strings } from './i18n';
+import { defaultLang, dirOf, i18nFor, isLang } from './i18n';
 import './app.css';
 
 export const links: Route.LinksFunction = () => [{ rel: 'icon', type: 'image/svg+xml', href: markUrl }];
@@ -36,16 +36,17 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  // Outside the language frame (it may be what failed), so it asks for the words directly.
   const lang = usePageLang();
-  const t = strings(lang);
+  const { t } = i18nFor(lang);
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
-      <title>{t.common.appName}</title>
-      <img src={markUrl} alt={t.common.appName} width={64} height={64} className="rounded-2xl" />
-      <p className="font-heading-bold text-lg">{notFound ? t.web.notFound : t.common.loadError}</p>
+      <title>{t('common.appName')}</title>
+      <img src={markUrl} alt={t('common.appName')} width={64} height={64} className="rounded-2xl" />
+      <p className="font-heading-bold text-lg">{notFound ? t('web.notFound') : t('common.loadError')}</p>
       <Link to={`/${lang}`} className="rounded-xl bg-brand-primary px-5 py-3 font-sans-bold text-brand-on-primary">
-        {t.web.goHome}
+        {t('web.goHome')}
       </Link>
     </main>
   );
