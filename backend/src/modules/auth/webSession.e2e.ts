@@ -134,6 +134,46 @@ test('the cookie never opens the admin API', async () => {
   assert.equal((await fromSite('GET', '/admin/stats', undefined, token ?? 'x')).status, 401);
 });
 
+test('W1.3 a change signed in by cookie only from the website itself', async () => {
+  const signIn = await fromSite('POST', '/auth/login', { email: emails[1], password: 'another-long-one' });
+  const token = tokenIn(signIn.setCookie)!;
+  const change = (headers: Record<string, string>, body = JSON.stringify({ name: 'Forged' })) =>
+    api.raw('/me', { method: 'PATCH', headers: { Cookie: `${SESSION_COOKIE}=${token}`, 'Content-Type': 'application/json', ...headers }, body });
+
+  // Another site's page, a look-alike, no origin at all, or the right origin without the header.
+  for (const [what, headers] of [
+    ['another site', { Origin: 'https://evil.example', 'X-Requested-With': 'madmoon-web' }],
+    ['a look-alike', { Origin: 'https://madmoondeals.example.evil.com', 'X-Requested-With': 'madmoon-web' }],
+    ['no origin', { 'X-Requested-With': 'madmoon-web' }],
+    ['no header', { Origin: WEB_ORIGIN }],
+    ['the wrong header', { Origin: WEB_ORIGIN, 'X-Requested-With': 'XMLHttpRequest' }],
+  ] as const) {
+    const r = await change(headers);
+    assert.equal(r.status, 403, what);
+    assert.equal(((await r.json()) as { error: { code: string } }).error.code, 'FORBIDDEN', what);
+  }
+  // A plain HTML form on another site (no preflight, no custom header).
+  const form = await api.raw('/me', {
+    method: 'PATCH',
+    headers: { Cookie: `${SESSION_COOKIE}=${token}`, Origin: 'https://evil.example', 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'name=Forged',
+  });
+  assert.equal(form.status, 403);
+  assert.notEqual((await prisma.user.findUniqueOrThrow({ where: { email: emails[1] } })).name, 'Forged');
+
+  // The website itself: allowed.
+  const ours = await change({ Origin: WEB_ORIGIN, 'X-Requested-With': 'madmoon-web' }, JSON.stringify({ name: 'Omar Web' }));
+  assert.equal(ours.status, 200);
+
+  // Reading with the cookie needs nothing more; the phone's token needs no origin.
+  assert.equal((await api.raw('/me', { headers: { Cookie: `${SESSION_COOKIE}=${token}` } })).status, 200);
+  const phone = await newPerson(api, 'web-phone@test.madmoondeals.com');
+  emails.push(phone.email);
+  assert.equal((await api.call('PATCH', '/me', phone, { name: 'Phone Person' })).status, 200);
+  // Signing in with no cookie yet is not a cookie change: the phone's log-in still works.
+  assert.equal((await api.call('POST', '/auth/login', null, { email: phone.email, password: PASSWORD })).status, 200);
+});
+
 test('deleting the account from the website clears the cookie', async () => {
   const signIn = await fromSite('POST', '/auth/login', { email: emails[2], password: 'longenough' });
   const token = tokenIn(signIn.setCookie)!;

@@ -10,7 +10,7 @@ Nothing changes for the phone app. For requests from the customer website (`Orig
 
 * **CORS with credentials** on every customer endpoint, never on `/v1/admin`. Allowed request headers: `Content-Type`, `X-Device-Id`, `X-Requested-With`.
 * **The session is a cookie, `__Host-madmoon_session`** (HttpOnly, Secure, SameSite=Lax, Path=/, 60 days), set by `POST /auth/signup`, `/auth/login`, `/auth/google`, `/auth/apple` and `/auth/reset-password`. Their answer is then `{ "user": … }` **with no `token`**. Every signed-in endpoint accepts the cookie as it accepts `Authorization: Bearer` (the header wins if both are sent); `/v1/admin` never does. `POST /auth/logout` and `DELETE /me` clear it; a request whose cookie session has ended gets 401 and the cookie cleared.
-* The website sends `X-Requested-With: madmoon-web` on every change and no `X-App-Build`.
+* The website sends `X-Requested-With: madmoon-web` on every change and no `X-App-Build`. **A change signed in by the cookie without that header, or from any other `Origin`, is `403 FORBIDDEN`** (forged requests from other sites). Reads need neither.
 
 ## Changes on 2026-11-10 (minimum app build, BACKEND_REVIEW M3)
 

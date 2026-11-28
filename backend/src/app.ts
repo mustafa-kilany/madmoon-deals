@@ -36,6 +36,7 @@ import { staffRoutes } from './modules/staff/routes';
 import { supportRoutes } from './modules/support/routes';
 import { uploadRoutes } from './modules/uploads/routes';
 import { uploadDir } from './lib/storage';
+import { refuseForgedRequests } from './modules/auth/webSession';
 import { env } from './env';
 import { categoryImageDir, demoCertificateDir } from './reference';
 
@@ -80,6 +81,8 @@ app.use('/v1', (req, res, next) => {
   if (req.method === 'OPTIONS') return void res.status(204).end();
   next();
 });
+// W1.3: changes signed in by the website's cookie only from the website itself.
+app.use('/v1', refuseForgedRequests);
 
 // Files this server hosts (moves to a CDN with photo storage, BACKEND_PLAN B3).
 app.use('/static/categories', express.static(categoryImageDir, { maxAge: '7d' }));

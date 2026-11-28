@@ -8,8 +8,9 @@
 //   SameSite=Lax: other sites' requests don't carry it.
 // * The value is the session token itself, so the Session table decides as for the phone: log-out,
 //   password reset, account deletion and suspension end it the same way.
-import type { Request, Response } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import { env } from '../../env';
+import { ApiError } from '../../lib/errors';
 
 export const SESSION_COOKIE = '__Host-madmoon_session';
 
@@ -36,3 +37,19 @@ export function setSessionCookie(res: Response, token: string) {
 export function clearSessionCookie(res: Response) {
   res.clearCookie(SESSION_COOKIE, cookieOptions);
 }
+
+const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/**
+ * W1.3 (SECURITY_PLAN S12.3): a browser sends the cookie by itself, so another site could make it
+ * send a change. A change that would be signed in by the cookie must come from the website's own
+ * pages (Origin) and carry X-Requested-With, a header no other site can add without the browser
+ * first asking us (CORS), which only WEB_ORIGIN passes. Reads stay open; the phone's header
+ * token is never sent by a browser on its own, so it isn't checked here.
+ */
+export const refuseForgedRequests: RequestHandler = (req, _res, next) => {
+  if (READS.has(req.method) || req.get('authorization') || !cookieToken(req)) return next();
+  if (!fromWebsite(req) || req.get('x-requested-with') !== 'madmoon-web')
+    throw new ApiError(403, 'FORBIDDEN', 'Changes signed in by cookie must come from the website');
+  next();
+};
