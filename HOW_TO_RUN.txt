@@ -90,6 +90,15 @@ That's it. When you save a code file, the app reloads by itself.
    The first log-in shows a QR code: scan it with an authenticator app on your phone
    (Google Authenticator or Microsoft Authenticator), then type the 6-digit code it shows.
    Lost the phone? In backend:  npm run staff -- reset-2fa admin@madmoondeals.com
+
+7. Only if you want the CUSTOMER WEBSITE (madmoondeals.com) - another terminal:
+       cd web-app
+       npm install          (first time, and after pulling new code)
+       npm run dev
+   Open http://localhost:5175 in your browser: it opens in Arabic, /en for English.
+   Before saving work, the same checks GitHub runs:
+       npm run typecheck ; npm run lint ; npm test ; npm run build
+
 After you change babel.config.js, metro.config.js or tailwind.config.js,
 stop Metro (Ctrl+C) and start it with:   npm start -- --reset-cache
 

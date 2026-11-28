@@ -95,6 +95,8 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
         working-directory: admin
       - run: npm audit --omit=dev --audit-level=high
+        working-directory: web-app
+      - run: npm audit --omit=dev --audit-level=high
         working-directory: frontend
         continue-on-error: true
 
@@ -165,3 +167,25 @@ jobs:
         working-directory: admin
       - run: npm run build
         working-directory: admin
+
+  # The customer website in web-app/ (web-app/PLAN.md). It reads the app's shared files
+  # (../frontend/src) but not the app's packages: frontend is deliberately NOT installed here, so
+  # anything pulling React Native into the website fails this job.
+  web-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web-app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [tailwindcss(), reactRouter()],
   // The aliases in tsconfig.json (~/, @app/, @app-assets/) work here too.
   resolve: { tsconfigPaths: true },
+  // Our tsconfig for every file, the app's shared ones too: otherwise Vite reads
+  // frontend/tsconfig.json for them, which extends a React Native package the website doesn't install.
+  tsconfig: './tsconfig.json',
   server: {
     port: 5175,
     strictPort: true,

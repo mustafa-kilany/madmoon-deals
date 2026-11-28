@@ -97,7 +97,7 @@ Signed-in pages are marked *noindex* and are never rendered on the server.
 
 ## 5. Phases
 
-### W0. Set-up 🔨 🤖
+### W0. Set-up ✅ 🤖
 
 | # | Task | Status |
 |---|---|---|
@@ -107,7 +107,7 @@ Signed-in pages are marked *noindex* and are never rendered on the server.
 | W0.4 | Shared code: the alias to `frontend/src/lib`, `types.ts` split so it has no React Native import, the phone app's tests still green. | ✅ 2026-11-28: `types.ts` has its own `ImageSource` (number or `{ uri }`) and takes icon names from the new `components/icons/names.ts` (the icons must match that list exactly, or the app's type check fails). `web-app/src/shared.test.ts` follows every import from the shared files and fails on any React Native package (it failed on the old `types.ts`). App: types, lint, 278 tests; backend types |
 | W0.5 | API client (cookie, errors, device id, timeout) + a contract test that every endpoint the website calls is in `docs/API.md`, like `httpContract.test.ts`. | ✅ 2026-11-28: `src/api/client.ts` uses the app's own `ApiError` + `errorMessageKey`; on the server only public GETs with no cookie (anything else throws), in the browser `credentials: 'include'`, `X-Device-Id` per browser, `X-Requested-With: madmoon-web` on every change, 401 signs out except on `/auth/*`. `contract.test.ts` reads every `api.*()` call and fails on an undocumented endpoint or a path it can't read. Both shown to fail when broken. `API_URL` (server) and `VITE_API_URL` (browser), default `http://localhost:4000/v1` |
 | W0.6 | Security headers like `admin/securityHeaders.ts`: a strict Content-Security-Policy, no framing, HTTPS only in production. | ✅ 2026-11-28: `src/security.ts` + `src/entry.server.tsx` (React Router's own entry plus the headers): a fresh nonce per page, `script-src 'self' 'nonce-…'` (no unsafe-inline/eval), `connect-src` only the API and its live socket, no framing, HSTS + upgrade when the API is https, location allowed for checkout only. The development server gets the other headers but no script policy. Checked in Chrome on the built site: the page starts with 0 violations; with the nonce taken out of the policy it doesn't start and Chrome logs 5 |
-| W0.7 | CI: a `web-app` job in `.github/workflows/ci.yml` (types, lint, unit tests, build). A section in `HOW_TO_RUN.txt`. A row in `CLAUDE.md`. | ⬜ |
+| W0.7 | CI: a `web-app` job in `.github/workflows/ci.yml` (types, lint, unit tests, build). A section in `HOW_TO_RUN.txt`. A row in `CLAUDE.md`. | ✅ 2026-11-28: the job deliberately doesn't install `frontend/`, so React Native creeping into the website fails it; `npm audit` and weekly Dependabot for `web-app/`. Run on this PC with `frontend/node_modules` hidden: it found that Vite read the app's `tsconfig.json` (which extends a React Native package) for shared files, fixed with `tsconfig: './tsconfig.json'` in the Vite and Vitest configs; then types, lint, tests and build all pass without the app's packages. Not run on GitHub yet (needs a push) |
 
 ### W1. The backend, for browsers ⬜ 🤖
 
