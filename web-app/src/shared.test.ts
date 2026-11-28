@@ -25,6 +25,7 @@ const shared = [
   'lib/text.ts',
   'lib/types.ts',
   'legal/index.ts',
+  'services/api/errors.ts',
   'components/icons/names.ts',
   'theme/colors.ts',
   'theme/typography.ts',
