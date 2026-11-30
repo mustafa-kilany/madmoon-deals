@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
-import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResponse, useLocation, useParams } from 'react-router';
+import { QueryClientProvider } from '@tanstack/react-query';
 import markUrl from '@app-assets/logo/madmoon-mark.svg?url';
 import type { Route } from './+types/root';
+import { makeQueryClient } from './api/queryClient';
 import { defaultLang, dirOf, i18nFor, isLang } from './i18n';
 import { useNonce } from './nonce';
 import './app.css';
@@ -35,23 +37,37 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // One cache for each page the server renders and for each browser tab (PATTERNS.md §4.2).
+  const [queryClient] = useState(makeQueryClient);
   // Marks the page as started in the browser: browser tests wait for it (W8).
   useEffect(() => {
     document.documentElement.dataset.hydrated = 'true';
   }, []);
-  return <Outlet />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Outlet />
+    </QueryClientProvider>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   // Outside the language frame (it may be what failed), so it asks for the words directly.
   const lang = usePageLang();
   const { t } = i18nFor(lang);
-  const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const { pathname, search } = useLocation();
+  const status = isRouteErrorResponse(error) ? error.status : 500;
+  // 503: the API can't be reached (api/loadPublic.ts); trying again reloads the same page.
+  const message = status === 404 ? t('web.notFound') : status === 503 ? t('web.serverDown') : t('common.loadError');
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
       <title>{t('common.appName')}</title>
       <img src={markUrl} alt={t('common.appName')} width={64} height={64} className="rounded-2xl" />
-      <p className="font-heading-bold text-lg">{notFound ? t('web.notFound') : t('common.loadError')}</p>
+      <p className="font-heading-bold text-lg">{message}</p>
+      {status === 503 && (
+        <Link reloadDocument to={pathname + search} className="font-sans-semibold text-brand-primary">
+          {t('common.retry')}
+        </Link>
+      )}
       <Link to={`/${lang}`} className="rounded-xl bg-brand-primary px-5 py-3 font-sans-bold text-brand-on-primary">
         {t('web.goHome')}
       </Link>

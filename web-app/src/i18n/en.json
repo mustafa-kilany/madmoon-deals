@@ -1,5 +1,7 @@
 {
   "notFound": "This page doesn't exist.",
   "goHome": "Go to the home page",
-  "otherLanguage": "العربية"
+  "otherLanguage": "العربية",
+  "serverDown": "We can't reach Madmoon Deals right now. Please try again in a moment.",
+  "latestListings": "New on Madmoon Deals"
 }

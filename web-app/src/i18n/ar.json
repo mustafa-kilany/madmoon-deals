@@ -1,5 +1,7 @@
 {
   "notFound": "هذه الصفحة غير موجودة.",
   "goHome": "إلى الصفحة الرئيسية",
-  "otherLanguage": "English"
+  "otherLanguage": "English",
+  "serverDown": "لا نستطيع الوصول إلى مضمون ديلز الآن. حاول مرة أخرى بعد قليل.",
+  "latestListings": "جديد على مضمون ديلز"
 }

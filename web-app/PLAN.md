@@ -23,7 +23,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
 | W1 | The backend, for browsers | ✅ 8 of 8 |
-| W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | 🔨 1 of 9 |
+| W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | 🔨 2 of 9 |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
 | W5 | Buying | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W2.2, then the rest of W2.
+**Next:** W2.3 (browser tests), then the rest of W2.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -202,11 +202,12 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 #### W2.1 ✅ One converter for the app and the website
 - **Result (2026-11-30):** the owner chose to change the app for it (asked again on the day: "change the phone app too"). In the app, each area's answer types and converters moved from `http.ts` into `services/<area>/dto.ts` (catalog: `listingParams`, `toCategory`, `toItem`, `toListingPage`, `toCertificateCheck`; negotiation: `toOffer`, `toBid`, `toThread`, `toMessage`; orders: `toOrder`, `toProblem`; courier: `toDelivery`); `support.ts` and `notifications.ts` became folders (`index.ts` + `dto.ts` with their types, `toSupportChat`, `toSupportMessage`, `toInbox`), so every import stayed the same; the keys moved to `services/queryKeys.ts`, re-exported by `queryClient.ts`. No screen or hook changed; two tests import `listingParams` from its new place. App: typecheck, lint (0 errors, the same 4 old warnings), 278 tests. Website: `__DEV__` is defined by `vite.config.ts` (true on the development server, false in a production build, as the app's debug and release builds) and `vitest.config.ts`, declared in `src/globals.d.ts`; `shared.test.ts` follows 10 more files (`config.ts`, `services/payments`, `api/wire.ts`, `queryKeys.ts`, the five dto.ts, `negotiation/live.ts`) and runs the converters, `config.pollMs`, `queryKeys` and the pretend card tokenizer. A `react-native` import planted in `support/dto.ts`, and the API client planted in `notifications/dto.ts`, fail it (the second reached `react-native-mmkv` and `react-native-keychain` through the client). Website: typecheck, lint, 28 tests, build. `DEVELOPMENT_GUIDE.md` and `docs/API.md` point at `dto.ts`. **For W5.4:** a production build has `__DEV__` false, so the app's pretend card tokenizer refuses there, as in the app's release build; the browser tests' checkout needs a way to pay on the built site.
 
-#### W2.2 ⬜ Data on the website: loaders and TanStack Query
+#### W2.2 ✅ Data on the website: loaders and TanStack Query
 🤖 · Needs: W2.1
 - **What:** W-D16, PATTERNS.md §4. TanStack Query (the app's version, pinned): a fresh `QueryClient` for each page the server renders, one per browser tab, the app's defaults (`staleTime` 60 s, `retry` 1), the app's `queryKeys`. `features/catalog/api.ts` (categories, filters, cities, listings, one listing, bids, my listings, won auctions) with the shared converters, and hooks with the app's names (`useCategories`, `useCatalogMeta`, `useListings`, `useItem`, `useBids`, …). The loader pattern: server data seeds the cache, so nothing is fetched twice when the page starts. A "can't reach the server" page when the API is down.
 - **App source:** `features/catalog/hooks/useCatalog.ts`, `services/catalog/http.ts`, `services/queryClient.ts`.
 - **Done when:** unit tests for the catalog calls (paths, converters); a test that a seeded page makes no second request when it starts; the contract test passes; the home placeholder shows 8 listings rendered on the server (seen with JavaScript off; W3.2 replaces it); typecheck, lint, test, build.
+- **Result (2026-11-30):** `@tanstack/react-query` 5.104.4 (the app's, pinned). `src/api/queryClient.ts`: `makeQueryClient()` with the app's defaults and the app's `queryKeys`; `root.tsx` makes one per rendered page and per tab (`useState`). `features/catalog/api.ts`: categories, filters, cities, listings, one listing, bids, my listings, won auctions, with the app's converters. `features/catalog/hooks.ts`: the app's hooks and keys (`useCategories`, `useCategoryFilters`, `useCities`, `useCatalogMeta`, `useListings`, `useRefurbishedSummary`, `useListingTotal`, `useItem`, `useItemsByIds`, `useBids`, `useAuctionsWon`, `useMyListings`); each takes the loader's data as `initial`, built by `*Query()` option functions the tests use. `useAuctionsWon` and `useMyListings` take `{ enabled }` until the session store (W2.4). The bids and won-auctions keys are the app's literal ones (`['bids', id]`, `['auctions-won']`, not in `queryKeys`). `src/api/loadPublic.ts`: a public loader's API failure becomes a real status: `NOT_FOUND` → 404; no answer, 5xx or `RATE_LIMITED` → 503, the "can't reach the server" page in `root.tsx`'s ErrorBoundary (`web.serverDown` + Try again, which reloads the same address). The home placeholder's loader reads `GET /listings` on the server and shows 8 listings. Tests: `api.test.ts` (each call's path, an id with `/` and `?` escaped, the search string with a cursor, times and photos converted), `hooks.test.ts` (a seeded listing, first page, categories and bids start with no request; with the seeding taken out of `hooks.ts` 3 of its 4 tests fail), `loadPublic.test.ts` (404, 503 for four failures, others left alone); the contract test passes with the new calls. Checked with the built site on a spare port against the API on another (the owner's 4000 and 5175 untouched): `/ar` and `/en` HTML fetched with no JavaScript carry 8 listings with titles and prices and the right `lang`/`dir`; with no API behind it, `/ar` and `/en` answer 503 with the message; an unknown address is still 404. Website: typecheck, lint, 48 tests, build. `npm audit`: the same 7 moderate warnings as before, all in the lint tooling (typescript-eslint), none from TanStack Query. **For W2.3:** also check in a real browser that a seeded page makes no request to the API when it starts.
 
 #### W2.3 ⬜ Browser tests (Playwright)
 🤖 · Needs: W2.2
