@@ -1,13 +1,15 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { prisma } from '../../db';
 import { ApiError } from '../../lib/errors';
 import { currentUser, optionalUserId, requireCustomer } from '../auth/requireUser';
+import { visibleListings } from '../safety/blocks';
 import { itemInclude, toApiItem } from './apiItem';
-import { listingQuery } from './listingQuery';
+import { liveWhere, listingQuery } from './listingQuery';
 import { searchListings } from './listings.service';
 
 // docs/API.md → Catalog: GET /listings, GET /listings/:id, POST /listings/:id/views,
-// GET /me/listings.
+// GET /me/listings, GET /sitemap/listings.
 
 export const listingRoutes = Router();
 
@@ -16,6 +18,26 @@ const notFound = (id: string) => new ApiError(404, 'NOT_FOUND', `No listing ${id
 listingRoutes.get('/listings', async (req, res) => {
   const query = listingQuery.parse(req.query);
   res.json(await searchListings(query, req));
+});
+
+// W1.6: the website's sitemap. Every listing a visitor can browse (as GET /listings, signed out), only
+// its id and last change, by id, 5 000 a page: no counts, no facets, no photos.
+const sitemapQuery = z.object({
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(5000).default(5000),
+});
+listingRoutes.get('/sitemap/listings', async (req, res) => {
+  const { cursor, limit } = sitemapQuery.parse(req.query);
+  const rows = await prisma.listing.findMany({
+    where: { AND: [liveWhere(new Date()), ...(await visibleListings(undefined)), ...(cursor ? [{ id: { gt: cursor } }] : [])] },
+    orderBy: { id: 'asc' },
+    select: { id: true, updatedAt: true },
+    take: limit + 1,
+  });
+  const items = rows.slice(0, limit);
+  res
+    .set('Cache-Control', 'public, max-age=600')
+    .json({ items, nextCursor: rows.length > limit ? items.at(-1)!.id : null });
 });
 
 // Reserved and sold listings still open (saved items, order history); deleted ones don't.

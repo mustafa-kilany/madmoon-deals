@@ -45,7 +45,7 @@ const PUBLIC = new Set([
   'POST /admin/auth/login', 'POST /admin/auth/verify', // the second step checks its own 5-minute ticket
   'GET /legal', 'GET /legal/:doc',
   'GET /categories', 'GET /categories/filters', 'GET /cities', 'GET /listings', 'GET /listings/:id', 'POST /listings/:id/views',
-  'GET /listings/:id/bids',
+  'GET /listings/:id/bids', 'GET /sitemap/listings', // W1.6: ids of what anyone can browse
   // The bank's and Sanad's redirects land here in the phone's browser; they check the ref / state themselves.
   'GET /payments/callback', 'GET /id-verification/sanad/callback', 'GET /payments/callback/:site', // W1.5: the same, for the website (only web-ar / web-en)
   'GET /payments/fake/bank/:ref', 'GET /payments/fake/bank/:ref/answer', // PAYMENT_MODE=fake only (never in production)

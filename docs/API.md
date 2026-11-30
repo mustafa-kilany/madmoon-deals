@@ -563,6 +563,14 @@ Counts one view; the app calls it when someone opens the listing (not on the auc
 * **Response (204)**
 * **Errors:** `NOT_FOUND` (404)
 
+#### 5c. `GET /sitemap/listings` *(public; the website's sitemap)*
+Every listing a signed-out visitor can browse (the same rule as `GET /listings`: on sale, auctions not yet
+ended, not hidden by reports, seller not suspended), as light as possible, for the website's `sitemap.xml`.
+* **Query:** `cursor` (from the last page), `limit` (1–5000, default 5000).
+* **Response (200):** `{ "items": [{ "id": "…", "updatedAt": "2026-11-30T10:00:00.000Z" }], "nextCursor": "…" | null }`,
+  by `id`; `nextCursor` is `null` on the last page. `Cache-Control: public, max-age=600`.
+* **Errors:** `VALIDATION` (422) for a bad `limit`.
+
 #### 6. `GET /me/listings` *(Authenticated)*
 Returns all listings created by the signed-in user, every status, newest first.
 * **Response (200):** `Item[]`

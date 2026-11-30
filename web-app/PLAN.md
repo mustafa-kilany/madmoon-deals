@@ -22,7 +22,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
-| W1 | The backend, for browsers | 🔨 5 of 8 |
+| W1 | The backend, for browsers | 🔨 6 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ⬜ |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W1.6 to W1.8, then W2.
+**Next:** W1.7 and W1.8, then W2.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -186,10 +186,8 @@ Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line 
 #### W1.5 ✅ Back to the website after Sanad and the bank's card check
 - **Result (2026-11-30):** `backend/src/lib/webReturn.ts`: a start from the website records only `web-ar`/`web-en` (from `lang` in the body); Sanad seals it at the end of its `state` (hashed and looked up whole, so changing it finds no check), the bank returns through `GET /v1/payments/callback/:site` (anything but `web-ar`/`web-en` is 404). Both answer 303 to `WEB_ORIGIN` + a fixed page: `/<lang>/account/id?sanad=<outcome>`, `/<lang>/orders/<order id>?payment=<outcome>` (unknown payment → `/<lang>/orders?payment=unknown`). The phone's pages are unchanged. `webReturn.e2e.ts` 4 tests; with the four route changes taken out 3 fail (paid on the website, a strange marker, Sanad), the phone's test still passes. Full e2e 303 (302 pass, 1 skipped); `check:attack` 18 271 checks, no problems; unit 36; typecheck. `authz.e2e.ts` lists the new public callback. `docs/API.md` and S12.5 ✅.
 
-#### W1.6 ⬜ A light list of listings for the sitemap
-🤖 · Needs: none
-- **What:** the sitemap (W3.6) needs every live listing's id and last change. `GET /listings` gives 50 at a time and works out counts and facets on every call: 200 heavy calls for 10,000 listings. Add `GET /v1/sitemap/listings?cursor=…` → `{ items: [{ id, updatedAt }], nextCursor }`: up to 5,000 per page, active listings only, public, `Cache-Control: public, max-age=600`.
-- **Done when:** `sitemap.e2e.ts`: withdrawn, reserved and sold listings are left out, every active one is in, the pages chain to the end, the page size is capped; fails without the route; `docs/API.md` entry; typecheck and the full e2e.
+#### W1.6 ✅ A light list of listings for the sitemap
+- **Result (2026-11-30):** `GET /v1/sitemap/listings?cursor=&limit=` → `{ items: [{ id, updatedAt }], nextCursor }`, by id, up to 5 000 a page (`limit` 1–5000, else 422), `Cache-Control: public, max-age=600`. It lists what a signed-out visitor can browse, the same rule as `GET /listings`: on sale, auctions not ended, not hidden by reports, seller not suspended. `sitemap.e2e.ts` 2 tests (withdrawn, reserved, sold, ended, reported and suspended left out; pages of 2 chain to the end; 5 001 listings take two pages, the first exactly 5 000); both fail without the route (404). `authz.e2e.ts` lists it as public. Full e2e 305 (304 pass, 1 skipped); typecheck; `docs/API.md` §5c.
 
 #### W1.7 ⬜ `check:attack` covers the cookie
 🤖 · Needs: W1.2–W1.5
