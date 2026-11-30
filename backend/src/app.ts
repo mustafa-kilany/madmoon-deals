@@ -98,6 +98,8 @@ app.use(refuseNulBytes);
 // F3: a fence for floods, far above any person (a shared mobile-carrier address carries many people).
 // Counted in each server's memory, unlike the budgets (lib/rateLimit.ts SharedStore): a database write
 // on every request would cost more than letting two servers each allow 3 000 a minute.
+// W1.8: the website's server renders every visitor's pages from ONE address: public reads (listings,
+// categories, cities) get no lower per-address limit. catalog/publicReads.e2e.ts fails if they do.
 app.use(
   '/v1',
   rateLimit({

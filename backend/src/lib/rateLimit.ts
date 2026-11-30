@@ -6,7 +6,8 @@ import { env } from '../env';
 import { logger } from './logger';
 
 // Rate limits for signed-in endpoints (SECURITY_PLAN S0.1–S0.2): per user, and
-// per IP as a second fence (one person, many accounts).
+// per IP as a second fence (one person, many accounts). Never on public reads: the website's server
+// asks for every visitor from one address (W1.8, catalog/publicReads.e2e.ts).
 
 /**
  * S0.9: counts kept in the database, so every server counts together (in memory, two servers would

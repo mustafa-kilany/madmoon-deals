@@ -22,7 +22,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
-| W1 | The backend, for browsers | 🔨 7 of 8 |
+| W1 | The backend, for browsers | ✅ 8 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ⬜ |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W1.8, then W2.
+**Next:** W2, from W2.1.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -167,7 +167,7 @@ Each task: what to build, the app's files it copies, the API it uses, and **Done
 #### W0.7 ✅ CI
 - **Result (2026-11-28):** a `web-app` job (types, lint, unit tests, build) that deliberately doesn't install `frontend/`, so React Native creeping into the website fails it; `npm audit` and weekly Dependabot for `web-app/`. Found and fixed: Vite read the app's `tsconfig.json` for shared files (`tsconfig: './tsconfig.json'`). Not run on GitHub yet (it runs on the next push).
 
-### W1. The backend, for browsers 🔨 🤖
+### W1. The backend, for browsers ✅ 🤖
 
 Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line in `docs/SECURITY_PLAN.md` (part S12).
 
@@ -192,10 +192,8 @@ Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line 
 #### W1.7 ✅ `check:attack` covers the cookie
 - **Result (2026-11-30):** `backend/scripts/attack-check.ts` signs in on the website (cookie, no token in the answer) and tries: changes with no Origin, another site, a look-alike, the http address, `Origin: null`, no or the wrong `X-Requested-With`, plain form posts (all 403, nothing changed; the real change works; the cookie never opens `/v1/admin`); the cookie replayed after log-out, a password reset and account deletion (401, also on the live socket); the live socket from other sites or no origin (refused, from `WEB_ORIGIN` it opens); 11 strange markers on `/payments/callback/:site` (404, 422 for a NUL byte, never a redirect) and on the Sanad callback (never leaves the website). With `refuseForgedRequests` switched off: 13 problems. Final: 18 497 checks, no problems. S12.7 ✅; `INTERNAL_READINESS_PLAN.md` G4 line updated.
 
-#### W1.8 ⬜ The website's server can read without being limited
-🤖 · Needs: none
-- **What:** every page the website's server renders asks the API from one address. Public reads have no per-address limit today. A test keeps it that way, so a limit added later can't take the website down on a busy day.
-- **Done when:** an e2e test makes 300 quick public reads (`/listings`, `/listings/:id`, `/categories`, `/cities`) from one address and all answer 200; it fails when a per-address limit is put on public reads (show it); a comment where the limits are set points at the test.
+#### W1.8 ✅ The website's server can read without being limited
+- **Result (2026-11-30):** `backend/src/modules/catalog/publicReads.e2e.ts` runs with the real limits (`RATE_LIMIT_MULTIPLIER=1`, not the test runner's 50×): 300 reads of `/listings`, `/listings/:id`, `/categories` and `/cities`, 25 at a time, from one address, all 200. With a 200-a-minute per-address limit on the API it fails. Comments in `app.ts` (the flood fence) and `lib/rateLimit.ts` point at it. Full e2e 306 (305 pass, 1 skipped), unit 36, typecheck. **Found:** the API's flood fence (3 000 requests a minute per address, all of `/v1`) still applies to the website's server: see §6.
 
 ### W2. Foundations ⬜ 🤖
 
@@ -509,6 +507,7 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 * **Pages that differ between the server and the browser** ("hydration" warnings) break quietly. The browser tests fail on any (W2.3), and PATTERNS.md §4 says how to avoid them.
 * **Outside scripts weaken the security policy.** Only Google's sign-in (W4.2) and the payment provider's card fields (D2) are ever allowed, each on its own pages.
 * **Scrapers.** Listings are public anyway. The pickup phone and address never appear in listing answers. Watch the host's traffic after launch before adding a limit to public reads (and then change W1.8's test on purpose).
+* **The flood fence and the website's server.** The API allows 3 000 requests a minute from one address (`app.ts`, F3), and every page the website's server renders comes from its one address. That is about 50 page views a second with a few API calls each: enough at launch. Before a busy day, or when the host's traffic nears it, let the website's server through the fence (a shared secret header from the website's server, or its fixed address) with a test. (Found by W1.8.)
 * **Payments.** Nothing on the web changes `BACKEND_REVIEW.md` H1–H9. Real money waits on Part E of `docs/NEXT_STEPS.md`, the same as the app.
 
 ---
