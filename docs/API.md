@@ -501,7 +501,7 @@ Home's featured auction, Product's similar items, Saved) asks for **one page** a
 for the next page when the user scrolls near the end (infinite scroll). **Searching, filtering,
 sorting and counting all happen on the server.** The mock backend's reference implementation is
 `queryListings()` in `src/lib/browsing.ts`; the app builds the query string in
-`listingParams()` (`src/services/catalog/http.ts`).
+`listingParams()` (`src/services/catalog/dto.ts`, shared with the website).
 
 **Query parameters** (all optional; lists are comma-separated):
 

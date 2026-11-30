@@ -1,38 +1,19 @@
 // Negotiation, chat and safety API endpoints (docs/API.md → Negotiation &
 // Chat, Safety).
 
-import type {
-  Bid,
-  BlockedUser,
-  ChatMessage,
-  ChatThread,
-  Offer,
-} from '@/lib/types';
+import type { BlockedUser } from '@/lib/types';
 import { api } from '../api/client';
-import { fromIso, type Dated } from '../api/wire';
+import {
+  toBid,
+  toMessage,
+  toOffer,
+  toThread,
+  type BidDto,
+  type MessageDto,
+  type OfferDto,
+  type ThreadDto,
+} from './dto';
 import type { NegotiationService } from './types';
-
-type OfferDto = Dated<Offer, 'createdAt'>;
-type BidDto = Dated<Bid, 'createdAt'>;
-type ThreadDto = Dated<ChatThread, 'updatedAt'>;
-type MessageDto = Omit<Dated<ChatMessage, 'createdAt'>, 'offer'> & {
-  offer?: OfferDto;
-};
-
-const toOffer = (o: OfferDto): Offer => ({
-  ...o,
-  createdAt: fromIso(o.createdAt),
-});
-const toBid = (b: BidDto): Bid => ({ ...b, createdAt: fromIso(b.createdAt) });
-const toThread = (t: ThreadDto): ChatThread => ({
-  ...t,
-  updatedAt: fromIso(t.updatedAt),
-});
-const toMessage = ({ offer, ...m }: MessageDto): ChatMessage => ({
-  ...m,
-  createdAt: fromIso(m.createdAt),
-  offer: offer && toOffer(offer),
-});
 
 export const httpNegotiationService: NegotiationService = {
   makeOffer: async ({ itemId, amountFils }) => {

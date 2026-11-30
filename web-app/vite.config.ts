@@ -3,7 +3,10 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 // Port 5175: 5173 is the figma-prototype, 5174 the dashboard, 4000 the API.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // The app's debug flag (frontend/src/config.ts, services/payments): true on the development server,
+  // false in a production build, as in the app's debug and release builds (PLAN.md W2.1).
+  define: { __DEV__: JSON.stringify(mode !== 'production') },
   plugins: [tailwindcss(), reactRouter()],
   // The aliases in tsconfig.json (~/, @app/, @app-assets/) work here too.
   resolve: { tsconfigPaths: true },
@@ -16,4 +19,4 @@ export default defineConfig({
     // The website uses the phone app's own theme, words, fonts and logo (PLAN.md W-D12).
     fs: { allow: ['.', '../frontend/src', '../frontend/assets'] },
   },
-});
+}));

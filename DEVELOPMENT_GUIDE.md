@@ -332,11 +332,12 @@ frontend/                       # the app (the repo root also has backend/ and d
 │   ├── config.ts               # apiBaseUrl, per-service mock switches (§4.4)
 │   ├── services/               # Data access, one folder per domain (§4.4)
 │   │   ├── api/                # HTTP client, ApiError, tokenStorage
-│   │   ├── catalog/            # types.ts (interface) · mock.ts · http.ts · index.ts (picks one)
+│   │   ├── catalog/            # types.ts (interface) · mock.ts · http.ts · dto.ts · index.ts (picks one)
 │   │   ├── auth/               # same shape
 │   │   ├── payments/           # card tokenization (provider SDK later)
 │   │   ├── mock/               # mock backend: seed data, demo account, latency, storage
-│   │   └── queryClient.ts      # TanStack Query client + all query keys
+│   │   ├── queryClient.ts      # TanStack Query client (re-exports the keys)
+│   │   └── queryKeys.ts        # all query keys (shared with the website)
 │   ├── store/                  # Global client state (Zustand)
 │   ├── lib/                    # formatJOD, itemKey, validators, types.ts
 │   └── hooks/                  # Cross-feature hooks
@@ -401,9 +402,11 @@ screen → hook (features/*/hooks, TanStack Query) → service interface (servic
   the token read like an `Authorization` header, and the contract's error codes
   (`EMAIL_TAKEN`, `INVALID_CREDENTIALS`, …). Loading and error states are therefore real today.
   Demo account: `ahmad@madmoondeals.com` / `madmoon1234`.
-- `http.ts` files are written to the contract and map wire format to app types (e.g. ISO dates →
-  timestamps, `imageUrl` → image source). `__tests__/apiClient.test.ts` checks them with a fake
-  `fetch`.
+- `http.ts` files are written to the contract. The wire types and their converters to app types
+  (e.g. ISO dates → timestamps, `imageUrl` → image source) are in the area's `dto.ts`, which
+  imports no client and no React Native, so the customer website (`web-app/`) uses the same ones
+  (`web-app/src/shared.test.ts` fails on any React Native reaching them). `__tests__/apiClient.test.ts`
+  checks the mapping with a fake `fetch`.
 - Errors are `ApiError` with a `code`; screens show `t(errorMessageKey(error))`. A 401 signs out.
 - The session token lives in `services/api/tokenStorage.ts` (MMKV). **Before release** move it
   to the keychain (`react-native-keychain`) — only that file changes.
@@ -411,8 +414,8 @@ screen → hook (features/*/hooks, TanStack Query) → service interface (servic
   later) and the API stores the token.
 
 **Adding an endpoint:** (1) describe it in `docs/API.md`, (2) add the method to the service's
-`types.ts`, (3) implement it in `mock.ts` and `http.ts`, (4) expose it through a hook, (5) test
-the mock (and the mapping, if any).
+`types.ts`, (3) implement it in `mock.ts` and `http.ts` (a new answer shape's converter in `dto.ts`),
+(4) expose it through a hook, (5) test the mock (and the mapping, if any).
 
 ---
 

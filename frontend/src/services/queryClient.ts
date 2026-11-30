@@ -1,8 +1,10 @@
-// The app's TanStack Query client and every query key in one place, so
-// cached data can be refreshed or cleared from anywhere (e.g. on sign-out).
+// The app's TanStack Query client. The query keys live in queryKeys.ts (no React Native there, so
+// the customer website shares them) and are exported from here too.
 
 import { focusManager, QueryClient } from '@tanstack/react-query';
 import { AppState } from 'react-native';
+
+export { queryKeys } from './queryKeys';
 
 // React Native has no window focus: tell Query when the app is in front, so
 // live polling (auction, chats 5 s, orders 15 s) stops in the background
@@ -19,22 +21,3 @@ export const queryClient = new QueryClient({
     queries: { staleTime: 60_000, retry: 1 },
   },
 });
-
-export const queryKeys = {
-  categories: ['categories'],
-  categoryFilters: ['categoryFilters'],
-  cities: ['cities'],
-  items: ['items'],
-  listings: (query: object) => ['items', 'listings', query],
-  item: (id: string) => ['items', id],
-  me: ['me'],
-  myListings: ['me', 'listings'],
-  chats: ['chats'],
-  chatMessages: (chatId: string) => ['chats', chatId, 'messages'],
-  offer: (offerId: string) => ['offers', offerId],
-  blocked: ['me', 'blocked'],
-  orders: ['me', 'orders'],
-  deliveries: ['courier', 'deliveries'],
-  support: ['support'],
-  notifications: (lang: string) => ['notifications', lang],
-} as const;

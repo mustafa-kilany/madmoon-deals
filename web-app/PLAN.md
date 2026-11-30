@@ -23,7 +23,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
 | W1 | The backend, for browsers | ✅ 8 of 8 |
-| W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ⬜ |
+| W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | 🔨 1 of 9 |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
 | W5 | Buying | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W2, from W2.1.
+**Next:** W2.2, then the rest of W2.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -195,15 +195,12 @@ Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line 
 #### W1.8 ✅ The website's server can read without being limited
 - **Result (2026-11-30):** `backend/src/modules/catalog/publicReads.e2e.ts` runs with the real limits (`RATE_LIMIT_MULTIPLIER=1`, not the test runner's 50×): 300 reads of `/listings`, `/listings/:id`, `/categories` and `/cities`, 25 at a time, from one address, all 200. With a 200-a-minute per-address limit on the API it fails. Comments in `app.ts` (the flood fence) and `lib/rateLimit.ts` point at it. Full e2e 306 (305 pass, 1 skipped), unit 36, typecheck. **Found:** the API's flood fence (3 000 requests a minute per address, all of `/v1`) still applies to the website's server: see §6.
 
-### W2. Foundations ⬜ 🤖
+### W2. Foundations 🔨 🤖
 
 Nothing new for a visitor yet, except the kit page. Everything the pages need is built once here, the app's way.
 
-#### W2.1 ⬜ One converter for the app and the website
-🤖 · Needs: none
-- **What:** W-D17. In the app, move each `services/<area>/http.ts`'s answer types and converters (`toItem`, `toCategory`, `listingParams`, the order, offer, message, support and notification converters) into `services/<area>/dto.ts`, which imports no client; `http.ts` imports them from there. Split `queryKeys` out of `services/queryClient.ts` into `services/queryKeys.ts`. In the website, define `__DEV__` in `vite.config.ts` and `vitest.config.ts`, so `@app/config` and `@app/services/payments` load; add the new files to `shared.test.ts`.
-- **Commit:** `refactor(app): W2.1 …` (an app change with no change in behaviour).
-- **Done when:** in `frontend`, `npm run typecheck`, `npm run lint` and `npm test` pass and no screen file changed; in `web-app`, `shared.test.ts` passes and fails when a React Native import is planted in a `dto.ts` (show it); the website's tests and build pass.
+#### W2.1 ✅ One converter for the app and the website
+- **Result (2026-11-30):** the owner chose to change the app for it (asked again on the day: "change the phone app too"). In the app, each area's answer types and converters moved from `http.ts` into `services/<area>/dto.ts` (catalog: `listingParams`, `toCategory`, `toItem`, `toListingPage`, `toCertificateCheck`; negotiation: `toOffer`, `toBid`, `toThread`, `toMessage`; orders: `toOrder`, `toProblem`; courier: `toDelivery`); `support.ts` and `notifications.ts` became folders (`index.ts` + `dto.ts` with their types, `toSupportChat`, `toSupportMessage`, `toInbox`), so every import stayed the same; the keys moved to `services/queryKeys.ts`, re-exported by `queryClient.ts`. No screen or hook changed; two tests import `listingParams` from its new place. App: typecheck, lint (0 errors, the same 4 old warnings), 278 tests. Website: `__DEV__` is defined by `vite.config.ts` (true on the development server, false in a production build, as the app's debug and release builds) and `vitest.config.ts`, declared in `src/globals.d.ts`; `shared.test.ts` follows 10 more files (`config.ts`, `services/payments`, `api/wire.ts`, `queryKeys.ts`, the five dto.ts, `negotiation/live.ts`) and runs the converters, `config.pollMs`, `queryKeys` and the pretend card tokenizer. A `react-native` import planted in `support/dto.ts`, and the API client planted in `notifications/dto.ts`, fail it (the second reached `react-native-mmkv` and `react-native-keychain` through the client). Website: typecheck, lint, 28 tests, build. `DEVELOPMENT_GUIDE.md` and `docs/API.md` point at `dto.ts`. **For W5.4:** a production build has `__DEV__` false, so the app's pretend card tokenizer refuses there, as in the app's release build; the browser tests' checkout needs a way to pay on the built site.
 
 #### W2.2 ⬜ Data on the website: loaders and TanStack Query
 🤖 · Needs: W2.1

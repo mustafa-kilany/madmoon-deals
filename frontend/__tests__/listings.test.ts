@@ -1,6 +1,6 @@
 import { emptyFilters, queryListings } from '@/lib/browsing';
 import type { ListingQuery } from '@/lib/types';
-import { listingParams } from '@/services/catalog/http';
+import { listingParams } from '@/services/catalog/dto';
 import { buildItems, categoryFilters } from '@/services/mock/catalog';
 
 const now = 1_700_000_000_000;
