@@ -22,7 +22,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
-| W1 | The backend, for browsers | 🔨 6 of 8 |
+| W1 | The backend, for browsers | 🔨 7 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ⬜ |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W1.7 and W1.8, then W2.
+**Next:** W1.8, then W2.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -189,10 +189,8 @@ Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line 
 #### W1.6 ✅ A light list of listings for the sitemap
 - **Result (2026-11-30):** `GET /v1/sitemap/listings?cursor=&limit=` → `{ items: [{ id, updatedAt }], nextCursor }`, by id, up to 5 000 a page (`limit` 1–5000, else 422), `Cache-Control: public, max-age=600`. It lists what a signed-out visitor can browse, the same rule as `GET /listings`: on sale, auctions not ended, not hidden by reports, seller not suspended. `sitemap.e2e.ts` 2 tests (withdrawn, reserved, sold, ended, reported and suspended left out; pages of 2 chain to the end; 5 001 listings take two pages, the first exactly 5 000); both fail without the route (404). `authz.e2e.ts` lists it as public. Full e2e 305 (304 pass, 1 skipped); typecheck; `docs/API.md` §5c.
 
-#### W1.7 ⬜ `check:attack` covers the cookie
-🤖 · Needs: W1.2–W1.5
-- **What:** the attack check learns the website's cookie: a change with the cookie and no Origin, another site's Origin, a look-alike Origin, no `X-Requested-With`, a plain form post; the cookie replayed after log-out, after a password reset and after account deletion; the live socket from another site; the W1.5 return addresses with a strange site marker.
-- **Done when:** every case is refused, and switching one guard off makes its check fail (show one); S12.7 ✅ with a Log line; the attack-check line in `docs/INTERNAL_READINESS_PLAN.md` gets the new count.
+#### W1.7 ✅ `check:attack` covers the cookie
+- **Result (2026-11-30):** `backend/scripts/attack-check.ts` signs in on the website (cookie, no token in the answer) and tries: changes with no Origin, another site, a look-alike, the http address, `Origin: null`, no or the wrong `X-Requested-With`, plain form posts (all 403, nothing changed; the real change works; the cookie never opens `/v1/admin`); the cookie replayed after log-out, a password reset and account deletion (401, also on the live socket); the live socket from other sites or no origin (refused, from `WEB_ORIGIN` it opens); 11 strange markers on `/payments/callback/:site` (404, 422 for a NUL byte, never a redirect) and on the Sanad callback (never leaves the website). With `refuseForgedRequests` switched off: 13 problems. Final: 18 497 checks, no problems. S12.7 ✅; `INTERNAL_READINESS_PLAN.md` G4 line updated.
 
 #### W1.8 ⬜ The website's server can read without being limited
 🤖 · Needs: none
