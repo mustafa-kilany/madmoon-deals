@@ -15,13 +15,18 @@ const sha256 = (value: string) => createHash('sha256').update(value).digest('hex
 const nationalIdHash = (nationalId: string) => keyedHash('national-id', nationalId);
 
 /** POST /me/id-verification/sanad: where to send the user to approve in Sanad. */
-export async function startSanad(userId: string, callbackUrl: string) {
+/**
+ * `site` (W1.5): "web-ar" / "web-en" when the check starts on the website. It rides at the end of the
+ * state Sanad hands back (after a ".", which base64url never contains), so the callback knows where
+ * to send the person; the whole state is what's hashed and looked up, so it can't be changed.
+ */
+export async function startSanad(userId: string, callbackUrl: string, site?: string) {
   const provider = idProvider();
   if (!provider) throw new ApiError(503, 'SANAD_UNAVAILABLE', 'ID verification with Sanad is coming soon');
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   if (user.verified) throw new ApiError(422, 'VALIDATION', 'This account is already verified');
 
-  const state = randomBytes(32).toString('base64url');
+  const state = randomBytes(32).toString('base64url') + (site ? `.${site}` : '');
   await prisma.$transaction([
     // An earlier check the user never finished is replaced.
     prisma.idVerification.deleteMany({ where: { userId, status: 'pending' } }),

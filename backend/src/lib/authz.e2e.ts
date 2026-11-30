@@ -47,7 +47,7 @@ const PUBLIC = new Set([
   'GET /categories', 'GET /categories/filters', 'GET /cities', 'GET /listings', 'GET /listings/:id', 'POST /listings/:id/views',
   'GET /listings/:id/bids',
   // The bank's and Sanad's redirects land here in the phone's browser; they check the ref / state themselves.
-  'GET /payments/callback', 'GET /id-verification/sanad/callback',
+  'GET /payments/callback', 'GET /id-verification/sanad/callback', 'GET /payments/callback/:site', // W1.5: the same, for the website (only web-ar / web-en)
   'GET /payments/fake/bank/:ref', 'GET /payments/fake/bank/:ref/answer', // PAYMENT_MODE=fake only (never in production)
 ]);
 

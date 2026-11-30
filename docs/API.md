@@ -342,6 +342,11 @@ stores the national number (only a keyed hash: one ID verifies one account).
 * Sanad then sends the user to the server (`GET /v1/id-verification/sanad/callback?code&state`, the redirect URI
   registered with MoDEE), which checks the answer with Sanad and shows a short "go back to the app" page.
   Back in the app, `GET /me` shows `verified: true` (the badge also shows on the user's listings).
+* **From the website (W1.5):** the body may also carry `"lang": "ar" | "en"` (default `ar`). When the call comes
+  from the website (its cookie and `WEB_ORIGIN`), the callback doesn't show the "go back to the app" page: it
+  answers **303** to `${WEB_ORIGIN}/<lang>/account/id?sanad=<outcome>` (`verified`, `cancelled`, `expired`,
+  `id_used`, `failed`). The way back is fixed by the server and sealed inside Sanad's `state`; no
+  address a visitor sends is ever followed.
 * The link works once and for 15 minutes. Cancelled in Sanad, or an ID that already verifies another account:
   not verified (the page says why).
 * **Errors:** `SANAD_UNAVAILABLE` (503) until Madmoon Deals has Sanad access; `VALIDATION` (422) already verified;
@@ -831,6 +836,12 @@ building and floor, and can change anything. The order is unchanged: it carries 
   * **Server (B7.4):** a payment that succeeds after the listing was bought (a slow card check) is refunded at
     once and the bank's page says so. The bank sends the browser to `GET /v1/payments/callback?ref=…`; the
     server asks the provider for the result (never trusting the URL), so a repeated callback changes nothing.
+  * **From the website (W1.5):** the body may also carry `"lang": "ar" | "en"` (default `ar`). Paid from the
+    website (its cookie and `WEB_ORIGIN`), the bank sends the browser to **`GET /v1/payments/callback/web-ar`**
+    (or `web-en`) instead, which does the same check and answers **303** to
+    `${WEB_ORIGIN}/<lang>/orders/<order id>?payment=<outcome>` (`paid`, `already_paid`, `sold`, `failed`, `pending`, `unknown`;
+    an unknown `ref` goes to `/<lang>/orders?payment=unknown`). Any other `:site` is 404. The page is built by
+    the server from its own ids; no address a visitor sends is ever followed.
   * Errors: `PAYMENT_DECLINED` (402) card declined; `VALIDATION` (422) unknown `cardToken` or the order isn't
     `awaiting_payment`; `NOT_FOUND` (404) not the buyer's order; `ITEM_UNAVAILABLE` (409); `INTERNAL` (503)
     card payments not switched on on the server (`PAYMENT_MODE`, `backend/docs/PAYMENTS.md`).

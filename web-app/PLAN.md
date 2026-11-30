@@ -22,7 +22,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
-| W1 | The backend, for browsers | 🔨 4 of 8 (W1.5 started) |
+| W1 | The backend, for browsers | 🔨 5 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ⬜ |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** finish W1.5, then W1.6 to W1.8, then W2.
+**Next:** W1.6 to W1.8, then W2.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -183,11 +183,8 @@ Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line 
 #### W1.4 ✅ The live socket takes the cookie
 - **Result (2026-11-28):** the website's origin may open live connections, and the cookie counts on `/v1/me/live` only from `WEB_ORIGIN`. `liveWeb.e2e.ts` (hears a new message through the cookie; other sites and no origin refused); full e2e 298. S12.4.
 
-#### W1.5 🔨 Back to the website after Sanad and the bank's card check
-🤖 · Needs: W1.2 ✅
-- **What:** when Sanad or the bank's 3-D Secure page was started on the website, the person comes back to the website, not to a "go back to the app" page. Only fixed pages the server builds itself: `/ar|en/account/id?sanad=<outcome>` and `/ar|en/orders/<order id>?payment=<outcome>`. Never an address a visitor sends.
-- **Started 2026-11-28, not committed:** `backend/src/lib/webReturn.ts` and `webReturn.e2e.ts` (4 tests); changes in `modules/identity/routes.ts`, `identity/sanad.ts`, `orders/routes.ts`, `payments/routes.ts`. Not yet run.
-- **Done when:** `npm run test:api -- webReturn`, then the full `npm run test:api`, pass; the new tests fail with the route changes taken out (say which); `npm run check:attack` clean; `docs/API.md` documents `lang` in the body of `POST /orders/:id/pay` and `POST /me/id-verification/sanad` from the website, `GET /v1/payments/callback/:site`, and where the Sanad callback sends a website visitor; `SECURITY_PLAN.md` S12.5 ✅ with a Log line; `npm run typecheck`.
+#### W1.5 ✅ Back to the website after Sanad and the bank's card check
+- **Result (2026-11-30):** `backend/src/lib/webReturn.ts`: a start from the website records only `web-ar`/`web-en` (from `lang` in the body); Sanad seals it at the end of its `state` (hashed and looked up whole, so changing it finds no check), the bank returns through `GET /v1/payments/callback/:site` (anything but `web-ar`/`web-en` is 404). Both answer 303 to `WEB_ORIGIN` + a fixed page: `/<lang>/account/id?sanad=<outcome>`, `/<lang>/orders/<order id>?payment=<outcome>` (unknown payment → `/<lang>/orders?payment=unknown`). The phone's pages are unchanged. `webReturn.e2e.ts` 4 tests; with the four route changes taken out 3 fail (paid on the website, a strange marker, Sanad), the phone's test still passes. Full e2e 303 (302 pass, 1 skipped); `check:attack` 18 271 checks, no problems; unit 36; typecheck. `authz.e2e.ts` lists the new public callback. `docs/API.md` and S12.5 ✅.
 
 #### W1.6 ⬜ A light list of listings for the sitemap
 🤖 · Needs: none

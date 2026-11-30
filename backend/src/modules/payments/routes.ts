@@ -1,5 +1,7 @@
 import { Router } from 'express';
+import { prisma } from '../../db';
 import { env } from '../../env';
+import { websiteLang, websitePage } from '../../lib/webReturn';
 import { browserPage, type PageMessage } from '../../lib/page';
 import { finishCardCheck, type CallbackOutcome } from '../orders/pay';
 import { fakePayments } from './fake';
@@ -20,6 +22,17 @@ paymentRoutes.get('/payments/callback', async (req, res) => {
     .set('Cache-Control', 'no-store')
     .type('html')
     .send(browserPage(MESSAGES[outcome]));
+});
+
+// W1.5: the same callback for a payment started on the website: then back to the order's page there.
+paymentRoutes.get('/payments/callback/:site', async (req, res) => {
+  const lang = websiteLang(req.params.site);
+  if (!lang) return void res.status(404).set('Cache-Control', 'no-store').type('html').send(browserPage(MESSAGES.unknown));
+  const ref = text(req.query.ref);
+  const outcome = await finishCardCheck(ref);
+  const payment = ref ? await prisma.payment.findUnique({ where: { providerRef: ref }, select: { orderId: true } }) : null;
+  const page = payment ? `/orders/${encodeURIComponent(payment.orderId)}` : '/orders';
+  res.set('Cache-Control', 'no-store').redirect(303, `${websitePage(lang, page)}?payment=${outcome}`);
 });
 
 const MESSAGES: Record<CallbackOutcome, PageMessage> = {
