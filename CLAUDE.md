@@ -19,7 +19,7 @@ New to React Native and Android tooling. Works in the VS Code terminal, which is
 * `docs/BACKEND_PLAN.md` (features, decisions D1–D9), `docs/SECURITY_PLAN.md` (log each security item in its Log section), `docs/INTERNAL_READINESS_PLAN.md` (test gates and results), `docs/LOAD_BALANCER_TEST_PLAN.md`, `docs/BACKEND_REVIEW.md` (design problems found by reading the code, the payment path above all: read it before touching payments).
 * `backend/docs/`: one file per outside service (DEPLOY, STORAGE, EMAIL, PUSH, PAYMENTS, BACKUPS).
 * `docs/API.md`: the contract between app and API.
-* `web-app/PLAN.md`: the website (decisions W-D1–W-D12, phases W0–W9).
+* `web-app/PLAN.md`: the website (decisions W-D1–W-D21, phases W0–W9, every task with what "done" means, and in §8 the routine for running them), with `web-app/DESIGN.md` (how it looks and behaves, page by page) and `web-app/PATTERNS.md` (how its code is written, and the checklist every task passes). The owner runs the next tasks with **`/web-next`**, a Claude Code command in `C:\Users\mustafa\.claude\skills\web-next\SKILL.md` (works from any folder).
 
 ## Commands
 
@@ -37,7 +37,7 @@ Run each in its project's folder.
 | `frontend` | `npm run e2e:backend` | Every Maestro flow against a fresh backend (see the `phone-tests` skill) |
 | `frontend` | `npm run check:apk` | Inspects the release APK |
 | `admin` | `npm run dev`, `npm run build`, `npm run check:pages` | Dashboard |
-| `web-app` | `npm run dev` (port 5175), `npm run typecheck`, `npm run build` | Customer website |
+| `web-app` | `npm run dev` (port 5175), `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | Customer website |
 
 ## Rules
 
