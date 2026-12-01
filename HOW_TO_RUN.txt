@@ -96,6 +96,8 @@ That's it. When you save a code file, the app reloads by itself.
        npm install          (first time, and after pulling new code)
        npm run dev
    Open http://localhost:5175 in your browser: it opens in Arabic, /en for English.
+   The design kit (every piece of the website beside the app's screens), with  npm run dev  running:
+       http://localhost:5175/dev/kit/ar   (and /dev/kit/en)
    Before saving work, the same checks GitHub runs:
        npm run typecheck ; npm run lint ; npm test ; npm run build
    The browser tests (they start their own API on port 4100 and website on port 5185,
@@ -103,6 +105,7 @@ That's it. When you save a code file, the app reloads by itself.
        npm run e2e                          all of them, on a built copy of the website
        npm run e2e -- home                  only the tests in files named like "home"
        npm run e2e -- --dev                 on the development server instead
+       npm run e2e -- --dev kit             the design kit page's own checks
    The first time on this PC, install the test browser once:  npx playwright install chromium
    Screenshots land in web-appe2eshots. If a run says a port is in use, an earlier run
    is still going: close it, or restart VS Code.

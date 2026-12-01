@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => ({
     port: 5175,
     strictPort: true,
     // The website uses the phone app's own theme, words, fonts and logo (PLAN.md W-D12).
-    fs: { allow: ['.', '../frontend/src', '../frontend/assets'] },
+    // …and the app's screenshots for the kit page (/dev/kit, W2.8), beside the repository on this PC.
+    fs: { allow: ['.', '../frontend/src', '../frontend/assets', '../../figma-prototype/screenshots'] },
   },
 }));

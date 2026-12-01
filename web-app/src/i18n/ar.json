@@ -5,5 +5,8 @@
   "serverDown": "لا نستطيع الوصول إلى مضمون ديلز الآن. حاول مرة أخرى بعد قليل.",
   "latestListings": "جديد على مضمون ديلز",
   "loading": "جارٍ التحميل…",
-  "showMore": "عرض المزيد"
+  "showMore": "عرض المزيد",
+  "kitTitle": "مكونات التصميم",
+  "kitInTheApp": "في التطبيق:",
+  "kitNoShots": "صور شاشات التطبيق غير موجودة على هذا الجهاز (figma-prototype/screenshots)."
 }

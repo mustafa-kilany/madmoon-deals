@@ -5,5 +5,8 @@
   "serverDown": "We can't reach Madmoon Deals right now. Please try again in a moment.",
   "latestListings": "New on Madmoon Deals",
   "loading": "Loading…",
-  "showMore": "Show more"
+  "showMore": "Show more",
+  "kitTitle": "Design kit",
+  "kitInTheApp": "In the app:",
+  "kitNoShots": "The app's screenshots aren't on this computer (figma-prototype/screenshots)."
 }
