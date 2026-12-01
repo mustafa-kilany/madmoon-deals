@@ -7,7 +7,7 @@ The patterns every task follows. Written 2026-11-30 with `PLAN.md` (the tasks) a
 ## 1. Principles
 
 1. **The server decides.** The website shows and asks; prices, fees, limits, turns, escrow and every check live in the backend. A rule written only into a web page is a bug (PLAN.md §6).
-2. **Share, don't copy.** Rules, converters, types, words, colours and legal text come from the app through `@app/` (PLAN.md §3). If something the website needs is stuck in an app file next to React Native, move it out in the app (as W0.4 and W2.1 do) rather than copy it.
+2. **Share, don't copy.** Rules, converters, types, words, colours and legal text come from the app through `@app/` (PLAN.md §3). If something the website needs is stuck in an app file next to React Native, move it out in the app (as W0.4 and W2.1 do) rather than copy it. **One exception: app files that import React at run time** (`hooks/useReconnecting.ts`). From `frontend/` they'd load the app's own React (two in one page) or, in CI, nothing; the website keeps a copy, and a test fails if the two differ. Type-only imports are fine (`tsconfig.json` points `@tanstack/react-query` at the website's copy, for CI).
 3. **The app's shapes.** A web piece has the app piece's name, props and classes; a hook has the app hook's name and query key; a store has the app store's shape. Each file says which app file it follows.
 4. **Public on the server, private in the browser** (W-D16). The website's server renders only what anyone may see, with no cookie. Everything signed in happens in the browser, straight to the API.
 5. **A change isn't done until a test fails without it** (CLAUDE.md). For pages that's a Playwright spec (§12).
@@ -283,6 +283,8 @@ The website's part of `docs/SECURITY_PLAN.md` S12. On top of W0.6 and W1:
 * Find things the way a person does: by role and name (`getByRole('button', { name: … })` with the words from the i18n files), not by CSS classes.
 * Sign in through the API (a helper) except in the sign-in specs themselves.
 * **Screenshots** go to `e2e/shots/<task>-<page>-<view>.png` (not committed). For each page task, compare the phone ones with the app's screenshot of the same screen (`figma-prototype/screenshots/NN-name-ar|en.png`) and say in the Result line that they match, or what differs and why.
+
+**What the browser tests may look into:** the test build (`VITE_E2E=1`, set by `e2e/run.cjs` only) puts the query cache on `window.__madmoonQueryClient` and the account socket's status on `window.__madmoonLive`, so a spec can check live updates arrive. A real build has neither (W2.5 checked the built files).
 
 **Showing a test fails without the change:** take the change out (`git stash push -- <file>`, or comment the line), run the test, see it fail, put the change back, see it pass. Say how in the task's Result line. Never loosen a test to make it pass.
 

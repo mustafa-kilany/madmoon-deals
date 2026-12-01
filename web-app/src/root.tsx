@@ -48,7 +48,10 @@ export default function App() {
     void rehydrateStores().then(startSession);
     // Marks the page as started in the browser: browser tests wait for it (W2.3).
     document.documentElement.dataset.hydrated = 'true';
-  }, []);
+    // The browser tests' own build (e2e/run.cjs sets VITE_E2E) lets them look into the cache, to check
+    // live updates arrive. Never in a real build.
+    if (import.meta.env.VITE_E2E === '1') Object.assign(window, { __madmoonQueryClient: queryClient });
+  }, [queryClient]);
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />

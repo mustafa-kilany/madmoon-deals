@@ -12,7 +12,12 @@ export default defineConfig(({ mode }) => ({
   // from the owner's `npm run dev`, so the two never trip over each other.
   cacheDir: process.env.WEB_E2E ? 'node_modules/.vite-e2e' : 'node_modules/.vite',
   // The aliases in tsconfig.json (~/, @app/, @app-assets/) work here too.
-  resolve: { tsconfigPaths: true },
+  // The app's shared files (`@app/`) import React and TanStack Query too: always this website's copy,
+  // never the one in frontend/node_modules (two Reacts in one page break hooks).
+  resolve: {
+    tsconfigPaths: true,
+    dedupe: ['react', 'react-dom', '@tanstack/react-query', 'zustand'],
+  },
   // Our tsconfig for every file, the app's shared ones too: otherwise Vite reads
   // frontend/tsconfig.json for them, which extends a React Native package the website doesn't install.
   tsconfig: './tsconfig.json',

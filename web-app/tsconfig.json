@@ -12,7 +12,8 @@
       "~/*": ["./src/*"],
       "@app/*": ["../frontend/src/*"],
       "@/*": ["../frontend/src/*"],
-      "@app-assets/*": ["../frontend/assets/*"]
+      "@app-assets/*": ["../frontend/assets/*"],
+      "@tanstack/react-query": ["./node_modules/@tanstack/react-query"]
     },
     "resolveJsonModule": true,
     "verbatimModuleSyntax": true,

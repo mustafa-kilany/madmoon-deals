@@ -47,7 +47,7 @@ const apiEnv = {
   GOOGLE_CLIENT_IDS: '',
   LOG_LEVEL: 'warn',
 };
-const webEnv = { ...process.env, API_URL, VITE_API_URL: API_URL, WEB_BUILD_DIR: 'build-e2e', WEB_E2E: '1', PORT: String(WEB_PORT) };
+const webEnv = { ...process.env, API_URL, VITE_API_URL: API_URL, WEB_BUILD_DIR: 'build-e2e', WEB_E2E: '1', VITE_E2E: '1', PORT: String(WEB_PORT) };
 
 const portInUse = port =>
   new Promise(resolve => {
