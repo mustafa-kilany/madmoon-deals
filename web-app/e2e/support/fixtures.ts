@@ -63,6 +63,11 @@ export const test = base.extend<Options & Fixtures & { problems: { list: string[
   },
 
   page: async ({ page, problems }, use) => {
+    // The seeded listings' photos are on the internet (images.unsplash.com): answer them here with a
+    // plain square, so the tests don't need the internet and a network blip can't fail them.
+    await page.route(/^https:\/\/images\.unsplash\.com\//, route =>
+      route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"/>' }),
+    );
     page.on('console', message => {
       const text = message.text();
       if (message.type() === 'error' && guestAnswer(text, message.location().url)) return;

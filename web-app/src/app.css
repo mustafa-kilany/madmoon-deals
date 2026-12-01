@@ -18,4 +18,34 @@
   body {
     @apply bg-brand-lightgray text-brand-espresso font-sans-regular antialiased;
   }
+
+  /* What the web adds to the app (DESIGN.md §2). Keyboard focus: a green ring on anything that can be
+     pressed or typed in; never removed without this. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-primary;
+  }
+
+  /* Tailwind 4 leaves buttons with the arrow: a hand, as on links. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  ::selection {
+    @apply bg-brand-muted text-brand-espresso;
+  }
+}
+
+/* Less motion when the person asked their device for it: spinners and moves become instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -308,6 +308,6 @@ The website's part of `docs/SECURITY_PLAN.md` S12. On top of W0.6 and W1:
 ## 14. Libraries
 
 * **Pinned exactly** (no `^`), at least two weeks old when added (W0.1's rule; check with `npm view <package> time`), and **the app's version** when the app has it: `@tanstack/react-query`, `zustand`, `react-hook-form`, `@hookform/resolvers`, `zod`, `i18next`, `react-i18next`.
-* **To add when their task comes:** TanStack Query (W2.2), zustand (W2.4), Testing Library with a browser-like DOM for Vitest (W2.6), a lint plugin for text typed into JSX (W2.6), React Hook Form + Zod (W4.1), Playwright and axe for Playwright (W2.3, W8.4).
+* **To add when their task comes:** TanStack Query (W2.2 ✅), zustand (W2.4 ✅), Testing Library with jsdom for Vitest (W2.6 ✅; component tests start with `// @vitest-environment jsdom` and use `src/test/render.tsx`), React Hook Form + Zod (W4.1), Playwright (W2.3 ✅) and axe for Playwright (W8.4). Text typed into JSX is caught by ESLint's own `no-restricted-syntax` (W2.6), no plugin.
 * **Not to add:** a UI kit or CSS-in-JS (the kit is the app's), an icon pack (the app's icons), a date library (`lib/dates.ts`), axios (`client.ts`), lodash, analytics or tracking scripts, outside fonts (the app's files).
 * Install with `npm install` in `web-app` (not `npm ci` while the owner's `npm run dev` holds the files: it fails with EPERM).

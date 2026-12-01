@@ -26,7 +26,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang={lang} dir={dirOf(lang)}>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {/* viewport-fit=cover: the page may use the whole screen; bars keep clear of the phone's edges with env(safe-area-inset-*) (DESIGN.md §3.3). */}
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <Meta />
         <Links nonce={nonce} />
       </head>
