@@ -1,8 +1,49 @@
-import { type RouteConfig, index, route } from '@react-router/dev/routes';
+import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
 
-// Every page lives under its language: /ar/... and /en/... (PLAN.md W-D5). Page addresses: PLAN.md §4.
+// Every page lives under its language: /ar/... and /en/... (PLAN.md W-D5). Every address in PLAN.md §4
+// is here; lib/urls.ts builds them. A page not built yet shows routes/coming-soon.tsx (W2.4): its task
+// points its line at the real module.
+const soon = (path: string, id: string) => route(path, 'routes/coming-soon.tsx', { id: `soon-${id}` });
+
 export default [
   index('routes/start.tsx'),
-  route(':lang', 'routes/lang.tsx', [index('routes/home.tsx')]),
+  route(':lang', 'routes/lang.tsx', [
+    index('routes/home.tsx'),
+
+    // Public: rendered on the server (W3).
+    soon('refurbished', 'refurbished'),
+    soon('search', 'search'),
+    soon('c/:category', 'category'),
+    soon('auctions', 'auctions'),
+    soon('listing/:id', 'listing'),
+    soon('legal/:doc', 'legal'),
+
+    // Signing in: a frame the browser fills in, open to guests (W4.1).
+    soon('account/sign-in', 'sign-in'),
+    soon('account/email', 'email'),
+    soon('account/reset-password', 'reset-password'),
+
+    // Signed in only (routes/account-only.tsx sends a guest to sign-in first).
+    layout('routes/account-only.tsx', [
+      soon('account', 'account'),
+      soon('account/id', 'id-verification'),
+      soon('saved', 'saved'),
+      soon('listing/:id/offer', 'make-offer'),
+      soon('chats', 'chats'),
+      soon('chats/:chatId', 'chat'),
+      soon('checkout/:listingId', 'checkout'),
+      soon('orders', 'orders'),
+      soon('orders/:orderId', 'order'),
+      soon('orders/:orderId/cancel', 'cancel-order'),
+      soon('orders/:orderId/problem', 'order-problem'),
+      soon('sell', 'sell'),
+      soon('listing/:id/edit', 'edit-listing'),
+      soon('sales', 'sales'),
+      soon('sales/payout', 'payout'),
+      soon('notifications', 'notifications'),
+      soon('support', 'support'),
+      soon('report', 'report'),
+    ]),
+  ]),
   route('*', 'routes/not-found.tsx'),
 ] satisfies RouteConfig;

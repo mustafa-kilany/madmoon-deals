@@ -49,6 +49,12 @@ type Fixtures = {
 /** Network failures that only mean a page moved on before a request finished. */
 const harmless = /net::ERR_ABORTED/;
 
+/**
+ * Every page asks GET /me when it starts (W2.4); for a guest the API answers 401, which Chrome prints
+ * as a console error. That one, and only that one, is how it should be.
+ */
+const guestAnswer = (text: string, url: string) => /status of 401/.test(text) && url === `${API_URL}/me`;
+
 export const test = base.extend<Options & Fixtures & { problems: { list: string[]; allowed: RegExp[] } }>({
   lang: ['ar', { option: true }],
 
@@ -59,6 +65,7 @@ export const test = base.extend<Options & Fixtures & { problems: { list: string[
   page: async ({ page, problems }, use) => {
     page.on('console', message => {
       const text = message.text();
+      if (message.type() === 'error' && guestAnswer(text, message.location().url)) return;
       if (message.type() === 'error' || /hydrat/i.test(text)) problems.list.push(`console ${message.type()}: ${text}`);
     });
     page.on('pageerror', error => problems.list.push(`uncaught: ${error.message}`));

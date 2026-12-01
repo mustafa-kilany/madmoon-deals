@@ -3,9 +3,12 @@ import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration, isRouteErrorResp
 import { QueryClientProvider } from '@tanstack/react-query';
 import markUrl from '@app-assets/logo/madmoon-mark.svg?url';
 import type { Route } from './+types/root';
-import { makeQueryClient } from './api/queryClient';
+import { getQueryClient } from './api/queryClient';
 import { defaultLang, dirOf, i18nFor, isLang } from './i18n';
+import { urls } from './lib/urls';
 import { useNonce } from './nonce';
+import { rehydrateStores } from './stores/persist';
+import { startSession } from './stores/session';
 import './app.css';
 
 export const links: Route.LinksFunction = () => [{ rel: 'icon', type: 'image/svg+xml', href: markUrl }];
@@ -38,9 +41,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   // One cache for each page the server renders and for each browser tab (PATTERNS.md §4.2).
-  const [queryClient] = useState(makeQueryClient);
-  // Marks the page as started in the browser: browser tests wait for it (W8).
+  const [queryClient] = useState(getQueryClient);
   useEffect(() => {
+    // What this browser kept (saved items, history, who was signed in), only now that the page has
+    // started, then who's signed in according to the API (PATTERNS.md §4.5, §5).
+    void rehydrateStores().then(startSession);
+    // Marks the page as started in the browser: browser tests wait for it (W2.3).
     document.documentElement.dataset.hydrated = 'true';
   }, []);
   return (
@@ -68,7 +74,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           {t('common.retry')}
         </Link>
       )}
-      <Link to={`/${lang}`} className="rounded-xl bg-brand-primary px-5 py-3 font-sans-bold text-brand-on-primary">
+      <Link to={urls.home(lang)} className="rounded-xl bg-brand-primary px-5 py-3 font-sans-bold text-brand-on-primary">
         {t('web.goHome')}
       </Link>
     </main>

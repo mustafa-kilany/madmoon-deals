@@ -2,6 +2,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Link, Outlet, data, useLocation } from 'react-router';
 import markUrl from '@app-assets/logo/madmoon-mark.svg?url';
 import { i18nFor, isLang, type Lang } from '~/i18n';
+import { urls } from '~/lib/urls';
 import type { Route } from './+types/lang';
 
 // The frame around every page in one language: the words for that language, and the header. The
@@ -29,7 +30,7 @@ function Header({ lang }: { lang: Lang }) {
   return (
     <header className="border-b border-brand-border bg-brand-surface">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3">
-        <Link to={`/${lang}`} className="flex items-center gap-3">
+        <Link to={urls.home(lang)} className="flex items-center gap-3">
           <img src={markUrl} alt="" width={36} height={36} className="rounded-xl" />
           <span className="font-heading-black text-xl">{t('common.appName')}</span>
         </Link>
