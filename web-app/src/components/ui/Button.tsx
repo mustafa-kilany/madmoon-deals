@@ -7,7 +7,8 @@ import { Link } from 'react-router';
 import { Icon, type IconName } from '../icons/Icon';
 import { Spinner } from './Spinner';
 
-type Variant = 'primary' | 'secondary';
+/** danger: the red action in a confirmation (the app's destructive Alert button). */
+type Variant = 'primary' | 'secondary' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 type ButtonProps = {
@@ -31,10 +32,12 @@ type ButtonProps = {
 const containerByVariant: Record<Variant, string> = {
   primary: 'bg-brand-primary shadow-lg shadow-brand-primary/20 hover:brightness-95',
   secondary: 'bg-brand-surface border-2 border-brand-border hover:border-brand-primary',
+  danger: 'bg-brand-danger shadow-lg shadow-brand-danger/20 hover:brightness-95',
 };
 const textByVariant: Record<Variant, string> = {
   primary: 'text-brand-on-primary',
   secondary: 'text-brand-espresso',
+  danger: 'text-brand-on-primary',
 };
 const paddingBySize: Record<Size, string> = { sm: 'py-3', md: 'py-4', lg: 'py-4' };
 
@@ -58,9 +61,9 @@ export function Button({
   const content = (
     <>
       {loading ? (
-        <Spinner tone={variant === 'primary' ? 'onPrimary' : 'primary'} />
+        <Spinner tone={variant === 'secondary' ? 'primary' : 'onPrimary'} />
       ) : (
-        icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} className={variant === 'primary' ? 'text-brand-on-primary' : 'text-brand-primary'} />
+        icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} className={variant === 'secondary' ? 'text-brand-primary' : 'text-brand-on-primary'} />
       )}
       <span>{label}</span>
     </>

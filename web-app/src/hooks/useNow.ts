@@ -52,3 +52,14 @@ const getServerNow = () => pageMadeAt;
 export function useNow(): number {
   return useSyncExternalStore(subscribe, getNow, getServerNow);
 }
+
+const noSubscription = () => () => {};
+
+/** Whether `endsAt` has passed; redraws the caller only when that flips (a card's "Bid now"). */
+export function useHasEnded(endsAt: number | undefined): boolean {
+  return useSyncExternalStore(
+    endsAt === undefined ? noSubscription : subscribe,
+    () => endsAt !== undefined && endsAt <= now,
+    () => endsAt !== undefined && endsAt <= pageMadeAt,
+  );
+}

@@ -13,3 +13,9 @@ export function useWordsLang(): Lang {
   const { i18n } = useTranslation();
   return isLang(i18n.language) ? i18n.language : defaultLang;
 }
+
+/** Picks the page's language from catalog data ({ ar, en }), like the app's useLocalized. */
+export function useLocalized(): (text: { ar: string; en: string }) => string {
+  const lang = useWordsLang();
+  return text => text[lang];
+}

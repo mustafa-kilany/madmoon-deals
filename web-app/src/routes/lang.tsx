@@ -3,6 +3,7 @@ import { Link, Outlet, data, useLocation } from 'react-router';
 import markUrl from '@app-assets/logo/madmoon-mark.svg?url';
 import { i18nFor, isLang, type Lang } from '~/i18n';
 import { useLiveAccount } from '~/api/live';
+import { Toast } from '~/components/Toast';
 import { urls } from '~/lib/urls';
 import { useSessionStore } from '~/stores/session';
 import type { Route } from './+types/lang';
@@ -22,6 +23,7 @@ export default function LanguageFrame({ loaderData }: Route.ComponentProps) {
     <I18nextProvider i18n={i18nFor(loaderData.lang)}>
       <Header lang={loaderData.lang} />
       <Outlet />
+      <Toast />
     </I18nextProvider>
   );
 }
