@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['build/', '.react-router/', 'node_modules/'] },
+  { ignores: ['build/', 'build-e2e/', 'e2e/results/', '.react-router/', 'node_modules/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
@@ -22,4 +22,11 @@ export default tseslint.config(
       ],
     },
   },
+  // Browser tests: Playwright's fixtures call `use(...)` and take `{}` when they need nothing, which
+  // the React rules would read as hooks; the runner is a plain Node script.
+  {
+    files: ['e2e/**'],
+    rules: { 'react-hooks/rules-of-hooks': 'off', 'no-empty-pattern': 'off' },
+  },
+  { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs' }, rules: { '@typescript-eslint/no-require-imports': 'off' } },
 );

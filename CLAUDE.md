@@ -38,6 +38,7 @@ Run each in its project's folder.
 | `frontend` | `npm run check:apk` | Inspects the release APK |
 | `admin` | `npm run dev`, `npm run build`, `npm run check:pages` | Dashboard |
 | `web-app` | `npm run dev` (port 5175), `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` | Customer website |
+| `web-app` | `npm run e2e` (`-- home` for one spec, `-- --dev` on the development server) | Browser tests (Playwright) on their own API (4100, `madmoon_web_e2e_test`) and website (5185) |
 
 ## Rules
 

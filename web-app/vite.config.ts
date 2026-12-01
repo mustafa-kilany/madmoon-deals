@@ -8,6 +8,9 @@ export default defineConfig(({ mode }) => ({
   // false in a production build, as in the app's debug and release builds (PLAN.md W2.1).
   define: { __DEV__: JSON.stringify(mode !== 'production') },
   plugins: [tailwindcss(), reactRouter()],
+  // The browser tests' development server (e2e/run.cjs --dev) keeps its prepared libraries apart
+  // from the owner's `npm run dev`, so the two never trip over each other.
+  cacheDir: process.env.WEB_E2E ? 'node_modules/.vite-e2e' : 'node_modules/.vite',
   // The aliases in tsconfig.json (~/, @app/, @app-assets/) work here too.
   resolve: { tsconfigPaths: true },
   // Our tsconfig for every file, the app's shared ones too: otherwise Vite reads

@@ -20,5 +20,6 @@ npm run dev          # http://localhost:5175  (opens the Arabic site; /en for En
 | `npm test` | The unit tests |
 | `npm run build` | Builds the website for the server |
 | `npm start` | Runs the built website (port 3000, or `$env:PORT`) |
+| `npm run e2e` | The browser tests (Playwright): starts its own API on port 4100 (database `madmoon_web_e2e_test`) and website on 5185, so `npm run dev` can keep running. `-- home` runs only `e2e/home.spec.ts`; `-- --project=phone-ar` one view; `-- --dev` uses the development server. The first time: `npx playwright install chromium` |
 
-The pages are just a frame for now (W0 and W1 are done). The backend on port 4000 is needed from W2.2 on.
+The pages are just a frame for now (W0, W1 and the start of W2 are done). The backend on port 4000 is needed from W2.2 on.

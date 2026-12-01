@@ -277,7 +277,7 @@ The website's part of `docs/SECURITY_PLAN.md` S12. On top of W0.6 and W1:
 
 **Browser tests (Playwright):**
 
-* The runner starts its own backend (port 4100, database `madmoon_web_e2e`, `PAYMENT_MODE=fake`, `SANAD_MODE=fake`, `DEV_EMAIL_CODE=123456`) and the built website (port 5185). It never touches the development database or the owner’s ports 4000 and 5175.
+* The runner starts its own backend (port 4100, database `madmoon_web_e2e_test`, `PAYMENT_MODE=fake`, `SANAD_MODE=fake`, `DEV_EMAIL_CODE=123456`) and the built website (port 5185). It never touches the development database or the owner’s ports 4000 and 5175.
 * **The four views:** phone (390 × 844) and computer (1280 × 800), each in Arabic and English. Main journeys run in all four; others on a phone in Arabic and a computer in English.
 * **A spec fails on any console error, hydration warning or failed request** that isn't expected.
 * Find things the way a person does: by role and name (`getByRole('button', { name: … })` with the words from the i18n files), not by CSS classes.

@@ -10,7 +10,8 @@
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/run.cjs"
   },
   "engines": {
     "node": ">=24"
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
     "@react-router/dev": "8.5.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.4",

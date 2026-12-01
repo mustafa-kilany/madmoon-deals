@@ -5,4 +5,7 @@ import type { Config } from '@react-router/dev/config';
 export default {
   appDirectory: 'src',
   ssr: true,
+  // The browser tests build their own copy (pointed at their own API) into build-e2e/ (e2e/run.cjs),
+  // so they never replace the normal build/.
+  buildDirectory: process.env.WEB_BUILD_DIR ?? 'build',
 } satisfies Config;

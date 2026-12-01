@@ -2,3 +2,6 @@ node_modules/
 build/
 .react-router/
 .env
+build-e2e/
+e2e/results/
+e2e/shots/

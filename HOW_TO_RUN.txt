@@ -98,6 +98,14 @@ That's it. When you save a code file, the app reloads by itself.
    Open http://localhost:5175 in your browser: it opens in Arabic, /en for English.
    Before saving work, the same checks GitHub runs:
        npm run typecheck ; npm run lint ; npm test ; npm run build
+   The browser tests (they start their own API on port 4100 and website on port 5185,
+   on their own database, so your  npm run dev  windows can stay open):
+       npm run e2e                          all of them, on a built copy of the website
+       npm run e2e -- home                  only the tests in files named like "home"
+       npm run e2e -- --dev                 on the development server instead
+   The first time on this PC, install the test browser once:  npx playwright install chromium
+   Screenshots land in web-appe2eshots. If a run says a port is in use, an earlier run
+   is still going: close it, or restart VS Code.
 
 After you change babel.config.js, metro.config.js or tailwind.config.js,
 stop Metro (Ctrl+C) and start it with:   npm start -- --reset-cache
