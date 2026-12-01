@@ -96,6 +96,9 @@ That's it. When you save a code file, the app reloads by itself.
        npm install          (first time, and after pulling new code)
        npm run dev
    Open http://localhost:5175 in your browser: it opens in Arabic, /en for English.
+   The backend must allow it: backend\.env needs the line  WEB_ORIGIN=http://localhost:5175
+   (then stop and start  npm run dev  in backend). Without it, signing in and "Show more"
+   fail in the browser with a CORS error in the console.
    The design kit (every piece of the website beside the app's screens), with  npm run dev  running:
        http://localhost:5175/dev/kit/ar   (and /dev/kit/en)
    Before saving work, the same checks GitHub runs:

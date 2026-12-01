@@ -17,13 +17,13 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 
 ---
 
-## Where things stand (2026-11-30)
+## Where things stand (2026-12-01)
 
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
 | W1 | The backend, for browsers | ✅ 8 of 8 |
-| W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | 🔨 8 of 9: W2.9 waits on the owner |
+| W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ✅ 9 of 9 |
 | W3 | Browse, public and found by Google | ⬜ |
 | W4 | Accounts | ⬜ |
 | W5 | Buying | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W2.9, the owner looks at the kit page (👥); then W3.1 (the frame).
+**Next:** W3.1 (the frame).
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -195,7 +195,7 @@ Every item gets an end-to-end test that fails without it (CLAUDE.md) and a line 
 #### W1.8 ✅ The website's server can read without being limited
 - **Result (2026-11-30):** `backend/src/modules/catalog/publicReads.e2e.ts` runs with the real limits (`RATE_LIMIT_MULTIPLIER=1`, not the test runner's 50×): 300 reads of `/listings`, `/listings/:id`, `/categories` and `/cities`, 25 at a time, from one address, all 200. With a 200-a-minute per-address limit on the API it fails. Comments in `app.ts` (the flood fence) and `lib/rateLimit.ts` point at it. Full e2e 306 (305 pass, 1 skipped), unit 36, typecheck. **Found:** the API's flood fence (3 000 requests a minute per address, all of `/v1`) still applies to the website's server: see §6.
 
-### W2. Foundations 🔨 🤖
+### W2. Foundations ✅ 🤖
 
 Nothing new for a visitor yet, except the kit page. Everything the pages need is built once here, the app's way.
 
@@ -246,10 +246,15 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 - **Done when:** Playwright on the development server: the page loads with no console error in the four views; the grid shows 2, 3, 4 and 5 columns at 390, 700, 1100 and 1300 px; a sheet is a bottom sheet at 390 px and a centred window at 1280 px; the built site answers 404 on `/dev/kit` (a test).
 - **Result (2026-12-01):** `routes/dev-kit.tsx` at `/dev/kit/ar` and `/dev/kit/en` (no language = Arabic): 15 sections with every W2.6 and W2.7 piece in its states (all 48 icons, sizes, the filled heart, both chevrons; the logo; text, prices, countdowns in minutes, hours, days and ended; spinners and StatusView; buttons in every look, size, loading, disabled, as a link; every TextField kind; Select sizes and disabled, both pickers with sample cities; chips, badges, every condition; ReadMoreText long and short; 8 sample cards in a ProductGrid with Show more; rails and tiles; EmptyState and the three toasts; a Sheet with its footer and a ConfirmDialog; UnreadBadge, ReconnectingBanner; BackButton, PageHeader), each beside the app's screenshot of the same screen. **The screenshots aren't in the repository:** they're in `DesktopSahlaigma-prototypescreenshots` (the plan said `figma-prototype/screenshots`), so the loader finds them on this PC and the development server serves them (`vite.config.ts` allows that folder); elsewhere the page says they aren't there. **Development only:** `routes.ts` registers it only when `NODE_ENV` isn't `production` (checked: it's `production` in a build and in `react-router typegen`, so the page types itself), and its loader refuses in a build too; a production build holds none of its code (only its three words, in the shared word file). `e2e/run.cjs` tells the specs `E2E_DEV`. `e2e/kit.spec.ts`: on the development server (`npm run e2e -- --dev kit`), the page starts with no console error in the four views with its 15 sections and the app's screenshot loaded; the grid has 2, 3, 4 and 5 columns at 390, 700, 1100 and 1300 px; the sheet is 390 px wide on the bottom edge at 390 px and a centred 448 px window at 1280 px, and Esc gives the focus back; on a build, `/dev/kit/ar|en` answers 404. Screenshots of the four views in `e2e/shots/W2.8-kit-*.png` for W2.9. Typecheck, lint, unit tests, build.
 
-#### W2.9 ⬜ 👤 The owner looks at the kit
+#### W2.9 ✅ 👤 The owner looks at the kit
 👥 · Needs: W2.8
 - **What:** Claude sends screenshots of the kit page (phone and computer, both languages) beside the app; the owner opens it too (`npm run dev` in `web-app`, then http://localhost:5175/dev/kit) and says yes or what to change.
 - **Done when:** the owner's yes, dated here.
+- **Done 2026-12-01:** the owner's yes, after the four looks below.
+- **2026-12-01, first look:** the "In the app" pictures were the old Figma prototype's ("Join Sahla", a green S). Replaced by screenshots of the real app taken on the emulator, in `docs/app-screens` (19 screens × 2 languages, all but checkout, order tracking and the courier, which the app keeps out of screenshots on purpose; the list and the app problems they show are in its README). The kit's own logo and icons were already the app's. The development database's demo accounts were still the Sahla ones (`ahmad@sahla.jo`, password `sahla1234`): renamed to the `@madmoondeals.com` emails with `madmoon1234`, as HOW_TO_RUN.txt says.
+- **2026-12-01, second look:** the owner wants real things, not made-up ones. The kit's loader now reads the real catalog from the API (`getCategories`, `getCities`, the first page of `searchListings`): the 8 real categories with their photos, real listings in the grid and rails ("Show more" pages through the real catalog), a real seller's description; only the countdown states stay computed. **Found:** the owner's `backend/.env` had no `WEB_ORIGIN`, so every browser call from http://localhost:5175 failed CORS (signing in, "Show more"); the e2e runner sets it, so no test saw it. Added `WEB_ORIGIN=http://localhost:5175` there and a line in HOW_TO_RUN.txt.
+- **2026-12-01, third look:** "the icons are fake". The app's 48 icons were swapped for Lucide's, then put back (the owner's choice, once the real point was clear, below): the app's icon file and the website's copy are as before.
+- **2026-12-01, fourth look (what the owner meant all along):** the app shows each category as its **photo**; the kit showed the categories' line icons (Smartphone, Laptop, Car, Sofa, Refrigerator, Shirt, Baby, Dumbbell), which the app only draws when a photo fails. The kit's Icon section now shows the 8 real categories with their photos (`CategoryImage`), then only the 36 icons the app shows: not the category stand-ins, nor Sneaker, Gamepad, Watch, Grid, which no screen of the app uses.
 
 ### W3. Browse, public and found by Google ⬜ 🤖
 

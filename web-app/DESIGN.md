@@ -2,7 +2,7 @@
 
 How the website looks and behaves, on a phone and on a computer. Written 2026-11-30 with `PLAN.md` (the tasks) and `PATTERNS.md` (the code).
 
-**The rule (W-D12):** the website is the app's design in a browser. Every colour, font, size, corner, shadow, icon, word and piece comes from the phone app (`frontend/src`) and its source, the Figma Make prototype (`../figma-prototype`; screenshots in `figma-prototype/screenshots`). When the app and the prototype differ, **the app wins**: it carries the owner's later decisions (for example, no "New" switch in the refurbished store). Wider screens show more of the same pieces side by side. Nothing new is designed.
+**The rule (W-D12):** the website is the app's design in a browser. Every colour, font, size, corner, shadow, icon, word and piece comes from the phone app (`frontend/src`) and its source, the Figma Make prototype (`../figma-prototype`). Compare against screenshots of the real app in `docs/app-screens`, not the prototype's pictures (those still say "Sahla"). When the app and the prototype differ, **the app wins**: it carries the owner's later decisions (for example, no "New" switch in the refurbished store). Wider screens show more of the same pieces side by side. Nothing new is designed.
 
 The web needs a few things a phone doesn't: a mouse pointer, a keyboard, wide screens and a footer. They are all in §2 and §3, drawn only from the app's own colours and sizes, and used the same way everywhere. Anything not in this file is copied from the app as it is.
 
@@ -201,7 +201,7 @@ One web component per app component, with the **same name, the same props where 
 
 ## 6. The pages
 
-Each page copies the app's screen named here (and its screenshot in `figma-prototype/screenshots`). This section says what differs on the web and how each state looks. The states every page shares:
+Each page copies the app's screen named here (and its screenshot in `docs/app-screens`). This section says what differs on the web and how each state looks. The states every page shares:
 
 * **Loading:** server pages arrive whole. Frame pages show the app's large spinner in the middle until their data is there; a list that's loading more shows the small one at its end.
 * **Error:** the app's `StatusView`: "Something went wrong loading this page." and Try again. A server page whose data can't be fetched shows the same inside the frame, with the status 503.

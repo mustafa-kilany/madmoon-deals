@@ -282,7 +282,7 @@ The website's part of `docs/SECURITY_PLAN.md` S12. On top of W0.6 and W1:
 * **A spec fails on any console error, hydration warning or failed request** that isn't expected.
 * Find things the way a person does: by role and name (`getByRole('button', { name: … })` with the words from the i18n files), not by CSS classes.
 * Sign in through the API (a helper) except in the sign-in specs themselves.
-* **Screenshots** go to `e2e/shots/<task>-<page>-<view>.png` (not committed). For each page task, compare the phone ones with the app's screenshot of the same screen (`figma-prototype/screenshots/NN-name-ar|en.png`) and say in the Result line that they match, or what differs and why.
+* **Screenshots** go to `e2e/shots/<task>-<page>-<view>.png` (not committed). For each page task, compare the phone ones with the app's screenshot of the same screen (`docs/app-screens/NN-name-ar|en.png`, the real app; take it on the emulator first if it isn't there) and say in the Result line that they match, or what differs and why.
 
 **What the browser tests may look into:** the test build (`VITE_E2E=1`, set by `e2e/run.cjs` only) puts the query cache on `window.__madmoonQueryClient` and the account socket's status on `window.__madmoonLive`, so a spec can check live updates arrive. A real build has neither (W2.5 checked the built files).
 

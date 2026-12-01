@@ -1,19 +1,21 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { useState, type ReactNode } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { data, Link, useLoaderData } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { iconNames } from '@app/components/icons/names';
-import type { Category, City, Condition, Item } from '@app/lib/types';
+import { emptyFilters } from '@app/lib/browsing';
+import type { Category, City, Condition, ListingPage, ListingQuery } from '@app/lib/types';
+import { loadPublic } from '~/api/loadPublic';
 import { queryKeys } from '~/api/queryClient';
 import { BackButton } from '~/components/BackButton';
-import { CategoryTile } from '~/components/CategoryTile';
+import { CategoryImage, CategoryTile } from '~/components/CategoryTile';
 import { CityPicker } from '~/components/CityPicker';
 import { ConditionTag } from '~/components/ConditionTag';
 import { ConfirmDialog } from '~/components/ConfirmDialog';
 import { EmptyState } from '~/components/EmptyState';
-import { Icon } from '~/components/icons/Icon';
+import { Icon, type IconName } from '~/components/icons/Icon';
 import { ItemRail } from '~/components/ItemRail';
 import { MadmoonLogo, MadmoonMark } from '~/components/MadmoonLogo';
 import { PageHeader } from '~/components/PageHeader';
@@ -36,24 +38,40 @@ import { Spinner } from '~/components/ui/Spinner';
 import { Heading, Text } from '~/components/ui/Text';
 import { TextField } from '~/components/ui/TextField';
 import { UnreadBadge } from '~/components/UnreadBadge';
+import { useLocalized } from '~/hooks/useLang';
+import { getCategories, getCities, searchListings } from '~/features/catalog/api';
+import { useListings } from '~/features/catalog/hooks';
 import { dirOf, i18nFor, isLang, type Lang } from '~/i18n';
 import { toast } from '~/stores/toast';
 
 // The kit page (PLAN.md W2.8): every piece of W2.6 and W2.7 in every state, in one language at a time
-// (/dev/kit/ar, /dev/kit/en), each next to the app's own screen from figma-prototype/screenshots.
+// (/dev/kit/ar, /dev/kit/en), each next to a screenshot of the real app's same screen (docs/app-screens).
 // Development only: routes.ts registers it only on the development server, so a built site answers
 // 404 (e2e/kit.spec.ts checks both), and the loader refuses in a build anyway.
 
+// The real catalog, read from the API like every public page: the app's own categories (with their
+// photos), listings and cities, never made-up ones. The grid pages through it as the real pages will.
+const KIT_QUERY: ListingQuery = { format: 'all', sort: 'recommended', filters: emptyFilters() };
+
+/** In the app's icon set, but no screen of the app shows them (checked 2026-12-01). */
+const UNUSED_ICONS = new Set<IconName>(['Sneaker', 'Gamepad', 'Watch', 'Grid']);
+
 // Typed by hand: `react-router typegen` runs as a build would, so it leaves this page out (routes.ts).
-export const loader = ({ params }: { params: { lang?: string } }) => {
+export const loader = async ({ params }: { params: { lang?: string } }) => {
   if (import.meta.env.PROD) throw data(null, { status: 404 });
   const lang: Lang = isLang(params.lang) ? params.lang : 'ar';
-  // The app's screenshots, beside the repository on this PC; the development server serves them at
-  // /@fs/… (vite.config.ts allows the folder). Elsewhere (CI) the page says they aren't there.
-  const SHOTS = resolve(process.cwd(), '../../figma-prototype/screenshots');
-  const shots = existsSync(SHOTS) ? `/@fs/${SHOTS.replace(/\\/g, '/')}` : null;
-  return { lang, shots };
+  // Screenshots of the real app, taken on the emulator (docs/app-screens/README.md); the development
+  // server serves them at /@fs/… (vite.config.ts allows the folder). A screen not taken yet says so.
+  const SHOTS = resolve(process.cwd(), '../docs/app-screens');
+  const files = existsSync(SHOTS) ? readdirSync(SHOTS).filter(name => name.endsWith('.png')) : [];
+  const catalog = await loadPublic(async () => {
+    const [categories, cities, listings] = await Promise.all([getCategories(), getCities(), searchListings(KIT_QUERY)]);
+    return { categories, cities, listings };
+  });
+  return { lang, shots: { url: `/@fs/${SHOTS.replace(/\\/g, '/')}`, files }, ...catalog };
 };
+
+type Shots = { url: string; files: string[] };
 
 export const meta = () => [{ title: 'Kit' }, { name: 'robots', content: 'noindex' }];
 
@@ -63,63 +81,29 @@ export default function DevKit() {
   return (
     <I18nextProvider i18n={i18nFor(lang)}>
       <div dir={dirOf(lang)} lang={lang} className="min-h-screen bg-brand-lightgray">
-        <Kit lang={lang} shots={loaderData.shots} />
+        <Kit lang={lang} shots={loaderData.shots} categories={loaderData.categories} cities={loaderData.cities} listings={loaderData.listings} />
         <Toast />
       </div>
     </I18nextProvider>
   );
 }
 
-// ——— Sample data: what the API would send ———
+// ——— For the states real data can't be counted on to show ———
 
-const photo = (id: string) => `https://images.unsplash.com/${id}?w=400&h=400&fit=crop`;
 const hour = 3_600_000;
-// Fixed when the page is made (the same on the server and in the browser for the first render).
+// Fixed when the page is made (the same on the server and in the browser for the first render): the
+// countdowns in minutes, hours, days and ended.
 const madeAt = Date.now();
-
-function sampleItems(): Item[] {
-  const base = {
-    category: 'mobiles',
-    seller: { ar: 'سامي', en: 'Sami' },
-    sellerId: 'u2',
-    description: '',
-    status: 'active',
-    type: 'phone',
-    location: { id: 'jubeiha', name: { ar: 'الجبيهة', en: 'Jubeiha' }, governorate: { ar: 'العاصمة', en: 'Capital' } },
-  } as const;
-  const make = (id: string, extra: Partial<Item>): Item => ({ ...base, id, title: { ar: id, en: id }, priceFils: 100_000, imageUrl: photo('photo-1628866971124-5d506bf12915'), condition: 'excellent', verified: false, saleType: 'fixed', ...extra }) as Item;
-  return [
-    make('fixed', { title: { ar: 'آيفون ١٤ برو، ٢٥٦ جيجا', en: 'iPhone 14 Pro, 256 GB' }, priceFils: 520_000 }),
-    make('verified', { title: { ar: 'سامسونج جالكسي S23', en: 'Samsung Galaxy S23' }, verified: true, condition: 'new', priceFils: 610_500 }),
-    make('refurbished', { title: { ar: 'سامسونج جالكسي تاب S8', en: 'Galaxy Tab S8' }, condition: 'refurbished_like_new', refurbished: { warrantyMonths: 12 }, priceFils: 210_000 }),
-    make('inspected', { title: { ar: 'ماك بوك إير', en: 'MacBook Air' }, condition: 'refurbished_good', refurbished: { warrantyMonths: 0 }, priceFils: 450_000, imageUrl: photo('photo-1517336714731-489689fd1ca8') }),
-    make('auction', { title: { ar: 'بلايستيشن ٥', en: 'PlayStation 5' }, saleType: 'auction', auction: { endsAt: madeAt + 44 * 60_000, bidCount: 7 } as Item['auction'], priceFils: 260_000, imageUrl: photo('photo-1606813907291-d86efa9b94db') }),
-    make('ended', { title: { ar: 'ساعة أبل', en: 'Apple Watch' }, saleType: 'auction', auction: { endsAt: madeAt - hour, bidCount: 12 } as Item['auction'], priceFils: 140_000 }),
-    make('good', { title: { ar: 'كنبة ثلاثية', en: 'Three-seat sofa' }, condition: 'good', priceFils: 95_000, imageUrl: photo('photo-1555041469-a586c61ea9bc') }),
-    make('loved', { title: { ar: 'دراجة هوائية', en: 'Bicycle' }, condition: 'loved', priceFils: 60_250 }),
-  ];
-}
-
-const categories = (['Smartphone', 'Laptop', 'Car', 'Sofa', 'Shirt', 'Gamepad', 'Watch', 'Baby'] as const).map(
-  (icon, i): Category => ({ id: `c${i}`, name: { ar: `فئة ${i + 1}`, en: `Category ${i + 1}` }, image: { uri: '' }, icon }) as unknown as Category,
-);
-
-const cities: City[] = [
-  { id: 'amman', name: { ar: 'عمّان', en: 'Amman' }, governorate: { ar: 'العاصمة', en: 'Capital' }, lat: 31.95, lng: 35.91 },
-  { id: 'jubeiha', name: { ar: 'الجبيهة', en: 'Jubeiha' }, governorate: { ar: 'العاصمة', en: 'Capital' }, lat: 32.02, lng: 35.87 },
-  { id: 'irbid', name: { ar: 'إربد', en: 'Irbid' }, governorate: { ar: 'إربد', en: 'Irbid' }, lat: 32.55, lng: 35.85 },
-  { id: 'salt', name: { ar: 'السلط', en: 'Salt' }, governorate: { ar: 'البلقاء', en: 'Balqa' }, lat: 32.04, lng: 35.73 },
-];
 
 const conditions: Condition[] = ['new', 'excellent', 'good', 'loved', 'refurbished_like_new', 'refurbished_excellent', 'refurbished_good'];
 const brands = ['Apple', 'Samsung'];
 const tones: BadgeTone[] = ['success', 'info', 'warning', 'danger', 'neutral'];
-const longText = Array.from({ length: 14 }, (_, i) => `Line ${i + 1} of a long description, as a seller would write it.`).join('\n');
 
 // ——— The page ———
 
-function Section({ name, screen, shots, lang, children }: { name: string; screen?: string; shots: string | null; lang: Lang; children: ReactNode }) {
+function Section({ name, screen, shots, lang, children }: { name: string; screen?: string; shots: Shots; lang: Lang; children: ReactNode }) {
   const { t } = useTranslation();
+  const file = `${screen}-${lang}.png`;
   return (
     <section aria-labelledby={`kit-${name}`} className="border-b border-brand-border py-8">
       <h2 id={`kit-${name}`} className="mb-4 font-heading-black text-lg text-brand-espresso">
@@ -129,8 +113,8 @@ function Section({ name, screen, shots, lang, children }: { name: string; screen
         <div className="flex min-w-0 flex-1 flex-col gap-4">{children}</div>
         {screen && (
           <figure className="w-48 shrink-0">
-            {shots ? (
-              <img src={`${shots}/${screen}-${lang}.png`} alt={`${t('web.kitInTheApp')} ${screen}`} loading="lazy" className="w-full rounded-2xl border border-brand-border" />
+            {shots.files.includes(file) ? (
+              <img src={`${shots.url}/${file}`} alt={`${t('web.kitInTheApp')} ${screen}`} loading="lazy" className="w-full rounded-2xl border border-brand-border" />
             ) : (
               <p className="font-sans-medium text-xs text-brand-warmgray">{t('web.kitNoShots')}</p>
             )}
@@ -146,12 +130,21 @@ function Section({ name, screen, shots, lang, children }: { name: string; screen
 
 const Row = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-center gap-3">{children}</div>;
 
-function Kit({ lang, shots }: { lang: Lang; shots: string | null }) {
+type KitProps = { lang: Lang; shots: Shots; categories: Category[]; cities: City[]; listings: ListingPage };
+
+function Kit({ lang, shots, categories, cities, listings }: KitProps) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  // The pickers' cities come from the cache, as from GET /cities.
+  // The pickers read GET /cities from the cache: the loader already has it.
   useState(() => client.setQueryData(queryKeys.cities, cities));
-  const [items, setItems] = useState(sampleItems);
+  const { items, hasNextPage, fetchNextPage, isFetchingNextPage } = useListings(KIT_QUERY, { initial: listings });
+  const localized = useLocalized();
+  // The line icons the app really shows: not the categories' stand-ins (their photos show instead),
+  // nor the ones in the app's set that no screen uses.
+  const categoryIcons = new Set<IconName>(categories.map(category => category.icon));
+  const shownIcons = iconNames.filter(name => !categoryIcons.has(name) && !UNUSED_ICONS.has(name));
+  // The longest description a real seller wrote (ReadMoreText, the multi-line TextField).
+  const realDescription = listings.items.map(item => item.description).reduce((a, b) => (b.length > a.length ? b : a), '');
   const [chip, setChip] = useState(true);
   const [sort, setSort] = useState('recommended');
   const [brand, setBrand] = useState('');
@@ -172,8 +165,20 @@ function Kit({ lang, shots }: { lang: Lang; shots: string | null }) {
       </div>
 
       <Section {...s('Icon', '02-sidebar')}>
+        {/* What the app shows for a category is its photo, not a line icon: the icon only stands in
+            when the photo can't load (CategoryImage). So the categories show here as the app shows them. */}
+        <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+          {categories.map(category => (
+            <div key={category.id} className="flex flex-col items-center gap-1 rounded-xl bg-brand-surface p-2">
+              <span className="size-12 overflow-hidden rounded-xl border border-brand-border">
+                <CategoryImage category={category} />
+              </span>
+              <span className="line-clamp-2 w-full text-center font-sans-medium text-[10px] leading-tight text-brand-warmgray">{localized(category.name)}</span>
+            </div>
+          ))}
+        </div>
         <div className="grid grid-cols-4 gap-3 sm:grid-cols-8 lg:grid-cols-12">
-          {iconNames.map(name => (
+          {shownIcons.map(name => (
             <div key={name} className="flex flex-col items-center gap-1 rounded-xl bg-brand-surface p-2" title={name}>
               <Icon name={name} />
               <span className="w-full truncate text-center font-sans-medium text-[10px] text-brand-warmgray">{name}</span>
@@ -257,7 +262,7 @@ function Kit({ lang, shots }: { lang: Lang; shots: string | null }) {
           <TextField label={t('card.currentBid')} ltr inputMode="decimal" defaultValue="520" />
           <TextField variant="muted" placeholder={t('picker.search')} aria-label={t('picker.search')} leading={<Icon name="Search" size={18} />} />
           <TextField variant="form" label={t('common.appName')} placeholder={t('common.appName')} />
-          <TextField multiline rows={3} label={t('common.readMore')} defaultValue={longText.slice(0, 120)} />
+          <TextField multiline rows={3} label={t('common.readMore')} defaultValue={realDescription} />
         </div>
       </Section>
 
@@ -304,25 +309,26 @@ function Kit({ lang, shots }: { lang: Lang; shots: string | null }) {
       </Section>
 
       <Section {...s('Card, ReadMoreText', '10-product')}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card className="p-5">
-            <ReadMoreText text={longText} className="font-sans-regular text-sm text-brand-espresso" />
+        {/* The same real description twice: in a narrow card it runs past five lines ("Read more"). */}
+        <div className="flex flex-wrap items-start gap-4">
+          <Card className="w-44 p-5">
+            <ReadMoreText text={realDescription} className="font-sans-regular text-sm text-brand-espresso" />
           </Card>
-          <Card className="p-5">
-            <ReadMoreText text={t('saved.emptyBody')} className="font-sans-regular text-sm text-brand-espresso" />
+          <Card className="min-w-64 flex-1 p-5">
+            <ReadMoreText text={realDescription} className="font-sans-regular text-sm text-brand-espresso" />
           </Card>
         </div>
       </Section>
 
       <Section {...s('ProductCard, ProductGrid', '08-category')}>
         <div data-testid="kit-grid">
-          <ProductGrid items={items} hasMore={items.length < 16} onLoadMore={() => setItems(list => [...list, ...sampleItems().map(item => ({ ...item, id: `${item.id}-2` }))])} />
+          <ProductGrid items={items} hasMore={hasNextPage} loadingMore={isFetchingNextPage} onLoadMore={() => void fetchNextPage()} />
         </div>
       </Section>
 
       <Section {...s('ItemRail, CategoryTile', '01-home')}>
-        <ItemRail items={items} />
-        <ItemRail items={items} size="sm" />
+        <ItemRail items={listings.items} />
+        <ItemRail items={listings.items} size="sm" />
         <div className="grid grid-cols-4 gap-y-4 lg:grid-cols-8">
           {categories.map(category => (
             <CategoryTile key={category.id} category={category} />
