@@ -49,3 +49,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The frame (W3.1, DESIGN.md §8). The side menu slides in from the start edge in 200 ms (the right in
+   Arabic, the left in English) over the page dimmed in 150 ms; the page loading bar grows across. */
+@keyframes frame-menu-in {
+  from { transform: translateX(var(--frame-menu-from)); }
+}
+@keyframes frame-fade-in {
+  from { opacity: 0; }
+}
+@keyframes frame-loading {
+  from { inline-size: 0; }
+  to { inline-size: 90%; }
+}
+.frame-menu[open] {
+  --frame-menu-from: -100%;
+  animation: frame-menu-in 200ms ease-out;
+}
+[dir='rtl'] .frame-menu[open] {
+  --frame-menu-from: 100%;
+}
+.frame-menu[open]::backdrop {
+  animation: frame-fade-in 150ms ease-out;
+}
+.frame-loading {
+  animation: frame-loading 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}

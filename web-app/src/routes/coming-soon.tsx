@@ -16,11 +16,11 @@ export default function ComingSoon() {
   const { t } = useTranslation();
   const lang = useLang();
   return (
-    <main className="mx-auto flex min-h-[50vh] max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
+    <div className="mx-auto flex min-h-[50vh] w-full max-w-md flex-col items-center justify-center gap-4 px-5 text-center">
       <h1 className="font-heading-bold text-xl">{t('common.comingSoon')}</h1>
-      <Link to={urls.home(lang)} className="font-sans-semibold text-brand-primary">
+      <Link to={urls.home(lang)} className="inline-flex min-h-11 items-center rounded-xl px-3 font-sans-semibold text-brand-primary hover:underline">
         {t('web.goHome')}
       </Link>
-    </main>
+    </div>
   );
 }

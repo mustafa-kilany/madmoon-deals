@@ -21,10 +21,10 @@ export default function AccountOnly() {
   if (status === 'guest') return <Navigate to={urls.signIn(lang, pathname + search)} replace />;
   if (status === 'unknown') {
     return (
-      <main className="flex min-h-[50vh] items-center justify-center" aria-busy="true">
+      <div className="flex min-h-[50vh] items-center justify-center" aria-busy="true">
         {/* The kit's Spinner replaces this in W2.6. */}
         <span role="status" aria-label={t('web.loading')} className="size-8 animate-spin rounded-full border-4 border-brand-border border-t-brand-primary" />
-      </main>
+      </div>
     );
   }
   return <Outlet />;

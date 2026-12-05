@@ -8,5 +8,14 @@
   "showMore": "عرض المزيد",
   "kitTitle": "مكونات التصميم",
   "kitInTheApp": "في التطبيق:",
-  "kitNoShots": "لا توجد بعد صورة لهذه الشاشة من التطبيق (docs/app-screens)."
+  "kitNoShots": "لا توجد بعد صورة لهذه الشاشة من التطبيق (docs/app-screens).",
+  "frame": {
+    "skipToContent": "انتقل إلى المحتوى",
+    "mainNav": "الرئيسية",
+    "tabs": "التبويبات",
+    "footerNav": "عن مضمون ديلز",
+    "search": "ابحث في مضمون ديلز",
+    "account": "الحساب والقائمة",
+    "contactUs": "راسلنا"
+  }
 }

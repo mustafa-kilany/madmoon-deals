@@ -8,5 +8,14 @@
   "showMore": "Show more",
   "kitTitle": "Design kit",
   "kitInTheApp": "In the app:",
-  "kitNoShots": "No screenshot of this screen from the app yet (docs/app-screens)."
+  "kitNoShots": "No screenshot of this screen from the app yet (docs/app-screens).",
+  "frame": {
+    "skipToContent": "Skip to content",
+    "mainNav": "Main",
+    "tabs": "Tabs",
+    "footerNav": "About Madmoon Deals",
+    "search": "Search Madmoon Deals",
+    "account": "Account and menu",
+    "contactUs": "Email us"
+  }
 }
