@@ -17,5 +17,9 @@
     "search": "Search Madmoon Deals",
     "account": "Account and menu",
     "contactUs": "Email us"
+  },
+  "home": {
+    "categories": "Categories",
+    "description": "Buy and sell across Jordan: certified refurbished phones and laptops, live auctions, and everything in between, with buyer protection."
   }
 }

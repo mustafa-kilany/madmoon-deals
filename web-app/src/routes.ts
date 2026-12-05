@@ -14,7 +14,7 @@ export default [
 
     // Public: rendered on the server (W3). A blank line between tasks, so tasks built side by side
     // never change neighbouring lines.
-    soon('refurbished', 'refurbished'), // W3.2
+    route('refurbished', 'routes/refurbished.tsx'), // W3.2
 
     soon('search', 'search'), // W3.3
     soon('c/:category', 'category'), // W3.3
