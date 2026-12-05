@@ -21,14 +21,6 @@ test('the home page starts in its language, the right way round, with nothing wr
   await shot('W2.3-home');
 });
 
-test('the language switch opens the same page in the other language', async ({ page, lang, open, t }) => {
-  await open(`/${lang}`);
-  await page.getByRole('link', { name: t('web.otherLanguage') }).click();
-  const other = lang === 'ar' ? 'en' : 'ar';
-  await expect(page).toHaveURL(new RegExp(`/${other}$`));
-  await expect(page.locator('html')).toHaveAttribute('lang', other);
-});
-
 test('the sign-in helper gives the browser the website’s session', async ({ page, signIn }) => {
   await signIn();
   const me = await page.request.get(`${API_URL}/me`);

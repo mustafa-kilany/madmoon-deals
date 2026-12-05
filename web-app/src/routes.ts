@@ -12,13 +12,18 @@ export default [
   route(':lang', 'routes/lang.tsx', [
     index('routes/home.tsx'),
 
-    // Public: rendered on the server (W3).
-    soon('refurbished', 'refurbished'),
-    soon('search', 'search'),
-    soon('c/:category', 'category'),
-    soon('auctions', 'auctions'),
-    soon('listing/:id', 'listing'),
-    soon('legal/:doc', 'legal'),
+    // Public: rendered on the server (W3). A blank line between tasks, so tasks built side by side
+    // never change neighbouring lines.
+    soon('refurbished', 'refurbished'), // W3.2
+
+    soon('search', 'search'), // W3.3
+    soon('c/:category', 'category'), // W3.3
+
+    soon('auctions', 'auctions'), // W3.5
+
+    soon('listing/:id', 'listing'), // W3.4
+
+    soon('legal/:doc', 'legal'), // W3.7
 
     // Signing in: a frame the browser fills in, open to guests (W4.1).
     soon('account/sign-in', 'sign-in'),

@@ -11,24 +11,37 @@
 //   with fake payments, fake Sanad, the fixed email code 123456 and WEB_ORIGIN = the website below;
 // * the website on port 5185 (built into build-e2e/, or the development server with --dev).
 // It never touches the development database or the owner's ports 4000 (API) and 5175 (website).
+//
+// Several runs at once (tasks built side by side, each in its own git worktree) each need their own
+// ports and database, set with:
+//   E2E_API_PORT (default 4100), E2E_WEB_PORT (default 5185),
+//   E2E_DB (default madmoon_web_e2e_test; must end in _test),
+//   E2E_BACKEND_DIR (default ../backend: the backend whose code and .env the test API runs from).
 const { spawn, execFileSync, execSync } = require('child_process');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
 
 const web = path.join(__dirname, '..');
-const backend = path.join(web, '../backend');
-const API_PORT = 4100;
-const WEB_PORT = 5185;
+const backend = process.env.E2E_BACKEND_DIR ? path.resolve(process.env.E2E_BACKEND_DIR) : path.join(web, '../backend');
+const API_PORT = Number(process.env.E2E_API_PORT || 4100);
+const WEB_PORT = Number(process.env.E2E_WEB_PORT || 5185);
+const DB_NAME = process.env.E2E_DB || 'madmoon_web_e2e_test';
 const API_URL = `http://localhost:${API_PORT}/v1`;
 const WEB_URL = `http://localhost:${WEB_PORT}`;
+
+// *_test: backend/scripts/empty-db.ts empties no other database.
+if (!/^[a-z0-9_]+_test$/.test(DB_NAME)) {
+  console.error(`E2E_DB must be a lower-case name ending in _test (got "${DB_NAME}").`);
+  process.exit(1);
+}
 
 const args = process.argv.slice(2);
 const dev = args.includes('--dev');
 const playwrightArgs = args.filter(a => a !== '--dev');
 
 const database = new URL(fs.readFileSync(path.join(backend, '.env'), 'utf8').match(/^DATABASE_URL="?([^"\r\n]+)"?/m)[1]);
-database.pathname = '/madmoon_web_e2e_test'; // *_test: backend/scripts/empty-db.ts empties no other
+database.pathname = `/${DB_NAME}`;
 
 const apiEnv = {
   ...process.env,
@@ -115,7 +128,7 @@ async function warmUp() {
   }
   fs.mkdirSync(path.join(__dirname, 'results'), { recursive: true });
 
-  console.log('Preparing the test database madmoon_web_e2e_test …');
+  console.log(`Preparing the test database ${DB_NAME} …`);
   run(backend, apiEnv, ['npx', 'prisma', 'migrate', 'deploy']);
   run(backend, apiEnv, ['npx', 'tsx', 'scripts/empty-db.ts']);
   run(backend, apiEnv, ['npx', 'tsx', 'scripts/seed.ts']);
