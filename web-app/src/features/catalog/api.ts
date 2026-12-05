@@ -38,3 +38,8 @@ export const getMyListings = async (): Promise<Item[]> => (await api.get<ItemDto
 
 /** Signed in, in the browser only: auctions won and waiting for payment. */
 export const getAuctionsWon = async (): Promise<Item[]> => (await api.get<ItemDto[]>('/me/auctions-won')).map(toItem);
+
+/** Counts one view when someone opens a listing (W3.4), in the browser only; signed in or not. */
+export const recordView = async (id: string): Promise<void> => {
+  await api.post(`/listings/${encodeURIComponent(id)}/views`);
+};

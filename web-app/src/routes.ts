@@ -21,7 +21,7 @@ export default [
 
     soon('auctions', 'auctions'), // W3.5
 
-    soon('listing/:id', 'listing'), // W3.4
+    route('listing/:id', 'routes/listing.tsx'), // W3.4
 
     route('legal/:doc', 'routes/legal.tsx'), // W3.7
 
