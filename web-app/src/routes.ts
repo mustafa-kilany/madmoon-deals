@@ -23,7 +23,7 @@ export default [
 
     soon('listing/:id', 'listing'), // W3.4
 
-    soon('legal/:doc', 'legal'), // W3.7
+    route('legal/:doc', 'routes/legal.tsx'), // W3.7
 
     // Signing in: a frame the browser fills in, open to guests (W4.1).
     soon('account/sign-in', 'sign-in'),
