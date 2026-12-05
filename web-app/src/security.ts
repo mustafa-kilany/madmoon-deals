@@ -30,8 +30,9 @@ export function securityHeaders({ nonce, apiUrl, production }: Options): Record<
     `script-src 'self' 'nonce-${nonce}'`,
     "style-src 'self'",
     "font-src 'self'",
-    // Listing photos come from the API or the photo storage's address (cdn.madmoondeals.com).
-    "img-src 'self' https: data: blob:",
+    // Listing photos come from the API or the photo storage's address (cdn.madmoondeals.com). The API's
+    // own address is named too, for a local API on http (the test API's category and report photos).
+    `img-src 'self' ${api.origin} https: data: blob:`,
     `connect-src 'self' ${api.origin} ${live}`,
     "manifest-src 'self'",
     "base-uri 'none'",
