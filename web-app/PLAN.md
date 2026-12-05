@@ -17,14 +17,14 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 
 ---
 
-## Where things stand (2026-12-01)
+## Where things stand (2026-12-05)
 
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
 | W1 | The backend, for browsers | ✅ 8 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ✅ 9 of 9 |
-| W3 | Browse, public and found by Google | ⬜ |
+| W3 | Browse, public and found by Google | 🔨 5 of 8 |
 | W4 | Accounts | ⬜ |
 | W5 | Buying | ⬜ |
 | W6 | Selling | ⬜ |
@@ -32,7 +32,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W3.1 (the frame).
+**Next:** W3.5 (auctions, live; it reuses W3.3's listing browser), then W3.6 (what Google and WhatsApp read) and W7.4 (couriers, which changes W3.1's menu); W3.8 (👤 the owner looks at browsing) after W3.6.
 **Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
 
 ---
@@ -566,5 +566,6 @@ The command lives in `C:\Users\mustafa\.claude\skills\web-next\SKILL.md`, so it 
 
 ## 9. Changes to this plan
 
+* **2026-12-05, W3.1, W3.2, W3.3, W3.4 and W3.7 built side by side** (`/web-parallel`, batch 1): one sub agent per task in its own worktree from the setup commit `cab8971`, a QA agent per task, then merged onto `feat/web-app` (`7ebb738`, `19e3947`, `f3c190f`, `510b328`, `88f570d`). Two commits beside them: `fca2f54` names the API's address in the pictures policy (`img-src`), so a local http API's photos show (nothing changes on the live https site), and `a2ce618` joins them up (the phone search keeps its focus after a move, a category photo that failed before start-up shows the icon, three tests fitted to the real frame). Checked together: typecheck, lint, 231 unit tests, build, 209 browser tests (23 skipped as planned) and every page in the four views.
 * **2026-11-30, rewritten in full.** New: DESIGN.md and PATTERNS.md; decisions W-D15 to W-D21; the phase table; "Done when" for every task; §8 and the `/web-next` command. Changed: a listing's address is `/ar/listing/<id>` (W-D19), and an auction listing shows the auction page at that same address (no separate `/bid` address); won auctions show on the Auctions and Account pages (no `/orders/won` page); the sign-in pages are `/ar/account/sign-in`, `/ar/account/email` and `/ar/account/reset-password`. W2 rebuilt (shared data, browser tests, sign-in, live updates, the kit in two parts, the kit page, the owner's look). Added W1.8, W3.7, W3.8, W4.5, W7.6, W8.4, W8.5, W9.6, W9.7, W9.8. The three-runs gate moved from W8.4 to W8.6.
 * **2026-11-28**, first version, with the owner's answers (§7).
