@@ -130,3 +130,7 @@ export function useCatalogMeta(initialCategories?: Category[]) {
     refetch: () => queries.forEach(q => q.refetch()),
   };
 }
+
+/** The filter options by category (W3.3), seeded from a public page's loader like categoriesQuery. */
+export const categoryFiltersQuery = (initial?: Awaited<ReturnType<typeof getCategoryFilters>>) =>
+  queryOptions({ queryKey: queryKeys.categoryFilters, queryFn: getCategoryFilters, initialData: initial });

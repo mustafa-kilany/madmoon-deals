@@ -16,8 +16,8 @@ export default [
     // never change neighbouring lines.
     route('refurbished', 'routes/refurbished.tsx'), // W3.2
 
-    soon('search', 'search'), // W3.3
-    soon('c/:category', 'category'), // W3.3
+    route('search', 'routes/search.tsx'), // W3.3
+    route('c/:category', 'routes/category.tsx'), // W3.3
 
     soon('auctions', 'auctions'), // W3.5
 

@@ -25,5 +25,9 @@
   "listing": {
     "linkCopied": "Link copied",
     "copyFailed": "Couldn't copy the link"
+  },
+  "browse": {
+    "resultsFor": "Results for “{{q}}”",
+    "categoryDescription": "{{category}} for sale in Jordan: buy now or bid, on Madmoon Deals."
   }
 }

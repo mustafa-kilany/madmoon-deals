@@ -25,5 +25,9 @@
   "listing": {
     "linkCopied": "تم نسخ الرابط",
     "copyFailed": "تعذّر نسخ الرابط"
+  },
+  "browse": {
+    "resultsFor": "نتائج البحث عن “{{q}}”",
+    "categoryDescription": "{{category}} للبيع في الأردن: اشترِ الآن أو زايد، على مضمون ديلز."
   }
 }
