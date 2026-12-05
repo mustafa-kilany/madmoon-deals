@@ -56,15 +56,6 @@ export async function pageWithoutScripts(browser: Browser, baseURL: string, view
 export const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{\{(\w+)\}\}/g, (_, key: string) => String(values[key]));
 
-/**
- * The category photos come from the API's own address (/static/categories/…). The test API is plain
- * http, and the built site's security policy lets photos load from https only (src/security.ts,
- * "img-src 'self' https: data: blob:"), so here the browser blocks them and the tiles show the
- * category's line icon instead (CategoryImage's fallback). On the real site the API is https and they
- * load. Only those two messages are let through; anything else still fails the test.
- */
-export const blockedCategoryPhoto = /static\/categories\/[\w-]+\.(jpg|png|webp).*(Content Security Policy| csp$)/;
-
 /** The n-th value, or a clear failure when the seeded data has fewer. */
 export function nth<T>(values: readonly T[], n: number, what: string): T {
   const value = values[n];

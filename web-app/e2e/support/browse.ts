@@ -26,13 +26,3 @@ export async function categoryName(page: { request: APIRequestContext }, lang: '
   const categories = (await (await page.request.get(`${API_URL}/categories`)).json()) as { id: string; name: Record<string, string> }[];
   return categories.find(c => c.id === id)!.name[lang]!;
 }
-
-/**
- * The category photos come from the API's own address (/static/categories/…). The test API is plain
- * http and the built site's security policy loads photos from https only (src/security.ts), so here the
- * browser blocks them. Today they show as broken images: the server-rendered <img> fails before React
- * starts, so CategoryImage's line-icon fallback never runs (a kit bug in CategoryTile.tsx, to be fixed
- * after the merge). On the real https site they load. Only those messages are let through (as W3.2's
- * home spec does).
- */
-export const blockedCategoryPhoto = /static\/categories\/[\w-]+\.(jpg|png|webp).*(Content Security Policy| csp$)/;

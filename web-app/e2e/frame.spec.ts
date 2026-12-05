@@ -126,43 +126,43 @@ test('Tab reaches every link in order, each with a visible ring', async ({ page,
   await open(`/${lang}`);
   await shot('W3.1-home');
   const footerEmail = (await (await page.request.get(`${API_URL}/legal`)).json()).supportEmail as string;
-  const expected = isPhone(page)
+  // The frame's stops before the page and after it; the page's own (Home's search pill, tiles, …) are
+  // W3.2's, so here they only need to be in between, each with its ring.
+  const [before, after] = isPhone(page)
     ? [
-        t('web.frame.skipToContent'),
-        t('home.openMenu'),
-        t('home.saved'),
-        t('language.toggleLabel'),
-        // The page (the old placeholder home has no links), then the footer and the bottom bar.
-        t('common.appName'),
-        t('legal.terms'),
-        t('legal.privacy'),
-        `${t('web.frame.contactUs')} ${footerEmail}`,
-        t('web.otherLanguage'),
-        t('tabs.home'),
-        t('tabs.auctions'),
-        t('tabs.sell'),
-        t('tabs.chats'),
-        t('tabs.profile'),
+        [t('web.frame.skipToContent'), t('home.openMenu'), t('home.saved'), t('language.toggleLabel')],
+        [
+          // The footer, then the bottom bar.
+          t('common.appName'),
+          t('legal.terms'),
+          t('legal.privacy'),
+          `${t('web.frame.contactUs')} ${footerEmail}`,
+          t('web.otherLanguage'),
+          t('tabs.home'),
+          t('tabs.auctions'),
+          t('tabs.sell'),
+          t('tabs.chats'),
+          t('tabs.profile'),
+        ],
       ]
     : [
-        t('web.frame.skipToContent'),
-        t('common.appName'),
-        t('home.searchPlaceholder'),
-        t('tabs.auctions'),
-        t('sidebar.refurbished'),
-        t('tabs.sell'),
-        t('tabs.chats'),
-        t('home.saved'),
-        t('web.frame.account'),
-        t('language.toggleLabel'),
-        t('common.appName'),
-        t('legal.terms'),
-        t('legal.privacy'),
-        `${t('web.frame.contactUs')} ${footerEmail}`,
-        t('web.otherLanguage'),
+        [
+          t('web.frame.skipToContent'),
+          t('common.appName'),
+          t('home.searchPlaceholder'),
+          t('tabs.auctions'),
+          t('sidebar.refurbished'),
+          t('tabs.sell'),
+          t('tabs.chats'),
+          t('home.saved'),
+          t('web.frame.account'),
+          t('language.toggleLabel'),
+        ],
+        [t('common.appName'), t('legal.terms'), t('legal.privacy'), `${t('web.frame.contactUs')} ${footerEmail}`, t('web.otherLanguage')],
       ];
   const reached: string[] = [];
-  for (let i = 0; i < expected.length; i++) {
+  let inPage = 0;
+  const next = async () => {
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement;
@@ -171,13 +171,24 @@ test('Tab reaches every link in order, each with a visible ring', async ({ page,
       const ringOn = element.tagName === 'INPUT' ? element.closest('label')! : element;
       const style = getComputedStyle(ringOn);
       const box = ringOn.getBoundingClientRect();
-      return { name, ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2, shown: box.width > 0 && box.height > 0 };
+      return {
+        name,
+        inPage: !!element.closest('main'),
+        ring: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
+        shown: box.width > 0 && box.height > 0,
+      };
     });
-    reached.push(focused.name);
     expect(focused.ring, `a ring on "${focused.name}"`).toBe(true);
     expect(focused.shown, `"${focused.name}" is on the screen`).toBe(true);
-  }
-  expect(reached).toEqual(expected);
+    return focused;
+  };
+  for (let i = 0; i < before.length; i++) reached.push((await next()).name);
+  let focused = await next();
+  for (; focused.inPage && inPage < 80; inPage++) focused = await next();
+  expect(inPage, 'the page has stops of its own').toBeGreaterThan(0);
+  reached.push(focused.name);
+  for (let i = 1; i < after.length; i++) reached.push((await next()).name);
+  expect(reached).toEqual([...before, ...after]);
 });
 
 test('skip to content moves the focus to the page', async ({ page, lang, open, t }) => {
@@ -231,6 +242,15 @@ test('the computer’s search field opens the search page', async ({ page, lang,
   await expect(page).toHaveURL(`/${lang}/search?q=Galaxy`);
   await page.goBack();
   await expect(page).toHaveURL(`/${lang}`);
+});
+
+test('on a phone, Home’s search pill opens the search page with its field focused, not the heading', async ({ page, lang, open, t }) => {
+  test.skip(!isPhone(page), 'a computer searches from the top bar (the test above)');
+  await open(`/${lang}`);
+  await page.getByRole('link', { name: t('home.searchPlaceholder') }).click();
+  await expect(page).toHaveURL(`/${lang}/search`);
+  // The search page focuses its field; the frame's focus-the-heading after a move leaves it there.
+  await expect(page.getByRole('main').getByRole('searchbox', { name: t('search.label') })).toBeFocused();
 });
 
 test('the footer is on browsing pages, not on chats; the support email is the API’s', async ({ page, lang, open, baseURL }) => {

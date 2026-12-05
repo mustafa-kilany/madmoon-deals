@@ -106,6 +106,8 @@ function Frame({ lang, supportEmail, children }: { lang: Lang; supportEmail?: st
  * After a move to another page inside the website, the focus goes to the new page's h1, so a keyboard
  * or screen-reader user starts there and hears its title (DESIGN.md §7). Not when the page first opens
  * (the browser starts at the top), and not when only the choices change (?sort=…, typing a search).
+ * Nor when the new page has already put the focus somewhere inside itself (the phone's search page
+ * focuses its field): the page knows best where the person goes next.
  */
 function useFocusHeadingAfterMove(pathname: string) {
   const first = useRef(true);
@@ -114,8 +116,11 @@ function useFocusHeadingAfterMove(pathname: string) {
       first.current = false;
       return;
     }
+    const main = document.getElementById('main');
+    const active = document.activeElement;
+    if (main && active && active !== main && main.contains(active)) return;
     const heading = document.querySelector<HTMLElement>('h1');
-    const target = heading ?? document.getElementById('main');
+    const target = heading ?? main;
     if (!target) return;
     if (heading && !heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });

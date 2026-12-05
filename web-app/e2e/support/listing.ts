@@ -57,14 +57,6 @@ export async function demoAccount(request: APIRequestContext, notSellersOf: stri
   return account;
 }
 
-/**
- * A shop's test report photo comes from the API's own address (/static/certificates/…). The test API is
- * plain http and the built site's security policy loads pictures from https only (src/security.ts,
- * "img-src 'self' https: data: blob:"), so the browser blocks it here; the real API is https. Only the
- * console message and the blocked request for that photo are let through.
- */
-export const blockedReportPhoto = /static\/certificates\/[\w-]+\.(jpg|png|webp).*(Content Security Policy| csp$)/;
-
 /** `email`'s paid order for this listing (ordering again returns the same unpaid order). */
 async function buy(request: APIRequestContext, id: string, email: string) {
   const buyer = await login(request, email);

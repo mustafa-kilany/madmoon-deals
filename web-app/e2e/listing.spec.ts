@@ -2,7 +2,7 @@
 // API's seeded listings. Reserved and sold listings are made for real through the API (support/listing.ts).
 import type { APIRequestContext, Page } from '@playwright/test';
 import { API_URL, expect, test } from './support/fixtures';
-import { blockedReportPhoto, demoAccount, reserve, sell, sellerEmailOf } from './support/listing';
+import { demoAccount, reserve, sell, sellerEmailOf } from './support/listing';
 
 /** A seeded listing's id, found by its English title (the app's mock catalog). */
 async function idOf(request: APIRequestContext, query: string, extra = '') {
@@ -109,11 +109,10 @@ test("a guest's Save shows the app's toast and saves nothing", async ({ page, re
   await expect(save).toHaveAttribute('aria-pressed', 'false');
 });
 
-// The thumbnails and their arrow keys: ListingPage.test.tsx (no seeded listing has more than one photo,
-// and an uploaded one would come from the test API over http, which the built site's policy refuses).
+// The thumbnails and their arrow keys: ListingPage.test.tsx (no seeded listing has more than one
+// photo).
 
-test('the test report opens in a window and closes with Esc', async ({ page, lang, open, t, shot, allowProblem }) => {
-  allowProblem(blockedReportPhoto);
+test('the test report opens in a window and closes with Esc', async ({ page, lang, open, t, shot }) => {
   // mobiles-0 carries a shop's test report (the seed).
   await open(`/${lang}/listing/mobiles-0`);
   const card = page.getByRole('button', { name: new RegExp(t('certificate.view')) });
@@ -155,7 +154,8 @@ test('a sold listing says it is not available, has no buy buttons and stays out 
   await expect(page.getByText(t('listing.unavailable')).filter({ visible: true })).toHaveCount(1);
   await expect(page.getByRole('link', { name: t('product.payNow') })).toHaveCount(0);
   await expect(page.getByRole('link', { name: t('product.makeOffer') })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: t('product.chat') })).toHaveCount(0);
+  // In the page: the computer's top bar has its own Chats link.
+  await expect(page.getByRole('main').getByRole('link', { name: t('product.chat') })).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await pageShot(page, shot, 'W3.4-listing-sold');
 });

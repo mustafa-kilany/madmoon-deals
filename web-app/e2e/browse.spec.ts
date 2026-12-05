@@ -6,11 +6,10 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
-import { blockedCategoryPhoto, categoryName, listings, resultsText } from './support/browse';
+import { categoryName, listings, resultsText } from './support/browse';
 import { API_URL, expect, test, waitUntilStarted } from './support/fixtures';
 
 const CATEGORY = 'mobiles';
-test.beforeEach(({ allowProblem }) => allowProblem(blockedCategoryPhoto));
 
 const isPhone = (project: string) => project.startsWith('phone');
 
@@ -182,7 +181,9 @@ test('search on a computer: the page reads the address’s q, with the filters p
   const expected = await listings(page.request, { q: 'iphone' });
   await open(`/${lang}/search?q=iphone`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('web.browse.resultsFor').replace('{{q}}', 'iphone'));
-  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  // The page draws no field of its own: on a computer the top bar's field is the search, showing q.
+  await expect(page.getByRole('main').getByRole('searchbox')).toHaveCount(0);
+  await expect(page.getByRole('searchbox')).toHaveValue('iphone');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(results(page, resultsText(t, expected.total))).toBeVisible();
   await expect(page.getByRole('complementary', { name: t('filters.title') })).toBeVisible();

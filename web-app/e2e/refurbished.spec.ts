@@ -2,10 +2,7 @@
 // promises, "Shop by brand" and the grid of the real refurbished listings, sent whole by the server
 // (JavaScript off too). The choices are plain address parameters: shared, reloaded and gone Back from.
 import { API_URL, expect, test } from './support/fixtures';
-import { apiGet, blockedCategoryPhoto, nth, fill, pageWithoutScripts, type ListingPageDto } from './support/home';
-
-// The category photos on the http test API (support/home.ts).
-test.beforeEach(({ allowProblem }) => allowProblem(blockedCategoryPhoto));
+import { apiGet, nth, fill, pageWithoutScripts, type ListingPageDto } from './support/home';
 
 const brandsOf = (page: ListingPageDto) => [...new Set(Object.values(page.facets.byCategory).flatMap(entry => entry.brands))];
 

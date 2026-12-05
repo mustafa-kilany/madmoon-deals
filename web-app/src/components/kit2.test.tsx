@@ -254,6 +254,22 @@ describe('ItemRail and CategoryTile', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('svg[data-icon="Smartphone"]')).toBeTruthy();
   });
+
+  it('CategoryTile: a server-sent photo that failed before React started shows the line icon too', () => {
+    // The browser gave up on it before onError was attached: complete, with nothing drawn.
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    const width = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0);
+    const category = { id: 'mobiles', name: { ar: 'هواتف', en: 'Phones' }, image: { uri: 'https://cdn.example/m.png' }, icon: 'Smartphone' } as never;
+    const broken = renderIn('ar', <CategoryTile category={category} />);
+    expect(broken.container.querySelector('img')).toBeNull();
+    expect(broken.container.querySelector('svg[data-icon="Smartphone"]')).toBeTruthy();
+    // One that loaded stays.
+    width.mockReturnValue(120);
+    const loaded = renderIn('ar', <CategoryTile category={category} />);
+    expect(loaded.container.querySelector('img')).toBeTruthy();
+    complete.mockRestore();
+    width.mockRestore();
+  });
 });
 
 describe('StatusView and EmptyState', () => {

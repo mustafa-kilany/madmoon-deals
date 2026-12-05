@@ -3,10 +3,7 @@
 // server (JavaScript off too). Home's header and its greeting h1 are the frame's (W3.1), so this spec
 // doesn't look for an h1.
 import { API_URL, BUYER, expect, test } from './support/fixtures';
-import { apiGet, blockedCategoryPhoto, nth, layoutShift, pageWithoutScripts, seedRecentlyViewed, watchLayoutShift, type ListingPageDto } from './support/home';
-
-// The category photos on the http test API (support/home.ts).
-test.beforeEach(({ allowProblem }) => allowProblem(blockedCategoryPhoto));
+import { apiGet, nth, layoutShift, pageWithoutScripts, seedRecentlyViewed, watchLayoutShift, type ListingPageDto } from './support/home';
 
 type CategoryDto = { id: string; name: { ar: string; en: string } };
 
