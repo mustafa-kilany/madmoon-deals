@@ -38,5 +38,8 @@
     "unblockName": "Unblock {{name}}",
     "unblocked": "{{name}} is unblocked.",
     "dataDownloaded": "Your data was downloaded."
+  },
+  "saved": {
+    "count": "{{count}} saved items"
   }
 }

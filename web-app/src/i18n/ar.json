@@ -38,5 +38,8 @@
     "unblockName": "إلغاء الحظر عن {{name}}",
     "unblocked": "تم إلغاء حظر {{name}}.",
     "dataDownloaded": "تم تنزيل بياناتك."
+  },
+  "saved": {
+    "count": "{{count}} من العناصر المحفوظة"
   }
 }

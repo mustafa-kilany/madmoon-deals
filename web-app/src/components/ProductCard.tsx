@@ -1,6 +1,7 @@
 // The app's frontend/src/components/ProductCard.tsx: the photo with the Verified badge and the save
 // heart, the countdown band on auctions, the title, condition and seller, the price, the place or bid
-// count (the warranty on certified refurbished), and Bid now on auctions.
+// count (the warranty on certified refurbished), and Bid now on auctions. A reserved or sold one (Saved and
+// recently viewed still show them, W5.1) has the listing page's Reserved or Sold badge above its title.
 //
 // On the web it's an <article>: the photo and the words are one link to the listing (an auction opens
 // at the same address, W-D19); the heart is its own button laid over the photo, never inside the link.
@@ -18,6 +19,7 @@ import { ConditionTag } from './ConditionTag';
 import { Icon } from './icons/Icon';
 import { Price } from './Price';
 import { TimeLeft } from './TimeLeft';
+import { Badge } from './ui/Badge';
 
 export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
   const { t } = useTranslation();
@@ -29,10 +31,12 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
   const ended = useHasEnded(auction?.endsAt);
   const title = localized(item.title);
   const to = urls.listing(lang, item.id);
+  // The link's name is the title; a reserved or sold one says so too, as its badge does.
+  const state = item.status === 'active' ? undefined : t(`listing.${item.status}`);
 
   return (
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow hover:shadow-md">
-      <Link to={to} prefetch="intent" aria-label={title} className="flex grow flex-col">
+      <Link to={to} prefetch="intent" aria-label={state ? `${title}, ${state}` : title} className="flex grow flex-col">
         <div className="relative aspect-square w-full bg-brand-lightgray">
           <img src={item.imageUrl} alt="" loading="lazy" width={400} height={400} className="size-full object-cover" />
           {item.verified && (
@@ -53,6 +57,9 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
           )}
         </div>
         <div className="p-3">
+          {state && (
+            <Badge label={state} tone={item.status === 'sold' ? 'neutral' : 'warning'} className="mb-1.5" />
+          )}
           <h3 className="truncate font-heading-black text-sm text-brand-espresso">{title}</h3>
           <div className="mt-1 flex items-center gap-1.5">
             <ConditionTag condition={item.condition} />

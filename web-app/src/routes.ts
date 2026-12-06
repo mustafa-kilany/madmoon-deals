@@ -37,7 +37,7 @@ export default [
 
       soon('account/id', 'id-verification'), // W7.3
 
-      soon('saved', 'saved'), // W5.1
+      route('saved', 'routes/saved.tsx'), // W5.1
 
       soon('listing/:id/offer', 'make-offer'),
       soon('chats', 'chats'),
