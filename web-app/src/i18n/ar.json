@@ -29,5 +29,14 @@
   "browse": {
     "resultsFor": "نتائج البحث عن “{{q}}”",
     "categoryDescription": "{{category}} للبيع في الأردن: اشترِ الآن أو زايد، على مضمون ديلز."
+  },
+  "account": {
+    "photoTooBig": "اختر صورة JPEG أو PNG لا يزيد حجمها عن 10 ميغابايت.",
+    "nameSaved": "تم حفظ اسمك.",
+    "cardsSoon": "يمكنك حفظ بطاقة هنا عند تفعيل الدفع الإلكتروني.",
+    "removeCard": "إزالة البطاقة المنتهية بـ {{last4}}",
+    "unblockName": "إلغاء الحظر عن {{name}}",
+    "unblocked": "تم إلغاء حظر {{name}}.",
+    "dataDownloaded": "تم تنزيل بياناتك."
   }
 }

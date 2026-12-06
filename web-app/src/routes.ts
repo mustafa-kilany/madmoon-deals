@@ -33,7 +33,7 @@ export default [
     // Signed in only (routes/account-only.tsx sends a guest to sign-in first).
     // A blank line between tasks here too.
     layout('routes/account-only.tsx', [
-      soon('account', 'account'), // W4.4
+      route('account', 'routes/account.tsx'), // W4.4
 
       soon('account/id', 'id-verification'), // W7.3
 

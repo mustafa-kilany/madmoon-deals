@@ -29,5 +29,14 @@
   "browse": {
     "resultsFor": "Results for “{{q}}”",
     "categoryDescription": "{{category}} for sale in Jordan: buy now or bid, on Madmoon Deals."
+  },
+  "account": {
+    "photoTooBig": "Choose a JPEG or PNG photo of up to 10 MB.",
+    "nameSaved": "Your name was saved.",
+    "cardsSoon": "You can save a card here once online payments open.",
+    "removeCard": "Remove the card ending in {{last4}}",
+    "unblockName": "Unblock {{name}}",
+    "unblocked": "{{name}} is unblocked.",
+    "dataDownloaded": "Your data was downloaded."
   }
 }
