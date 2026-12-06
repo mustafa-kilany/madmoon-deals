@@ -26,9 +26,9 @@ export default [
     route('legal/:doc', 'routes/legal.tsx'), // W3.7
 
     // Signing in: a frame the browser fills in, open to guests (W4.1).
-    soon('account/sign-in', 'sign-in'), // W4.1
-    soon('account/email', 'email'), // W4.1
-    soon('account/reset-password', 'reset-password'), // W4.1
+    route('account/sign-in', 'routes/sign-in.tsx'), // W4.1
+    route('account/email', 'routes/email.tsx'), // W4.1
+    route('account/reset-password', 'routes/reset-password.tsx'), // W4.1
 
     // Signed in only (routes/account-only.tsx sends a guest to sign-in first).
     // A blank line between tasks here too.
