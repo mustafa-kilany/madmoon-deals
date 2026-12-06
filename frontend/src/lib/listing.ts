@@ -5,6 +5,13 @@ import type { ItemType } from './types';
 
 export const DESCRIPTION_MIN_WORDS = 10;
 export const DESCRIPTION_MAX = 2000;
+/** A title is 2 to 100 characters (the server and the website stop at 100 too). */
+export const TITLE_MIN = 2;
+export const TITLE_MAX = 100;
+export const titleValid = (text: string) => {
+  const length = text.trim().length;
+  return length >= TITLE_MIN && length <= TITLE_MAX;
+};
 
 // A word has at least one letter or digit (Latin or Arabic), so "- - -" or
 // a row of emoji doesn't count.

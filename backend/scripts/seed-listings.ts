@@ -1,7 +1,9 @@
 // Development data: the app's mock catalog (frontend/src/services/mock) as real rows,
 // so every browsing screen shows the same listings as in mock mode, with the
 // same ids. Run by `npm run db:seed`; running it again resets them (auction end
-// times move to "now + the demo minutes").
+// times move to "now + the demo minutes", and each auction's bids are placed again).
+// A demo auction someone has already won and ordered is left as it is: its
+// listing, bids and winner stay, so the order still points at what was bought.
 
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -55,6 +57,19 @@ const listingFields = (item: Item) => ({
 
 const DEMO_PICKUP = { pickupPhone: '0795550123', pickupAddress: 'Building 7, ground floor (demo address)' };
 
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+/**
+ * When a demo auction was listed: as if the seller chose 1, 3 or 7 days (the app's choices), the
+ * shortest that leaves at least two hours of bidding behind it. Fixed-price listings keep "now",
+ * so their order is unchanged.
+ */
+const auctionListedAt = (endsAt: number, now: number) => {
+  const length = [DAY_MS, 3 * DAY_MS, 7 * DAY_MS].find(days => days >= endsAt - now + 2 * HOUR_MS) ?? 7 * DAY_MS;
+  return new Date(endsAt - length);
+};
+
 /** The listings as the app's mock builds them at `now` (also the tests' reference). */
 export const demoItems = (now: number) => [...buildItems(now), ...buildRefurbishedItems()];
 
@@ -86,9 +101,25 @@ export async function seedListings(now = Date.now()) {
     });
   }
 
+  // Demo auctions already won and ordered: kept as they are (see the top).
+  const ordered = new Set(
+    (
+      await prisma.order.findMany({
+        where: { listingId: { in: items.filter(item => item.auction).map(item => item.id) } },
+        select: { listingId: true },
+      })
+    ).map(order => order.listingId),
+  );
+
   for (const item of items) {
+    if (ordered.has(item.id)) continue;
     // A made-up pickup (B14.5), as the app's courier demo shows (frontend/src/services/courier/mock.ts).
-    const fields = { ...listingFields(item), sellerUserId: item.sellerId, ...DEMO_PICKUP };
+    const fields = {
+      ...listingFields(item),
+      sellerUserId: item.sellerId,
+      ...DEMO_PICKUP,
+      ...(item.auction && { createdAt: auctionListedAt(item.auction.endsAt, now) }),
+    };
     const listing = await prisma.listing.upsert({
       where: { id: item.id },
       update: fields,
@@ -123,6 +154,8 @@ export async function seedListings(now = Date.now()) {
     }
   }
 
+  await seedAuctionBids(items.filter(item => !ordered.has(item.id)));
+
   for (const item of refurbished) {
     const storePickup = { pickupPhone: DEMO_PICKUP.pickupPhone, pickupCityId: item.location.id, pickupAddress: `${item.seller.en} warehouse (demo address)` };
     await prisma.store.upsert({
@@ -147,4 +180,41 @@ export async function seedListings(now = Date.now()) {
     `${items.length} listings from ${sellers.size} demo sellers, ` +
       `${refurbished.length} refurbished listings from ${new Set(refurbished.map(i => i.sellerId)).size} stores`,
   );
+}
+
+/**
+ * Each demo auction's bid count as real bids (B6.3), so "6 bids" never sits over "No bids placed yet".
+ * As placeBid() leaves them: the demo sellers other than the auction's own seller take turns (never
+ * the demo buyer, the courier or the admin), each bid one increment above the last, the last one
+ * equal to the listing's price (its current bid), spread evenly from the listing's creation (hours
+ * or days ago, auctionListedAt) to now, oldest lowest. The listing's price and bid count stay as the
+ * mock has them, so browsing still matches mock mode.
+ */
+export async function seedAuctionBids(items: Item[]) {
+  const bidders = [...new Set(items.map(item => item.sellerId))].sort();
+  for (const item of items) {
+    if (item.saleType !== 'auction' || !item.auction) continue;
+    const { bidCount, incrementFils } = item.auction;
+    const listing = await prisma.listing.findUniqueOrThrow({ where: { id: item.id }, select: { createdAt: true } });
+    const others = bidders.filter(id => id !== item.sellerId);
+    const created = listing.createdAt.getTime();
+    // Every bid strictly after the listing was created and before now, each at its own moment.
+    const span = Date.now() - created;
+    const start = bidders.indexOf(item.sellerId) + 1;
+    await prisma.$transaction([
+      prisma.bid.deleteMany({ where: { listingId: item.id } }),
+      prisma.bid.createMany({
+        data: Array.from({ length: bidCount }, (_, i) => ({
+          listingId: item.id,
+          bidderId: others[(start + i) % others.length],
+          amountFils: item.priceFils - (bidCount - 1 - i) * incrementFils,
+          createdAt: new Date(created + Math.floor(((i + 1) * span) / (bidCount + 1))),
+        })),
+      }),
+      prisma.listing.update({
+        where: { id: item.id },
+        data: { priceFils: item.priceFils, bidCount, auctionWinnerId: null, auctionClosedAt: null, auctionOriginalEndsAt: null },
+      }),
+    ]);
+  }
 }

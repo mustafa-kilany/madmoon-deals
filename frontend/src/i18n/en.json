@@ -127,7 +127,8 @@
     "phoneInvalid": "Enter a Jordanian mobile number, e.g. 0791234567",
     "addressRequired": "Enter the street, building and floor",
     "counterTooLow": "The counter price must be above the offer",
-    "passwordCommon": "That password is too common. Choose one that’s hard to guess."
+    "passwordCommon": "That password is too common. Choose one that’s hard to guess.",
+    "titleRequired": "Enter a title."
   },
   "idVerification": {
     "title": "Verify with Sanad",
@@ -374,7 +375,23 @@
     "pickupPhoneError": "A Jordanian mobile number (077, 078, 079).",
     "pickupNotes": "Notes for the courier (optional)",
     "pickupNotesPlaceholder": "e.g. call when you arrive",
-    "pickupMissing": "Add where the courier picks the item up."
+    "stillNeeded": "Still needed: {{list}}.",
+    "listSeparator": ", ",
+    "need": {
+      "photos": "a photo",
+      "title": "a title",
+      "type": "the item type",
+      "description": "a description of {{min}}+ words",
+      "brand": "the brand",
+      "certificate": "a test certificate that passes",
+      "pickupAddress": "the pickup street and building",
+      "pickupPhone": "the pickup phone",
+      "price": "a price",
+      "startingBid": "a starting bid",
+      "increment": "a bid increment of 0.1 JOD or more"
+    },
+    "priceError": "Enter a price above 0.",
+    "incrementError": "Enter 0.1 JOD or more."
   },
   "certificate": {
     "title": "Shop test certificate",

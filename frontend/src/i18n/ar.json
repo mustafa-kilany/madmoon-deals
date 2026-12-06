@@ -127,7 +127,8 @@
     "phoneInvalid": "أدخل رقم موبايل أردني، مثل 0791234567",
     "addressRequired": "أدخل الشارع والبناية والطابق",
     "counterTooLow": "يجب أن يكون السعر المقابل أعلى من العرض",
-    "passwordCommon": "كلمة المرور هذه شائعة جداً. اختر كلمة يصعب تخمينها."
+    "passwordCommon": "كلمة المرور هذه شائعة جداً. اختر كلمة يصعب تخمينها.",
+    "titleRequired": "أدخل عنواناً."
   },
   "idVerification": {
     "title": "التوثيق عبر سند",
@@ -374,7 +375,23 @@
     "pickupPhoneError": "رقم موبايل أردني (077، 078، 079).",
     "pickupNotes": "ملاحظات للمندوب (اختياري)",
     "pickupNotesPlaceholder": "مثال: اتصل عند الوصول",
-    "pickupMissing": "أضف مكان استلام المنتج للمندوب."
+    "stillNeeded": "ما زال ناقصاً: {{list}}.",
+    "listSeparator": "، ",
+    "need": {
+      "photos": "صورة",
+      "title": "العنوان",
+      "type": "نوع المنتج",
+      "description": "وصف من {{min}} كلمات على الأقل",
+      "brand": "العلامة التجارية",
+      "certificate": "شهادة فحص تجتاز التحقق",
+      "pickupAddress": "شارع ومبنى الاستلام",
+      "pickupPhone": "هاتف الاستلام",
+      "price": "السعر",
+      "startingBid": "بداية المزاد",
+      "increment": "زيادة مزايدة 0.1 دينار أو أكثر"
+    },
+    "priceError": "أدخل سعراً أكبر من 0.",
+    "incrementError": "أدخل 0.1 دينار أو أكثر."
   },
   "certificate": {
     "title": "شهادة فحص من محل",

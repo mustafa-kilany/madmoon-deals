@@ -36,6 +36,8 @@ import {
   DESCRIPTION_MAX,
   DESCRIPTION_MIN_WORDS,
   descriptionValid,
+  TITLE_MAX,
+  titleValid,
 } from '@/lib/listing';
 import type { Condition, Item, LocalPhoto } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
@@ -43,6 +45,7 @@ import type { ListingPatch } from '@/services/catalog/types';
 import { errorMessageKey } from '@/services/api/errors';
 import { toast } from '@/store/toastStore';
 import { colors } from '@/theme/colors';
+import { StillNeeded, type ListingNeed } from '../StillNeeded';
 
 const CONDITIONS: Condition[] = ['new', 'excellent', 'good', 'loved'];
 const MAX_PHOTOS = 5;
@@ -126,6 +129,24 @@ function EditForm({
     (!!normalizeJordanMobile(pickupPhone) &&
       pickupAddress.trim().length >= ADDRESS_MIN);
   const price = Math.round(parseFloat(priceJod) * 1000);
+  // The fields start as the listing is, so a message means the seller changed
+  // it (or it predates a rule). Save waits until nothing is missing.
+  const photosOk = photos.length > 0;
+  const titleOk = titleValid(title);
+  const descriptionOk = descriptionValid(description);
+  const priceOk = price >= 1 && price <= 1_000_000_000;
+  const needs: ListingNeed[] = [];
+  if (!locked) {
+    if (!photosOk) needs.push('photos');
+    if (!titleOk) needs.push('title');
+    if (!descriptionOk) needs.push('description');
+    if (!priceOk)
+      needs.push(item.saleType === 'auction' ? 'startingBid' : 'price');
+  }
+  if (!pickupOk) {
+    if (pickupAddress.trim().length < ADDRESS_MIN) needs.push('pickupAddress');
+    if (!normalizeJordanMobile(pickupPhone)) needs.push('pickupPhone');
+  }
 
   const addPhoto = async () => {
     try {
@@ -137,16 +158,9 @@ function EditForm({
   };
 
   const save = () => {
+    if (needs.length) return;
     const patch: ListingPatch & { photos?: Photo[] } = {};
     if (!locked) {
-      if (!photos.length) return toast.error(t('addListing.photoRequired'));
-      if (title.trim().length < 2)
-        return toast.error(t('validation.nameRequired'));
-      if (!descriptionValid(description))
-        return toast.error(
-          t('addListing.descriptionTooShort', { min: DESCRIPTION_MIN_WORDS }),
-        );
-      if (!(price > 0)) return toast.error(t('addListing.error'));
       const original = item.imageUrls?.length
         ? item.imageUrls
         : [item.imageUrl];
@@ -158,7 +172,6 @@ function EditForm({
       if (price !== item.priceFils) patch.priceFils = price;
       if (condition !== item.condition) patch.condition = condition;
     }
-    if (!pickupOk) return toast.error(t('addListing.pickupMissing'));
     if (changingPickup)
       patch.pickup = {
         phone: pickupPhone.trim(),
@@ -248,6 +261,11 @@ function EditForm({
                 )}
               </View>
             </ScrollView>
+            {!photosOk && (
+              <Text className="font-sans-bold text-xs text-brand-danger">
+                {t('addListing.photoRequired')}
+              </Text>
+            )}
           </View>
 
           <TextField
@@ -255,6 +273,8 @@ function EditForm({
             value={title}
             onChangeText={setTitle}
             testID="edit-title"
+            maxLength={TITLE_MAX}
+            error={titleOk ? undefined : t('validation.titleRequired')}
           />
           <TextField
             label={t('addListing.description')}
@@ -271,6 +291,13 @@ function EditForm({
                   })
                 : undefined
             }
+            error={
+              descriptionOk
+                ? undefined
+                : t('addListing.descriptionTooShort', {
+                    min: DESCRIPTION_MIN_WORDS,
+                  })
+            }
           />
           <TextField
             label={t(
@@ -283,6 +310,7 @@ function EditForm({
             keyboardType="decimal-pad"
             testID="edit-price"
             ltr
+            error={priceOk ? undefined : t('addListing.priceError')}
           />
           <View className="gap-2">
             <Text className="font-sans-bold text-sm">
@@ -345,9 +373,11 @@ function EditForm({
         icon="Check"
         testID="edit-save"
         label={t('editListing.save')}
+        disabled={needs.length > 0}
         loading={update.isPending}
         onPress={save}
       />
+      <StillNeeded needs={needs} />
       {!locked && (
         <Button
           variant="secondary"
