@@ -26,15 +26,19 @@ export default [
     route('legal/:doc', 'routes/legal.tsx'), // W3.7
 
     // Signing in: a frame the browser fills in, open to guests (W4.1).
-    soon('account/sign-in', 'sign-in'),
-    soon('account/email', 'email'),
-    soon('account/reset-password', 'reset-password'),
+    soon('account/sign-in', 'sign-in'), // W4.1
+    soon('account/email', 'email'), // W4.1
+    soon('account/reset-password', 'reset-password'), // W4.1
 
     // Signed in only (routes/account-only.tsx sends a guest to sign-in first).
+    // A blank line between tasks here too.
     layout('routes/account-only.tsx', [
-      soon('account', 'account'),
-      soon('account/id', 'id-verification'),
-      soon('saved', 'saved'),
+      soon('account', 'account'), // W4.4
+
+      soon('account/id', 'id-verification'), // W7.3
+
+      soon('saved', 'saved'), // W5.1
+
       soon('listing/:id/offer', 'make-offer'),
       soon('chats', 'chats'),
       soon('chats/:chatId', 'chat'),
@@ -43,7 +47,9 @@ export default [
       soon('orders/:orderId', 'order'),
       soon('orders/:orderId/cancel', 'cancel-order'),
       soon('orders/:orderId/problem', 'order-problem'),
-      soon('sell', 'sell'),
+
+      soon('sell', 'sell'), // W6.1
+
       soon('listing/:id/edit', 'edit-listing'),
       soon('sales', 'sales'),
       soon('sales/payout', 'payout'),

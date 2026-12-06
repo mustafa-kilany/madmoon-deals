@@ -6,9 +6,9 @@
 // the focus goes back to the button that opened it.
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router';
-import { api } from '~/api/client';
+import { Link, useLocation } from 'react-router';
 import { useWordsLang } from '~/hooks/useLang';
+import { useLogOut } from '~/hooks/useLogOut';
 import { otherLanguagePath, signInNext } from '~/lib/frame';
 import { urls } from '~/lib/urls';
 import { useSessionStore } from '~/stores/session';
@@ -99,17 +99,14 @@ export function SidebarMenu() {
 
 function MenuContent({ titleId, lang, onClose, pathname, search }: { titleId: string; lang: 'ar' | 'en'; onClose: () => void; pathname: string; search: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const status = useSessionStore(s => s.status);
   const user = useSessionStore(s => s.user);
-  const signOut = useSessionStore(s => s.signOut);
   const courier = user?.role === 'courier';
 
+  const logOutHere = useLogOut();
   const logOut = async () => {
     onClose();
-    await api.post<void>('/auth/logout').catch(() => {});
-    signOut();
-    void navigate(urls.home(lang));
+    await logOutHere(lang);
   };
 
   return (
