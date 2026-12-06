@@ -41,5 +41,25 @@
   },
   "saved": {
     "count": "{{count}} من العناصر المحفوظة"
+  },
+  "sell": {
+    "dropHint": "اسحب الصور إلى هنا أو اخترها: JPEG أو PNG أو WebP. الصورة الأولى هي الغلاف.",
+    "cover": "الغلاف",
+    "photo": "الصورة {{n}}",
+    "uploading": "جارٍ رفع الصورة {{n}}",
+    "uploadFailed": "لم تُرفع الصورة {{n}}.",
+    "retryPhoto": "أعد رفع الصورة {{n}}",
+    "moveEarlier": "قدّم الصورة {{n}}",
+    "moveLater": "أخّر الصورة {{n}}",
+    "photoType": "الصور بصيغة JPEG أو PNG أو WebP فقط.",
+    "photoTooBig": "حجم كل صورة حتى 10 ميجابايت.",
+    "photoLimit": "حتى 5 صور.",
+    "photosPending": "انتظر حتى تُرفع كل الصور، أو احذف التي لم تُرفع.",
+    "titleRequired": "اكتب عنواناً من 2 إلى {{max}} حرفاً.",
+    "priceRequired": "أدخل سعراً أكبر من 0.",
+    "incrementTooLow": "أقل زيادة للمزايدة 0.1 دينار.",
+    "leaveConfirm": "هل تريد مغادرة الصفحة؟ سيضيع ما أدخلته.",
+    "partPhotos": "الصور",
+    "stillNeeded": "ما زال ينقص للنشر: {{parts}}."
   }
 }

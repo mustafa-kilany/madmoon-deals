@@ -27,6 +27,8 @@ type ButtonProps = {
   /** Layout only (w-full, flex-1, mt-4, …). */
   className?: string;
   'aria-label'?: string;
+  /** The id of a line that explains the button (why it's off, W6.1). */
+  'aria-describedby'?: string;
 };
 
 const containerByVariant: Record<Variant, string> = {
@@ -53,6 +55,7 @@ export function Button({
   loading = false,
   className = '',
   'aria-label': ariaLabel,
+  'aria-describedby': describedBy,
 }: ButtonProps) {
   const inactive = disabled || loading;
   const classes = `inline-flex min-h-11 items-center justify-center gap-3 rounded-xl px-6 font-sans-bold transition-transform active:scale-[0.98] disabled:cursor-not-allowed ${
@@ -84,6 +87,7 @@ export function Button({
       aria-disabled={inactive || undefined}
       aria-busy={loading || undefined}
       aria-label={ariaLabel}
+      aria-describedby={describedBy}
       className={classes}
     >
       {content}

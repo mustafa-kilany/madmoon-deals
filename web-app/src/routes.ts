@@ -48,7 +48,7 @@ export default [
       soon('orders/:orderId/cancel', 'cancel-order'),
       soon('orders/:orderId/problem', 'order-problem'),
 
-      soon('sell', 'sell'), // W6.1
+      route('sell', 'routes/sell.tsx'), // W6.1
 
       soon('listing/:id/edit', 'edit-listing'),
       soon('sales', 'sales'),

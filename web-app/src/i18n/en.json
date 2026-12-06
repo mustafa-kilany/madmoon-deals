@@ -41,5 +41,25 @@
   },
   "saved": {
     "count": "{{count}} saved items"
+  },
+  "sell": {
+    "dropHint": "Drop photos here or choose them: JPEG, PNG or WebP. The first one is the cover.",
+    "cover": "Cover",
+    "photo": "Photo {{n}}",
+    "uploading": "Uploading photo {{n}}",
+    "uploadFailed": "Photo {{n}} didn’t upload.",
+    "retryPhoto": "Try photo {{n}} again",
+    "moveEarlier": "Move photo {{n}} earlier",
+    "moveLater": "Move photo {{n}} later",
+    "photoType": "Only JPEG, PNG or WebP photos.",
+    "photoTooBig": "Each photo can be up to 10 MB.",
+    "photoLimit": "Up to 5 photos.",
+    "photosPending": "Wait until every photo has uploaded, or remove the ones that failed.",
+    "titleRequired": "Write a title of 2 to {{max}} characters.",
+    "priceRequired": "Enter a price above 0.",
+    "incrementTooLow": "The bid increment is at least 0.1 JOD.",
+    "leaveConfirm": "Leave this page? What you’ve entered will be lost.",
+    "partPhotos": "Photos",
+    "stillNeeded": "Still needed to publish: {{parts}}."
   }
 }

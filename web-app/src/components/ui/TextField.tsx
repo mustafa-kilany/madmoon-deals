@@ -20,6 +20,8 @@ type Shared = {
   trailing?: ReactNode;
   /** Numbers and prices: always typed and shown left to right. */
   ltr?: boolean;
+  /** Text people type (titles, descriptions): reads the way it's written (dir="auto", DESIGN.md §5). */
+  autoDirection?: boolean;
   /** Layout of the wrapper (flex-1, mt-4, …). */
   className?: string;
 };
@@ -38,6 +40,7 @@ export function TextField(props: InputProps | AreaProps) {
     leading,
     trailing,
     ltr = false,
+    autoDirection = false,
     className = '',
     multiline,
     id,
@@ -58,7 +61,7 @@ export function TextField(props: InputProps | AreaProps) {
   } ${leading ? 'ps-10' : form ? 'ps-4' : 'ps-3'} ${trailing ? 'pe-9' : form ? 'pe-4' : 'pe-3'} text-start`; // with dir="ltr", the start is the left
   const common = {
     id: fieldId,
-    dir: ltr ? ('ltr' as const) : undefined,
+    dir: ltr ? ('ltr' as const) : autoDirection ? ('auto' as const) : undefined,
     'aria-invalid': error ? true : undefined,
     'aria-describedby': message ? messageId : undefined,
     className: classes,
