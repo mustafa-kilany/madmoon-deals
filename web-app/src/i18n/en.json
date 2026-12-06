@@ -61,5 +61,9 @@
     "leaveConfirm": "Leave this page? What you’ve entered will be lost.",
     "partPhotos": "Photos",
     "stillNeeded": "Still needed to publish: {{parts}}."
+  },
+  "auctions": {
+    "step": "Bid step: {{amount}}",
+    "won": "Won, waiting for payment"
   }
 }

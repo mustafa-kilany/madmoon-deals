@@ -19,7 +19,7 @@ export default [
     route('search', 'routes/search.tsx'), // W3.3
     route('c/:category', 'routes/category.tsx'), // W3.3
 
-    soon('auctions', 'auctions'), // W3.5
+    route('auctions', 'routes/auctions.tsx'), // W3.5
 
     route('listing/:id', 'routes/listing.tsx'), // W3.4
 

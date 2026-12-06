@@ -177,9 +177,10 @@ test('an unknown id is a real 404 page', async ({ page, lang, t, allowProblem })
   await expect(page.getByRole('link', { name: t('web.goHome') })).toHaveAttribute('href', `/${lang}`);
 });
 
-test('an auction is W3.5’s page: coming soon for now, out of Google', async ({ page, lang, t }) => {
+test('an auction is W3.5’s page (e2e/auctions.spec.ts), out of Google for now', async ({ page, lang, t }) => {
   const answer = await page.goto(`/${lang}/listing/auction-mobiles`);
   expect(answer?.status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1, name: t('common.comingSoon') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: t('common.comingSoon') })).toHaveCount(0);
+  await expect(page.getByText(t('auctionBidding.currentBid'))).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });

@@ -226,7 +226,7 @@ test('after a move, the new page’s heading takes the focus, and the loading ba
     : page.getByRole('navigation', { name: t('web.frame.mainNav') }).getByRole('link', { name: t('tabs.auctions') });
   await auctions.click();
   await expect(page).toHaveURL(`/${lang}/auctions`);
-  await expect(page.getByRole('heading', { level: 1, name: t('common.comingSoon') })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: t('screens.auctions') })).toBeFocused();
 });
 
 test('the computer’s search field opens the search page', async ({ page, lang, open }) => {
