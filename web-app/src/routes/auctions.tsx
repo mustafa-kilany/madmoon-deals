@@ -7,25 +7,29 @@ import { AuctionsPage } from '~/features/auctions/AuctionsPage';
 import { getCategories, getCategoryFilters, searchListings } from '~/features/catalog/api';
 import { i18nFor, isLang } from '~/i18n';
 import { browseQuery, parseBrowse } from '~/lib/browseParams';
+import { seo, withSite } from '~/lib/seo';
+import { urls } from '~/lib/urls';
 import type { Route } from './+types/auctions';
 
 export const loader = ({ request }: Route.LoaderArgs) =>
-  loadPublic(async () => {
-    const state = parseBrowse(new URL(request.url).searchParams, { auctionOnly: true });
-    const [categories, categoryFilters, listings] = await Promise.all([
-      getCategories(),
-      getCategoryFilters(),
-      searchListings(browseQuery(state, { auctionOnly: true })),
-    ]);
-    return { categories, categoryFilters, listings };
-  });
+  withSite(
+    loadPublic(async () => {
+      const state = parseBrowse(new URL(request.url).searchParams, { auctionOnly: true });
+      const [categories, categoryFilters, listings] = await Promise.all([
+        getCategories(),
+        getCategoryFilters(),
+        searchListings(browseQuery(state, { auctionOnly: true })),
+      ]);
+      return { categories, categoryFilters, listings };
+    }),
+  );
 
-export const meta = ({ params }: Route.MetaArgs) => {
-  const { t } = i18nFor(isLang(params.lang) ? params.lang : 'ar');
-  return [
-    { title: `${t('screens.auctions')} | ${t('common.appName')}` },
-    { name: 'description', content: t('auctions.tagline') },
-  ];
+// The head (W3.6): the auctions' address without the choices is the one Google keeps.
+export const meta = ({ loaderData, params }: Route.MetaArgs) => {
+  const lang = isLang(params.lang) ? params.lang : 'ar';
+  const { t } = i18nFor(lang);
+  if (!loaderData) return [{ title: t('common.appName') }];
+  return seo({ lang, site: loaderData.site, at: urls.auctions, title: t('screens.auctions'), description: t('auctions.tagline') });
 };
 
 // Bids and end times change: no shared cache may keep the page (PATTERNS.md §4.6).

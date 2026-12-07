@@ -8,7 +8,9 @@ const soon = (path: string, id: string) => route(path, 'routes/coming-soon.tsx',
 export default [
   index('routes/start.tsx'),
 
-  // W3.6: sitemap.xml and robots.txt go here, outside the language.
+  // W3.6: sitemap.xml and robots.txt, outside the language.
+  route('sitemap.xml', 'routes/sitemap.ts'), // W3.6
+  route('robots.txt', 'routes/robots.ts'), // W3.6
 
   // The kit page (W2.8): on the development server only; a built site answers 404 there.
   ...(process.env.NODE_ENV === 'production' ? [] : [route('dev/kit/:lang?', 'routes/dev-kit.tsx')]),
