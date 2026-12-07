@@ -69,6 +69,7 @@ export type Problem =
   | 'photoRequired'
   | 'photosPending'
   | 'titleRequired'
+  | 'brandRequired'
   | 'descriptionTooShort'
   | 'certificateMissing'
   | 'pickupAddress'
@@ -93,15 +94,20 @@ export function parseJodToFils(text: string): number | undefined {
   return fils > 0 ? fils : undefined;
 }
 
-/** Every problem, before anything is sent (empty = ready). */
-export function findProblems(fields: SellFields, photos: PhotoStatus[], needsCertificate: boolean): Problems {
+/**
+ * Every problem, before anything is sent (empty = ready). `certificatePassed`: the shop's test report passed
+ * the server's check for the device chosen now (certificate.ts).
+ */
+export function findProblems(fields: SellFields, photos: PhotoStatus[], needsCertificate: boolean, certificatePassed = false): Problems {
   const problems: Problems = {};
   if (photos.length === 0) problems.photos = 'photoRequired';
   else if (photos.some(status => status !== 'done')) problems.photos = 'photosPending';
   if (!titleValid(fields.title)) problems.title = 'titleRequired';
   if (!descriptionValid(fields.description)) problems.description = 'descriptionTooShort';
-  // The shop's test report is W6.2's: until it's there, a type that needs one can't be published.
-  if (needsCertificate) problems.certificate = 'certificateMissing';
+  // A type that needs the shop's test report: the report is checked against the brand, so that comes
+  // first (the app's needs), and Publish waits for a pass.
+  if (needsCertificate && !fields.brand.trim()) problems.brand = 'brandRequired';
+  if (needsCertificate && !certificatePassed) problems.certificate = 'certificateMissing';
   const address = fields.pickupAddress.trim().length;
   if (address < ADDRESS_MIN || address > ADDRESS_MAX) problems.pickupAddress = 'pickupAddress';
   if (!normalizeJordanMobile(fields.pickupPhone)) problems.pickupPhone = 'pickupPhone';

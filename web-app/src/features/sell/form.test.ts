@@ -81,7 +81,14 @@ describe('the sell form', () => {
   });
 
   it('waits for the shop’s test report on types that need one (W6.2)', () => {
-    expect(findProblems(ready, ['done'], true)).toEqual({ certificate: 'certificateMissing' });
+    // The report is checked against the brand, so the brand comes first (the app's needs).
+    expect(findProblems(ready, ['done'], true)).toEqual({ brand: 'brandRequired', certificate: 'certificateMissing' });
+    const phone = { ...ready, category: 'mobiles', type: 'phones', brand: 'Apple', model: 'iPhone 15' };
+    expect(findProblems(phone, ['done'], true)).toEqual({ certificate: 'certificateMissing' });
+    // A pass for the device chosen now is what unlocks it.
+    expect(findProblems(phone, ['done'], true, true)).toEqual({});
+    // A type that doesn't need one ignores it.
+    expect(findProblems(ready, ['done'], false, false)).toEqual({});
   });
 
   it('checks the starting bid and the step of an auction instead of the price', () => {

@@ -57,6 +57,7 @@
     "photoLimit": "Up to 5 photos.",
     "photosPending": "Wait until every photo has uploaded, or remove the ones that failed.",
     "titleRequired": "Write a title of 2 to {{max}} characters.",
+    "brandRequired": "Choose the brand.",
     "priceRequired": "Enter a price above 0.",
     "incrementTooLow": "The bid increment is at least 0.1 JOD.",
     "leaveConfirm": "Leave this page? What you’ve entered will be lost.",

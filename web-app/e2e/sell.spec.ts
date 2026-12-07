@@ -245,11 +245,11 @@ test('the photo box: progress, a refused file, a failed upload tried again, remo
   await addPhotos(page, [photo('toy-2.png'), photo('toy-3.png'), photo('toy-1.png'), photo('toy-2.png'), photo('toy-3.png')]);
   await expect(page.getByText(t('web.sell.photoLimit'))).toBeVisible();
   await photosUploaded(page, 5);
-  await expect(page.getByRole('button', { name: t('addListing.addPhoto') })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: t('addListing.addPhoto'), exact: true })).toHaveCount(0);
 
   await page.getByRole('button', { name: t('addListing.removePhoto').replace('{{n}}', '1') }).click();
   await expect(page.getByTestId('sell-photo')).toHaveCount(4);
-  await expect(page.getByRole('button', { name: t('addListing.addPhoto') })).toBeVisible();
+  await expect(page.getByRole('button', { name: t('addListing.addPhoto'), exact: true })).toBeVisible();
 });
 
 test('leaving with unsaved work asks first', async ({ page, lang, open, t, baseURL }, testInfo) => {

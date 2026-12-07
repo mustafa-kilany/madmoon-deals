@@ -17,7 +17,6 @@ import { CityPicker } from '~/components/CityPicker';
 import { PageHeader } from '~/components/PageHeader';
 import { SearchablePicker } from '~/components/SearchablePicker';
 import { StatusView } from '~/components/StatusView';
-import { Badge } from '~/components/ui/Badge';
 import { Button } from '~/components/ui/Button';
 import { Chip } from '~/components/ui/Chip';
 import { Select } from '~/components/ui/Select';
@@ -28,6 +27,8 @@ import { urls } from '~/lib/urls';
 import { useUser } from '~/stores/session';
 import { toast } from '~/stores/toast';
 import { PhotoBox } from './components/PhotoBox';
+import { TestCertificateField } from './TestCertificateField';
+import { certificateStatus, deviceKey, useTestCertificate, type CertificateDevice } from './certificate';
 import {
   CONDITIONS,
   DURATIONS,
@@ -101,6 +102,7 @@ function SellForm() {
   const { data: cities = [] } = useCities();
   const createListing = useCreateListing();
   const uploads = usePhotoUploads();
+  const certificate = useTestCertificate();
 
   // This person's last place and pickup (the page shows only once /me has answered, in the browser).
   const [saved] = useState(() => (user ? loadPickup(user.id) : {}));
@@ -137,15 +139,26 @@ function SellForm() {
   const modelOptions = (fields.brand && typeInfo?.models?.[fields.brand]) || [];
   const needsCertificate = needsTestCertificate(typeInfo);
 
+  // What the listing and the test report's check both send (the app's `device`).
+  const brand = fields.brand.trim();
+  const device: CertificateDevice = {
+    category: fields.category as CategoryId,
+    type: activeType,
+    brand: brand || undefined,
+    model: (brand && fields.model.trim()) || undefined,
+  };
+  const reportStatus = certificateStatus(certificate.certificate, deviceKey(device));
+
   const local = findProblems(
     fields,
     uploads.photos.map(photo => photo.status),
     needsCertificate,
+    reportStatus === 'passed',
   );
   const problems: Problems = {
-    ...Object.fromEntries(Object.entries(local).filter(([key]) => touched.has(key as FieldKey))),
-    // The test report's line isn't a field to fill in here (W6.2), so it shows from the start.
-    ...(local.certificate && { certificate: local.certificate }),
+    ...Object.fromEntries(Object.entries(local).filter(([key]) => key !== 'certificate' && touched.has(key as FieldKey))),
+    // The test report's line shows from the start, until a photo is there (its box then says how the check went).
+    ...(local.certificate && reportStatus === 'none' && { certificate: local.certificate }),
     ...fromServer,
   };
   // Publish stays off until everything passes the app's rules (DESIGN.md §6.15); the line under it says what's missing.
@@ -210,6 +223,8 @@ function SellForm() {
         return t('web.sell.photosPending');
       case 'titleRequired':
         return t('web.sell.titleRequired', { max: TITLE_MAX });
+      case 'brandRequired':
+        return t('web.sell.brandRequired');
       case 'descriptionTooShort':
         return t('addListing.descriptionTooShort', { min: DESCRIPTION_MIN_WORDS });
       case 'certificateMissing':
@@ -244,19 +259,17 @@ function SellForm() {
       return;
     }
     const auction = fields.saleType === 'auction';
-    const brand = fields.brand.trim() || undefined;
     createListing.mutate(
       {
-        category: fields.category as CategoryId,
-        type: activeType,
-        brand,
-        model: (brand && fields.model.trim()) || undefined,
+        ...device,
         titleAr: fields.title.trim(),
         titleEn: fields.title.trim(),
         priceFils: parseJodToFils(auction ? fields.startingBid : fields.price)!,
         imageUrls: uploads.photos.map(photo => photo.url!),
         condition: fields.condition,
         description: fields.description.trim(),
+        // The passed report for this device; the server checks it again and uses it up.
+        testCertificateId: needsCertificate ? certificate.certificate?.check?.id : undefined,
         locationId: fields.cityId,
         saleType: fields.saleType,
         auctionEndsAt: auction ? auctionEnd(fields.duration) : undefined,
@@ -424,23 +437,19 @@ function SellForm() {
       )}
 
       {needsCertificate && (
-        // The shop's test report (W6.2 adds the photo and the check). Until then a type that needs one
-        // waits here with the app's message.
-        <section
+        <TestCertificateField
           id={fieldId('certificate')}
-          tabIndex={-1}
-          aria-labelledby="sell-certificate-title"
-          className="flex flex-col gap-2 rounded-2xl outline-none focus-visible:outline-2 focus-visible:outline-brand-primary"
-        >
-          <div className="flex items-center gap-2">
-            <h2 id="sell-certificate-title" className={label}>
-              {t('certificate.title')}
-            </h2>
-            <Badge tone="warning" label={t('certificate.required')} />
-          </div>
-          <p className="font-sans-medium text-xs text-brand-warmgray">{t('certificate.explain')}</p>
-          {errorOf('certificate') && <p className="font-sans-bold text-xs text-brand-danger">{errorOf('certificate')}</p>}
-        </section>
+          ready={brand !== ''}
+          certificate={certificate.certificate}
+          status={reportStatus}
+          error={errorOf('certificate')}
+          onPick={file => {
+            if (device.brand) certificate.pick(file, { ...device, brand: device.brand });
+          }}
+          onRecheck={() => {
+            if (device.brand) certificate.recheck({ ...device, brand: device.brand });
+          }}
+        />
       )}
 
       <div id={fieldId('location')} tabIndex={-1} className="flex flex-col gap-2 rounded-xl outline-none">
