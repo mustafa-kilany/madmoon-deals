@@ -248,6 +248,60 @@ test('Log out goes home, signed out', async ({ page, baseURL, lang, open, t }, t
   await expect.poll(() => whoAmI(page), { message: 'the session has ended' }).toBeNull();
 });
 
+test('Log out tells the API on the click itself', async ({ page, baseURL, lang, open, t }, testInfo) => {
+  test.skip(mainViewsOnly(testInfo.project.name), 'phone-ar and computer-en');
+  await signUpNewCustomer(page, baseURL!, 'Rania Test');
+  await open(`/${lang}/account`);
+  // Home's data is held back, so Home can't arrive: the request must not wait for it.
+  let release!: () => void;
+  const held = new Promise<void>(resolve => (release = resolve));
+  await page.route(url => url.pathname.endsWith('.data'), async route => {
+    await held;
+    await route.continue();
+  });
+  const sent = page.waitForRequest(request => request.url() === `${API_URL}/auth/logout` && request.method() === 'POST', { timeout: 2_000 });
+  await page.getByRole('button', { name: t('profile.logOut') }).click();
+  try {
+    await sent;
+  } finally {
+    release();
+  }
+  await expect(page).toHaveURL(`/${lang}`);
+});
+
+test('Log out then closing the tab at once still ends the session on the server', async ({ browser, page, baseURL, lang, open, t }, testInfo) => {
+  test.skip(mainViewsOnly(testInfo.project.name), 'phone-ar and computer-en');
+  await signUpNewCustomer(page, baseURL!, 'Rania Test');
+  await open(`/${lang}/account`);
+  // The same cookie, somewhere else (as if the site were opened again): signed in now, gone after.
+  const again = await browser.newContext({ storageState: await page.context().storageState() });
+  try {
+    expect((await again.request.get(`${API_URL}/me`)).status()).toBe(200);
+    await page.getByRole('button', { name: t('profile.logOut') }).click();
+    await page.close();
+    await expect.poll(async () => (await again.request.get(`${API_URL}/me`)).status(), { timeout: 3_000 }).toBe(401);
+  } finally {
+    await again.close();
+  }
+});
+
+test('a log-out the API didn’t get is tried again, then the app’s error says so; this browser is signed out anyway', async ({ page, baseURL, lang, open, t, allowProblem }, testInfo) => {
+  test.skip(mainViewsOnly(testInfo.project.name), 'phone-ar and computer-en');
+  allowProblem(/503/); // the failed log-out, both tries
+  await signUpNewCustomer(page, baseURL!, 'Rania Test');
+  await open(`/${lang}/account`);
+  let tries = 0;
+  await page.route(`${API_URL}/auth/logout`, route => {
+    tries++;
+    return route.fulfill({ status: 503, json: { error: { code: 'UNKNOWN', message: 'down' } } });
+  });
+  await page.getByRole('button', { name: t('profile.logOut') }).click();
+  await expect(page).toHaveURL(`/${lang}`);
+  await expect(page.getByRole('alert').filter({ hasText: t('errors.UNKNOWN') })).toBeVisible();
+  expect(tries).toBe(2);
+  await expect(page.getByRole('heading', { level: 1, name: t('home.welcome'), exact: true })).toHaveCount(1);
+});
+
 test('the side menu’s Log out on the account page goes home, not to sign-in', async ({ page, baseURL, lang, open, t }, testInfo) => {
   test.skip(isPhone(testInfo.project.name), 'the top bar’s account button opens the menu on a computer');
   await signUpNewCustomer(page, baseURL!, 'Rania Test');

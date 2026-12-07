@@ -31,7 +31,12 @@ export const setSignedOutHandler = (handler: () => void) => {
   onSignedOut = handler;
 };
 
-async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+/**
+ * `keepalive`: the browser finishes the request even if the tab closes (log-out). `timeoutMs`: a shorter wait.
+ */
+export type RequestOptions = { keepalive?: boolean; timeoutMs?: number };
+
+async function request<T>(method: Method, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
   const server = onServer();
   if (server && method !== 'GET') throw new Error(`The server only reads public data: ${method} ${path} belongs in the browser`);
 
@@ -48,7 +53,8 @@ async function request<T>(method: Method, path: string, body?: unknown): Promise
       headers,
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       credentials: server ? 'omit' : 'include',
-      signal: AbortSignal.timeout(isForm ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS),
+      keepalive: options.keepalive,
+      signal: AbortSignal.timeout(options.timeoutMs ?? (isForm ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS)),
     });
   } catch {
     throw new ApiError('NETWORK');
@@ -131,7 +137,7 @@ function upload<T>(path: string, form: FormData, onProgress?: (sent: number) => 
  */
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
-  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
+  post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, body, options),
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   delete: <T>(path: string) => request<T>('DELETE', path),

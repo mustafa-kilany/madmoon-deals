@@ -3,7 +3,7 @@
 // (lib/listing.ts), the pickup's phone and address (lib/delivery.ts), money in fils (lib/money.ts). The
 // server checks everything again; a VALIDATION answer naming a field lands on that field (serverProblems).
 import { ADDRESS_MAX, ADDRESS_MIN, normalizeJordanMobile } from '@app/lib/delivery';
-import { descriptionValid } from '@app/lib/listing';
+import { TITLE_MAX, descriptionValid, titleValid } from '@app/lib/listing';
 import { jod } from '@app/lib/money';
 import type { Condition, SaleType } from '@app/lib/types';
 import { PRIVATE_KEYS } from '~/stores/session';
@@ -12,8 +12,8 @@ export const MAX_PHOTOS = 5;
 /** docs/API.md → POST /uploads/listing-photo: JPEG, PNG or WebP, up to 10 MB. */
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
-export const TITLE_MIN = 2;
-export const TITLE_MAX = 100;
+/** The app's title rule (2 to 100 characters, @app/lib/listing). */
+export { TITLE_MAX };
 /** The API's smallest auction step (docs/API.md: incrementFils at least 100). */
 export const INCREMENT_MIN_FILS = 100;
 export const CONDITIONS: Condition[] = ['new', 'excellent', 'good', 'loved'];
@@ -98,8 +98,7 @@ export function findProblems(fields: SellFields, photos: PhotoStatus[], needsCer
   const problems: Problems = {};
   if (photos.length === 0) problems.photos = 'photoRequired';
   else if (photos.some(status => status !== 'done')) problems.photos = 'photosPending';
-  const title = fields.title.trim().length;
-  if (title < TITLE_MIN || title > TITLE_MAX) problems.title = 'titleRequired';
+  if (!titleValid(fields.title)) problems.title = 'titleRequired';
   if (!descriptionValid(fields.description)) problems.description = 'descriptionTooShort';
   // The shop's test report is W6.2's: until it's there, a type that needs one can't be published.
   if (needsCertificate) problems.certificate = 'certificateMissing';

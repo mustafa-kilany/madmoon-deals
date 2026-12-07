@@ -25,7 +25,14 @@ type SessionState = {
   signIn: (user: User) => void;
   setUser: (user: User) => void;
   /** Log-out, or the API said the session is over (401): everything private goes. */
-  signOut: () => void;
+  signOut: (options?: { leaving?: boolean }) => void;
+  /**
+   * Signed out on the way Home (hooks/useLogOut.ts): the signed-in page still showing until Home arrives
+   * (routes/account-only.tsx) shows nothing instead of sending the person to sign-in.
+   */
+  leaving: boolean;
+  /** Home has arrived, or the move didn't happen. */
+  doneLeaving: () => void;
 };
 
 /**
@@ -56,17 +63,19 @@ export const useSessionStore = create<SessionState>()(
       status: 'unknown',
       user: null,
       hint: null,
+      leaving: false,
       signIn: user => {
         getQueryClient().setQueryData(queryKeys.me, user);
-        set({ status: 'signedIn', user, hint: hintOf(user) });
+        set({ status: 'signedIn', user, hint: hintOf(user), leaving: false });
       },
       setUser: user => set({ user, hint: hintOf(user) }),
-      signOut: () => {
+      signOut: options => {
         removePrivateQueries(getQueryClient());
         useFavoritesStore.getState().clear();
         forgetPrivateKeys();
-        set({ status: 'guest', user: null, hint: null });
+        set({ status: 'guest', user: null, hint: null, leaving: options?.leaving ?? false });
       },
+      doneLeaving: () => set({ leaving: false }),
     }),
     {
       name: 'session',

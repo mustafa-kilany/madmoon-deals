@@ -1,71 +1,67 @@
-// Log out: go Home, forget the visitor here (useSessionStore().signOut: saved items, the hint, private
-// queries, the private keys in this browser), then tell the API (POST /auth/logout, which clears the
-// session cookie). One copy for the side menu (W3.1), the sign-in pages (W4.1) and the account page (W4.4).
-// A failed request still signs out here: the cookie ends with the session on the server anyway.
+// Log out: end the session on the server first (POST /auth/logout, which deletes it and clears the
+// cookie), then forget the visitor here (useSessionStore().signOut: saved items, the hint, private
+// queries, the private keys in this browser) and go Home. One copy for the side menu (W3.1), the sign-in
+// pages (W4.1) and the account page (W4.4).
 //
-// Home first, then sign out: signed out while a signed-in page is still showing, its layout
-// (routes/account-only.tsx) would send the person to sign-in instead of Home. React Router commits a move
-// in a transition, after `navigate()` has resolved, so the sign-out waits until Home is on screen: the
-// address has changed (the frame's side menu, which stays) or the page that asked is gone (the account
-// page). If the move didn't happen (it failed, or a page held it), the sign-out happens where we are.
-// The API is told last: Home arrives signed in for a moment, and its signed-in calls must still have
-// their cookie (with it gone they'd answer 401).
-import { useCallback, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router';
-import { api } from '~/api/client';
+// * The request leaves on the click itself, with `keepalive`, so it still reaches the API if the tab is
+//   closed straight after. Until it does, the session is alive on the server: someone reopening the site
+//   would be signed in again. So a failed request is tried once more, and if that fails too the app's
+//   error message says so (this browser is signed out all the same).
+// * Signed out here before the move: the frame's signed-in calls (the bell, chats) stop at once, so none
+//   is made with a cookie that's gone. A signed-in page still showing until Home arrives would send a
+//   guest to sign-in (routes/account-only.tsx); `leaving` tells it to show nothing instead. It ends when
+//   that page goes, or straight away if the move to Home didn't happen (a page held it, or another move
+//   took its place): nothing waits on the move.
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { ApiError, api, errorMessageKey } from '~/api/client';
 import { urls } from '~/lib/urls';
 import { useSessionStore } from '~/stores/session';
+import { toast } from '~/stores/toast';
 
 type Lang = 'ar' | 'en';
 
-/** Go Home, then sign out here (no call to the API: for when the session has already ended there). */
+const LOGOUT_TIMEOUT_MS = 5_000;
+
+/** POST /auth/logout, tried twice. Resolves to the error if both failed, else undefined. */
+async function endSession(): Promise<unknown> {
+  let failure: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await api.post<void>('/auth/logout', undefined, { keepalive: true, timeoutMs: LOGOUT_TIMEOUT_MS });
+      return undefined;
+    } catch (error) {
+      // No session there any more: what log-out wanted.
+      if (error instanceof ApiError && error.code === 'UNAUTHORIZED') return undefined;
+      failure = error;
+    }
+  }
+  return failure;
+}
+
+/** Sign out here and go Home (no call to the API: for when the session has already ended there). */
 export function useSignOutHome(): (lang: Lang) => Promise<void> {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const signOut = useSessionStore(s => s.signOut);
-  const pending = useRef<{ home: string; finish: () => void } | null>(null);
-  const shown = useRef(pathname);
-
-  const finish = useCallback(() => {
-    const waiting = pending.current;
-    pending.current = null;
-    waiting?.finish();
-  }, []);
-
-  // Home is on screen.
-  useEffect(() => {
-    shown.current = pathname;
-    if (pending.current && pathname === pending.current.home) finish();
-  }, [pathname, finish]);
-  // The page that asked has been replaced by Home.
-  useEffect(() => finish, [finish]);
-
   return async lang => {
     const home = urls.home(lang);
-    const done = new Promise<void>(resolve => {
-      pending.current = {
-        home,
-        finish: () => {
-          signOut();
-          resolve();
-        },
-      };
-    });
+    useSessionStore.getState().signOut({ leaving: true });
     try {
       await navigate(home);
     } catch {
-      // Signed out all the same, below.
+      // Signed out all the same; the page stays.
     }
-    // Didn't move (or already Home): sign out now.
-    if (typeof window === 'undefined' || window.location.pathname !== home || shown.current === home) finish();
-    await done;
+    // The move didn't happen: the signed-in page that stays sends this guest to sign-in.
+    if (typeof window === 'undefined' || window.location.pathname !== home) useSessionStore.getState().doneLeaving();
   };
 }
 
 export function useLogOut(): (lang: Lang) => Promise<void> {
+  const { t } = useTranslation();
   const signOutHome = useSignOutHome();
   return async lang => {
+    const ended = endSession(); // on the click itself
     await signOutHome(lang);
-    await api.post<void>('/auth/logout').catch(() => {});
+    const failure = await ended;
+    if (failure) toast.error(t(errorMessageKey(failure)));
   };
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as listingRules from '@app/lib/listing';
 import {
   auctionEnd,
   findProblems,
@@ -12,6 +13,12 @@ import {
   serverProblems,
   type SellFields,
 } from './form';
+
+// The title's rule is the app's own (@app/lib/listing titleValid), watched so a test can tell it's used.
+vi.mock('@app/lib/listing', async original => {
+  const rules = await original<typeof listingRules>();
+  return { ...rules, titleValid: vi.fn(rules.titleValid) };
+});
 import { useSessionStore } from '~/stores/session';
 
 const TEN_WORDS = 'one two three four five six seven eight nine ten';
@@ -43,6 +50,14 @@ describe('the sell form', () => {
   it('refuses a 9-word description, as the app (lib/listing.ts)', () => {
     const nine = 'one two three four five six seven eight nine';
     expect(findProblems({ ...ready, description: nine }, ['done'], false)).toEqual({ description: 'descriptionTooShort' });
+  });
+
+  it('the title follows the app’s rule (2 to 100 characters), through its own titleValid', () => {
+    expect(findProblems({ ...ready, title: 'a' }, ['done'], false)).toEqual({ title: 'titleRequired' });
+    expect(findProblems({ ...ready, title: 'ab' }, ['done'], false)).toEqual({});
+    expect(findProblems({ ...ready, title: 'x'.repeat(101) }, ['done'], false)).toEqual({ title: 'titleRequired' });
+    vi.mocked(listingRules.titleValid).mockReturnValueOnce(false);
+    expect(findProblems(ready, ['done'], false)).toEqual({ title: 'titleRequired' });
   });
 
   it('names every missing part, the first on the page first', () => {

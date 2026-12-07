@@ -146,8 +146,19 @@ describe('an auction’s public page', () => {
 
   it("a bid's time is Jordan's clock, in 24 hours, the same in both languages' digits", () => {
     const at = Date.UTC(2026, 11, 5, 11, 7); // 14:07 in Amman
-    expect(bidTime(at, 'en')).toBe('14:07');
-    expect(bidTime(at, 'ar')).toBe('14:07');
+    const sameDay = Date.UTC(2026, 11, 5, 20, 0); // 23:00 in Amman, that day
+    expect(bidTime(at, 'en', sameDay)).toBe('14:07');
+    expect(bidTime(at, 'ar', sameDay)).toBe('14:07');
+  });
+
+  it('a bid from an earlier day shows its day too, in the page’s language', () => {
+    const at = Date.UTC(2026, 11, 2, 11, 7); // 2 Dec, 14:07 in Amman
+    const later = Date.UTC(2026, 11, 5, 9, 0);
+    expect(bidTime(at, 'en', later)).toBe('2 Dec 14:07');
+    expect(bidTime(at, 'ar', later)).toBe('2 كانون الأول 14:07');
+    expect(bidTime(at, 'ar', later)).not.toBe(bidTime(at, 'en', later));
+    // The same day in UTC, but past midnight in Amman: another day there.
+    expect(bidTime(Date.UTC(2026, 11, 4, 20, 30), 'en', Date.UTC(2026, 11, 4, 22, 30))).toBe('4 Dec 23:30');
   });
 });
 

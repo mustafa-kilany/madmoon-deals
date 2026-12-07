@@ -36,10 +36,23 @@ import { useBids, usePlaceBid } from '@/features/offers/hooks/useNegotiation';
 import { useHasEnded } from '@/hooks/useNow';
 import { useLang, useLocalized } from '@/i18n';
 import { formatJOD } from '@/lib/money';
+import type { Lang } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
 import { errorMessageKey } from '@/services/api/errors';
 import { toast } from '@/store/toastStore';
 import { colors } from '@/theme/colors';
+
+/**
+ * A bid's time (24 hours, Latin digits in both languages, like prices), with its day in front
+ * ("2 Dec 14:07") when it isn't from today.
+ */
+export function bidTimeLabel(ms: number, lang: Lang, now = Date.now()): string {
+  const at = new Date(ms);
+  const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+  const time = at.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (at.toDateString() === new Date(now).toDateString()) return time;
+  return `${at.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} ${time}`;
+}
 
 export function AuctionBiddingScreen({
   route,
@@ -307,7 +320,7 @@ export function AuctionBiddingScreen({
                         {bid.bidderName}
                       </Text>
                       <Text className="text-[10px] text-brand-warmgray">
-                        {new Date(bid.createdAt).toLocaleTimeString()}
+                        {bidTimeLabel(bid.createdAt, lang)}
                       </Text>
                     </View>
                   </View>

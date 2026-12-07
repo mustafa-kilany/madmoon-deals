@@ -52,8 +52,7 @@ export function SidebarMenu() {
   // The page it was opened on: after a move to another page the frame puts the focus on its heading.
   const openedOn = useRef(location.key);
   const titleId = useId();
-  // Here, not in the menu's content: the content goes when the menu closes, and log-out signs out only
-  // once Home is on screen (hooks/useLogOut.ts), which this part of the frame is there to see.
+  // Here, not in the menu's content, which goes as soon as the menu closes.
   const logOut = useLogOut();
 
   useEffect(() => {

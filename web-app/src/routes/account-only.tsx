@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next';
+import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
-import { useSessionStatus } from '~/stores/session';
+import { useSessionStatus, useSessionStore } from '~/stores/session';
 
 // The layout around every signed-in page (PATTERNS.md §5). These pages have no loader: the website's
 // server never holds anyone's session (W-D16), so it sends this frame and the browser fills it in.
 //
 // * Until /me answers: a spinner (never "Sign in" to someone who is signed in).
-// * A guest: to sign-in, coming back here afterwards (`next`).
+// * A guest: to sign-in, coming back here afterwards (`next`); but not someone who has just logged out
+//   and is on the way Home (hooks/useLogOut.ts): nothing shows until Home arrives.
 // * Later: a courier sees "use the app" (W7.4), old terms get the prompt (W4.5).
 export const meta = () => [{ name: 'robots', content: 'noindex' }];
 
@@ -17,8 +19,15 @@ export default function AccountOnly() {
   const lang = useLang();
   const { pathname, search } = useLocation();
   const { t } = useTranslation();
+  const leaving = useSessionStore(s => s.leaving);
+  // A log-out on the way Home ends when this layout goes; one left over from before never holds it.
+  useEffect(() => {
+    const { doneLeaving } = useSessionStore.getState();
+    doneLeaving();
+    return doneLeaving;
+  }, []);
 
-  if (status === 'guest') return <Navigate to={urls.signIn(lang, pathname + search)} replace />;
+  if (status === 'guest') return leaving ? null : <Navigate to={urls.signIn(lang, pathname + search)} replace />;
   if (status === 'unknown') {
     return (
       <div className="flex min-h-[50vh] items-center justify-center" aria-busy="true">

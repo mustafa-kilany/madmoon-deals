@@ -94,12 +94,14 @@ test('signed in: the name in the greeting and the menu, the bell, and log out', 
   await openMenu(page, t);
   const menu = page.getByRole('dialog');
   await expect(menu.getByRole('heading', { name: 'Ahmad' })).toBeVisible();
+  const ended = page.waitForResponse(answer => answer.url() === `${API_URL}/auth/logout` && answer.request().method() === 'POST');
   await menu.getByRole('button', { name: t('sidebar.logOut') }).click();
   await expect(menu).toBeHidden();
   await expect(page.getByRole('heading', { level: 1, name: t('home.welcome'), exact: true })).toHaveCount(1);
   await expect(page.getByTestId('notification-bell')).toHaveCount(0);
-  // The API is told last (hooks/useLogOut.ts), once Home shows a guest: the session ends there too.
-  await expect.poll(async () => (await page.request.get(`${API_URL}/me`)).status()).toBe(401);
+  // The API was told on the click (hooks/useLogOut.ts): once it has answered, the session is over there.
+  expect((await ended).ok()).toBe(true);
+  expect((await page.request.get(`${API_URL}/me`)).status()).toBe(401);
 });
 
 test('the language switch on /ar/c/mobiles?sort=price_asc lands on /en/c/mobiles?sort=price_asc', async ({ page, lang, open, t }) => {
