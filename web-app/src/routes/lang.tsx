@@ -12,6 +12,8 @@ import { SidebarMenu } from '~/components/frame/SidebarMenu';
 import { SkipLink } from '~/components/frame/SkipLink';
 import { TopBar } from '~/components/frame/TopBar';
 import { Toast } from '~/components/Toast';
+import { CourierGate } from '~/features/courier/CourierGate';
+import { TermsGate } from '~/features/legal/TermsGate';
 import { i18nFor, isLang, type Lang } from '~/i18n';
 import { frameFor } from '~/lib/frame';
 import { useSessionStore } from '~/stores/session';
@@ -90,13 +92,14 @@ function Frame({ lang, supportEmail, children }: { lang: Lang; supportEmail?: st
         <TopBar />
         {parts.homeHeader && <HomeHeader />}
         <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          {children}
+          <CourierGate>{children}</CourierGate>
         </main>
         {parts.footer && <Footer supportEmail={supportEmail} />}
         {bottomRoom && <div aria-hidden className="h-24 shrink-0 lg:hidden" />}
         {parts.bottomNav && <BottomNav />}
       </div>
       <SidebarMenu />
+      <TermsGate />
       <Toast />
     </I18nextProvider>
   );
