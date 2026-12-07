@@ -73,5 +73,12 @@
     "body": "Your deliveries, their addresses and the buyers’ delivery PINs are in the Madmoon Deals app on your phone. The website is for buying and selling.",
     "getApp": "Get the app on Google Play",
     "more": "Help and the rules"
+  },
+  "bidding": {
+    "signIn": "Sign in to bid",
+    "highest": "You’re the highest bidder",
+    "outbid": "You’ve been outbid",
+    "tooLowNow": "Someone bid higher just now. Check the minimum and try again.",
+    "extended": "A late bid added time: the auction now ends at {{time}}."
   }
 }

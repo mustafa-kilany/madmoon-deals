@@ -3,7 +3,7 @@
 // server (JavaScript off too). Home's header and its greeting h1 are the frame's (W3.1), so this spec
 // doesn't look for an h1.
 import { API_URL, BUYER, expect, test } from './support/fixtures';
-import { apiGet, nth, layoutShift, pageWithoutScripts, seedRecentlyViewed, watchLayoutShift, type ListingPageDto } from './support/home';
+import { apiGet, nth, layoutShift, pageWithoutScripts, seedRecentlyViewed, watchLayoutShift, type ListingDto, type ListingPageDto } from './support/home';
 
 type CategoryDto = { id: string; name: { ar: string; en: string } };
 
@@ -13,10 +13,16 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
     if (request.url().startsWith(`${API_URL}/listings`) || request.url().startsWith(`${API_URL}/categories`)) listingReads.push(request.url());
   });
   const categories = await apiGet<CategoryDto[]>(page, '/categories');
-  const auctions = await apiGet<ListingPageDto>(page, '/listings?format=auction&sort=ending_soon');
-  const soonest = nth(auctions.items, 0, 'live auction');
-
-  await open(`/${lang}`);
+  // Home shows the soonest-ending auction. bidding.spec's own auction is that for a few seconds before
+  // it closes: read it before and after Home is made, and make Home again if it changed meanwhile.
+  const soonestNow = async () => nth((await apiGet<ListingPageDto>(page, '/listings?format=auction&sort=ending_soon')).items, 0, 'live auction');
+  let soonest!: ListingDto;
+  await expect(async () => {
+    const before = await soonestNow();
+    await open(`/${lang}`);
+    expect((await soonestNow()).id, 'the soonest-ending auction while Home was made').toBe(before.id);
+    soonest = before;
+  }).toPass({ timeout: 30_000 });
 
   await expect(page.locator('html')).toHaveAttribute('lang', lang);
   await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
@@ -64,13 +70,21 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
 });
 
 test('Home shows the real catalog with JavaScript off', async ({ browser, baseURL, viewport, lang, t }) => {
-  const auctions = await (await fetch(`${API_URL}/listings?format=auction&sort=ending_soon`)).json() as ListingPageDto;
+  const soonestNow = async () => nth(((await (await fetch(`${API_URL}/listings?format=auction&sort=ending_soon`)).json()) as ListingPageDto).items, 0, 'live auction');
   const categories = await (await fetch(`${API_URL}/categories`)).json() as CategoryDto[];
   const { page, close } = await pageWithoutScripts(browser, baseURL!, viewport);
   try {
-    await page.goto(`/${lang}`);
+    // The soonest-ending auction, read before and after the page is made (bidding.spec's own auction is
+    // the soonest for a few seconds before it closes).
+    let soonest!: ListingDto;
+    await expect(async () => {
+      const before = await soonestNow();
+      await page.goto(`/${lang}`);
+      expect((await soonestNow()).id, 'the soonest-ending auction while Home was made').toBe(before.id);
+      soonest = before;
+    }).toPass({ timeout: 30_000 });
     await expect(page.getByRole('link', { name: nth(categories, 0, 'category').name[lang], exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 3, name: nth(auctions.items, 0, 'live auction').title[lang] })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: soonest.title[lang] })).toBeVisible();
     await expect(page.getByRole('link', { name: `${t('screens.refurbished')}: ${t('refurbished.bannerTitle')}` })).toBeVisible();
   } finally {
     await close();

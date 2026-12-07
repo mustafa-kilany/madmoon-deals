@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import { signUpNewCustomer } from './support/accounts';
 import { auctionFor, getAuction, jodText, newBidder, placeBid } from './support/auctions';
+import { steadyAuction } from './support/bidding';
 import { listings } from './support/browse';
 import { API_URL, expect, test } from './support/fixtures';
 
@@ -12,6 +13,8 @@ const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 
 test('the Auctions page: sent whole, its title with Live, its own search, only auctions', async ({ page, request, lang, open, t, shot }) => {
   const auctions = await listings(request, { format: 'auction', sort: 'ending_soon' });
+  // Not the very first: bidding.spec's own auction is that for a few seconds before it closes.
+  const steady = steadyAuction(auctions.items as unknown as { id: string; auction: { endsAt: string } }[]);
   const wonAsked: string[] = [];
   page.on('request', r => {
     if (r.url().includes('/me/auctions-won')) wonAsked.push(r.url());
@@ -20,7 +23,7 @@ test('the Auctions page: sent whole, its title with Live, its own search, only a
   // The server's own HTML already has the title and the auctions.
   const html = await (await request.get(`/${lang}/auctions`)).text();
   expect(html).toContain(t('screens.auctions'));
-  expect(html).toContain(auctions.items[0]!.id);
+  expect(html).toContain(steady.id);
 
   await open(`/${lang}/auctions`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('screens.auctions'));
@@ -41,7 +44,7 @@ test('the Auctions page: sent whole, its title with Live, its own search, only a
   // Auctions only: no format tabs, no Refurbished switch; the cards open the auctions.
   await expect(page.getByRole('group', { name: t('browse.listingFormat') })).toHaveCount(0);
   await expect(page.getByRole('switch', { name: new RegExp(t('browse.refurbished')) })).toHaveCount(0);
-  await expect(page.locator(`a[href="/${lang}/listing/${auctions.items[0]!.id}"]`).first()).toBeVisible();
+  await expect(page.locator(`a[href="/${lang}/listing/${steady.id}"]`).first()).toBeVisible();
   // A guest has no wins to ask for.
   expect(wonAsked).toEqual([]);
   await shot('W3.5-auctions');
@@ -58,7 +61,7 @@ test('the Auctions page: sent whole, its title with Live, its own search, only a
   // Its own search puts what's typed in the address, and the results follow.
   const field = page.getByRole('searchbox', { name: t('browse.searchAuctions') });
   await expect(field).toHaveAttribute('placeholder', t('browse.findNextBid'));
-  const first = auctions.items[0] as unknown as { id: string; title: Record<string, string> };
+  const first = steady;
   const word = (await getAuction(request, first.id)).title[lang].split(' ')[0]!;
   await field.fill(word);
   await expect(page).toHaveURL(new RegExp(`/${lang}/auctions\\?q=${encodeURIComponent(word).replace(/%20/g, '\\+')}`));

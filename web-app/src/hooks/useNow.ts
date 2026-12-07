@@ -45,8 +45,10 @@ function subscribe(listener: () => void) {
 }
 
 const getNow = () => now;
+// The browser: when this tab loaded the page, for its first render. The server: now, for each page it
+// sends (a time kept from when the server started would draw an auction that has since ended as open).
 const pageMadeAt = Date.now();
-const getServerNow = () => pageMadeAt;
+const getServerNow = () => (typeof window === 'undefined' ? Date.now() : pageMadeAt);
 
 /** The current time (ms), updated every second. Redraws the caller each second. */
 export function useNow(): number {
@@ -60,6 +62,6 @@ export function useHasEnded(endsAt: number | undefined): boolean {
   return useSyncExternalStore(
     endsAt === undefined ? noSubscription : subscribe,
     () => endsAt !== undefined && endsAt <= now,
-    () => endsAt !== undefined && endsAt <= pageMadeAt,
+    () => endsAt !== undefined && endsAt <= getServerNow(),
   );
 }

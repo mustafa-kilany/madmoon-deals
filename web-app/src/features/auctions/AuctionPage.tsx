@@ -8,7 +8,8 @@
 //
 // Phone: the app's header (back, "Live Auction", the Live badge), the photo with the countdown over it,
 // then the details. Computer: the two columns of the listing page (§6.6), the bid panel in the end
-// column, staying in view. Placing bids is W5.3's: no bid buttons here.
+// column, staying in view. W5.3 adds the bidding (BidPanel): the controls, where you stand, the
+// notice when a late bid moves the end (LateBidNotice), and the winner's Pay.
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatJOD } from '@app/lib/money';
@@ -30,7 +31,9 @@ import { useLocalized, useWordsLang } from '~/hooks/useLang';
 import { useHasEnded } from '~/hooks/useNow';
 import { AuctionClock } from './components/AuctionClock';
 import { BidHistory } from './components/BidHistory';
-import { useLiveAuctionPage } from './hooks';
+import { BidPanel } from './components/BidPanel';
+import { LateBidNotice } from './components/LateBidNotice';
+import { useLateBidEnd, useLiveAuctionPage } from './hooks';
 
 export function AuctionPage({ initial, initialBids }: { initial: Item; initialBids?: Bid[] }) {
   const { item, bids, bidsLoading, reconnecting } = useLiveAuctionPage(initial, initialBids);
@@ -47,6 +50,7 @@ export function AuctionDetail({ item, bids, bidsLoading, reconnecting }: Auction
   const [selected, setSelected] = useState(0);
   const auction = item.auction;
   const ended = useHasEnded(auction?.endsAt);
+  const lateBidEnd = useLateBidEnd(auction?.endsAt);
   // Same kind of item, any price, most viewed first (the app's useSimilarItems(item, 'views')).
   const similar = useSimilarItems(item, 'views');
 
@@ -115,13 +119,10 @@ export function AuctionDetail({ item, bids, bidsLoading, reconnecting }: Auction
             </div>
           </Card>
 
-          {ended ? (
-            <Card className="p-4">
-              <Text className="font-sans-bold text-sm">{t('auctionBidding.ended')}</Text>
-            </Card>
-          ) : (
-            <Text className="text-center font-sans-medium text-xs text-brand-warmgray">{t('auctionBidding.extensionNote')}</Text>
-          )}
+          {!ended && <LateBidNotice endsAt={lateBidEnd} />}
+          <BidPanel item={item} bids={bids} ended={ended} />
+          {/* Below the button, as the app: anything above it pushes Place Bid down. */}
+          {!ended && <Text className="text-center font-sans-medium text-xs text-brand-warmgray">{t('auctionBidding.extensionNote')}</Text>}
 
           <BidHistory bids={bids} loading={bidsLoading} />
         </div>
