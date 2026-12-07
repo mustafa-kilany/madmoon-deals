@@ -4,7 +4,6 @@ import {
   auctionEnd,
   findProblems,
   firstProblem,
-  forgetPickups,
   loadPickup,
   moveItem,
   parseJodToFils,
@@ -13,6 +12,7 @@ import {
   serverProblems,
   type SellFields,
 } from './form';
+import { useSessionStore } from '~/stores/session';
 
 const TEN_WORDS = 'one two three four five six seven eight nine ten';
 
@@ -123,12 +123,14 @@ describe('photos', () => {
 describe('the remembered place and pickup', () => {
   beforeEach(() => localStorage.clear());
 
-  it('is kept per person in this browser, and forgotten at log-out', () => {
+  it('is kept per person in this browser, and forgotten at every sign-out (stores/session.ts)', () => {
     savePickup('u1', { cityId: 'salt', address: 'Main St 2', phone: '0791234567', notes: '' });
     expect(loadPickup('u1')).toEqual({ cityId: 'salt', address: 'Main St 2', phone: '0791234567', notes: '' });
     expect(loadPickup('u2')).toEqual({});
-    forgetPickups();
+    localStorage.setItem('session', 'kept');
+    useSessionStore.getState().signOut();
     expect(loadPickup('u1')).toEqual({});
+    expect(localStorage.getItem('session')).not.toBeNull();
   });
 
   it('ignores anything broken', () => {

@@ -6,6 +6,7 @@ import { ADDRESS_MAX, ADDRESS_MIN, normalizeJordanMobile } from '@app/lib/delive
 import { descriptionValid } from '@app/lib/listing';
 import { jod } from '@app/lib/money';
 import type { Condition, SaleType } from '@app/lib/types';
+import { PRIVATE_KEYS } from '~/stores/session';
 
 export const MAX_PHOTOS = 5;
 /** docs/API.md → POST /uploads/listing-photo: JPEG, PNG or WebP, up to 10 MB. */
@@ -205,8 +206,8 @@ export function moveItem<T>(list: T[], from: number, to: number): T[] {
 // else signing in on this browser never sees it.
 export type SavedPickup = { cityId?: string; address?: string; phone?: string; notes?: string };
 
-const PICKUP_PREFIX = 'madmoon-sell-pickup:';
-const pickupKey = (userId: string) => `${PICKUP_PREFIX}${userId}`;
+// Forgotten at every sign-out with the rest of what's personal (stores/session.ts PRIVATE_KEYS).
+const pickupKey = (userId: string) => `${PRIVATE_KEYS.sellPickup}${userId}`;
 
 export function loadPickup(userId: string): SavedPickup {
   try {
@@ -225,14 +226,5 @@ export function savePickup(userId: string, pickup: SavedPickup) {
     localStorage.setItem(pickupKey(userId), JSON.stringify(pickup));
   } catch {
     // Storage switched off: the next listing starts empty, as the first one did.
-  }
-}
-
-/** At log-out the pickup goes with the rest of what's personal (PATTERNS.md §11). */
-export function forgetPickups() {
-  try {
-    for (const key of Object.keys(localStorage)) if (key.startsWith(PICKUP_PREFIX)) localStorage.removeItem(key);
-  } catch {
-    // Nothing kept.
   }
 }

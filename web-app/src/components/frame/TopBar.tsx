@@ -123,7 +123,9 @@ function SearchField() {
   return (
     <form
       role="search"
-      className="mx-auto w-full max-w-xl"
+      // min-w-0 and the input's w-0: the field gives way to the links (their labels from 1280 px), so the bar
+      // never runs past the screen's edge, whatever the language's words.
+      className="mx-auto w-full min-w-0 max-w-xl"
       onSubmit={event => {
         event.preventDefault();
         const q = value.trim();
@@ -131,7 +133,7 @@ function SearchField() {
         void navigate(urls.search(lang, q || undefined), { replace: onSearchPage });
       }}
     >
-      <label className="flex min-h-11 items-center gap-3 rounded-full border border-brand-border bg-brand-surface px-4 hover:border-brand-primary focus-within:border-brand-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-primary">
+      <label className="flex min-h-11 min-w-0 items-center gap-3 rounded-full border border-brand-border bg-brand-surface px-4 hover:border-brand-primary focus-within:border-brand-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-primary">
         <Icon name="Search" size={20} className="shrink-0 text-brand-warmgray" />
         <span className="sr-only">{t('web.frame.search')}</span>
         <input
@@ -142,7 +144,7 @@ function SearchField() {
           placeholder={t('home.searchPlaceholder')}
           enterKeyHint="search"
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent py-2 font-sans-bold text-sm text-brand-espresso outline-none placeholder:text-brand-warmgray"
+          className="w-0 min-w-0 flex-1 bg-transparent py-2 font-sans-bold text-sm text-brand-espresso outline-none placeholder:text-brand-warmgray"
         />
       </label>
     </form>

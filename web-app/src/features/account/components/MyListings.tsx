@@ -1,8 +1,9 @@
 // The app's ProfileScreen "My Listings": small square cards, three in a row on a phone (more on wider
 // screens), each opening its listing (a box icon when its photo can't be shown), with Reserved or Sold on
-// it; "No listings yet." when there are none.
+// it; "No listings yet." when there are none. Under them, "List an Item" opens the sell form (W6.1).
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { Icon } from '~/components/icons/Icon';
 import { Price } from '~/components/Price';
 import { Badge } from '~/components/ui/Badge';
 import { Spinner } from '~/components/ui/Spinner';
@@ -48,6 +49,13 @@ export function MyListings() {
           ))}
         </ul>
       )}
+      <Link
+        to={urls.sell(lang)}
+        className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+      >
+        <Icon name="Add" size={16} />
+        {t('screens.addListing')}
+      </Link>
     </section>
   );
 }

@@ -61,6 +61,34 @@ test('the account page shows the person; a new name and city are still there aft
   expect((await whoAmI(page))?.name).toBe('Rania Haddad');
 });
 
+test('the auctions won and waiting for payment are at the top of the account page, each with Pay', async ({ page, request, baseURL, lang, open, t }) => {
+  await signUpNewCustomer(page, baseURL!, 'Won Account');
+  // A new customer has won nothing: the API's answer for one who has, as auctions.spec does.
+  const won = await (await request.get(`${API_URL}/listings/auction-electronics`)).json();
+  let asked = false;
+  await page.route(`${API_URL}/me/auctions-won`, route => {
+    asked = true;
+    return route.fulfill({ json: [won] });
+  });
+  await open(`/${lang}/account`);
+  const wins = page.getByRole('region', { name: t('web.auctions.won') });
+  await expect(wins.getByText(t('auctionBidding.wonBanner'))).toBeVisible();
+  await expect(wins.getByText(won.title[lang])).toBeVisible();
+  await expect(wins.getByRole('link', { name: `${t('product.payNow')}: ${won.title[lang]}` })).toHaveAttribute('href', `/${lang}/checkout/auction-electronics`);
+  expect(asked).toBe(true);
+});
+
+test('“List an Item” under My listings opens the sell form', async ({ page, baseURL, lang, open, t }, testInfo) => {
+  test.skip(mainViewsOnly(testInfo.project.name), 'phone-ar and computer-en');
+  await signUpNewCustomer(page, baseURL!, 'Rania Test');
+  await open(`/${lang}/account`);
+  await expect(page.getByText(t('profile.noListings'))).toBeVisible();
+  const listings = page.getByRole('region', { name: t('profile.myListings') });
+  await listings.getByRole('link', { name: t('screens.addListing') }).click();
+  await expect(page).toHaveURL(`/${lang}/sell`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('screens.addListing'));
+});
+
 test('a name too short shows the app’s message under the field and saves nothing', async ({ page, baseURL, lang, open, t }, testInfo) => {
   test.skip(mainViewsOnly(testInfo.project.name), 'phone-ar and computer-en');
   await signUpNewCustomer(page, baseURL!, 'Rania Test');
@@ -218,6 +246,20 @@ test('Log out goes home, signed out', async ({ page, baseURL, lang, open, t }, t
   await page.getByRole('button', { name: t('profile.logOut') }).click();
   await expect(page).toHaveURL(`/${lang}`);
   await expect.poll(() => whoAmI(page), { message: 'the session has ended' }).toBeNull();
+});
+
+test('the side menu’s Log out on the account page goes home, not to sign-in', async ({ page, baseURL, lang, open, t }, testInfo) => {
+  test.skip(isPhone(testInfo.project.name), 'the top bar’s account button opens the menu on a computer');
+  await signUpNewCustomer(page, baseURL!, 'Rania Test');
+  await open(`/${lang}/account`);
+  await page.getByRole('button', { name: t('web.frame.account') }).click();
+  await page.getByRole('dialog').getByRole('button', { name: t('sidebar.logOut') }).click();
+  await expect(page).toHaveURL(`/${lang}`);
+  await expect(page.getByRole('heading', { level: 1, name: t('home.welcome'), exact: true })).toHaveCount(1);
+  await expect.poll(() => whoAmI(page), { message: 'the session has ended' }).toBeNull();
+  // Still Home a moment later: nothing sends the person on to sign-in.
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(`/${lang}`);
 });
 
 test('a guest is sent to sign-in, and comes back here afterwards', async ({ page, lang, open }, testInfo) => {

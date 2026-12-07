@@ -77,9 +77,52 @@ function codeFor(status: number): ApiErrorCode {
   if (status === 401) return 'UNAUTHORIZED';
   if (status === 403) return 'FORBIDDEN';
   if (status === 404) return 'NOT_FOUND';
-  if (status === 400 || status === 422) return 'VALIDATION';
+  if (status === 400 || status === 413 || status === 422) return 'VALIDATION';
   if (status === 429) return 'RATE_LIMITED';
   return 'UNKNOWN';
+}
+
+/**
+ * An upload in the browser (a photo, a picture), with how much has been sent: fetch can't tell, so this
+ * goes through XMLHttpRequest. It sends what request() sends (the cookie, X-Device-Id, X-Requested-With,
+ * no Content-Type so the browser sets the form's boundary), and fails the same way: the same ApiError
+ * codes, and a 401 signs the visitor out. `signal` stops it (ApiError NETWORK, 'aborted').
+ */
+function upload<T>(path: string, form: FormData, onProgress?: (sent: number) => void, signal?: AbortSignal): Promise<T> {
+  if (onServer()) return Promise.reject(new Error(`The server only reads public data: POST ${path} belongs in the browser`));
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', apiBaseUrl() + path);
+    xhr.withCredentials = true;
+    xhr.timeout = UPLOAD_TIMEOUT_MS;
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.setRequestHeader('X-Device-Id', deviceId());
+    xhr.setRequestHeader('X-Requested-With', 'madmoon-web');
+    if (onProgress) {
+      xhr.upload.onprogress = event => {
+        if (event.lengthComputable && event.total > 0) onProgress(event.loaded / event.total);
+      };
+    }
+    xhr.onload = () => {
+      const data = xhr.responseText ? safeJson(xhr.responseText) : undefined;
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data as T);
+        return;
+      }
+      if (xhr.status === 401) onSignedOut();
+      const error = (data as { error?: { code?: string; message?: string } } | undefined)?.error;
+      reject(new ApiError((error?.code as ApiErrorCode) ?? codeFor(xhr.status), error?.message, xhr.status));
+    };
+    xhr.onerror = () => reject(new ApiError('NETWORK'));
+    xhr.ontimeout = () => reject(new ApiError('NETWORK'));
+    xhr.onabort = () => reject(new ApiError('NETWORK', 'aborted'));
+    if (signal?.aborted) {
+      reject(new ApiError('NETWORK', 'aborted'));
+      return;
+    }
+    signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(form);
+  });
 }
 
 /**
@@ -92,4 +135,6 @@ export const api = {
   patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   delete: <T>(path: string) => request<T>('DELETE', path),
+  /** POST a form (a photo) with its progress, 0…1, as it's sent. */
+  upload: <T>(path: string, form: FormData, onProgress?: (sent: number) => void, signal?: AbortSignal) => upload<T>(path, form, onProgress, signal),
 };

@@ -33,11 +33,11 @@ function sourceFiles(dir: string): string[] {
 export function apiCalls(files: { name: string; text: string }[]) {
   const calls: { where: string; endpoint?: string }[] = [];
   for (const { name, text } of files) {
-    for (const match of text.matchAll(/\bapi\.(get|post|patch|put|delete)\s*(?:<[^>]*>)?\(\s*([`'"])?((?:(?!\2).)*)/g)) {
+    for (const match of text.matchAll(/\bapi\.(get|post|patch|put|delete|upload)\s*(?:<[^>]*>)?\(\s*([`'"])?((?:(?!\2).)*)/g)) {
       const [, method, quote, path] = match;
       const line = text.slice(0, match.index).split('\n').length;
       const where = `${name}:${line}`;
-      calls.push(quote && path?.startsWith('/') ? { where, endpoint: `${method!.toUpperCase()} ${normalize(path)}` } : { where });
+      calls.push(quote && path?.startsWith('/') ? { where, endpoint: `${method === 'upload' ? 'POST' : method!.toUpperCase()} ${normalize(path)}` } : { where });
     }
   }
   return calls;
@@ -62,12 +62,13 @@ describe('the API contract', () => {
     expect(documented.has('GET /listings/:p')).toBe(true);
     expect(documented.has('POST /auth/login')).toBe(true);
     const probe = apiCalls([
-      { name: 'probe.ts', text: 'api.get<Item>(`/listings/${id}`);\napi.post("/nope/here", {});\napi.get(path);' },
+      { name: 'probe.ts', text: 'api.get<Item>(`/listings/${id}`);\napi.post("/nope/here", {});\napi.get(path);\napi.upload<User>("/me/avatar", form);' },
     ]);
     expect(probe).toEqual([
       { where: 'probe.ts:1', endpoint: 'GET /listings/:p' },
       { where: 'probe.ts:2', endpoint: 'POST /nope/here' },
       { where: 'probe.ts:3' },
+      { where: 'probe.ts:4', endpoint: 'POST /me/avatar' },
     ]);
     expect(documented.has(probe[1]!.endpoint!)).toBe(false);
   });

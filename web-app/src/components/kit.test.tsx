@@ -69,6 +69,16 @@ describe('the logo', () => {
     expect(screen.getAllByRole('img')).toHaveLength(1);
   });
 
+  it('the logo has no inline styles (style-src ’self’ blocks them on a page the server renders), at every size', () => {
+    for (const size of [84, 72, 64] as const) {
+      const { container, unmount } = renderIn('en', <MadmoonLogo size={size} />);
+      expect(container.querySelectorAll('[style]')).toHaveLength(0);
+      unmount();
+    }
+    const { container } = renderIn('en', <MadmoonLogo size={84} />);
+    expect(container.querySelector('span')!.className).toContain('text-[30px]');
+  });
+
   it('the mark alone is decorative unless labelled', () => {
     const { container } = renderIn('en', <MadmoonMark />);
     expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');

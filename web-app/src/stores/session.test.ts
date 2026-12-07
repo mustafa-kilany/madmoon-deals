@@ -14,6 +14,10 @@ beforeEach(() => {
     getItem: (key: string) => memory.get(key) ?? null,
     setItem: (key: string, value: string) => memory.set(key, value),
     removeItem: (key: string) => memory.delete(key),
+    key: (index: number) => [...memory.keys()][index] ?? null,
+    get length() {
+      return memory.size;
+    },
   });
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
@@ -93,5 +97,27 @@ describe('the session', () => {
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'UNAUTHORIZED' } }), { status: 401 }));
     await expect(api.get('/me/orders')).rejects.toThrow();
     expect(useSessionStore.getState().status).toBe('guest');
+  });
+
+  it('signs out: what this browser keeps for one person goes too (the sell form’s pickups), at log-out and at a 401', async () => {
+    const { useSessionStore } = await load();
+    const { PRIVATE_KEYS } = await import('./session');
+    const { api } = await import('~/api/client');
+    const keep = () => {
+      memory.set(PRIVATE_KEYS.sellPickup + 'u1', '{"phone":"0791234567","address":"Main St 2"}');
+      memory.set(PRIVATE_KEYS.sellPickup + 'u2', '{}');
+      memory.set('madmoon-device-id', 'abc');
+    };
+    keep();
+    useSessionStore.getState().signIn(user);
+    useSessionStore.getState().signOut();
+    expect([...memory.keys()].filter(key => key.startsWith(PRIVATE_KEYS.sellPickup))).toEqual([]);
+    expect(memory.get('madmoon-device-id')).toBe('abc');
+
+    keep();
+    useSessionStore.getState().signIn(user);
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: 'UNAUTHORIZED' } }), { status: 401 }));
+    await expect(api.get('/me/orders')).rejects.toThrow();
+    expect([...memory.keys()].filter(key => key.startsWith(PRIVATE_KEYS.sellPickup))).toEqual([]);
   });
 });

@@ -5,12 +5,12 @@
 // then no button that does nothing is shown.
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { MadmoonLogo } from '~/components/MadmoonLogo';
 import { Button } from '~/components/ui/Button';
 import { Heading, Text } from '~/components/ui/Text';
 import { useLang } from '~/hooks/useLang';
 import { safeNext } from '~/lib/safeNext';
 import { urls } from '~/lib/urls';
-import { AuthLogo } from './components/AuthLogo';
 import { AuthCard, CloseButton } from './components/AuthCard';
 import { useLeaveAuth } from './hooks';
 import { TermsNote } from './TermsNote';
@@ -27,7 +27,7 @@ export function AuthPage() {
     <AuthCard header={<CloseButton fallback={safeNext(next, lang)} />}>
       <div className="flex flex-col items-center gap-2">
         <div className="mb-2">
-          <AuthLogo size={84} />
+          <MadmoonLogo size={84} />
         </div>
         <Heading level={1} className="text-center text-3xl">
           {t('screens.auth')}

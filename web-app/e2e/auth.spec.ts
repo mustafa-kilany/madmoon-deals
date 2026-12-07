@@ -124,7 +124,7 @@ test('forgot password: the emailed code and a new password sign in, and go on wh
   await page.getByLabel(t('auth.newPassword')).fill('Fresh-figs-2026');
   await page.getByRole('button', { name: t('auth.resetAndSignIn') }).click();
   await expect(page).toHaveURL(`/${lang}/saved`);
-  await expect(page.getByRole('heading', { name: t('common.comingSoon') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: t('screens.saved') })).toBeVisible();
 
   // The new password is the one that works now.
   const headers = { Origin: new URL(baseURL!).origin, 'X-Requested-With': 'madmoon-web' };

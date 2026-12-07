@@ -7,11 +7,11 @@ import { api } from '~/api/client';
 
 export const updateProfile = (patch: ProfilePatch) => api.patch<User>('/me', patch);
 
-/** The picture as the person chose it; the server checks the bytes and makes the JPEG. */
+/** The picture as the person chose it; the server checks the bytes and makes the JPEG. Uploaded as photos are (client.ts). */
 export function changeAvatar(photo: File): Promise<User> {
   const form = new FormData();
   form.append('avatar', photo, photo.name);
-  return api.post<User>('/me/avatar', form);
+  return api.upload<User>('/me/avatar', form);
 }
 
 /** The provider's token, never the card number (S3.2). */

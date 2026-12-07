@@ -9,6 +9,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { IconName } from '@app/components/icons/names';
 import { BackButton } from '~/components/BackButton';
 import { Icon } from '~/components/icons/Icon';
+import { MadmoonLogo } from '~/components/MadmoonLogo';
 import { Button } from '~/components/ui/Button';
 import { Heading, Text } from '~/components/ui/Text';
 import { TextField } from '~/components/ui/TextField';
@@ -17,7 +18,6 @@ import { useLang } from '~/hooks/useLang';
 import { safeNext } from '~/lib/safeNext';
 import { urls, type EmailMode } from '~/lib/urls';
 import { toast } from '~/stores/toast';
-import { AuthLogo } from './components/AuthLogo';
 import { AuthCard } from './components/AuthCard';
 import { useLeaveAuth, useLogInWithEmail, useSendOtp, useSignUpWithEmail } from './hooks';
 import { TermsNote } from './TermsNote';
@@ -176,7 +176,7 @@ export function EmailAuthPage() {
     >
       <div className="flex flex-col items-center gap-2">
         <div className="mb-2">
-          <AuthLogo size={64} />
+          <MadmoonLogo size={64} />
         </div>
         <Heading level={1} className="text-center text-3xl">
           {title}

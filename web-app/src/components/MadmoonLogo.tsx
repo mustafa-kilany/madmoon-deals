@@ -29,17 +29,23 @@ export function MadmoonMark({ size = 64, label }: { size?: number; label?: strin
   );
 }
 
-/** The mark and the wordmark (the sign-in page, the side menu). */
-export function MadmoonLogo({ size = 72 }: { size?: number }) {
+// The words' sizes (0.36, 0.52 and 0.14 of the mark, as the app's) as classes, never inline styles: the
+// security policy (style-src 'self') blocks a style attribute in a page the server renders.
+const words = {
+  84: { ar: 'text-[30px] leading-[44px]', en: 'text-[12px]' },
+  72: { ar: 'text-[26px] leading-[37px]', en: 'text-[10px]' },
+  64: { ar: 'text-[23px] leading-[33px]', en: 'text-[9px]' },
+} as const;
+
+/** The mark and the wordmark (the sign-in pages at 84 and 64, as the app's). */
+export function MadmoonLogo({ size = 72 }: { size?: keyof typeof words }) {
   const { t } = useTranslation();
   return (
     <div role="img" aria-label={t('common.appName')} className="flex items-center gap-3">
       <MadmoonMark size={size} />
       <div aria-hidden className="flex flex-col items-center">
-        <span className="font-heading-black text-brand-espresso" style={{ fontSize: size * 0.36, lineHeight: `${size * 0.52}px` }}>
-          {i18nFor('ar').t('common.appName')}
-        </span>
-        <span dir="ltr" className="font-heading-bold uppercase tracking-[2px] text-brand-primary" style={{ fontSize: size * 0.14 }}>
+        <span className={`font-heading-black text-brand-espresso ${words[size].ar}`}>{i18nFor('ar').t('common.appName')}</span>
+        <span dir="ltr" className={`font-heading-bold uppercase tracking-[2px] text-brand-primary ${words[size].en}`}>
           {i18nFor('en').t('common.appName')}
         </span>
       </div>

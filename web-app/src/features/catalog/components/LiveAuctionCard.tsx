@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { Item } from '@app/lib/types';
 import { Icon } from '~/components/icons/Icon';
+import { ListingPhoto } from '~/components/ListingPhoto';
 import { Price } from '~/components/Price';
 import { TimeLeft } from '~/components/TimeLeft';
 import { Heading, Text } from '~/components/ui/Text';
@@ -37,7 +38,7 @@ export function LiveAuctionCard({ item, className = '' }: Props) {
 
       <article className="overflow-hidden rounded-2xl bg-brand-espresso shadow-lg">
         <div className="relative aspect-[16/10] w-full">
-          <img src={item.imageUrl} alt="" width={400} height={250} className="size-full object-cover opacity-80" />
+          <ListingPhoto src={item.imageUrl} width={400} height={250} className="opacity-80" />
           <Text as="span" className="absolute start-3 top-3 rounded-full bg-brand-primary px-3 py-1 font-sans-bold text-xs text-brand-on-primary shadow-md">
             {t('home.hotBid')}
           </Text>

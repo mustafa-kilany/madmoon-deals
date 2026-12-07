@@ -28,6 +28,26 @@ type SessionState = {
   signOut: () => void;
 };
 
+/**
+ * What this browser keeps for one person outside the stores, by key prefix (PATTERNS.md §11): it goes at
+ * every sign-out (log-out, a deleted account, a 401), whichever page is open. Features take their key from
+ * here, so this store never imports a feature.
+ */
+export const PRIVATE_KEYS = {
+  /** The sell form's place and pickup (address, phone), per person (features/sell/form.ts). */
+  sellPickup: 'madmoon-sell-pickup:',
+} as const;
+
+function forgetPrivateKeys() {
+  try {
+    const prefixes = Object.values(PRIVATE_KEYS);
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '');
+    for (const key of keys) if (prefixes.some(prefix => key.startsWith(prefix))) localStorage.removeItem(key);
+  } catch {
+    // No storage (the server, or switched off): nothing kept.
+  }
+}
+
 const hintOf = ({ id, name, avatarUrl, role, verified }: User): SessionHint => ({ id, name, avatarUrl, role, verified });
 
 export const useSessionStore = create<SessionState>()(
@@ -44,6 +64,7 @@ export const useSessionStore = create<SessionState>()(
       signOut: () => {
         removePrivateQueries(getQueryClient());
         useFavoritesStore.getState().clear();
+        forgetPrivateKeys();
         set({ status: 'guest', user: null, hint: null });
       },
     }),

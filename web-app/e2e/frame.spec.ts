@@ -98,7 +98,8 @@ test('signed in: the name in the greeting and the menu, the bell, and log out', 
   await expect(menu).toBeHidden();
   await expect(page.getByRole('heading', { level: 1, name: t('home.welcome'), exact: true })).toHaveCount(1);
   await expect(page.getByTestId('notification-bell')).toHaveCount(0);
-  expect((await page.request.get(`${API_URL}/me`)).status()).toBe(401);
+  // The API is told last (hooks/useLogOut.ts), once Home shows a guest: the session ends there too.
+  await expect.poll(async () => (await page.request.get(`${API_URL}/me`)).status()).toBe(401);
 });
 
 test('the language switch on /ar/c/mobiles?sort=price_asc lands on /en/c/mobiles?sort=price_asc', async ({ page, lang, open, t }) => {
@@ -271,6 +272,28 @@ test('an address that doesn’t exist: 404, the words and the way home', async (
   expect(answer?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: t('web.notFound') })).toBeVisible();
   await expect(page.getByRole('link', { name: t('web.goHome') })).toHaveAttribute('href', `/${lang}`);
+});
+
+test('at 1280 px the top bar fits: nothing scrolls sideways and the language switch is on screen', async ({ page, baseURL, lang, open, t }) => {
+  test.skip(isPhone(page), 'the top bar is a computer’s');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signUpNewCustomer(page, baseURL!, 'Wide Check');
+  for (const path of [`/${lang}`, `/${lang}/listing/mobiles-0`, `/${lang}/account`, `/${lang}/sell`]) {
+    await open(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(scrollWidth, `${path} scrolls sideways`).toBeLessThanOrEqual(clientWidth);
+    const pill = page.getByRole('navigation', { name: t('web.frame.mainNav') }).getByRole('link', { name: t('language.toggleLabel') });
+    const box = (await pill.boundingBox())!;
+    expect(box.x, `${path}: the language switch starts on screen`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${path}: the language switch ends on screen`).toBeLessThanOrEqual(clientWidth);
+    // The search field gives way, but stays wide enough to use.
+    const search = (await page.getByRole('navigation', { name: t('web.frame.mainNav') }).getByRole('search').boundingBox())!;
+    expect(search.width, `${path}: the search field's width`).toBeGreaterThanOrEqual(160);
+  }
 });
 
 /** Home's menu button on a phone, the top bar's account button on a computer: both open the side menu. */

@@ -5,7 +5,7 @@
 //
 // On the web it's an <article>: the photo and the words are one link to the listing (an auction opens
 // at the same address, W-D19); the heart is its own button laid over the photo, never inside the link.
-// It never redraws for the clock: TimeLeft ticks by itself, and the card only when its auction ends.
+// A photo that fails shows a box icon (ListingPhoto). It never redraws for the clock: TimeLeft ticks by itself, and the card only when its auction ends.
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -17,6 +17,7 @@ import { useHasEnded } from '~/hooks/useNow';
 import { urls } from '~/lib/urls';
 import { ConditionTag } from './ConditionTag';
 import { Icon } from './icons/Icon';
+import { ListingPhoto } from './ListingPhoto';
 import { Price } from './Price';
 import { TimeLeft } from './TimeLeft';
 import { Badge } from './ui/Badge';
@@ -38,7 +39,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
     <article className="relative flex flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow hover:shadow-md">
       <Link to={to} prefetch="intent" aria-label={state ? `${title}, ${state}` : title} className="flex grow flex-col">
         <div className="relative aspect-square w-full bg-brand-lightgray">
-          <img src={item.imageUrl} alt="" loading="lazy" width={400} height={400} className="size-full object-cover" />
+          <ListingPhoto src={item.imageUrl} width={400} height={400} lazy />
           {item.verified && (
             <span className="absolute start-2 top-2 flex items-center gap-1 rounded-full bg-brand-success px-2 py-1 font-sans-bold text-xs text-brand-on-primary shadow-sm">
               <Icon name="BadgeCheck" size={12} />

@@ -6,12 +6,13 @@ import { useTranslation } from 'react-i18next';
 import type { User } from '@app/lib/types';
 import type { ProfilePatch } from '@app/services/auth/types';
 import { queryKeys } from '~/api/queryClient';
+import { useLang } from '~/hooks/useLang';
+import { useSignOutHome } from '~/hooks/useLogOut';
 import { useSessionStore } from '~/stores/session';
 import { toast } from '~/stores/toast';
 import { changeAvatar, deleteAccount, exportMyData, getBlockedUsers, removePaymentCard, savePaymentCard, unblockUser, updateProfile } from './api';
 import { tokenizeCard } from './card';
 import { downloadJson } from './download';
-import { useLeaveThen } from './useLeaveThen';
 
 function useUserMutation<T>(mutationFn: (input: T) => Promise<User>) {
   const setUser = useSessionStore(s => s.setUser);
@@ -58,14 +59,13 @@ export const useExportMyData = () =>
 /** Delete the account on the server (it clears the cookie), then go Home and forget the person here. */
 export function useDeleteAccount() {
   const { t } = useTranslation();
-  const signOut = useSessionStore(s => s.signOut);
-  const leaveThen = useLeaveThen();
+  const lang = useLang();
+  const signOutHome = useSignOutHome();
   return useMutation({
     mutationFn: deleteAccount,
-    onSuccess: () =>
-      leaveThen(() => {
-        signOut();
-        toast.success(t('profile.accountDeleted'));
-      }),
+    onSuccess: async () => {
+      await signOutHome(lang);
+      toast.success(t('profile.accountDeleted'));
+    },
   });
 }

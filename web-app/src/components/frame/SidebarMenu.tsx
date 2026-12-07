@@ -52,6 +52,9 @@ export function SidebarMenu() {
   // The page it was opened on: after a move to another page the frame puts the focus on its heading.
   const openedOn = useRef(location.key);
   const titleId = useId();
+  // Here, not in the menu's content: the content goes when the menu closes, and log-out signs out only
+  // once Home is on screen (hooks/useLogOut.ts), which this part of the frame is there to see.
+  const logOut = useLogOut();
 
   useEffect(() => {
     const element = dialog.current;
@@ -92,21 +95,34 @@ export function SidebarMenu() {
       onClick={event => event.target === event.currentTarget && close()}
       className="frame-menu fixed inset-y-0 start-0 end-auto m-0 h-dvh max-h-none w-[80vw] max-w-[320px] border-0 bg-brand-surface p-0 text-brand-espresso shadow-2xl shadow-brand-espresso/25 backdrop:bg-brand-espresso/60 [&:not([open])]:hidden"
     >
-      {isOpen && <MenuContent titleId={titleId} lang={lang} onClose={close} search={location.search} pathname={location.pathname} />}
+      {isOpen && <MenuContent titleId={titleId} lang={lang} onClose={close} onLogOut={logOut} search={location.search} pathname={location.pathname} />}
     </dialog>
   );
 }
 
-function MenuContent({ titleId, lang, onClose, pathname, search }: { titleId: string; lang: 'ar' | 'en'; onClose: () => void; pathname: string; search: string }) {
+function MenuContent({
+  titleId,
+  lang,
+  onClose,
+  onLogOut,
+  pathname,
+  search,
+}: {
+  titleId: string;
+  lang: 'ar' | 'en';
+  onClose: () => void;
+  onLogOut: (lang: 'ar' | 'en') => Promise<void>;
+  pathname: string;
+  search: string;
+}) {
   const { t } = useTranslation();
   const status = useSessionStore(s => s.status);
   const user = useSessionStore(s => s.user);
   const courier = user?.role === 'courier';
 
-  const logOutHere = useLogOut();
   const logOut = async () => {
     onClose();
-    await logOutHere(lang);
+    await onLogOut(lang);
   };
 
   return (

@@ -4,7 +4,7 @@
 // computer, a centred column (max-w-2xl).
 //
 // Inside routes/account-only.tsx: a guest never gets here (sent to sign-in first), so the person is known.
-// Not here yet: the app's "won auctions waiting for payment" (W3.5's WonAuctions, added after the merge).
+// First, as in the app: the auctions won and waiting for payment (W3.5's WonAuctions; nothing when none).
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -13,6 +13,7 @@ import { ConfirmDialog } from '~/components/ConfirmDialog';
 import { PageHeader } from '~/components/PageHeader';
 import { Button } from '~/components/ui/Button';
 import { useLang } from '~/hooks/useLang';
+import { WonAuctions } from '~/features/auctions/WonAuctions';
 import { useLogOut } from '~/hooks/useLogOut';
 import { urls } from '~/lib/urls';
 import { useUser } from '~/stores/session';
@@ -24,7 +25,6 @@ import { PaymentCard } from './components/PaymentCard';
 import { ProfilePhoto } from './components/ProfilePhoto';
 import { VerificationCard } from './components/VerificationCard';
 import { useDeleteAccount, useExportMyData } from './hooks';
-import { useLeaveThen } from './useLeaveThen';
 
 const linkClasses =
   'inline-flex min-h-11 items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
@@ -34,7 +34,6 @@ export function AccountPage() {
   const lang = useLang();
   const user = useUser();
   const logOut = useLogOut();
-  const leaveThen = useLeaveThen();
   const [loggingOut, setLoggingOut] = useState(false);
   const exportData = useExportMyData();
   const deleteAccount = useDeleteAccount();
@@ -48,6 +47,7 @@ export function AccountPage() {
     <div className="mx-auto w-full lg:max-w-2xl">
       <PageHeader title={t('screens.profile')} border />
       <div className="flex flex-col gap-6 px-5 pb-10 pt-5 lg:px-8">
+        <WonAuctions />
         <ProfilePhoto user={user} />
         <VerificationCard verified={user.verified} />
         <NameAndCity user={user} />
@@ -69,7 +69,7 @@ export function AccountPage() {
             loading={loggingOut}
             onClick={() => {
               setLoggingOut(true);
-              leaveThen(() => void logOut(lang));
+              void logOut(lang);
             }}
           />
         </div>

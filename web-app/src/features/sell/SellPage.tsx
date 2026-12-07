@@ -25,7 +25,7 @@ import { TextField } from '~/components/ui/TextField';
 import { useCategories, useCategoryFilters, useCities } from '~/features/catalog/hooks';
 import { useLang, useLocalized } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
-import { useSessionStore, useUser } from '~/stores/session';
+import { useUser } from '~/stores/session';
 import { toast } from '~/stores/toast';
 import { PhotoBox } from './components/PhotoBox';
 import {
@@ -36,7 +36,6 @@ import {
   auctionEnd,
   findProblems,
   firstProblem,
-  forgetPickups,
   loadPickup,
   parseJodToFils,
   savePickup,
@@ -47,11 +46,6 @@ import {
   type SellFields,
 } from './form';
 import { useCreateListing, usePhotoUploads } from './hooks';
-
-// At log-out (or when the session ends) the remembered pickups go with the rest of what's personal.
-useSessionStore.subscribe((state, before) => {
-  if (state.status === 'guest' && before.status === 'signedIn') forgetPickups();
-});
 
 /** Each part's name in the "still needed" line under Publish: its label, as the page shows it. */
 const partName = {
