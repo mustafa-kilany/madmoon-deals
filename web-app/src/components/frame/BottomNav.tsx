@@ -6,6 +6,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { iconSize } from '@app/theme/spacing';
+import { useIsCourier } from '~/features/courier/courier';
 import { useUnreadChats } from '~/features/offers/hooks';
 import { useWordsLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
@@ -19,6 +20,9 @@ export function BottomNav() {
   const lang = useWordsLang();
   const { pathname } = useLocation();
   const unread = useUnreadChats();
+  // A courier (W-D6, W7.4): every tab would be "use the app"; the notice has what they need.
+  const courier = useIsCourier();
+  if (courier) return null;
   const tabs: Tab[] = [
     { to: urls.home(lang), icon: 'Home', label: 'tabs.home' },
     { to: urls.auctions(lang), icon: 'Gavel', label: 'tabs.auctions' },

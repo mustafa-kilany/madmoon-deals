@@ -66,5 +66,11 @@
   "auctions": {
     "step": "Bid step: {{amount}}",
     "won": "Won, waiting for payment"
+  },
+  "courier": {
+    "title": "Drivers use the Madmoon Deals app",
+    "body": "Your deliveries, their addresses and the buyers’ delivery PINs are in the Madmoon Deals app on your phone. The website is for buying and selling.",
+    "getApp": "Get the app on Google Play",
+    "more": "Help and the rules"
   }
 }

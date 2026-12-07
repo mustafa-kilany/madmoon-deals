@@ -123,12 +123,13 @@ describe('the side menu', () => {
     expect(screen.queryByRole('button', { name: en('sidebar.logOut') })).toBeNull();
   });
 
-  it('a courier: only the language and support', () => {
+  it('a courier: only the language and log out (W-D6, W7.4)', () => {
     signIn({ ...ahmad, role: 'courier' });
     renderIn('en', <SidebarMenu />);
     open();
     const links = within(screen.getByRole('navigation')).getAllByRole('link').map(link => link.textContent);
-    expect(links).toEqual([en('language.toggleLabel'), en('sidebar.support'), en('legal.privacy'), en('legal.terms')]);
+    expect(links).toEqual([en('language.toggleLabel')]);
+    expect(screen.getByRole('button', { name: en('sidebar.logOut') })).toBeTruthy();
   });
 
   it('Esc and the close button close it', async () => {

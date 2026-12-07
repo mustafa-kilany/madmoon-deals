@@ -1,6 +1,6 @@
 // The app's frontend/src/components/SidebarMenu.tsx: the menu that slides in from the start edge (the
 // right in Arabic, the left in English), with the account summary, the app's links, terms and privacy,
-// and sign in or log out; a courier gets only the language and support. Opened by Home's menu button on
+// and sign in or log out; a courier gets only the language and log out (PLAN.md W-D6, W7.4). Opened by Home's menu button on
 // a phone and the top bar's account button on a computer (useUiStore().openMenu()); only the frame
 // draws it. On the browser's own <dialog>: the focus stays inside while it's open, Esc closes it, and
 // the focus goes back to the button that opened it.
@@ -160,19 +160,21 @@ function MenuContent({
         {courier ? (
           <>
             <MenuRow to={otherLanguagePath(lang, pathname, search)} icon="Settings" label={t('language.toggleLabel')} onClose={onClose} />
-            <MenuRow to={urls.support(lang)} icon="Mail" label={t('sidebar.support')} onClose={onClose} />
           </>
         ) : (
           links.map(link => <MenuRow key={link.label} to={link.to(lang)} icon={link.icon} label={t(link.label)} onClose={onClose} />)
         )}
-        <div className="mt-2 flex justify-center gap-4">
-          <Link to={urls.legal(lang, 'privacy')} onClick={onClose} className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs text-brand-warmgray underline">
-            {t('legal.privacy')}
-          </Link>
-          <Link to={urls.legal(lang, 'terms')} onClick={onClose} className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs text-brand-warmgray underline">
-            {t('legal.terms')}
-          </Link>
-        </div>
+        {/* A courier finds support, terms and privacy on the notice that takes every page's place. */}
+        {!courier && (
+          <div className="mt-2 flex justify-center gap-4">
+            <Link to={urls.legal(lang, 'privacy')} onClick={onClose} className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs text-brand-warmgray underline">
+              {t('legal.privacy')}
+            </Link>
+            <Link to={urls.legal(lang, 'terms')} onClick={onClose} className="inline-flex min-h-11 items-center rounded-lg px-1 text-xs text-brand-warmgray underline">
+              {t('legal.terms')}
+            </Link>
+          </div>
+        )}
       </nav>
 
       <div className="p-6 pb-[max(24px,env(safe-area-inset-bottom))]">

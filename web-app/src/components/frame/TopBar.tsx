@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { iconSize } from '@app/theme/spacing';
+import { useIsCourier } from '~/features/courier/courier';
 import { useUnreadChats } from '~/features/offers/hooks';
 import { useWordsLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
@@ -28,13 +29,32 @@ export function TopBar() {
   const { t } = useTranslation();
   const lang = useWordsLang();
   const unread = useUnreadChats();
+  const courier = useIsCourier();
+  const home = (
+    <Link to={urls.home(lang)} className="flex shrink-0 items-center gap-3 rounded-xl">
+      <MadmoonMark size={36} />
+      <span className="font-heading-black text-xl text-brand-espresso">{t('common.appName')}</span>
+    </Link>
+  );
+  // A courier (W-D6, W7.4): every page is "use the app", so no search and none of the shop's links;
+  // the account button (the side menu: the language, log out) and the language pill.
+  if (courier) {
+    return (
+      <header className="sticky top-0 z-30 hidden h-16 border-b border-brand-border bg-brand-surface lg:block">
+        <nav aria-label={t('web.frame.mainNav')} className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-4 px-8">
+          {home}
+          <div className="flex shrink-0 items-center gap-1">
+            <AccountButton />
+            <LanguagePill />
+          </div>
+        </nav>
+      </header>
+    );
+  }
   return (
     <header className="sticky top-0 z-30 hidden h-16 border-b border-brand-border bg-brand-surface lg:block">
       <nav aria-label={t('web.frame.mainNav')} className="mx-auto flex h-full w-full max-w-7xl items-center gap-4 px-8">
-        <Link to={urls.home(lang)} className="flex shrink-0 items-center gap-3 rounded-xl">
-          <MadmoonMark size={36} />
-          <span className="font-heading-black text-xl text-brand-espresso">{t('common.appName')}</span>
-        </Link>
+        {home}
         <SearchField />
         <div className="flex shrink-0 items-center gap-1">
           <BarLink to={urls.auctions(lang)} icon="Gavel" label={t('tabs.auctions')} />
