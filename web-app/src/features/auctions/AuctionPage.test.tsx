@@ -11,7 +11,7 @@ import { getQueryClient } from '~/api/queryClient';
 import { useSessionStore } from '~/stores/session';
 import { renderIn, wordsIn } from '~/test/render';
 import { AuctionDetail, AuctionPage } from './AuctionPage';
-import { bidTime } from './components/BidHistory';
+import { BidHistory, bidTime } from './components/BidHistory';
 import { WonAuctions } from './WonAuctions';
 
 const en = wordsIn('en');
@@ -159,6 +159,23 @@ describe('an auction’s public page', () => {
     expect(bidTime(at, 'ar', later)).not.toBe(bidTime(at, 'en', later));
     // The same day in UTC, but past midnight in Amman: another day there.
     expect(bidTime(Date.UTC(2026, 11, 4, 20, 30), 'en', Date.UTC(2026, 11, 4, 22, 30))).toBe('4 Dec 23:30');
+  });
+
+  it('a page left open past midnight (in Amman) puts the day in front of the bids from before it', () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(Date.UTC(2026, 11, 4, 20, 59, 58)); // 23:59:58 in Amman
+    const bid = { id: 'b1', bidderName: 'Rami T.', amountFils: 70_000, createdAt: Date.UTC(2026, 11, 4, 20, 30) } as Bid; // 23:30
+    renderIn('en', <BidHistory bids={[bid]} loading={false} />);
+    const time = () => within(screen.getByTestId('bid-history')).getByText(/23:30/).textContent;
+    act(() => {
+      vi.advanceTimersByTime(1_000); // 23:59:59: the page's clock has ticked
+    });
+    expect(time()).toBe('23:30');
+    act(() => {
+      vi.advanceTimersByTime(2_000); // 00:00:01, the 5th
+    });
+    expect(time()).toBe('4 Dec 23:30');
+    vi.useRealTimers();
   });
 });
 

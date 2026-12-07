@@ -285,9 +285,12 @@ test('Log out then closing the tab at once still ends the session on the server'
   }
 });
 
-test('a log-out the API didn’t get is tried again, then the app’s error says so; this browser is signed out anyway', async ({ page, baseURL, lang, open, t, allowProblem }, testInfo) => {
+test('a log-out the API didn’t get is tried again, then a message says so; this browser is signed out anyway', async ({ page, baseURL, lang, open, t, allowProblem }, testInfo) => {
   test.skip(mainViewsOnly(testInfo.project.name), 'phone-ar and computer-en');
-  allowProblem(/503/); // the failed log-out, both tries
+  // The failed log-out, both tries, and nothing else: the fixture's line names the request; the
+  // browser's own console line names no address, but only the log-out answers 503 here (mocked below).
+  allowProblem(new RegExp(`^answer 503: POST ${escape(`${API_URL}/auth/logout`)}$`));
+  allowProblem(/^console error: Failed to load resource: the server responded with a status of 503 \(Service Unavailable\)$/);
   await signUpNewCustomer(page, baseURL!, 'Rania Test');
   await open(`/${lang}/account`);
   let tries = 0;
@@ -297,9 +300,16 @@ test('a log-out the API didn’t get is tried again, then the app’s error says
   });
   await page.getByRole('button', { name: t('profile.logOut') }).click();
   await expect(page).toHaveURL(`/${lang}`);
-  await expect(page.getByRole('alert').filter({ hasText: t('errors.UNKNOWN') })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: t('web.frame.logOutFailed') })).toBeVisible();
   expect(tries).toBe(2);
+  // Signed out in this browser all the same: a guest's Home, no kept hint, a guest's menu.
   await expect(page.getByRole('heading', { level: 1, name: t('home.welcome'), exact: true })).toHaveCount(1);
+  await expect.poll(() => keptHint(page), { message: 'the kept session has no hint' }).toBeNull();
+  const opener = isPhone(testInfo.project.name) ? t('home.openMenu') : t('web.frame.account');
+  await page.getByRole('button', { name: opener }).click();
+  const menu = page.getByRole('dialog');
+  await expect(menu.getByRole('heading', { name: t('sidebar.guest') })).toBeVisible();
+  await expect(menu.getByRole('link', { name: t('sidebar.signIn') })).toBeVisible();
 });
 
 test('the side menu’s Log out on the account page goes home, not to sign-in', async ({ page, baseURL, lang, open, t }, testInfo) => {

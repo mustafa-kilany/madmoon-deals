@@ -10,7 +10,7 @@ import { useSessionStatus, useSessionStore } from '~/stores/session';
 //
 // * Until /me answers: a spinner (never "Sign in" to someone who is signed in).
 // * A guest: to sign-in, coming back here afterwards (`next`); but not someone who has just logged out
-//   and is on the way Home (hooks/useLogOut.ts): nothing shows until Home arrives.
+//   and is on the way Home (hooks/useLogOut.ts): the spinner until Home arrives.
 // * Later: a courier sees "use the app" (W7.4), old terms get the prompt (W4.5).
 export const meta = () => [{ name: 'robots', content: 'noindex' }];
 
@@ -27,8 +27,9 @@ export default function AccountOnly() {
     return doneLeaving;
   }, []);
 
-  if (status === 'guest') return leaving ? null : <Navigate to={urls.signIn(lang, pathname + search)} replace />;
-  if (status === 'unknown') {
+  if (status === 'guest' && !leaving) return <Navigate to={urls.signIn(lang, pathname + search)} replace />;
+  // Until /me answers, or on the way Home after logging out.
+  if (status === 'unknown' || status === 'guest') {
     return (
       <div className="flex min-h-[50vh] items-center justify-center" aria-busy="true">
         {/* The kit's Spinner replaces this in W2.6. */}

@@ -5,8 +5,8 @@
 //
 // * The request leaves on the click itself, with `keepalive`, so it still reaches the API if the tab is
 //   closed straight after. Until it does, the session is alive on the server: someone reopening the site
-//   would be signed in again. So a failed request is tried once more, and if that fails too the app's
-//   error message says so (this browser is signed out all the same).
+//   would be signed in again. So a failed request is tried once more, and if that fails too a message
+//   says so (web.frame.logOutFailed: signed out on this device, the session may still be open there).
 // * Signed out here before the move: the frame's signed-in calls (the bell, chats) stop at once, so none
 //   is made with a cookie that's gone. A signed-in page still showing until Home arrives would send a
 //   guest to sign-in (routes/account-only.tsx); `leaving` tells it to show nothing instead. It ends when
@@ -14,7 +14,7 @@
 //   took its place): nothing waits on the move.
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { ApiError, api, errorMessageKey } from '~/api/client';
+import { ApiError, api } from '~/api/client';
 import { urls } from '~/lib/urls';
 import { useSessionStore } from '~/stores/session';
 import { toast } from '~/stores/toast';
@@ -23,20 +23,18 @@ type Lang = 'ar' | 'en';
 
 const LOGOUT_TIMEOUT_MS = 5_000;
 
-/** POST /auth/logout, tried twice. Resolves to the error if both failed, else undefined. */
-async function endSession(): Promise<unknown> {
-  let failure: unknown;
+/** POST /auth/logout, tried twice. Resolves to whether the server has ended the session. */
+async function endSession(): Promise<boolean> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       await api.post<void>('/auth/logout', undefined, { keepalive: true, timeoutMs: LOGOUT_TIMEOUT_MS });
-      return undefined;
+      return true;
     } catch (error) {
       // No session there any more: what log-out wanted.
-      if (error instanceof ApiError && error.code === 'UNAUTHORIZED') return undefined;
-      failure = error;
+      if (error instanceof ApiError && error.code === 'UNAUTHORIZED') return true;
     }
   }
-  return failure;
+  return false;
 }
 
 /** Sign out here and go Home (no call to the API: for when the session has already ended there). */
@@ -61,7 +59,6 @@ export function useLogOut(): (lang: Lang) => Promise<void> {
   return async lang => {
     const ended = endSession(); // on the click itself
     await signOutHome(lang);
-    const failure = await ended;
-    if (failure) toast.error(t(errorMessageKey(failure)));
+    if (!(await ended)) toast.error(t('web.frame.logOutFailed'));
   };
 }

@@ -11,6 +11,7 @@ import { Ltr } from '~/components/ui/Ltr';
 import { Spinner } from '~/components/ui/Spinner';
 import { Heading, Text } from '~/components/ui/Text';
 import { useWordsLang } from '~/hooks/useLang';
+import { useNow } from '~/hooks/useNow';
 
 const TIME_ZONE = 'Asia/Amman';
 const localeOf = (lang: 'ar' | 'en') => (lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB');
@@ -27,6 +28,8 @@ export function bidTime(ms: number, lang: 'ar' | 'en', now = Date.now()) {
 export function BidHistory({ bids, loading }: { bids: Bid[]; loading: boolean }) {
   const { t } = useTranslation();
   const lang = useWordsLang();
+  // The page's clock: one left open past midnight puts the day in front of yesterday's bids.
+  const now = useNow();
   return (
     <section aria-labelledby="bid-history" className="flex flex-col gap-3">
       <Heading level={2} id="bid-history" className="text-lg">
@@ -48,7 +51,7 @@ export function BidHistory({ bids, loading }: { bids: Bid[]; loading: boolean })
                   <div className="min-w-0">
                     <Text className="truncate font-sans-bold text-sm">{bid.bidderName}</Text>
                     <Text className="text-[10px] text-brand-warmgray">
-                      <Ltr>{bidTime(bid.createdAt, lang)}</Ltr>
+                      <Ltr>{bidTime(bid.createdAt, lang, now)}</Ltr>
                     </Text>
                   </div>
                 </div>

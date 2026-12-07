@@ -16,7 +16,8 @@
     "footerNav": "About Madmoon Deals",
     "search": "Search Madmoon Deals",
     "account": "Account and menu",
-    "contactUs": "Email us"
+    "contactUs": "Email us",
+    "logOutFailed": "You're signed out on this device, but we couldn't reach Madmoon Deals, so your session may still be open. Try again later, or sign out from another device."
   },
   "home": {
     "categories": "Categories",
