@@ -17,23 +17,23 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 
 ---
 
-## Where things stand (2026-12-05)
+## Where things stand (2026-12-07)
 
 | Phase | What | Status |
 |---|---|---|
 | W0 | Set-up | ✅ 7 of 7 |
 | W1 | The backend, for browsers | ✅ 8 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ✅ 9 of 9 |
-| W3 | Browse, public and found by Google | 🔨 5 of 8 |
-| W4 | Accounts | ⬜ |
-| W5 | Buying | ⬜ |
-| W6 | Selling | ⬜ |
+| W3 | Browse, public and found by Google | 🔨 6 of 8 |
+| W4 | Accounts | 🔨 2 of 6 |
+| W5 | Buying | 🔨 1 of 6 |
+| W6 | Selling | 🔨 1 of 3 |
 | W7 | Trust and help | ⬜ |
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** W3.5 (auctions, live; it reuses W3.3's listing browser), then W3.6 (what Google and WhatsApp read) and W7.4 (couriers, which changes W3.1's menu); W3.8 (👤 the owner looks at browsing) after W3.6.
-**Open questions for the owner:** W-D15 (small coloured text) and W-D18 (saved items on phone and website). Neither stops the next tasks.
+**Next:** batch 3 side by side (`/web-parallel`): W3.6, W4.5, W5.3, W6.2, W7.4; then W5.2, W7.1, W7.2, W7.6, W6.3; then W5.4, W5.5, W7.3, W4.6 and W5.6; then W8. Waiting on the owner: W3.8 (a look), W4.2 (Google Cloud origins), W4.3 (the Apple developer account, being bought), W7.5 (MoDEE).
+**Open questions for the owner:** W-D15 (small coloured text). It stops no task.
 
 ---
 
@@ -71,10 +71,10 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W-D15 | Small coloured text | Keep the app's colours exactly · a darker shade of each colour, for small text only, in the app and the website together | Measured 2026-11-30. Small text needs 4.5 : 1 to be easy to read (the accessibility rule; Lighthouse checks it). The brand green on white is **3.1 : 1**, and so are the white words on green buttons. The condition tags: "New" 2.8, "Excellent" 4.2, "Loved" 3.9 ("Good" passes at 6.4). Grey text passes (4.7). **Recommended: one darker shade per colour, used only for small text and button words, added to `frontend/src/theme/colors.ts`, so the app and the website change together and the brand colours stay as they are everywhere else.** Until the owner answers, the website copies the app's colours exactly (W-D12) and W8.3 records the accessibility score as it is. | 👤 open |
 | W-D16 | How pages get their data, and how changes are sent | | **Decided by Claude (technical; the owner can overrule):** public pages get their data on the website's server (a React Router `loader`, without any cookie), and the browser keeps it fresh with TanStack Query, as the app and the dashboard do. Everything signed in is fetched and changed from the browser, straight to the API with the cookie. **No React Router `action`s:** the website's server never holds anyone's session (W1.2), so it can't act for them. PATTERNS.md §4. | ✅ 2026-11-30 🤖 |
 | W-D17 | Reading the API's answers | Each front end converts them itself · one converter for both | **Decided by Claude (technical):** the app's converters (API answer → app type: times to milliseconds, photos, the listing search query) move out of `frontend/src/services/*/http.ts` into `services/*/dto.ts` files with no React Native in them. The app and the website both use them, so a listing is the same `Item` on both, and the app's rules in `lib/` work on the website unchanged (W2.1). | ✅ 2026-11-30 🤖 |
-| W-D18 | Saved items on the phone and the website | Kept on each device, like the app today · kept on the account, so a listing saved on the phone shows on the computer | The app keeps saved ids on the phone only (signed in; cleared on log-out). On the website that means per browser. **Recommended: on the account.** People will use both. It's a small backend piece (`GET`, `PUT`, `DELETE /me/saved`), the app's store switches to it, and the ids already on a phone are sent up once. Until the owner answers, W5.1 builds it per browser, like the app; switching later only changes the website's `useFavorites`. | 👤 open |
+| W-D18 | Saved items on the phone and the website | Kept on each device, like the app today · kept on the account, so a listing saved on the phone shows on the computer | The app keeps saved ids on the phone only (signed in; cleared on log-out). On the website that means per browser. **Recommended: on the account.** People will use both. It's a small backend piece (`GET`, `PUT`, `DELETE /me/saved`), the app's store switches to it, and the ids already on a phone are sent up once. Until the owner answers, W5.1 builds it per browser, like the app; switching later only changes the website's `useFavorites`. | ✅ 2026-12-06 👤 **on the account** (W5.6) |
 | W-D19 | A listing's address | `/ar/listing/<id>-<words from the title>` (the 2026-11-28 plan) · `/ar/listing/<id>` | **Decided by Claude (technical): `/ar/listing/<id>`.** Seeded and imported listings have ids with dashes (`mobiles-0`), so an id and the words after it can't be told apart. A short link reads better on WhatsApp, and Google ranks a page by its title and text, which the server renders. An auction listing uses the same address and shows the auction page, as the app's `useOpenItem` does. | ✅ 2026-11-30 🤖 |
 | W-D20 | When the browser tests start | At the end (W8, the 2026-11-28 plan) · from W2 on | **Decided by Claude (technical): from W2.3 on.** CLAUDE.md says a change isn't done until a test fails without it. Every page task adds its Playwright test as it's built; W8 runs the whole set as a gate. | ✅ 2026-11-30 🤖 |
-| W-D21 | Forms | | **Decided by Claude (technical):** React Hook Form + Zod, the app's versions (its email sign-up uses them), with the app's rules from `frontend/src/lib` inside the checks. The server checks everything again. | ✅ 2026-11-30 🤖 |
+| W-D21 | Forms | | **Decided by Claude (technical):** React Hook Form + Zod, the app's versions (its email sign-up uses them), with the app's rules from `frontend/src/lib` inside the checks. The server checks everything again. | ✅ 2026-11-30 🤖 · batch 2 built W4.1, W4.4 and W6.1 with plain state (it allowed no new packages); W4.6 moves them |
 
 ---
 
@@ -347,6 +347,11 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 - **App source:** `features/legal/TermsUpdatePrompt.tsx`.
 - **Done when:** Playwright with a user on an old version: the prompt blocks everything behind it, accepting removes it for good, logging out works from it.
 
+#### W4.6 ⬜ The forms on React Hook Form and Zod
+🤖 · Needs: W4.1, W4.4, W6.1 · W-D21
+- **What:** add `react-hook-form`, `@hookform/resolvers` and `zod` (the app's versions, pinned, PATTERNS.md §14) and move the forms batch 2 built with plain state onto them: sign-up, log-in, forgot and reset (W4.1), name and city (W4.4), the sell form (W6.1). The rules stay the app's (`frontend/src/lib`); how each form looks and behaves doesn't change (W6.1's Publish stays off until complete, its messages after leaving a field).
+- **Done when:** the forms' specs pass unchanged; each form's Zod schema has unit tests both ways; no form keeps its own `useState` per field.
+
 ### W5. Buying ⬜ 🤖
 
 #### W5.1 ✅ Saved items
@@ -384,6 +389,11 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 - **App source:** `features/orders/screens/OrderTrackingScreen.tsx`, `OrderProblemScreen.tsx`, `lib/deliveryProblems.ts`.
 - **API:** `GET /me/orders`, `GET /orders/:id`, `POST /orders/:id/cancel`, `POST /orders/:id/problem`.
 - **Done when:** Playwright: cancel before pickup with a reason → refunded; a problem at the door → the problem state; courier steps made through the API (picked up; delivered with the PIN) show on the open page with its 15-second refresh; screenshot next to `22-order-tracking`.
+
+#### W5.6 ⬜ Saved items on the account
+🤖 · Needs: W5.1 · W-D18 (the owner, 2026-12-06: on the account)
+- **What:** a listing saved on the phone shows on the computer and back. Backend: `GET /me/saved`, `PUT /me/saved/:listingId`, `DELETE /me/saved/:listingId` (a table of user and listing, newest first; reserved and sold come back with their status; a withdrawn one drops out), with its tests. The app's favorites store reads and writes it, and sends up the ids already on a phone once. The website's `useFavorites` and the Saved page use it instead of the browser's store.
+- **Done when:** backend tests for the three calls (only your own list; a listing saved twice counts once); the app's tests; Playwright: save on the website in one browser, see it in another browser signed in as the same person; log out and the page shows nothing.
 
 ### W6. Selling ⬜ 🤖
 
@@ -571,6 +581,7 @@ The command lives in `C:\Users\mustafa\.claude\skills\web-next\SKILL.md`, so it 
 
 ## 9. Changes to this plan
 
+* **2026-12-07, W3.5, W4.1, W4.4, W5.1 and W6.1 built side by side** (`/web-parallel`, batch 2, setup commit `fdb26cf`, every agent at medium effort as the owner asked): merged as `b4390f8`, `3876911`, `4b7e5ba`, `5aa052a`, `8fee14e`; joined up in `0e72a26` (won auctions and "List an Item" on the account page, one upload helper, the top bar fits at 1280 px, the logo without inline styles, failed photos show an icon) and `0e17236` (log out tells the server first, so closing the tab still ends the session). The owner's decisions: the sell form's Publish stays off until it is complete, on the website and in the app; a title is required, with its own message in the app; the demo auctions have real bids (`5d15822`, app and seed); W-D18 is on the account (new task W5.6); the account page keeps its name field and the Bank account button. New task W4.6: the forms move onto React Hook Form and Zod (batch 2 allowed no new packages). Checked together: website typecheck, lint, 302 unit tests, build, 343 browser tests (57 skipped as planned); the app's 298 and the backend's 36 tests.
 * **2026-12-05, W3.1, W3.2, W3.3, W3.4 and W3.7 built side by side** (`/web-parallel`, batch 1): one sub agent per task in its own worktree from the setup commit `cab8971`, a QA agent per task, then merged onto `feat/web-app` (`7ebb738`, `19e3947`, `f3c190f`, `510b328`, `88f570d`). Two commits beside them: `fca2f54` names the API's address in the pictures policy (`img-src`), so a local http API's photos show (nothing changes on the live https site), and `a2ce618` joins them up (the phone search keeps its focus after a move, a category photo that failed before start-up shows the icon, three tests fitted to the real frame). Checked together: typecheck, lint, 231 unit tests, build, 209 browser tests (23 skipped as planned) and every page in the four views.
 * **2026-11-30, rewritten in full.** New: DESIGN.md and PATTERNS.md; decisions W-D15 to W-D21; the phase table; "Done when" for every task; §8 and the `/web-next` command. Changed: a listing's address is `/ar/listing/<id>` (W-D19), and an auction listing shows the auction page at that same address (no separate `/bid` address); won auctions show on the Auctions and Account pages (no `/orders/won` page); the sign-in pages are `/ar/account/sign-in`, `/ar/account/email` and `/ar/account/reset-password`. W2 rebuilt (shared data, browser tests, sign-in, live updates, the kit in two parts, the kit page, the owner's look). Added W1.8, W3.7, W3.8, W4.5, W7.6, W8.4, W8.5, W9.6, W9.7, W9.8. The three-runs gate moved from W8.4 to W8.6.
 * **2026-11-28**, first version, with the owner's answers (§7).
