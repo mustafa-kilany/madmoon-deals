@@ -2,6 +2,7 @@
 // API's seeded listings. Reserved and sold listings are made for real through the API (support/listing.ts).
 import type { APIRequestContext, Page } from '@playwright/test';
 import { API_URL, expect, test } from './support/fixtures';
+import { acceptCurrentTerms } from './support/terms';
 import { demoAccount, reserve, sell, sellerEmailOf } from './support/listing';
 
 /** A seeded listing's id, found by its English title (the app's mock catalog). */
@@ -90,12 +91,14 @@ test("a guest's Pay now goes to sign-in, coming back to this listing", async ({ 
   await expect(page).toHaveURL(`/${lang}/account/sign-in?next=${encodeURIComponent(`/${lang}/listing/${id}`)}`);
 });
 
-test('signed in, Pay now goes to checkout', async ({ page, request, lang, open, t, signIn }) => {
+test('signed in, Pay now goes to checkout', async ({ page, request, baseURL, lang, open, t, signIn }) => {
   const id = await kia(request);
   // Not the demo buyer: the other specs sign that one in (10 sign-ins per email in 15 minutes).
   // The last of them: the reserved and sold listings' buyer is the first.
   const someone = await demoAccount(request, [id, RESERVED, SOLD], 'last');
   await signIn(someone);
+  // Seeded without terms: accepted first, or the new-terms prompt (W4.5) asks before anything else.
+  await acceptCurrentTerms(page, baseURL!);
   await open(`/${lang}/listing/${id}`);
   await page.getByRole('link', { name: t('product.payNow') }).click();
   await expect(page).toHaveURL(`/${lang}/checkout/${id}`);
