@@ -156,3 +156,32 @@ test("the chosen model wins when it is on the paper by itself", () => {
   const device = { brand: 'Microsoft', model: 'Xbox One', knownModels: ['Xbox One X', 'Xbox One S', 'Xbox One'] };
   assert.equal(modelOnPaper('Xbox One\nController for Xbox One S also tested', device), 'Xbox One');
 });
+
+test('mixed Arabic and English: a non-breaking space, and Arabic glued to the model', () => {
+  const device = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
+  for (const line of ['Apple iPhone 14 Pro', 'Apple جهازiPhone 14 Pro', 'Apple iPhone 14 Proأسود']) {
+    assert.equal(modelOnPaper(line, device), 'iPhone 14 Pro', line);
+    assert.deepEqual(checkCertificateText(ocr(report.replace('Apple iPhone 14 Pro', line)), device, now).problems, [], line);
+  }
+  // A Latin letter or digit glued on is still another word.
+  assert.notEqual(modelOnPaper('Apple iPhone 14 ProX', device), 'iPhone 14 Pro');
+});
+
+test('another known model on the paper as well is refused', () => {
+  const device = { brand: 'Apple', model: 'iPhone 14', knownModels: [...iphones, 'iPhone 15'] };
+  assert.equal(modelOnPaper('Apple iPhone 14\nfor iPhone 15 parts', device), 'iPhone 15');
+  assert.deepEqual(
+    checkCertificateText(ocr(report.replace('Apple iPhone 14 Pro', 'Apple iPhone 14\nscreen from iPhone 15')), device, now).problems,
+    ['device_mismatch'],
+  );
+  // The chosen one alone passes.
+  assert.equal(modelOnPaper('Apple iPhone 14\nScreen OK', device), 'iPhone 14');
+  // A longer model that only adds words to the chosen one doesn't count against it.
+  const pro = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
+  assert.equal(modelOnPaper('iPhone 14 Pro\ncase for iPhone 14 Pro Max', pro), 'iPhone 14 Pro');
+});
+
+test('one line only: "iPhone 14 Pro" then "Max" on the next line reads as Pro (the trade-off)', () => {
+  const device = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
+  assert.equal(modelOnPaper('Apple iPhone 14 Pro\nMax', device), 'iPhone 14 Pro');
+});

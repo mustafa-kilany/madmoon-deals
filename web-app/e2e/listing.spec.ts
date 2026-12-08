@@ -99,7 +99,8 @@ test('signed in, Pay now goes to checkout', async ({ page, request, baseURL, lan
   // The last of them: the reserved and sold listings' buyer is the first.
   const someone = await demoAccount(request, [id, RESERVED, SOLD], 'last');
   await signIn(someone);
-  // Seeded without terms: accepted first, or the new-terms prompt (W4.5) asks before anything else.
+  // Only a safeguard now: the seed already gives demo accounts the current terms (backend/scripts/seed-terms.ts),
+  // but if it didn't, the new-terms prompt (W4.5) would ask before anything else.
   await acceptCurrentTerms(page, baseURL!);
   await open(`/${lang}/listing/${id}`);
   await page.getByRole('link', { name: t('product.payNow') }).click();

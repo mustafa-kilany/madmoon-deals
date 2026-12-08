@@ -45,7 +45,8 @@ export function useSignOutHome(): (lang: Lang) => Promise<void> {
   const navigate = useNavigate();
   return async lang => {
     const home = urls.home(lang);
-    if (typeof window !== 'undefined' && window.location.pathname === home) {
+    // /en and /en/ are both Home.
+    if (typeof window !== 'undefined' && window.location.pathname.replace(/\/$/, '') === home) {
       useSessionStore.getState().signOut();
       return;
     }

@@ -107,43 +107,63 @@ export function brandOnPaper(text: string, brand: string): boolean {
   );
 }
 
+/** A model's words, lower-cased, for comparing models word by word. */
+const modelWords = (model: string) => model.trim().toLowerCase().split(/[\s\-_]+/).filter(Boolean);
+
 /**
  * Where a model is written on the paper as whole words: its words in order,
- * with spaces, dashes or nothing between them but never a line break
- * ("iPhone14Pro" counts), and no letter or digit straight before or after
- * ("iPhone X" isn't in "iPhone XR").
+ * with any spaces (a non-breaking one too), dashes or nothing between them but
+ * never a line break ("iPhone14Pro" counts), and no Latin letter or digit
+ * straight before or after ("iPhone X" isn't in "iPhone XR"). Arabic glued on
+ * ("جهازiPhone 14 Pro", "iPhone 14 Proأسود") doesn't make it another word.
  */
 function modelSpans(text: string, model: string): Array<[number, number]> {
-  const words = model.trim().split(/[\s\-_]+/).filter(Boolean).map(escape);
+  const words = modelWords(model).map(escape);
   if (words.length === 0) return [];
   const pattern = new RegExp(
-    `(?<![\\p{L}\\p{N}])${words.join('[ \\t\\-_]*')}(?![\\p{L}\\p{N}])`,
+    `(?<![A-Za-z0-9])${words.join('[\\p{Zs}\\t\\-_]*')}(?![A-Za-z0-9])`,
     'giu',
   );
   return [...text.matchAll(pattern)].map(m => [m.index, m.index + m[0].length]);
 }
 
+/** `longer` is `model` with more words after it ("Xbox One S" for "Xbox One"). */
+const addsWordsTo = (longer: string, model: string) => {
+  const [l, m] = [modelWords(longer), modelWords(model)];
+  return l.length > m.length && m.every((word, i) => l[i] === word);
+};
+
 /**
  * The model written on the paper. A model counts only as whole words on one
  * line. Where one known model sits inside a longer one ("iPhone 14 Pro" in
  * "iPhone 14 Pro Max"), only the longer counts, so Pro Max on the paper isn't
- * accepted for Pro. The chosen device's own model wins when it is on the
- * paper by itself; otherwise the longest model found.
+ * accepted for Pro. The chosen device's own model is the answer when it is on
+ * the paper by itself and no other known model is; a longer model that only
+ * adds words to it ("Xbox One S" for "Xbox One") doesn't count against it.
+ * Another model on the paper too is the answer instead, so the report is
+ * refused. With no chosen model on the paper: the longest model found.
  */
 export function modelOnPaper(text: string, device: ChosenDevice): string | undefined {
   const candidates = [...new Set([...device.knownModels, ...(device.model ? [device.model] : [])])];
   const found = candidates.flatMap(model =>
     modelSpans(text, model).map(([start, end]) => ({ model, start, end })),
   );
-  const standalone = found.filter(
-    a =>
-      !found.some(
-        b => b.end - b.start > a.end - a.start && b.start <= a.start && b.end >= a.end,
-      ),
-  );
-  if (device.model && standalone.some(m => compact(m.model) === compact(device.model!)))
-    return device.model;
-  return standalone.sort((a, b) => compact(b.model).length - compact(a.model).length)[0]?.model;
+  const standalone = found
+    .filter(
+      a =>
+        !found.some(
+          b => b.end - b.start > a.end - a.start && b.start <= a.start && b.end >= a.end,
+        ),
+    )
+    .sort((a, b) => compact(b.model).length - compact(a.model).length);
+  const chosen = device.model;
+  if (chosen && standalone.some(m => compact(m.model) === compact(chosen))) {
+    const other = standalone.find(
+      m => compact(m.model) !== compact(chosen) && !addsWordsTo(m.model, chosen),
+    );
+    return other?.model ?? chosen;
+  }
+  return standalone[0]?.model;
 }
 
 // ── Step 5: specs ───────────────────────────────────────────────────────────

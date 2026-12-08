@@ -46,8 +46,9 @@ export function putOnOldTerms(email: string, version: string | null = OLD_TERMS_
 
 /**
  * Accepts the current terms for whoever this browser is signed in as (POST /me/terms), as the prompt does.
- * The seeded demo accounts have no version (backend/scripts/seed.ts), so the prompt asks them first: a spec
- * that signs one in to test something else accepts here.
+ * The seed gives the demo accounts the current version (backend/scripts/seed-terms.ts), so the prompt
+ * doesn't ask them; a spec that signs one in to test something else may still call this, as a safeguard
+ * (a database seeded before the terms changed).
  */
 export async function acceptCurrentTerms(page: Page, baseURL: string) {
   const { version } = (await (await page.request.get(`${API_URL}/legal`)).json()) as { version: string };
