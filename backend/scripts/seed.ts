@@ -7,6 +7,7 @@
 import { prisma } from '../src/db';
 import { env } from '../src/env';
 import { hashPassword } from '../src/modules/auth/password';
+import { acceptedTerms } from './seed-terms';
 
 if (env.NODE_ENV === 'production') {
   console.error('Refusing to add demo accounts in production.');
@@ -26,8 +27,9 @@ async function main() {
     await prisma.user.upsert({
       where: { email: account.email },
       // Demo accounts come back as described here (role, type, saved card) but keep their password.
-      update: { ...account },
-      create: { ...account, passwordHash, method: 'email' },
+      // They have accepted the current terms, so the new-terms prompt doesn't stop a demo log-in.
+      update: { ...account, ...acceptedTerms() },
+      create: { ...account, ...acceptedTerms(), passwordHash, method: 'email' },
     });
     console.log(`${account.email} / madmoon1234`);
   }

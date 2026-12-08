@@ -7,6 +7,7 @@ import { act, cleanup, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { User } from '@app/lib/types';
 import { BottomNav } from '~/components/frame/BottomNav';
+import { HomeHeader } from '~/components/frame/HomeHeader';
 import { TopBar } from '~/components/frame/TopBar';
 import { useSessionStore } from '~/stores/session';
 import { renderIn, wordsIn } from '~/test/render';
@@ -134,6 +135,19 @@ describe('the frame for a courier', () => {
     const bar = screen.getByRole('navigation', { name: en('web.frame.mainNav') });
     expect(within(bar).getByRole('search')).toBeTruthy();
     expect(within(bar).getByRole('link', { name: en('tabs.sell') })).toBeTruthy();
+  });
+
+  it('Home’s phone header: no Saved and no bell for a courier; a customer’s stay', () => {
+    signIn(courier);
+    renderIn('en', <HomeHeader />);
+    expect(screen.queryByRole('link', { name: en('home.saved') })).toBeNull();
+    expect(screen.queryByTestId('notification-bell')).toBeNull();
+    expect(screen.getByRole('button', { name: en('home.openMenu') })).toBeTruthy();
+    cleanup();
+    signIn(customer);
+    renderIn('en', <HomeHeader />);
+    expect(screen.getByRole('link', { name: en('home.saved') })).toBeTruthy();
+    expect(screen.getByTestId('notification-bell')).toBeTruthy();
   });
 
   it('no bottom bar for a courier; a customer’s stays', () => {

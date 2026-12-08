@@ -17,6 +17,8 @@ import { DESCRIPTION, photo } from './sell';
 
 export const START_FILS = 20_000;
 export const STEP_FILS = 2_000;
+/** How every auction this spec lists is titled (steadyAuction skips them: this spec ends them). */
+export const BID_TRAIN = 'Bid train';
 
 /** Lists an auction (20 JOD, step 2 JOD, ending in a little over an hour) for a new seller; returns its id. */
 export async function listAuction(request: APIRequestContext, sellerToken: string, label: string): Promise<string> {
@@ -27,7 +29,7 @@ export async function listAuction(request: APIRequestContext, sellerToken: strin
   });
   expect(uploaded.status(), 'uploading the photo').toBe(201);
   const { url } = (await uploaded.json()) as { url: string };
-  const title = `Bid train ${label} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const title = `${BID_TRAIN} ${label} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const answer = await request.post(`${API_URL}/listings`, {
     headers,
     data: {
@@ -103,13 +105,22 @@ export async function openLive(page: Page, lang: string, id: string) {
   await caughtUp;
 }
 
+/** One of bidding.spec's own auctions (its title, in either language, starts "Bid train"). */
+export function isBidTrain(item: { title?: unknown }): boolean {
+  const titles = typeof item.title === 'string' ? [item.title] : Object.values(item.title ?? {});
+  return titles.some(title => typeof title === 'string' && title.startsWith(BID_TRAIN));
+}
+
 /**
- * The first of these auctions that ends more than 10 minutes from now. While bidding.spec runs, its own
- * auction is the soonest-ending one for a few seconds and then closes, so the specs that pick "the
- * soonest" (auctions.spec, home.spec) take one that is still there a moment later.
+ * The first of these auctions that ends more than 10 minutes from now and isn't one of bidding.spec's
+ * own. While bidding.spec runs, its own auction is the soonest-ending one for a few seconds and then
+ * closes (and any of them may be ended at any moment), so the specs that pick "the soonest"
+ * (auctions.spec, home.spec) take one that is still there a moment later.
  */
-export function steadyAuction<T extends { auction?: { endsAt: string } }>(items: readonly T[]): T {
-  const found = items.find(item => !!item.auction && Date.parse(item.auction.endsAt) - Date.now() > 10 * 60_000);
+export function steadyAuction<T extends { auction?: { endsAt: string }; title?: unknown }>(items: readonly T[]): T {
+  const found = items.find(
+    item => !!item.auction && !isBidTrain(item) && Date.parse(item.auction.endsAt) - Date.now() > 10 * 60_000,
+  );
   if (!found) throw new Error('No live auction ends more than 10 minutes from now');
   return found;
 }

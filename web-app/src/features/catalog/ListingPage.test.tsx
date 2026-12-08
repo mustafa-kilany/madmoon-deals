@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Item, User } from '@app/lib/types';
 import { useSessionStore } from '~/stores/session';
 import { renderIn, wordsIn } from '~/test/render';
-import { ListingDetail, listingNoindex } from './ListingPage';
+import { ListingDetail } from './ListingPage';
 import { similarPriceRange, similarQueries } from './similar';
 
 const en = wordsIn('en');
@@ -145,15 +145,6 @@ describe('the listing page', () => {
     renderIn('en', <ListingDetail item={{ ...item, refurbished: { warrantyMonths: 12 } }} />, { path: '/en/listing/vehicles-3' });
     expect(screen.getByRole('heading', { name: en('refurbished.certifiedBy', { brand: 'Kia' }) })).toBeTruthy();
     expect(screen.getByText(en('refurbished.warranty', { months: 12 }))).toBeTruthy();
-  });
-});
-
-describe('what Google may list', () => {
-  it('a listing on sale is indexed; reserved, sold and auctions are not', () => {
-    expect(listingNoindex(item)).toBe(false);
-    expect(listingNoindex({ ...item, status: 'reserved' })).toBe(true);
-    expect(listingNoindex({ ...item, status: 'sold' })).toBe(true);
-    expect(listingNoindex({ ...item, saleType: 'auction' })).toBe(true);
   });
 });
 

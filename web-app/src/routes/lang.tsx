@@ -12,6 +12,7 @@ import { SidebarMenu } from '~/components/frame/SidebarMenu';
 import { SkipLink } from '~/components/frame/SkipLink';
 import { TopBar } from '~/components/frame/TopBar';
 import { Toast } from '~/components/Toast';
+import { useIsCourier } from '~/features/courier/courier';
 import { CourierGate } from '~/features/courier/CourierGate';
 import { TermsGate } from '~/features/legal/TermsGate';
 import { i18nFor, isLang, type Lang } from '~/i18n';
@@ -82,8 +83,10 @@ function Frame({ lang, supportEmail, children }: { lang: Lang; supportEmail?: st
   const { pathname } = useLocation();
   const parts = frameFor(pathname);
   useFocusHeadingAfterMove(pathname);
-  // Under 1024 px: room at the very bottom for the bottom bar, or for a listing's own buy bar.
-  const bottomRoom = parts.bottomNav || parts.buyBarRoom;
+  // Under 1024 px: room at the very bottom for the bottom bar, or for a listing's own buy bar. A courier
+  // has neither (W7.4: no bottom bar, and the notice instead of a listing).
+  const courier = useIsCourier();
+  const bottomRoom = !courier && (parts.bottomNav || parts.buyBarRoom);
   return (
     <I18nextProvider i18n={i18nFor(lang)}>
       <div className="flex min-h-dvh flex-col">
@@ -95,7 +98,7 @@ function Frame({ lang, supportEmail, children }: { lang: Lang; supportEmail?: st
           <CourierGate>{children}</CourierGate>
         </main>
         {parts.footer && <Footer supportEmail={supportEmail} />}
-        {bottomRoom && <div aria-hidden className="h-24 shrink-0 lg:hidden" />}
+        {bottomRoom && <div aria-hidden data-testid="bottom-room" className="h-24 shrink-0 lg:hidden" />}
         {parts.bottomNav && <BottomNav />}
       </div>
       <SidebarMenu />

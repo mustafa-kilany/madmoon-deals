@@ -6,7 +6,7 @@
 import type { Page } from '@playwright/test';
 import { NEW_CUSTOMER_PASSWORD, signUpNewCustomer } from './support/accounts';
 import { jodText } from './support/auctions';
-import { getAuction, listAuction, moveEnd, openLive, ownAuction, secondBidder, START_FILS, STEP_FILS } from './support/bidding';
+import { getAuction, listAuction, moveEnd, openLive, ownAuction, secondBidder, START_FILS, steadyAuction, STEP_FILS } from './support/bidding';
 import { API_URL, expect, test } from './support/fixtures';
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
@@ -22,6 +22,9 @@ test('two bidders: each sees the other’s bid live, too low is refused, a late 
 }, testInfo) => {
   test.setTimeout(150_000);
   const { id } = await ownAuction(request, testInfo.project.name);
+  // This spec ends its auctions, so the specs that want one that stays (auctions.spec) never take it, though it ends in an hour.
+  const listed = await getAuction(request, id);
+  expect(() => steadyAuction([listed])).toThrow();
   await signUpNewCustomer(page, baseURL!, 'Lina Bidder');
   const other = await secondBidder(browser, testInfo, baseURL!, 'Omar Bidder');
 

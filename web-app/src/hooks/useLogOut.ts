@@ -12,6 +12,9 @@
 //   guest to sign-in (routes/account-only.tsx); `leaving` tells it to show nothing instead. It ends when
 //   that page goes, or straight away if the move to Home didn't happen (a page held it, or another move
 //   took its place): nothing waits on the move.
+// * Already on Home: no move at all, just Home as a guest. A move to the same address would still make a
+//   new location (key), and the frame closes a side menu on every new location: a menu opened just after
+//   logging out would close by itself. Nothing signed-in is showing there, so nothing has to be held.
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ApiError, api } from '~/api/client';
@@ -42,6 +45,10 @@ export function useSignOutHome(): (lang: Lang) => Promise<void> {
   const navigate = useNavigate();
   return async lang => {
     const home = urls.home(lang);
+    if (typeof window !== 'undefined' && window.location.pathname === home) {
+      useSessionStore.getState().signOut();
+      return;
+    }
     useSessionStore.getState().signOut({ leaving: true });
     try {
       await navigate(home);

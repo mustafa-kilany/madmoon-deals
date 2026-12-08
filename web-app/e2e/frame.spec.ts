@@ -94,11 +94,21 @@ test('signed in: the name in the greeting and the menu, the bell, and log out', 
   await openMenu(page, t);
   const menu = page.getByRole('dialog');
   await expect(menu.getByRole('heading', { name: 'Ahmad' })).toBeVisible();
+  const where = () => page.evaluate(() => (history.state as { key?: string } | null)?.key);
+  const before = await where();
   const ended = page.waitForResponse(answer => answer.url() === `${API_URL}/auth/logout` && answer.request().method() === 'POST');
   await menu.getByRole('button', { name: t('sidebar.logOut') }).click();
   await expect(menu).toBeHidden();
   await expect(page.getByRole('heading', { level: 1, name: t('home.welcome'), exact: true })).toHaveCount(1);
   await expect(page.getByTestId('notification-bell')).toHaveCount(0);
+  // Already on Home, log-out doesn't move (hooks/useLogOut.ts): a move, even to the same address, is a
+  // new location, which closes the menu. So a menu opened straight after stays open.
+  await openMenu(page, t);
+  await expect(menu.getByRole('link', { name: t('sidebar.signIn') })).toBeVisible();
+  await page.waitForTimeout(1_500);
+  await expect(menu).toBeVisible();
+  expect(await where(), 'the same location').toBe(before);
+  await page.keyboard.press('Escape');
   // The API was told on the click (hooks/useLogOut.ts): once it has answered, the session is over there.
   expect((await ended).ok()).toBe(true);
   expect((await page.request.get(`${API_URL}/me`)).status()).toBe(401);

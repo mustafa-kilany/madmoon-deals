@@ -2,9 +2,11 @@
 // ui/Screen.tsx: the menu button, the mark, the greeting (Home's h1), the bell (signed in), Saved with
 // its count, the language pill. On a computer the top bar has all of these, so only the greeting stays,
 // for screen readers (Home always has its one h1). The server sends the greeting without a name; the
-// name fills in once the page has started and knows who this is (DESIGN.md §6.1).
+// name fills in once the page has started and knows who this is (DESIGN.md §6.1). A courier (W-D6, W7.4)
+// gets neither the bell nor Saved, as on the computer's top bar: Home is "use the app" for them.
 import { useTranslation } from 'react-i18next';
 import { iconSize } from '@app/theme/spacing';
+import { useIsCourier } from '~/features/courier/courier';
 import { useSessionStore } from '~/stores/session';
 import { useUiStore } from '~/stores/ui';
 import { Icon } from '../icons/Icon';
@@ -18,6 +20,7 @@ export function HomeHeader() {
   const openMenu = useUiStore(s => s.openMenu);
   const isOpen = useUiStore(s => s.isMenuOpen);
   const name = useSessionStore(s => s.user?.name ?? s.hint?.name);
+  const courier = useIsCourier();
   return (
     <header className="bg-brand-surface lg:bg-transparent">
       <div className="flex min-h-14 items-center gap-3 px-5 pb-4 pt-[max(12px,env(safe-area-inset-top))] lg:min-h-0 lg:p-0">
@@ -40,8 +43,12 @@ export function HomeHeader() {
           </h1>
         </div>
         <div className="flex items-center gap-1 lg:hidden">
-          <NotificationBell />
-          <SavedLink />
+          {!courier && (
+            <>
+              <NotificationBell />
+              <SavedLink />
+            </>
+          )}
           <LanguagePill />
         </div>
       </div>

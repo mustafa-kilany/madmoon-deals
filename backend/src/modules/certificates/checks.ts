@@ -108,15 +108,42 @@ export function brandOnPaper(text: string, brand: string): boolean {
 }
 
 /**
- * The model written on the paper. Takes the longest known model found, so
- * "iPhone 14 Pro Max" on the paper isn't accepted for "iPhone 14 Pro".
+ * Where a model is written on the paper as whole words: its words in order,
+ * with spaces, dashes or nothing between them but never a line break
+ * ("iPhone14Pro" counts), and no letter or digit straight before or after
+ * ("iPhone X" isn't in "iPhone XR").
+ */
+function modelSpans(text: string, model: string): Array<[number, number]> {
+  const words = model.trim().split(/[\s\-_]+/).filter(Boolean).map(escape);
+  if (words.length === 0) return [];
+  const pattern = new RegExp(
+    `(?<![\\p{L}\\p{N}])${words.join('[ \\t\\-_]*')}(?![\\p{L}\\p{N}])`,
+    'giu',
+  );
+  return [...text.matchAll(pattern)].map(m => [m.index, m.index + m[0].length]);
+}
+
+/**
+ * The model written on the paper. A model counts only as whole words on one
+ * line. Where one known model sits inside a longer one ("iPhone 14 Pro" in
+ * "iPhone 14 Pro Max"), only the longer counts, so Pro Max on the paper isn't
+ * accepted for Pro. The chosen device's own model wins when it is on the
+ * paper by itself; otherwise the longest model found.
  */
 export function modelOnPaper(text: string, device: ChosenDevice): string | undefined {
-  const page = compact(text);
   const candidates = [...new Set([...device.knownModels, ...(device.model ? [device.model] : [])])];
-  return candidates
-    .filter(model => page.includes(compact(model)))
-    .sort((a, b) => compact(b).length - compact(a).length)[0];
+  const found = candidates.flatMap(model =>
+    modelSpans(text, model).map(([start, end]) => ({ model, start, end })),
+  );
+  const standalone = found.filter(
+    a =>
+      !found.some(
+        b => b.end - b.start > a.end - a.start && b.start <= a.start && b.end >= a.end,
+      ),
+  );
+  if (device.model && standalone.some(m => compact(m.model) === compact(device.model!)))
+    return device.model;
+  return standalone.sort((a, b) => compact(b.model).length - compact(a.model).length)[0]?.model;
 }
 
 // ── Step 5: specs ───────────────────────────────────────────────────────────

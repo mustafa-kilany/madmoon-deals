@@ -36,9 +36,6 @@ import { TestReportSheet } from './components/TestReportSheet';
 import { useItem } from './hooks';
 import { useSimilarItems } from './similar';
 
-/** Kept out of Google (the route's meta): an auction (until W3.6 writes its head), a reserved or a sold listing. */
-export const listingNoindex = (item: Pick<Item, 'saleType' | 'status'>) => item.saleType === 'auction' || item.status !== 'active';
-
 /** Opening a listing (an auction too, W3.5): remember it in "Recently viewed" and count the view (the app's useOpenItem). */
 export function useOpenListing(id: string) {
   const addRecentItem = useHistoryStore(s => s.addRecentItem);

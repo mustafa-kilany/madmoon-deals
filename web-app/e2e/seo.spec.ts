@@ -72,9 +72,12 @@ test('every public page has its canonical address, both languages and Open Graph
   }
 });
 
-test('an auction is indexed too, with Product data at its current bid', async ({ page, request, lang, open }) => {
+test('an auction is indexed too, with Product data at its current bid', async ({ page, request, lang, open, t }) => {
   const auction = await getListing(request, 'auction-mobiles');
   await open(`/${lang}/listing/auction-mobiles`);
+  // With W5.3's live bid panel on the page, the head still holds.
+  await expect(page.getByTestId('current-bid')).toBeVisible();
+  await expect(page.getByRole('region', { name: t('auctionBidding.bidHistory') })).toBeVisible();
   const head = await readHead(page);
   expect(head.robots).toBeUndefined();
   expect(head.canonical).toBe(`${SITE}/${lang}/listing/auction-mobiles`);
@@ -121,6 +124,12 @@ test('sitemap.xml: XML, absolute addresses in both languages; a new listing is i
   expect(gone?.status()).toBe(404);
   await expect(page.getByText(t('web.notFound'))).toBeVisible();
   await expect(page.getByRole('link', { name: t('web.goHome') })).toHaveAttribute('href', `/${lang}`);
+  // The 404's own search (on a phone too, where there is no top bar): Enter opens the search page.
+  const search = page.getByRole('main').getByRole('searchbox', { name: t('search.label') });
+  await expect(search).toBeVisible();
+  await search.fill('train');
+  await search.press('Enter');
+  await expect(page).toHaveURL(`/${lang}/search?q=train`);
   const after = await sitemapLocs(page, await (await page.request.get('/sitemap.xml')).text());
   expect(after.locs).not.toContain(`${SITE}/${lang}/listing/${listing.id}`);
 });

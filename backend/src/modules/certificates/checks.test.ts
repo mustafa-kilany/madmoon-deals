@@ -103,3 +103,56 @@ test('wrong model, missing phone, old date and blurry photos are caught', () => 
   );
   assert.deepEqual(checkCertificateText(ocr(report, 0.3), device, now).problems, ['unreadable']);
 });
+
+// A letter starting the next line (here "S", as in a shop's "S/N" or "Storage")
+// isn't part of the model: an honest report for each of these reads right.
+const honest = (brand: string, model: string, knownModels: string[]) => {
+  const paper = `محل النجم للخلويات
+هاتف: 0791234567
+${brand} ${model}
+S/N: ABC12345678
+Storage 512GB
+25/10/2026`;
+  const device = { brand, model, knownModels };
+  assert.equal(modelOnPaper(paper, device), model, `${model} read as another model`);
+  assert.deepEqual(checkCertificateText(ocr(paper), device, now).problems, [], model);
+};
+
+test('a model followed by a letter on the next line is still that model', () => {
+  honest('Microsoft', 'Xbox One', ['Xbox One X', 'Xbox One S', 'Xbox One']);
+  honest('Apple', 'iPhone X', ['iPhone XS Max', 'iPhone XS', 'iPhone XR', 'iPhone X']);
+  honest('Lenovo', 'Legion Go', ['Legion Go S', 'Legion Go']);
+  honest('Meta', 'Quest 3', ['Quest 3', 'Quest 3S', 'Quest 2', 'Quest Pro']);
+  honest('DJI', 'Air 3', ['Air 3S', 'Air 3']);
+});
+
+test('a model counts only as whole words, never inside a longer one', () => {
+  const xbox = { brand: 'Microsoft', model: 'Xbox One', knownModels: ['Xbox One X', 'Xbox One S', 'Xbox One'] };
+  assert.equal(modelOnPaper('Microsoft Xbox One S 1TB', xbox), 'Xbox One S');
+  assert.equal(modelOnPaper('Microsoft Xbox-One-S', xbox), 'Xbox One S');
+  const quest = { brand: 'Meta', model: 'Quest 3', knownModels: ['Quest 3', 'Quest 3S'] };
+  assert.equal(modelOnPaper('Meta Quest 3S 128GB', quest), 'Quest 3S');
+  const x = { brand: 'Apple', model: 'iPhone X', knownModels: ['iPhone XS', 'iPhone XR', 'iPhone X'] };
+  assert.equal(modelOnPaper('Apple iPhone XR', x), 'iPhone XR');
+  assert.equal(modelOnPaper('Apple iPhone Xtreme', { ...x, knownModels: ['iPhone X'] }), undefined);
+});
+
+test('a report really for another model is still refused', () => {
+  const device = { brand: 'Microsoft', model: 'Xbox One', knownModels: ['Xbox One X', 'Xbox One S', 'Xbox One'] };
+  const paper = `محل النجم للخلويات
+هاتف: 0791234567
+Microsoft Xbox One S
+Storage 500GB
+25/10/2026`;
+  assert.deepEqual(checkCertificateText(ocr(paper), device, now).problems, ['device_mismatch']);
+  const iphone = { brand: 'Apple', model: 'iPhone 14', knownModels: iphones };
+  assert.deepEqual(
+    checkCertificateText(ocr(report.replace('iPhone 14 Pro', 'iPhone 14 Plus')), iphone, now).problems,
+    ['device_mismatch'],
+  );
+});
+
+test("the chosen model wins when it is on the paper by itself", () => {
+  const device = { brand: 'Microsoft', model: 'Xbox One', knownModels: ['Xbox One X', 'Xbox One S', 'Xbox One'] };
+  assert.equal(modelOnPaper('Xbox One\nController for Xbox One S also tested', device), 'Xbox One');
+});

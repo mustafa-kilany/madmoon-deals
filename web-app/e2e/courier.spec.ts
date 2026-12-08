@@ -42,7 +42,13 @@ test('a courier sees “use the app” on every page but terms, privacy and supp
   await expect(page.locator('h1')).toHaveCount(1);
   // The frame without the shop: no bottom bar on a phone; no search or shop links on a computer.
   await expect(page.getByRole('navigation', { name: t('web.frame.tabs') })).toHaveCount(0);
-  if (!isPhone(page)) {
+  if (isPhone(page)) {
+    // Home's phone header: no Saved and no bell; and no room kept at the bottom for a bar that isn't there.
+    await expect(page.getByRole('banner').getByRole('link', { name: t('home.saved') })).toHaveCount(0);
+    await expect(page.getByTestId('notification-bell')).toHaveCount(0);
+    await expect(page.getByRole('banner').getByRole('link', { name: t('language.toggleLabel') })).toBeVisible();
+    await expect(page.getByTestId('bottom-room')).toHaveCount(0);
+  } else {
     const bar = page.getByRole('navigation', { name: t('web.frame.mainNav') });
     await expect(bar.getByRole('search')).toHaveCount(0);
     await expect(bar.getByRole('link', { name: t('tabs.sell') })).toHaveCount(0);

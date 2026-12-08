@@ -401,6 +401,8 @@ type SearchFieldProps = {
   /** Called after the app's pause with what was typed. */
   onChange: (query: string) => void;
   onSubmit?: (query: string) => void;
+  /** Leaving the field submits it too (the search page keeps it as a recent search). Default true. */
+  submitOnBlur?: boolean;
   autoFocus?: boolean;
   className?: string;
 };
@@ -409,7 +411,7 @@ type SearchFieldProps = {
  * A search field whose text goes into the address after the app's pause (replacing the entry, so Back
  * doesn't step through every letter), and follows the address when it changes from elsewhere.
  */
-export function SearchField({ label, placeholder, value, onChange, onSubmit, autoFocus = false, className = '' }: SearchFieldProps) {
+export function SearchField({ label, placeholder, value, onChange, onSubmit, submitOnBlur = true, autoFocus = false, className = '' }: SearchFieldProps) {
   const { t } = useTranslation();
   const [text, setText] = useState(value);
   const typed = useDebouncedValue(text);
@@ -442,7 +444,7 @@ export function SearchField({ label, placeholder, value, onChange, onSubmit, aut
         type="search"
         value={text}
         onChange={event => setText(event.target.value)}
-        onBlur={() => onSubmit?.(text)}
+        onBlur={() => submitOnBlur && onSubmit?.(text)}
         aria-label={label}
         placeholder={placeholder}
         enterKeyHint="search"

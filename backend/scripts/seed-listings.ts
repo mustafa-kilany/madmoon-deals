@@ -11,6 +11,7 @@ import type { Item } from '@/lib/types';
 import { prisma } from '../src/db';
 import { hashPassword } from '../src/modules/auth/password';
 import { searchTextFor } from '../src/modules/catalog/searchText';
+import { acceptedTerms } from './seed-terms';
 
 // The mock bundles its certificate photos with require('….jpg'), which only the
 // app's bundler understands. Here each photo is just its file name.
@@ -87,7 +88,7 @@ export async function seedListings(now = Date.now()) {
     sellers.set(item.sellerId, seller);
   }
   for (const [id, seller] of sellers) {
-    const data = { name: seller.name, verified: seller.verified * 2 >= seller.total };
+    const data = { name: seller.name, verified: seller.verified * 2 >= seller.total, ...acceptedTerms() };
     await prisma.user.upsert({
       where: { id },
       update: data,

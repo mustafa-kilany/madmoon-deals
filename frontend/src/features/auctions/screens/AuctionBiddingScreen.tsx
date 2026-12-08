@@ -120,14 +120,9 @@ export function AuctionBiddingScreen({
   };
 
   const handlePlaceBid = () => {
-    const numericBid = parseFloat(bidJod);
-    if (isNaN(numericBid) || numericBid <= 0) {
-      toast.error(t('validation.cardInvalid'));
-      return;
-    }
-
-    const amountFils = Math.round(numericBid * 1000);
-    if (amountFils < minRequiredFils) {
+    // Not a number, or too low: either way the bidder needs the minimum.
+    const amountFils = Math.round(parseFloat(bidJod) * 1000);
+    if (isNaN(amountFils) || amountFils < minRequiredFils) {
       toast.error(
         t('auctionBidding.minBidNote', {
           amount: formatJOD(minRequiredFils, lang),
