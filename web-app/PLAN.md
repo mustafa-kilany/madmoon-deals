@@ -24,15 +24,15 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W0 | Set-up | ✅ 7 of 7 |
 | W1 | The backend, for browsers | ✅ 8 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ✅ 9 of 9 |
-| W3 | Browse, public and found by Google | 🔨 6 of 8 |
-| W4 | Accounts | 🔨 2 of 6 |
-| W5 | Buying | 🔨 1 of 6 |
-| W6 | Selling | 🔨 1 of 3 |
-| W7 | Trust and help | ⬜ |
+| W3 | Browse, public and found by Google | 🔨 7 of 8 (W3.8 is the owner's look) |
+| W4 | Accounts | 🔨 3 of 6 |
+| W5 | Buying | 🔨 2 of 6 |
+| W6 | Selling | 🔨 2 of 3 |
+| W7 | Trust and help | 🔨 1 of 6 |
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** batch 3 side by side (`/web-parallel`): W3.6, W4.5, W5.3, W6.2, W7.4; then W5.2, W7.1, W7.2, W7.6, W6.3; then W5.4, W5.5, W7.3, W4.6 and W5.6; then W8. Waiting on the owner: W3.8 (a look), W4.2 (Google Cloud origins), W4.3 (the Apple developer account, being bought), W7.5 (MoDEE).
+**Next:** batch 4 side by side (`/web-parallel`): W5.2, W7.1, W7.2, W7.6, W6.3; then W5.4, W5.5, W7.3, W4.6 and W5.6; then W8. Waiting on the owner: W3.8 (a look), W4.2 (Google Cloud origins), W4.3 (the Apple developer account, being bought), W7.5 (MoDEE). At launch the website's server needs `PUBLIC_SITE_URL=https://madmoondeals.com` (W3.6).
 **Open questions for the owner:** W-D15 (small coloured text). It stops no task.
 
 ---
@@ -586,6 +586,7 @@ The command lives in `C:\Users\mustafa\.claude\skills\web-next\SKILL.md`, so it 
 
 ## 9. Changes to this plan
 
+* **2026-12-07, W3.6, W4.5, W5.3, W6.2 and W7.4 built side by side** (`/web-parallel`, batch 3, setup commit `1821b3e` giving W4.5 and W7.4 their own places in the frame; every agent at medium effort): merged as `84a4a04`, `962e565`, `b67b0d9`, `c1f0541`, `acc5d6c`; joined up in `0873fad` and `0b4efff`. Beside the website: the backend's test-report check now reads a model only as whole words on one line, reads mixed Arabic and English, and refuses a report that names another model too (honest "Xbox One", "iPhone X", "Legion Go", "Quest 3" and "DJI Air 3" reports were being refused); the seed gives the demo accounts the current terms version; the app's bid screen says the minimum bid, not "a valid card number", for a non-number. The website: a 404 has the search box; a courier's Home header has no Saved or bell; logging out on Home no longer moves (the menu stays open). Decided to match the app: the +1 JOD quick bid. Checked together: website typecheck, lint, 360 unit tests, build, 398 browser tests (70 skipped as planned); the backend's 43 and the app's 302 tests.
 * **2026-12-07, W3.5, W4.1, W4.4, W5.1 and W6.1 built side by side** (`/web-parallel`, batch 2, setup commit `fdb26cf`, every agent at medium effort as the owner asked): merged as `b4390f8`, `3876911`, `4b7e5ba`, `5aa052a`, `8fee14e`; joined up in `0e72a26` (won auctions and "List an Item" on the account page, one upload helper, the top bar fits at 1280 px, the logo without inline styles, failed photos show an icon) and `0e17236` (log out tells the server first, so closing the tab still ends the session). The owner's decisions: the sell form's Publish stays off until it is complete, on the website and in the app; a title is required, with its own message in the app; the demo auctions have real bids (`5d15822`, app and seed); W-D18 is on the account (new task W5.6); the account page keeps its name field and the Bank account button. New task W4.6: the forms move onto React Hook Form and Zod (batch 2 allowed no new packages). Checked together: website typecheck, lint, 302 unit tests, build, 343 browser tests (57 skipped as planned); the app's 298 and the backend's 36 tests.
 * **2026-12-05, W3.1, W3.2, W3.3, W3.4 and W3.7 built side by side** (`/web-parallel`, batch 1): one sub agent per task in its own worktree from the setup commit `cab8971`, a QA agent per task, then merged onto `feat/web-app` (`7ebb738`, `19e3947`, `f3c190f`, `510b328`, `88f570d`). Two commits beside them: `fca2f54` names the API's address in the pictures policy (`img-src`), so a local http API's photos show (nothing changes on the live https site), and `a2ce618` joins them up (the phone search keeps its focus after a move, a category photo that failed before start-up shows the icon, three tests fitted to the real frame). Checked together: typecheck, lint, 231 unit tests, build, 209 browser tests (23 skipped as planned) and every page in the four views.
 * **2026-11-30, rewritten in full.** New: DESIGN.md and PATTERNS.md; decisions W-D15 to W-D21; the phase table; "Done when" for every task; §8 and the `/web-next` command. Changed: a listing's address is `/ar/listing/<id>` (W-D19), and an auction listing shows the auction page at that same address (no separate `/bid` address); won auctions show on the Auctions and Account pages (no `/orders/won` page); the sign-in pages are `/ar/account/sign-in`, `/ar/account/email` and `/ar/account/reset-password`. W2 rebuilt (shared data, browser tests, sign-in, live updates, the kit in two parts, the kit page, the owner's look). Added W1.8, W3.7, W3.8, W4.5, W7.6, W8.4, W8.5, W9.6, W9.7, W9.8. The three-runs gate moved from W8.4 to W8.6.
