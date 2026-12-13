@@ -438,12 +438,13 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 
 ### W7. Trust and help ⬜ 🤖
 
-#### W7.1 ⬜ Notifications
+#### W7.1 ✅ Notifications
 🤖 · Needs: W2.5, W4.1
 - **What:** DESIGN.md §6.18. The inbox, newest first, in the page's language; opening it reads them all; each opens the page its push would open (the app's `services/push/routeForPush.ts`, mapped to website addresses in `lib/urls.ts`); the bell's dot, live.
 - **App source:** `features/notifications/NotificationsScreen.tsx`, `NotificationBell.tsx`, `useInbox.ts`.
 - **API:** `GET /me/notifications?lang=`, `POST /me/notifications/read`.
 - **Done when:** a unit test maps every push type to its page; Playwright: an offer from another account adds a notification and the dot appears live; opening the inbox clears it.
+- **Result (2026-12-13):** `features/notifications/NotificationsPage.tsx` at `/ar|en/notifications`: newest first, an icon per kind (chat, offer, outbid and won, order, sale, support; the bell otherwise), the title, the line, the date, a dot until read, and `sr-only` "New" for screen readers. Opening the page sends `POST /me/notifications/read` once something is unread, and the bell's dot goes. `pageFor.ts` maps each kind to the website's page: chat and offer → the conversation, outbid and auction_won → the listing, order → that order (the app opens the list), sale → my sales, support → support; a courier's `delivery` and unknown kinds are a row that opens nothing. Tests: `pageFor.test.ts` (4, checked against the app's `routeForPush` kinds) and `e2e/notifications.spec.ts` (2 × 4 views: an offer through the API brings the dot live on the same page, the inbox shows it and clears it, the row opens the chat; a new account sees the empty view). **Fails without it:** with the page not marking them read, the dot test fails. Screens: `e2e/shots/W7.1-notifications-*.png`.
 
 #### W7.2 ⬜ Support chat
 🤖 · Needs: W2.5, W4.1

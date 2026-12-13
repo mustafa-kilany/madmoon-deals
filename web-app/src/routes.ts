@@ -59,7 +59,7 @@ export default [
       soon('listing/:id/edit', 'edit-listing'),
       soon('sales', 'sales'),
       soon('sales/payout', 'payout'),
-      soon('notifications', 'notifications'),
+      route('notifications', 'routes/notifications.tsx'), // W7.1
       soon('support', 'support'),
       soon('report', 'report'),
     ]),
