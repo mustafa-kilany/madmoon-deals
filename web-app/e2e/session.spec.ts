@@ -13,9 +13,9 @@ test('the way back keeps the page’s search parameters', async ({ page, lang, o
 
 test('someone signed in gets the page (coming soon for now)', async ({ page, lang, open, signIn, t }) => {
   await signIn();
-  await open(`/${lang}/orders`);
+  await open(`/${lang}/account/id`); // W7.3, still to come
   await expect(page.getByRole('heading', { name: t('common.comingSoon') })).toBeVisible();
-  await expect(page).toHaveURL(`/${lang}/orders`);
+  await expect(page).toHaveURL(`/${lang}/account/id`);
 });
 
 test('every address of the plan answers: nothing is a broken link while the website is built', async ({ page, lang, t }) => {

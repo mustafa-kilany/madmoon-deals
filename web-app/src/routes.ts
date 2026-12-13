@@ -48,11 +48,11 @@ export default [
       route('chats', 'routes/chats.tsx', { id: 'chats' }), // W5.2
       route('chats/:chatId', 'routes/chats.tsx', { id: 'chat' }), // W5.2
 
-      soon('checkout/:listingId', 'checkout'),
-      soon('orders', 'orders'),
-      soon('orders/:orderId', 'order'),
-      soon('orders/:orderId/cancel', 'cancel-order'),
-      soon('orders/:orderId/problem', 'order-problem'),
+      route('checkout/:listingId', 'routes/checkout.tsx'), // W5.4
+      route('orders', 'routes/orders.tsx'), // W5.5
+      route('orders/:orderId', 'routes/order.tsx'), // W5.5
+      route('orders/:orderId/cancel', 'routes/cancel-order.tsx'), // W5.5
+      route('orders/:orderId/problem', 'routes/order-problem.tsx'), // W5.5
 
       route('sell', 'routes/sell.tsx'), // W6.1
 

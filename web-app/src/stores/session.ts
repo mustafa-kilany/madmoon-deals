@@ -43,6 +43,8 @@ type SessionState = {
 export const PRIVATE_KEYS = {
   /** The sell form's place and pickup (address, phone), per person (features/sell/form.ts). */
   sellPickup: 'madmoon-sell-pickup:',
+  /** The checkout's delivery details from last time, per person (features/checkout/delivery.ts). */
+  lastDelivery: 'madmoon-last-delivery:',
 } as const;
 
 function forgetPrivateKeys() {

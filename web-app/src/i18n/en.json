@@ -85,5 +85,19 @@
     "choose": "Choose a conversation to read it here.",
     "gone": "This conversation is no longer available.",
     "all": "All conversations"
+  },
+  "checkout": {
+    "toBank": "Your bank needs to confirm this payment. Taking you to your bank’s page…"
+  },
+  "orders": {
+    "all": "All orders",
+    "payment": {
+      "paid": "Payment done. Madmoon Deals holds it until you receive your order.",
+      "already_paid": "This order was already paid, so this payment was given back to you.",
+      "sold": "Sorry, someone else bought this first. Your money was given back.",
+      "failed": "The payment didn’t go through. You can try again.",
+      "pending": "The bank is still checking the payment. This page updates by itself.",
+      "unknown": "We couldn’t find this payment."
+    }
   }
 }
