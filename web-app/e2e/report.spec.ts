@@ -2,15 +2,9 @@
 // with that listing on it; Send stays off until a reason is picked; the report reaches the team (read
 // through the dashboard's API), the app's "thank you" shows and the page goes back to the listing.
 // A person is reported the same way (?user=, from a conversation's menu).
-import type { APIRequestContext } from '@playwright/test';
-import { API_URL, DEMO_PASSWORD, expect, test } from './support/fixtures';
+import { API_URL, expect, test } from './support/fixtures';
+import { staff } from './support/staff';
 import { fitsScreen, listFixed, newSeller, sellerBrowser } from './support/offers';
-
-async function staff(request: APIRequestContext) {
-  const answer = await request.post(`${API_URL}/admin/auth/login`, { data: { email: 'admin@madmoondeals.com', password: DEMO_PASSWORD } });
-  expect(answer.status(), 'the admin signing in').toBe(200);
-  return { Authorization: `Bearer ${((await answer.json()) as { token: string }).token}` };
-}
 
 type Reported = { reasons: Record<string, number>; reports: { reason: string; details: string | null; reporter: { id: string } }[] };
 
@@ -42,7 +36,7 @@ test('a report from a listing reaches the team, with the app’s thank you', asy
   await expect(page).toHaveURL(`/${lang}/listing/${listingId}`);
 
   // The team has it.
-  const headers = await staff(request);
+  const headers = (await staff(request, 'admin')).headers;
   const listings = (await (await request.get(`${API_URL}/admin/reports/listings`, { headers })).json()) as (Reported & {
     listing: { id: string };
   })[];
@@ -67,7 +61,7 @@ test('a person is reported the same way', async ({ browser, request, baseURL, la
   await page.getByRole('button', { name: t('report.submit') }).click();
   await expect(page.getByRole('status').filter({ hasText: t('report.thanks') })).toBeVisible();
 
-  const users = (await (await request.get(`${API_URL}/admin/reports/users`, { headers: await staff(request) })).json()) as (Reported & {
+  const users = (await (await request.get(`${API_URL}/admin/reports/users`, { headers: (await staff(request, 'admin')).headers })).json()) as (Reported & {
     user: { id: string };
   })[];
   expect(users.find(row => row.user.id === otherId)?.reasons).toEqual({ offensive: 1 });

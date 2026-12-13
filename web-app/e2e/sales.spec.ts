@@ -5,9 +5,9 @@
 //   saved, and only its last 4 characters come back.
 // * My sales: a sale moves along (get it ready → with the driver → delivered) as the courier's steps are
 //   made through the API, without the page being loaded again.
-import type { APIRequestContext } from '@playwright/test';
-import { API_URL, DEMO_PASSWORD, expect, test } from './support/fixtures';
+import { API_URL, expect, test } from './support/fixtures';
 import { PASSWORD, fitsScreen, listFixed, markPage, newSeller, samePage, sellerBrowser } from './support/offers';
+import { staff } from './support/staff';
 
 const jodText = (lang: string, jod: number) => `${jod} ${lang === 'ar' ? 'د.أ' : 'JOD'}`;
 
@@ -130,16 +130,6 @@ test('the bank account: a wrong IBAN is refused before sending; a saved one show
   await page.context().close();
 });
 
-const ADMIN = 'admin@madmoondeals.com';
-const COURIER = 'courier@madmoondeals.com';
-
-async function signIn(request: APIRequestContext, email: string, path = '/auth/login') {
-  const answer = await request.post(`${API_URL}${path}`, { data: { email, password: DEMO_PASSWORD } });
-  expect(answer.status(), `signing in as ${email}`).toBe(200);
-  const { token, user } = (await answer.json()) as { token: string; user?: { id: string } };
-  return { id: user?.id ?? '', headers: { Authorization: `Bearer ${token}` } };
-}
-
 test('my sales: a sale moves along as the courier’s steps are made', async ({ browser, request, baseURL, lang, t }, testInfo) => {
   test.setTimeout(120_000);
   const seller = await newSeller(request, 'Hani Sells');
@@ -162,8 +152,8 @@ test('my sales: a sale moves along as the courier’s steps are made', async ({ 
   await expect(sale).toContainText(t('sales.getReadyHint'));
   await markPage(page);
 
-  const admin = await signIn(request, ADMIN, '/admin/auth/login');
-  const courier = await signIn(request, COURIER);
+  const admin = await staff(request, 'admin');
+  const courier = await staff(request, 'courier');
   expect((await request.post(`${API_URL}/admin/orders/${orderId}/assign`, { headers: admin.headers, data: { courierId: courier.id } })).ok()).toBe(true);
   expect((await request.post(`${API_URL}/courier/deliveries/${orderId}/picked-up`, { headers: courier.headers })).ok()).toBe(true);
   await expect(sale).toHaveAttribute('data-state', 'withDriver', { timeout: 30_000 });

@@ -2,15 +2,9 @@
 // address, sees the support email, and writes to the team; the message reaches the team (read through the
 // dashboard's API), and the team's reply, sent with POST /admin/support/:userId/messages, shows live on
 // the same page. From an order, the box starts with "About order …".
-import type { APIRequestContext } from '@playwright/test';
-import { API_URL, DEMO_PASSWORD, expect, test } from './support/fixtures';
+import { API_URL, expect, test } from './support/fixtures';
+import { staff } from './support/staff';
 import { fitsScreen, liveUp, markPage, newSeller, samePage, sellerBrowser } from './support/offers';
-
-async function staff(request: APIRequestContext) {
-  const answer = await request.post(`${API_URL}/admin/auth/login`, { data: { email: 'admin@madmoondeals.com', password: DEMO_PASSWORD } });
-  expect(answer.status(), 'the admin signing in').toBe(200);
-  return { Authorization: `Bearer ${((await answer.json()) as { token: string }).token}` };
-}
 
 test('a message reaches the team and their reply shows live', async ({ browser, request, baseURL, lang, t }, testInfo) => {
   test.setTimeout(90_000);
@@ -35,7 +29,7 @@ test('a message reaches the team and their reply shows live', async ({ browser, 
   await expect(mine).toHaveAttribute('data-mine', 'true');
 
   // The team has it.
-  const headers = await staff(request);
+  const headers = (await staff(request, 'admin')).headers;
   const thread = (await (await request.get(`${API_URL}/admin/support/${userId}`, { headers })).json()) as {
     messages: { text: string; fromSupport: boolean }[];
   };

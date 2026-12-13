@@ -155,7 +155,7 @@ async function warmUp() {
     const tests = spawn(['npx', 'playwright', 'test', ...playwrightArgs].join(' '), {
       cwd: web,
       // E2E_DEV: the specs know whether they run on the development server (the kit page, W2.8) or a build.
-      env: { ...process.env, E2E_BASE_URL: WEB_URL, E2E_API_URL: API_URL, E2E_DEV: dev ? '1' : '' },
+      env: { ...process.env, E2E_BASE_URL: WEB_URL, E2E_API_URL: API_URL, E2E_DEV: dev ? '1' : '', E2E_RUN_ID: `${API_PORT}-${Date.now()}` },
       shell: true,
       stdio: 'inherit',
     });
