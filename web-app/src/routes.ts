@@ -44,9 +44,10 @@ export default [
 
       route('saved', 'routes/saved.tsx'), // W5.1
 
-      soon('listing/:id/offer', 'make-offer'),
-      soon('chats', 'chats'),
-      soon('chats/:chatId', 'chat'),
+      route('listing/:id/offer', 'routes/make-offer.tsx'), // W5.2
+      route('chats', 'routes/chats.tsx', { id: 'chats' }), // W5.2
+      route('chats/:chatId', 'routes/chats.tsx', { id: 'chat' }), // W5.2
+
       soon('checkout/:listingId', 'checkout'),
       soon('orders', 'orders'),
       soon('orders/:orderId', 'order'),

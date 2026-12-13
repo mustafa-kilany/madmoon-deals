@@ -80,5 +80,10 @@
     "outbid": "You’ve been outbid",
     "tooLowNow": "Someone bid higher just now. Check the minimum and try again.",
     "extended": "A late bid added time: the auction now ends at {{time}}."
+  },
+  "chats": {
+    "choose": "Choose a conversation to read it here.",
+    "gone": "This conversation is no longer available.",
+    "all": "All conversations"
   }
 }
