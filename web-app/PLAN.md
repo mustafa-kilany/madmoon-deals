@@ -471,12 +471,13 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 👤 · Needs: MoDEE
 - **What:** ask MoDEE for the website's Sanad access: the return address on madmoondeals.com, next to the app's.
 
-#### W7.6 ⬜ Report a listing or a person
+#### W7.6 ✅ Report a listing or a person
 🤖 · Needs: W4.1
 - **What:** DESIGN.md §6.20. Pick a reason, add details if you like, send. Reached from a listing and from a conversation.
 - **App source:** `features/safety/screens/ReportScreen.tsx`.
 - **API:** `POST /reports`.
 - **Done when:** Playwright: a report from a listing reaches the team (checked through the dashboard's API); the "sent" message is the app's.
+- **Result (2026-12-13):** `features/safety/ReportPage.tsx` at `/ar|en/report?listing=<id>` (the buy bar's "Report this listing") or `?user=<id>` (a conversation's menu): the app's title per kind; for a listing, its photo and title so the right one is reported; the app's five reasons as large choices (`aria-pressed`, in a fieldset), details with the count up to 500, and Send, off until a reason is picked. Sent: the app's "thank you" toast and back (to the listing when the page was opened straight from a link). An address with neither or both shows the not-found view. Tests: `hooks.test.ts` (2, reading the address) and `e2e/report.spec.ts` (2 × 4 views: from a listing to the team's `GET /admin/reports/listings` with the reason and details, the thank you, back on the listing; a person through `GET /admin/reports/users`). **Fails without it:** without the thank you, both fail. Screens: `e2e/shots/W7.6-report-*.png`.
 
 #### W7.7 ⬜ About, how buying works, help
 🤖 · Needs: W3.1 · the owner approves the words

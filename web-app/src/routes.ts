@@ -61,7 +61,7 @@ export default [
       soon('sales/payout', 'payout'),
       route('notifications', 'routes/notifications.tsx'), // W7.1
       route('support', 'routes/support.tsx'), // W7.2
-      soon('report', 'report'),
+      route('report', 'routes/report.tsx'), // W7.6
     ]),
   ]),
   route('*', 'routes/not-found.tsx'),
