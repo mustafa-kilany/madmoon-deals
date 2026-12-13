@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CreateListingInput } from '@app/services/catalog/types';
 import { ApiError } from '~/api/client';
 import { queryKeys } from '~/api/queryClient';
-import { createListing, uploadListingPhoto } from './api';
+import { createListing, updateListing, uploadListingPhoto, withdrawListing } from './api';
 import { MAX_PHOTOS, moveItem, photoFileProblem, type PhotoStatus } from './form';
 
 export const useCreateListing = () => {
@@ -22,8 +22,9 @@ export const useCreateListing = () => {
 
 export type Photo = {
   id: string;
-  file: File;
-  /** A blob: address of the chosen file, shown while and after it uploads. */
+  /** The chosen file; none for a photo the listing already has (editing, W6.3). */
+  file?: File;
+  /** A blob: address of the chosen file, shown while and after it uploads (or the photo's own URL). */
   preview: string;
   status: PhotoStatus;
   /** 0…1 while uploading. */
@@ -37,9 +38,12 @@ export type Rejected = 'photoType' | 'photoTooBig' | 'photoLimit';
 
 let nextId = 1;
 
-/** The photo box: add (checked, then uploaded at once), retry, remove, reorder. The first is the cover. */
-export function usePhotoUploads() {
-  const [photos, setPhotos] = useState<Photo[]>([]);
+/** The photo box: add (checked, then uploaded at once), retry, remove, reorder. The first is the cover.
+ * `initial`: the photos a listing already has (editing), already uploaded. */
+export function usePhotoUploads(initial: string[] = []) {
+  const [photos, setPhotos] = useState<Photo[]>(() =>
+    initial.map(url => ({ id: `photo-${nextId++}`, preview: url, status: 'done', progress: 1, url })),
+  );
   const aborts = useRef(new Map<string, () => void>());
   const previews = useRef(new Set<string>());
 
@@ -85,7 +89,7 @@ export function usePhotoUploads() {
       }
       if (accepted.length) {
         setPhotos(list => [...list, ...accepted]);
-        for (const photo of accepted) start(photo.id, photo.file);
+        for (const photo of accepted) if (photo.file) start(photo.id, photo.file);
       }
       return rejected;
     },
@@ -95,7 +99,7 @@ export function usePhotoUploads() {
   const retry = useCallback(
     (id: string) => {
       const photo = photos.find(p => p.id === id);
-      if (photo) start(id, photo.file);
+      if (photo?.file) start(id, photo.file);
     },
     [photos, start],
   );
@@ -106,7 +110,7 @@ export function usePhotoUploads() {
     abort?.();
     setPhotos(list => {
       const photo = list.find(p => p.id === id);
-      if (photo) {
+      if (photo?.file) {
         URL.revokeObjectURL(photo.preview);
         previews.current.delete(photo.preview);
       }
@@ -130,3 +134,28 @@ export function usePhotoUploads() {
 
   return { photos, add, retry, remove, move };
 }
+
+/** Saving an edit: the listing everywhere it shows (its page, cards, my listings) is refreshed. */
+export const useUpdateListing = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: updateListing,
+    onSuccess: item => {
+      client.setQueryData(queryKeys.item(item.id), item);
+      void client.invalidateQueries({ queryKey: queryKeys.items });
+      void client.invalidateQueries({ queryKey: queryKeys.myListings });
+    },
+  });
+};
+
+export const useWithdrawListing = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: withdrawListing,
+    onSuccess: (_, id) => {
+      client.removeQueries({ queryKey: queryKeys.item(id) });
+      void client.invalidateQueries({ queryKey: queryKeys.items });
+      void client.invalidateQueries({ queryKey: queryKeys.myListings });
+    },
+  });
+};

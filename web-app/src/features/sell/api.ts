@@ -2,7 +2,7 @@
 // http.ts uploadListingPhoto and createListing. Browser only, signed in.
 //
 // A photo goes up through client.ts's upload (XMLHttpRequest), for the progress each photo shows.
-import type { CreateListingInput } from '@app/services/catalog/types';
+import type { CreateListingInput, ListingPatch } from '@app/services/catalog/types';
 import { toItem, type ItemDto } from '@app/services/catalog/dto';
 import type { Item } from '@app/lib/types';
 import { ApiError, api } from '~/api/client';
@@ -29,3 +29,12 @@ export const createListing = async ({ auctionEndsAt, ...input }: CreateListingIn
       auctionEndsAt: auctionEndsAt === undefined ? undefined : new Date(auctionEndsAt).toISOString(),
     }),
   );
+
+/** PATCH /listings/:id: only what changed (the app's updateListing). */
+export const updateListing = async ({ id, ...patch }: ListingPatch & { id: string }): Promise<Item> =>
+  toItem(await api.patch<ItemDto>(`/listings/${encodeURIComponent(id)}`, patch));
+
+/** DELETE /listings/:id: off sale for good. */
+export async function withdrawListing(id: string): Promise<void> {
+  await api.delete<void>(`/listings/${encodeURIComponent(id)}`);
+}

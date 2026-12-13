@@ -56,9 +56,9 @@ export default [
 
       route('sell', 'routes/sell.tsx'), // W6.1
 
-      soon('listing/:id/edit', 'edit-listing'),
-      soon('sales', 'sales'),
-      soon('sales/payout', 'payout'),
+      route('listing/:id/edit', 'routes/edit-listing.tsx'), // W6.3
+      route('sales', 'routes/sales.tsx'), // W6.3
+      route('sales/payout', 'routes/payout.tsx'), // W6.3
       route('notifications', 'routes/notifications.tsx'), // W7.1
       route('support', 'routes/support.tsx'), // W7.2
       route('report', 'routes/report.tsx'), // W7.6

@@ -7,7 +7,7 @@ import { API_URL } from './fixtures';
 import { DESCRIPTION, photo } from './sell';
 
 const CODE = '123456';
-const PASSWORD = 'Offer-check-2026';
+export const PASSWORD = 'Offer-check-2026';
 export const ASKING_FILS = 50_000;
 
 /** A new customer, signed up through the API like the phone app: their email and token. */
