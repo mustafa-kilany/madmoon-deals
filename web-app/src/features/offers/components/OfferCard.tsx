@@ -68,18 +68,18 @@ export function OfferCard({ offer, myId, showActions }: { offer: Offer; myId: st
   return (
     <Card className="mt-3 flex flex-col gap-2 bg-brand-surface/95 p-3" data-testid="offer-card" data-status={offer.status}>
       <Text className="font-sans-bold text-xs text-brand-warmgray">{t('offers.title')}</Text>
-      <Price fils={shownFils} className="text-xl text-brand-primary" />
+      <Price fils={shownFils} className="text-xl text-brand-primary-text" />
 
       {offer.status === 'pending' && (
         <Text className="font-sans-bold text-xs text-brand-warmgray">{t(isSeller ? 'offers.statusPending' : 'offers.waitingSeller')}</Text>
       )}
       {offer.status === 'countered' && (
-        <Text className="font-sans-bold text-xs text-brand-primary">
+        <Text className="font-sans-bold text-xs text-brand-primary-text">
           {isSeller ? t('offers.waitingBuyer') : t('offers.statusCountered', { amount: formatJOD(shownFils, lang) })}
         </Text>
       )}
-      {offer.status === 'accepted' && <Text className="font-sans-bold text-xs text-brand-success">{t('offers.statusAccepted')}</Text>}
-      {offer.status === 'rejected' && <Text className="font-sans-bold text-xs text-brand-danger">{t('offers.statusRejected')}</Text>}
+      {offer.status === 'accepted' && <Text className="font-sans-bold text-xs text-brand-primary-text">{t('offers.statusAccepted')}</Text>}
+      {offer.status === 'rejected' && <Text className="font-sans-bold text-xs text-brand-danger-text">{t('offers.statusRejected')}</Text>}
 
       {myTurn && !countering && (
         <div className="flex flex-col gap-2 pt-1">

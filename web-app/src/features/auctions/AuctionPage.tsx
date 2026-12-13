@@ -104,7 +104,7 @@ export function AuctionDetail({ item, bids, bidsLoading, reconnecting }: Auction
             <Text className="font-sans-bold text-xs text-brand-warmgray">{t('auctionBidding.currentBid')}</Text>
             {/* A new bid is read out politely (DESIGN.md §7). */}
             <div aria-live="polite" aria-atomic data-testid="current-bid">
-              <Price fils={item.priceFils} className="text-3xl text-brand-primary" unitClassName="text-sm" />
+              <Price fils={item.priceFils} className="text-3xl text-brand-primary-text" unitClassName="text-sm" />
             </div>
             <Text className="font-sans-medium text-xs text-brand-warmgray">
               {t('auctionBidding.minBidNote', { amount: formatJOD(minimumFils, lang) })}

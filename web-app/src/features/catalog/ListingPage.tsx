@@ -109,7 +109,7 @@ export function ListingDetail({ item }: { item: Item }) {
               <ShareSaveButtons id={item.id} title={title} priceFils={item.priceFils} variant="plain" />
             </div>
           </div>
-          <Price fils={item.priceFils} className="mt-2 text-3xl text-brand-primary" unitClassName="text-lg" />
+          <Price fils={item.priceFils} className="mt-2 text-3xl text-brand-primary-text" unitClassName="text-lg" />
         </div>
 
         <div className="flex gap-3">
@@ -122,7 +122,7 @@ export function ListingDetail({ item }: { item: Item }) {
           <Card className="flex-1 p-3">
             <p className="font-sans-bold text-[11px] text-brand-warmgray">{t('product.location')}</p>
             <p className="mt-0.5 flex items-center gap-1">
-              <Icon name="MapPin" size={14} className="shrink-0 text-brand-primary" />
+              <Icon name="MapPin" size={14} className="shrink-0 text-brand-primary-text" />
               <span className="font-sans-bold text-sm text-brand-espresso">{placeLabel(item.location, localized)}</span>
             </p>
           </Card>
@@ -141,11 +141,11 @@ export function ListingDetail({ item }: { item: Item }) {
 
         <div className="flex gap-2">
           <Card className="flex flex-1 items-center gap-2 p-3">
-            <Icon name="Shield" size={20} className="shrink-0 text-brand-success" />
+            <Icon name="Shield" size={20} className="shrink-0 text-brand-primary-text" />
             <p className="flex-1 font-sans-bold text-[11px] leading-tight text-brand-espresso">{t('product.buyerProtection')}</p>
           </Card>
           <Card className="flex flex-1 items-center gap-2 p-3">
-            <Icon name="Truck" size={20} className="shrink-0 text-brand-primary" />
+            <Icon name="Truck" size={20} className="shrink-0 text-brand-primary-text" />
             <p className="flex-1 font-sans-bold text-[11px] leading-tight text-brand-espresso">{t('product.delivery48h')}</p>
           </Card>
         </div>

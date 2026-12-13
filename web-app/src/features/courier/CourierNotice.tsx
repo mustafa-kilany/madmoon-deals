@@ -13,7 +13,7 @@ import { frameFor } from '~/lib/frame';
 import { urls } from '~/lib/urls';
 import { GOOGLE_PLAY_URL } from './courier';
 
-const smallLink = 'inline-flex min-h-11 items-center rounded-lg px-2 font-sans-semibold text-sm text-brand-primary hover:underline';
+const smallLink = 'inline-flex min-h-11 items-center rounded-lg px-2 font-sans-semibold text-sm text-brand-primary-text hover:underline';
 
 export function CourierNotice() {
   const { t } = useTranslation();
@@ -29,10 +29,10 @@ export function CourierNotice() {
     >
       {/* React puts it in <head>, before the page's own title, and takes it away when the notice goes. */}
       <title>{`${t('web.courier.title')} | ${t('common.appName')}`}</title>
-      <span className="flex size-20 items-center justify-center rounded-full bg-brand-lightgray text-brand-primary">
+      <span className="flex size-20 items-center justify-center rounded-full bg-brand-lightgray text-brand-primary-text">
         <Icon name="Truck" size={40} />
       </span>
-      <p className="flex items-center gap-1 font-sans-bold text-sm text-brand-primary">{t('courier.role')}</p>
+      <p className="flex items-center gap-1 font-sans-bold text-sm text-brand-primary-text">{t('courier.role')}</p>
       <Title id="courier-notice-title" className="font-heading-black text-2xl text-brand-espresso">
         {t('web.courier.title')}
       </Title>
@@ -40,7 +40,7 @@ export function CourierNotice() {
       <a
         href={GOOGLE_PLAY_URL}
         rel="noopener noreferrer"
-        className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary py-4 font-sans-bold text-lg text-brand-on-primary shadow-lg shadow-brand-primary/20 hover:brightness-95 active:scale-[0.98]"
+        className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary-text py-4 font-sans-bold text-lg text-brand-on-primary shadow-lg shadow-brand-primary/20 hover:brightness-95 active:scale-[0.98]"
       >
         <Icon name="Smartphone" size={iconSize.nav} />
         {t('web.courier.getApp')}

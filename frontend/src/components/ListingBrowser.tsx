@@ -256,7 +256,7 @@ export function ListingBrowser({
       </Text>
       <Text
         className={`font-sans-bold text-xs ${
-          active ? 'text-brand-primary' : 'text-brand-warmgray'
+          active ? 'text-brand-primary-text' : 'text-brand-warmgray'
         }`}
       >
         {matches ?? ''}
@@ -403,7 +403,7 @@ export function ListingBrowser({
           <Icon name="Filter" size={16} />
           <Text className="font-sans-bold text-xs">{t('browse.filters')}</Text>
           {count > 0 && (
-            <View className="h-5 w-5 items-center justify-center rounded-full bg-brand-primary">
+            <View className="h-5 w-5 items-center justify-center rounded-full bg-brand-primary-text">
               <Text className="font-sans-bold text-xs text-brand-on-primary">
                 {count}
               </Text>
@@ -492,7 +492,7 @@ export function ListingBrowser({
                         }`}
                       >
                         {active && (
-                          <Icon name="Check" size={16} color={colors.primary} />
+                          <Icon name="Check" size={16} color={colors.primaryText} />
                         )}
                         <Text className="font-heading-black text-sm">
                           {brand}
@@ -542,7 +542,7 @@ export function ListingBrowser({
                 <Icon
                   name={auctionsView ? 'Gavel' : 'Search'}
                   size={28}
-                  color={colors.primary}
+                  color={colors.primaryText}
                 />
               </View>
               <Heading className="text-center text-lg">

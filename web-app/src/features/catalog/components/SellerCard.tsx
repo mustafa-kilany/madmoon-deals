@@ -27,7 +27,7 @@ export function SellerCard({ item }: { item: Item }) {
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1">
           <span className="font-sans-bold leading-tight text-brand-espresso">{localized(item.seller)}</span>
-          {item.verified && <Icon name="BadgeCheck" size={16} label={t('card.verified')} className="text-brand-success" />}
+          {item.verified && <Icon name="BadgeCheck" size={16} label={t('card.verified')} className="text-brand-primary-text" />}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-1">
           <Icon name="Star" size={14} filled className="text-brand-secondary" />
@@ -40,7 +40,7 @@ export function SellerCard({ item }: { item: Item }) {
       {actions.forSale && !actions.isMine && (
         <Link
           to={actions.makeOffer}
-          className="flex min-h-11 items-center rounded-xl bg-brand-primary/10 px-3 font-sans-bold text-xs text-brand-primary hover:bg-brand-primary/20"
+          className="flex min-h-11 items-center rounded-xl bg-brand-primary/10 px-3 font-sans-bold text-xs text-brand-primary-text hover:bg-brand-primary/20"
         >
           {t('product.chat')}
         </Link>

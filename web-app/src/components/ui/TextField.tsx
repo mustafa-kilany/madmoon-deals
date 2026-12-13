@@ -85,7 +85,7 @@ export function TextField(props: InputProps | AreaProps) {
       </div>
       {(message || count) && (
         <div className="flex items-start gap-3">
-          <p id={messageId} className={`flex-1 text-xs ${error ? 'font-sans-bold text-brand-danger' : 'font-sans-medium text-brand-warmgray'}`}>
+          <p id={messageId} className={`flex-1 text-xs ${error ? 'font-sans-bold text-brand-danger-text' : 'font-sans-medium text-brand-warmgray'}`}>
             {message}
           </p>
           {count && (

@@ -24,7 +24,7 @@ export function SavedLink({ label = false }: { label?: boolean }) {
         {count > 0 && (
           <span
             data-testid="saved-count"
-            className="absolute -end-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-brand-surface bg-brand-primary px-1 font-heading-black text-[10px] leading-3 text-brand-on-primary"
+            className="absolute -end-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-brand-surface bg-brand-primary-text px-1 font-heading-black text-[10px] leading-3 text-brand-on-primary"
           >
             {count}
           </span>

@@ -57,7 +57,7 @@ export function CityPicker({ value, onChange, label, className = '' }: CityPicke
         value={selected ? placeLabel(selected, localized) : undefined}
         placeholder={t('location.choose')}
         onOpen={() => setOpen(true)}
-        leading={<Icon name="MapPin" size={18} className="text-brand-primary" />}
+        leading={<Icon name="MapPin" size={18} className="text-brand-primary-text" />}
         large
         className={className}
       />

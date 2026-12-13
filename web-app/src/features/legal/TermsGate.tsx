@@ -135,7 +135,7 @@ function TermsPrompt() {
             ))}
           </div>
           {accept.isError && (
-            <Text role="alert" className="font-sans-medium text-sm text-brand-danger">
+            <Text role="alert" className="font-sans-medium text-sm text-brand-danger-text">
               {t(errorMessageKey(accept.error))}
             </Text>
           )}

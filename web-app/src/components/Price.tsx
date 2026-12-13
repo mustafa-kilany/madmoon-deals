@@ -7,7 +7,7 @@ import { Text } from './ui/Text';
 
 type PriceProps = {
   fils: number;
-  /** Size and colour of the whole price (text-lg text-brand-primary, …). */
+  /** Size and colour of the whole price (text-lg text-brand-primary-text, …). */
   className?: string;
   /** Size of the unit (text-xs, text-[10px], …). */
   unitClassName?: string;

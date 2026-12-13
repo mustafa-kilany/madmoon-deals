@@ -12,7 +12,7 @@ export function VerificationCard({ verified }: { verified: boolean }) {
   if (verified) {
     return (
       <div className="flex items-center gap-3 rounded-2xl border-2 border-brand-success bg-brand-success-soft p-4">
-        <Icon name="BadgeCheck" size={28} className="text-brand-success" />
+        <Icon name="BadgeCheck" size={28} className="text-brand-primary-text" />
         <div className="flex-1">
           <p className="font-sans-bold text-base text-brand-espresso">{t('profile.verifiedTitle')}</p>
           <p className="font-sans-bold text-xs text-brand-warmgray">{t('profile.verifiedBody')}</p>
@@ -23,7 +23,7 @@ export function VerificationCard({ verified }: { verified: boolean }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border-2 border-brand-secondary bg-brand-secondary/15 p-4">
       <div className="flex items-center gap-3">
-        <Icon name="IdCard" size={28} className="text-brand-primary" />
+        <Icon name="IdCard" size={28} className="text-brand-primary-text" />
         <div className="flex-1">
           <p className="font-sans-bold text-base text-brand-espresso">{t('profile.becomeVerified')}</p>
           <p className="font-sans-bold text-xs text-brand-warmgray">{t('profile.becomeVerifiedBody')}</p>

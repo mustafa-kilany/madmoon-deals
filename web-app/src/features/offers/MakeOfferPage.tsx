@@ -124,13 +124,13 @@ function OfferForm({ itemId, title, imageUrl, priceFils }: { itemId: string; tit
           <span aria-hidden className="mt-1 h-px bg-brand-border" />
           <div className="flex items-center justify-between pt-1">
             <Text className="font-sans-bold text-base">{t('offers.totalToPay')}</Text>
-            <Price fils={breakdown.totalFils} className="text-xl text-brand-primary" />
+            <Price fils={breakdown.totalFils} className="text-xl text-brand-primary-text" />
           </div>
         </Card>
       )}
 
       {failure && (
-        <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger">
+        <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger-text">
           {failure}
         </p>
       )}

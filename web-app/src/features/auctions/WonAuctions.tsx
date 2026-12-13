@@ -24,7 +24,7 @@ export function WonAuctions({ className = '' }: { className?: string }) {
           return (
             <li key={item.id} className="flex items-center gap-3 rounded-2xl border border-brand-primary bg-brand-surface p-3 shadow-sm">
               <Link to={urls.listing(lang, item.id)} className="flex min-w-0 flex-1 flex-col gap-1 hover:underline">
-                <Text as="span" className="font-sans-bold text-sm text-brand-primary">
+                <Text as="span" className="font-sans-bold text-sm text-brand-primary-text">
                   {t('auctionBidding.wonBanner')}
                 </Text>
                 <Text as="span" className="truncate text-sm">
@@ -35,7 +35,7 @@ export function WonAuctions({ className = '' }: { className?: string }) {
               <Link
                 to={urls.checkout(lang, item.id)}
                 aria-label={`${t('product.payNow')}: ${title}`}
-                className="flex min-h-11 shrink-0 items-center rounded-xl bg-brand-primary px-4 font-sans-bold text-sm text-brand-on-primary hover:opacity-90"
+                className="flex min-h-11 shrink-0 items-center rounded-xl bg-brand-primary-text px-4 font-sans-bold text-sm text-brand-on-primary hover:opacity-90"
               >
                 {t('product.payNow')}
               </Link>

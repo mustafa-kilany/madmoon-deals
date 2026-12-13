@@ -45,7 +45,7 @@ export function BidHistory({ bids, loading }: { bids: Bid[]; loading: boolean })
             <li key={bid.id}>
               <Card className="flex items-center justify-between gap-3 p-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-lightgray text-brand-primary">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-lightgray text-brand-primary-text">
                     <Icon name="Gavel" size={16} />
                   </span>
                   <div className="min-w-0">
@@ -55,7 +55,7 @@ export function BidHistory({ bids, loading }: { bids: Bid[]; loading: boolean })
                     </Text>
                   </div>
                 </div>
-                <Price fils={bid.amountFils} className="shrink-0 text-base text-brand-primary" />
+                <Price fils={bid.amountFils} className="shrink-0 text-base text-brand-primary-text" />
               </Card>
             </li>
           ))}

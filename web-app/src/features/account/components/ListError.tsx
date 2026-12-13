@@ -10,7 +10,7 @@ export function ListError({ onRetry }: { onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+        className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
       >
         {t('common.retry')}
       </button>

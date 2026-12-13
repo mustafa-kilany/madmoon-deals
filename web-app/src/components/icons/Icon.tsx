@@ -1,7 +1,7 @@
 // The app's line icons (frontend/src/components/icons/index.tsx): 24 × 24, stroke 2.5, round ends.
 // On the web the colour is the text colour around it (currentColor): set it with a text-brand-* class.
 //
-//   <Icon name="Home" size={iconSize.nav} className="text-brand-primary" />
+//   <Icon name="Home" size={iconSize.nav} className="text-brand-primary-text" />
 //
 // Unlike the app, the chevrons turn round by themselves in Arabic: name them as they point in English
 // (ChevronLeft = back, ChevronRight = onwards), never by language.

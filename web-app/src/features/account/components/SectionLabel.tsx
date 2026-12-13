@@ -5,7 +5,7 @@ import { Icon, type IconName } from '~/components/icons/Icon';
 export function SectionLabel({ icon, label, id }: { icon: IconName; label: string; id?: string }) {
   return (
     <div className="mb-2 flex items-center gap-2">
-      <Icon name={icon} size={16} className="text-brand-primary" />
+      <Icon name={icon} size={16} className="text-brand-primary-text" />
       <h2 id={id} className="font-sans-bold text-sm text-brand-espresso">
         {label}
       </h2>

@@ -163,7 +163,7 @@ function SignedInProfile({ user }: { user: User }) {
 
         {user.verified ? (
           <View className="flex-row items-center gap-3 rounded-2xl border-2 border-brand-success bg-brand-success-soft p-4">
-            <Icon name="BadgeCheck" size={28} color={colors.success} />
+            <Icon name="BadgeCheck" size={28} color={colors.primaryText} />
             <View className="flex-1">
               <Text className="font-sans-bold text-base">
                 {t('profile.verifiedTitle')}
@@ -176,7 +176,7 @@ function SignedInProfile({ user }: { user: User }) {
         ) : (
           <View className="gap-3 rounded-2xl border-2 border-brand-secondary bg-brand-secondary/15 p-4">
             <View className="flex-row items-center gap-3">
-              <Icon name="IdCard" size={28} color={colors.primary} />
+              <Icon name="IdCard" size={28} color={colors.primaryText} />
               <View className="flex-1">
                 <Text className="font-sans-bold text-base">
                   {t('profile.becomeVerified')}
@@ -285,7 +285,7 @@ function SignedInProfile({ user }: { user: User }) {
                   )}
                   <Price
                     fils={item.priceFils}
-                    className="p-1.5 text-[11px] text-brand-primary"
+                    className="p-1.5 text-[11px] text-brand-primary-text"
                     unitClassName="text-[11px]"
                   />
                 </Pressable>
@@ -316,7 +316,7 @@ function SignedInProfile({ user }: { user: User }) {
                     accessibilityRole="button"
                     hitSlop={8}
                   >
-                    <Text className="font-sans-bold text-xs text-brand-primary">
+                    <Text className="font-sans-bold text-xs text-brand-primary-text">
                       {t('profile.unblock')}
                     </Text>
                   </Pressable>
@@ -351,7 +351,7 @@ function SignedInProfile({ user }: { user: User }) {
           accessibilityRole="button"
           className="min-h-11 items-center justify-center"
         >
-          <Text className="font-sans-bold text-sm text-brand-danger">
+          <Text className="font-sans-bold text-sm text-brand-danger-text">
             {t('profile.deleteAccount')}
           </Text>
         </Pressable>
@@ -363,7 +363,7 @@ function SignedInProfile({ user }: { user: User }) {
 function SectionLabel({ icon, label }: { icon: IconName; label: string }) {
   return (
     <View className="mb-2 flex-row items-center gap-2">
-      <Icon name={icon} size={16} color={colors.primary} />
+      <Icon name={icon} size={16} color={colors.primaryText} />
       <Text className="font-sans-bold text-sm">{label}</Text>
     </View>
   );

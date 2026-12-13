@@ -187,7 +187,7 @@ function MessageItem({ message, myId, showActions }: { message: ChatMessage; myI
   const isMe = message.senderId === myId;
   return (
     <li className={`flex flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`} data-testid="message" data-mine={isMe || undefined}>
-      <div className={`max-w-[80%] rounded-2xl p-4 shadow-sm lg:max-w-[70%] ${isMe ? 'bg-brand-primary' : 'border border-brand-border bg-brand-surface'}`}>
+      <div className={`max-w-[80%] rounded-2xl p-4 shadow-sm lg:max-w-[70%] ${isMe ? 'bg-brand-primary-text' : 'border border-brand-border bg-brand-surface'}`}>
         <Text dir="auto" className={`whitespace-pre-line break-words font-sans-medium text-sm ${isMe ? 'text-brand-on-primary' : 'text-brand-espresso'}`}>
           {message.text}
         </Text>

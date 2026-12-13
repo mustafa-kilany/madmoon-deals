@@ -79,8 +79,8 @@ export function TestCertificateField({
               ready ? '' : 'opacity-50'
             }`}
           >
-            <Icon name="ClipboardCheck" size={22} color={colors.primary} />
-            <Text className="font-sans-bold text-sm text-brand-primary">
+            <Icon name="ClipboardCheck" size={22} color={colors.primaryText} />
+            <Text className="font-sans-bold text-sm text-brand-primary-text">
               {t('certificate.add')}
             </Text>
           </Pressable>
@@ -107,7 +107,7 @@ export function TestCertificateField({
               </View>
             )}
             {status === 'error' && (
-              <Text className="font-sans-bold text-sm text-brand-danger">
+              <Text className="font-sans-bold text-sm text-brand-danger-text">
                 {t(errorMessageKey(error))}
               </Text>
             )}
@@ -119,8 +119,8 @@ export function TestCertificateField({
             {status === 'passed' && check && (
               <>
                 <View className="flex-row items-center gap-1">
-                  <Icon name="Check" size={16} color={colors.success} />
-                  <Text className="flex-1 font-sans-bold text-sm text-brand-success">
+                  <Icon name="Check" size={16} color={colors.primaryText} />
+                  <Text className="flex-1 font-sans-bold text-sm text-brand-primary-text">
                     {t('certificate.passed')}
                   </Text>
                 </View>
@@ -139,7 +139,7 @@ export function TestCertificateField({
             )}
             {status === 'failed' && check && (
               <>
-                <Text className="font-sans-bold text-sm text-brand-danger">
+                <Text className="font-sans-bold text-sm text-brand-danger-text">
                   {t('certificate.failed')}
                 </Text>
                 {check.problems.map(problem => (
@@ -157,7 +157,7 @@ export function TestCertificateField({
                     accessibilityRole="button"
                     className="min-h-11 justify-center"
                   >
-                    <Text className="font-sans-bold text-xs text-brand-primary">
+                    <Text className="font-sans-bold text-xs text-brand-primary-text">
                       {t('certificate.checkAgain')}
                     </Text>
                   </Pressable>
@@ -167,7 +167,7 @@ export function TestCertificateField({
                   accessibilityRole="button"
                   className="min-h-11 justify-center"
                 >
-                  <Text className="font-sans-bold text-xs text-brand-primary">
+                  <Text className="font-sans-bold text-xs text-brand-primary-text">
                     {t('certificate.replace')}
                   </Text>
                 </Pressable>

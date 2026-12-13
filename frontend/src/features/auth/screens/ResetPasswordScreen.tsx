@@ -131,7 +131,7 @@ export function ResetPasswordScreen({
                 accessibilityRole="button"
                 className="min-h-11 justify-center self-center"
               >
-                <Text className="font-sans-bold text-sm text-brand-primary">
+                <Text className="font-sans-bold text-sm text-brand-primary-text">
                   {t('auth.resendOtp')}
                 </Text>
               </Pressable>
@@ -151,7 +151,7 @@ export function ResetPasswordScreen({
           {active.isError && (
             <Text
               accessibilityRole="alert"
-              className="text-center font-sans-bold text-sm text-brand-danger"
+              className="text-center font-sans-bold text-sm text-brand-danger-text"
             >
               {t(errorMessageKey(active.error))}
             </Text>

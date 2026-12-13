@@ -231,7 +231,7 @@ export function CheckoutScreen({
             </Text>
             <Price
               fils={breakdown.totalFils}
-              className="text-xl text-brand-primary"
+              className="text-xl text-brand-primary-text"
             />
           </View>
         </Card>
@@ -251,16 +251,16 @@ export function CheckoutScreen({
               {locateAddress.isPending ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <Icon name="MapPin" size={16} color={colors.primary} />
+                <Icon name="MapPin" size={16} color={colors.primaryText} />
               )}
-              <Text className="font-sans-bold text-xs text-brand-primary">
+              <Text className="font-sans-bold text-xs text-brand-primary-text">
                 {t('location.useCurrent')}
               </Text>
             </Pressable>
           </View>
           {located && (
             <View className="flex-row items-start gap-2 rounded-xl bg-brand-success-soft p-3">
-              <Icon name="MapPin" size={16} color={colors.primary} />
+              <Icon name="MapPin" size={16} color={colors.primaryText} />
               <Text className="flex-1 font-sans-medium text-xs leading-relaxed">
                 {t(
                   located === 'street'
@@ -353,7 +353,7 @@ export function CheckoutScreen({
         </View>
 
         <View className="flex-row items-start gap-2 rounded-xl border border-brand-secondary bg-brand-secondary/15 p-3">
-          <Icon name="Lock" size={18} color={colors.primary} />
+          <Icon name="Lock" size={18} color={colors.primaryText} />
           <Text className="flex-1 font-sans-medium text-xs leading-relaxed">
             {t('checkout.escrowNote')}
           </Text>

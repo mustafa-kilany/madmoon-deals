@@ -153,7 +153,7 @@ export function ResetPasswordPage() {
             type="button"
             onClick={sendCode}
             disabled={forgot.isPending}
-            className="flex min-h-11 cursor-pointer items-center self-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline disabled:opacity-40"
+            className="flex min-h-11 cursor-pointer items-center self-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary-text hover:underline disabled:opacity-40"
           >
             {t('auth.resendOtp')}
           </button>
@@ -171,7 +171,7 @@ function Footer({ message, children }: { message?: string; children: ReactNode }
   return (
     <div className="mt-2 flex flex-col gap-3">
       {message && (
-        <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger">
+        <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger-text">
           {message}
         </p>
       )}

@@ -248,7 +248,7 @@ function SheetContent({
             {!valid && (
               <Text
                 accessibilityRole="alert"
-                className="mt-2 font-sans-bold text-xs text-brand-danger"
+                className="mt-2 font-sans-bold text-xs text-brand-danger-text"
               >
                 {t('filters.rangeError')}
               </Text>
@@ -301,7 +301,7 @@ function SheetContent({
                             <Icon
                               name="MapPin"
                               size={16}
-                              color={colors.primary}
+                              color={colors.primaryText}
                             />
                           )
                         }

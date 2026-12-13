@@ -41,7 +41,7 @@ export function SavedScreen({ navigation }: RootScreenProps<'Saved'>) {
       ) : saved.length === 0 ? (
         <View className="flex-1 items-center justify-center gap-4 p-5">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-secondary/20">
-            <Icon name="Heart" size={32} color={colors.primary} />
+            <Icon name="Heart" size={32} color={colors.primaryText} />
           </View>
           <View className="items-center">
             <Heading className="text-lg">{t('saved.emptyTitle')}</Heading>

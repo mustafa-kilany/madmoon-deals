@@ -31,22 +31,22 @@ export function TestReportSheet({ certificate }: { certificate: TestCertificate 
         {photo ? (
           <img src={photo} alt="" width={44} height={56} className="h-14 w-11 shrink-0 rounded-md bg-brand-surface object-cover" />
         ) : (
-          <span aria-hidden className="flex h-14 w-11 shrink-0 items-center justify-center rounded-md bg-brand-surface text-brand-success">
+          <span aria-hidden className="flex h-14 w-11 shrink-0 items-center justify-center rounded-md bg-brand-surface text-brand-primary-text">
             <Icon name="ClipboardCheck" size={20} />
           </span>
         )}
         <span className="flex flex-1 flex-col">
           <span className="flex items-center gap-1">
-            <Icon name="ClipboardCheck" size={16} className="text-brand-success" />
-            <span className="flex-1 font-sans-bold text-sm text-brand-success">{testedBy}</span>
+            <Icon name="ClipboardCheck" size={16} className="text-brand-primary-text" />
+            <span className="flex-1 font-sans-bold text-sm text-brand-primary-text">{testedBy}</span>
           </span>
           <span className="mt-0.5 font-sans-medium text-xs text-brand-espresso">{details}</span>
-          <span className="mt-0.5 font-sans-bold text-xs text-brand-primary">{t('certificate.view')}</span>
+          <span className="mt-0.5 font-sans-bold text-xs text-brand-primary-text">{t('certificate.view')}</span>
         </span>
       </button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={t('certificate.title')}>
-        <p className="font-sans-bold text-sm text-brand-success">{testedBy}</p>
+        <p className="font-sans-bold text-sm text-brand-primary-text">{testedBy}</p>
         <p className="mb-3 mt-0.5 font-sans-medium text-xs text-brand-espresso">{details}</p>
         {photo && <img src={photo} alt={testedBy} className="mx-auto max-h-[70dvh] w-full rounded-xl bg-brand-espresso object-contain" />}
       </Sheet>

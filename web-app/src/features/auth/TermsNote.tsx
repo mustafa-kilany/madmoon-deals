@@ -12,7 +12,7 @@ export function TermsNote({ className = '' }: { className?: string }) {
   const link = (doc: LegalDoc, label: string) => (
     <Link
       to={urls.legal(lang, doc)}
-      className="rounded-sm font-sans-bold text-xs text-brand-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+      className="rounded-sm font-sans-bold text-xs text-brand-primary-text underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
     >
       {label}
     </Link>

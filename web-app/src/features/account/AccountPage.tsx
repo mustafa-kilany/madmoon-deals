@@ -27,7 +27,7 @@ import { VerificationCard } from './components/VerificationCard';
 import { useDeleteAccount, useExportMyData } from './hooks';
 
 const linkClasses =
-  'inline-flex min-h-11 items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
+  'inline-flex min-h-11 items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 
 export function AccountPage() {
   const { t } = useTranslation();
@@ -89,12 +89,12 @@ export function AccountPage() {
             setDeleteError(undefined);
             setConfirmingDelete(true);
           }}
-          className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl font-sans-bold text-sm text-brand-danger hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+          className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl font-sans-bold text-sm text-brand-danger-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
         >
           {t('profile.deleteAccount')}
         </button>
         {deleteError && (
-          <p role="alert" className="-mt-4 text-center font-sans-bold text-sm text-brand-danger">
+          <p role="alert" className="-mt-4 text-center font-sans-bold text-sm text-brand-danger-text">
             {deleteError}
           </p>
         )}

@@ -38,7 +38,7 @@ export function BlockedPeople() {
                 }
                 disabled={unblock.isPending}
                 aria-label={t('web.account.unblockName', { name: person.name })}
-                className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-3 font-sans-bold text-xs text-brand-primary hover:bg-brand-lightgray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-wait"
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-3 font-sans-bold text-xs text-brand-primary-text hover:bg-brand-lightgray focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-wait"
               >
                 {t('profile.unblock')}
               </button>

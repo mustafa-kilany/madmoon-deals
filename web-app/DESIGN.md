@@ -30,7 +30,13 @@ The only source is `frontend/src/theme`. `web-app/tailwind.config.ts` reads it, 
 | `brand-warning-text` / `-soft` | `#92400E` / `#FEF3C7` | "Used - Good", warnings, the reconnecting banner |
 | `brand-danger` / `-soft` | `#DC2626` / `#FEE2E2` | Errors, "Used - Loved", delete |
 
-No colour code is ever written in the website's code (a lint rule, W2.6). Opacity variants the app uses are fine (`bg-brand-espresso/60` behind a sheet, `bg-brand-surface/85` on the save heart). Small coloured text is too pale in a few places: W-D15 is the owner's open question.
+No colour code is ever written in the website's code (a lint rule, W2.6). Opacity variants the app uses are fine (`bg-brand-espresso/60` behind a sheet, `bg-brand-surface/85` on the save heart). Small coloured text is too pale in a few places. **W-D15 (the owner, 2026-12-13): a darker shade, at least 4.5 : 1, in the app and the website together (PLAN.md W2.10).** Every word and icon in green, blue or red (`text-…`) takes it, and so does a fill with white words on it. The brand colours stay for fills without words, borders, focus rings, dots, progress bars, spinners and the logo; a white icon alone on the green (the sell button, the saved heart, the toast's tick) keeps the brand green too, since an icon needs 3 : 1 (3.08). `src/contrast.test.ts` (and the app's `colorContrast.test.ts`) fail on a brand colour left on words.
+
+| Class | Hex | Used for (instead of) |
+|---|---|---|
+| `brand-primary-text` | `#5E754B` | Green words and icons: prices, links, the active tab, "New", Verified (`primary`, `success`); the fill of a button, badge, count or message bubble with white words |
+| `brand-info-text` | `#1D4ED8` | The "Used - Excellent" tag's words (`info`) |
+| `brand-danger-text` | `#B91C1C` | Error lines and icons, the "Used - Loved" tag, delete links (`danger`). The red Delete button keeps `danger` (white on it is 4.83) |
 
 ### 1.2 Type (`frontend/src/theme/typography.ts`)
 
@@ -136,7 +142,7 @@ Write for the phone first, then add `sm:`, `lg:` and `xl:` changes. Only these f
 
 ### 3.5 The footer
 
-Web only: Google needs the terms and privacy linked from every public page, and people look for them at the bottom. White, a line above it, `text-sm text-brand-warmgray`, in the page container: the mark, the terms and privacy links, the support email, the language switch, and later the app store links (W9.4). On every page except Chats, checkout and the sell form, which fill the screen with one job. On a phone it sits above the bottom bar's room.
+Web only: Google needs the terms and privacy linked from every public page, and people look for them at the bottom. White, a line above it, `text-sm text-brand-warmgray`, in the page container: the mark, the About, How buying works and Help links (W7.7), the terms and privacy links, the support email, the language switch, and later the app store links (W9.4). On every page except Chats, checkout and the sell form, which fill the screen with one job. On a phone it sits above the bottom bar's room.
 
 ---
 
@@ -333,6 +339,10 @@ Each page copies the app's screen named here (and its screenshot in `docs/app-sc
 ### 6.23 Not found, errors, coming soon
 
 * The mark, one line, "Go to the home page" (`root.tsx`'s `ErrorBoundary`, built in W0.1). "Coming soon" for an address whose task isn't done yet (W2.4), *noindex*.
+
+### 6.24 About, how buying works, help: `/ar/about`, `/ar/how-it-works`, `/ar/help` (web only, W7.7)
+
+* The terms page's look (§6.21): a white page, a readable column (`max-w-3xl`) on a computer, the title, then short sections with headings. How buying works goes step by step, each step with one of the app's own icons where one fits. Help is questions and answers (`<details>`, all closed, the first one open), then the support email and a button to the support chat (signed in) or to sign in (a guest). No pictures that aren't the app's.
 
 ---
 

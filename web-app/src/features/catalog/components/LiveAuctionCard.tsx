@@ -30,7 +30,7 @@ export function LiveAuctionCard({ item, className = '' }: Props) {
         </Heading>
         <Link
           to={urls.auctions(lang)}
-          className="-me-2 inline-flex min-h-11 items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline"
+          className="-me-2 inline-flex min-h-11 items-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary-text hover:underline"
         >
           {t('home.seeAll')}
         </Link>
@@ -39,7 +39,7 @@ export function LiveAuctionCard({ item, className = '' }: Props) {
       <article className="overflow-hidden rounded-2xl bg-brand-espresso shadow-lg">
         <div className="relative aspect-[16/10] w-full">
           <ListingPhoto src={item.imageUrl} width={400} height={250} className="opacity-80" />
-          <Text as="span" className="absolute start-3 top-3 rounded-full bg-brand-primary px-3 py-1 font-sans-bold text-xs text-brand-on-primary shadow-md">
+          <Text as="span" className="absolute start-3 top-3 rounded-full bg-brand-primary-text px-3 py-1 font-sans-bold text-xs text-brand-on-primary shadow-md">
             {t('home.hotBid')}
           </Text>
           <span className="absolute bottom-3 start-3 flex items-center gap-2 rounded-xl border border-brand-surface/10 bg-brand-espresso/80 px-3 py-1.5 text-brand-on-primary">
@@ -61,7 +61,7 @@ export function LiveAuctionCard({ item, className = '' }: Props) {
             to={urls.listing(lang, item.id)}
             prefetch="intent"
             aria-label={`${t('card.bidNow')}: ${title}`}
-            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary py-3 font-sans-bold text-base text-brand-on-primary transition-transform hover:brightness-95 active:scale-[0.98]"
+            className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary-text py-3 font-sans-bold text-base text-brand-on-primary transition-transform hover:brightness-95 active:scale-[0.98]"
           >
             <Icon name="Gavel" size={20} />
             {t('card.bidNow')}

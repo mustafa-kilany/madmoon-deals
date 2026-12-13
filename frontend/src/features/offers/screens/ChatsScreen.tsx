@@ -373,7 +373,7 @@ function MessageItem({
       <View
         className={`max-w-[80%] rounded-2xl p-4 shadow-sm ${
           isMe
-            ? 'bg-brand-primary'
+            ? 'bg-brand-primary-text'
             : 'border border-brand-border bg-brand-surface'
         }`}
       >
@@ -448,7 +448,7 @@ function OfferCard({
       <Text className="font-sans-bold text-xs text-brand-warmgray">
         {t('offers.title')}
       </Text>
-      <Price fils={shownFils} className="text-xl text-brand-primary" />
+      <Price fils={shownFils} className="text-xl text-brand-primary-text" />
 
       {offer.status === 'pending' && (
         <Text className="font-sans-bold text-xs text-brand-warmgray">
@@ -456,7 +456,7 @@ function OfferCard({
         </Text>
       )}
       {offer.status === 'countered' && (
-        <Text className="font-sans-bold text-xs text-brand-primary">
+        <Text className="font-sans-bold text-xs text-brand-primary-text">
           {isSeller
             ? t('offers.waitingBuyer')
             : t('offers.statusCountered', {
@@ -465,12 +465,12 @@ function OfferCard({
         </Text>
       )}
       {offer.status === 'accepted' && (
-        <Text className="font-sans-bold text-xs text-brand-success">
+        <Text className="font-sans-bold text-xs text-brand-primary-text">
           {t('offers.statusAccepted')}
         </Text>
       )}
       {offer.status === 'rejected' && (
-        <Text className="font-sans-bold text-xs text-brand-danger">
+        <Text className="font-sans-bold text-xs text-brand-danger-text">
           {t('offers.statusRejected')}
         </Text>
       )}

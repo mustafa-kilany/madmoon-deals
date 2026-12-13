@@ -32,7 +32,7 @@ type ButtonProps = {
 };
 
 const containerByVariant: Record<Variant, string> = {
-  primary: 'bg-brand-primary shadow-lg shadow-brand-primary/20 hover:brightness-95',
+  primary: 'bg-brand-primary-text shadow-lg shadow-brand-primary/20 hover:brightness-95',
   secondary: 'bg-brand-surface border-2 border-brand-border hover:border-brand-primary',
   danger: 'bg-brand-danger shadow-lg shadow-brand-danger/20 hover:brightness-95',
 };
@@ -66,7 +66,7 @@ export function Button({
       {loading ? (
         <Spinner tone={variant === 'secondary' ? 'primary' : 'onPrimary'} />
       ) : (
-        icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} className={variant === 'secondary' ? 'text-brand-primary' : 'text-brand-on-primary'} />
+        icon && <Icon name={icon} size={size === 'lg' ? 24 : 20} className={variant === 'secondary' ? 'text-brand-primary-text' : 'text-brand-on-primary'} />
       )}
       <span>{label}</span>
     </>

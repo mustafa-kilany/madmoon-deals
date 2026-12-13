@@ -95,7 +95,7 @@ export function PhotoBox({ photos, onAdd, onRetry, onRemove, onMove, error }: Ph
         </p>
       </div>
       {error && (
-        <p id="sell-photos-message" className="font-sans-bold text-xs text-brand-danger">
+        <p id="sell-photos-message" className="font-sans-bold text-xs text-brand-danger-text">
           {error}
         </p>
       )}
@@ -179,7 +179,7 @@ function PhotoTile({ photo, index, last, onRetry, onRemove, onMove, onDropFrom }
               aria-label={t('web.sell.retryPhoto', { n })}
               className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg bg-brand-surface px-2 font-sans-bold text-xs text-brand-espresso hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand-primary"
             >
-              <Icon name="AlertCircle" size={16} className="text-brand-danger" />
+              <Icon name="AlertCircle" size={16} className="text-brand-danger-text" />
               {t('common.retry')}
             </button>
           </div>
@@ -196,7 +196,7 @@ function PhotoTile({ photo, index, last, onRetry, onRemove, onMove, onDropFrom }
         </button>
       </div>
       {photo.status === 'failed' && (
-        <p role="alert" className="font-sans-bold text-[11px] text-brand-danger">
+        <p role="alert" className="font-sans-bold text-[11px] text-brand-danger-text">
           {t('web.sell.uploadFailed', { n })} {t(errorMessageKey(photo.error))}
         </p>
       )}

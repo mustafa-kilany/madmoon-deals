@@ -8,7 +8,7 @@ import { currencyLabel, formatAmount } from '@/lib/money';
 
 type PriceProps = {
   fils: number;
-  /** Size and color of the whole price (text-lg text-brand-primary, …). */
+  /** Size and color of the whole price (text-lg text-brand-primary-text, …). */
   className?: string;
   /** Size of the currency unit (text-xs, text-[10px], …). */
   unitClassName?: string;

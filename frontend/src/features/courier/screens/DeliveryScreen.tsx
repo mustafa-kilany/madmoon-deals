@@ -255,7 +255,7 @@ function ErrorText({ error }: { error: unknown }) {
   return (
     <Text
       accessibilityRole="alert"
-      className="text-center font-sans-bold text-sm text-brand-danger"
+      className="text-center font-sans-bold text-sm text-brand-danger-text"
     >
       {t(errorKey(error))}
     </Text>
@@ -290,7 +290,7 @@ function Stop({
         <Icon
           name={done ? 'Check' : icon}
           size={18}
-          color={done ? colors.success : colors.primary}
+          color={done ? colors.primaryText : colors.primaryText}
         />
         <Text className="font-sans-bold text-xs uppercase text-brand-warmgray">
           {title}

@@ -94,7 +94,7 @@ export function PayoutAccountScreen() {
                 {maskedIban(data.account.ibanLast4)}
               </Ltr>
               {heldUntil && (
-                <Text testID="payout-held" className="pt-2 text-xs text-brand-danger">
+                <Text testID="payout-held" className="pt-2 text-xs text-brand-danger-text">
                   {t('payout.held', { date: new Date(heldUntil).toLocaleString(i18n.language) })}
                 </Text>
               )}
@@ -110,7 +110,7 @@ export function PayoutAccountScreen() {
             />
           ) : (
             <View className="gap-4">
-              {data.account && <Text className="text-sm text-brand-danger">{t('payout.changeWarning')}</Text>}
+              {data.account && <Text className="text-sm text-brand-danger-text">{t('payout.changeWarning')}</Text>}
               <TextField
                 testID="payout-holder"
                 label={t('payout.holder')}

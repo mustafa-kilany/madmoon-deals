@@ -38,7 +38,7 @@ export function BottomNav() {
         key={to}
         to={to}
         aria-current={active ? 'page' : undefined}
-        className={`flex min-h-11 min-w-12 flex-col items-center gap-1 rounded-xl ${active ? 'text-brand-primary' : 'text-brand-warmgray'}`}
+        className={`flex min-h-11 min-w-12 flex-col items-center gap-1 rounded-xl ${active ? 'text-brand-primary-text' : 'text-brand-warmgray'}`}
       >
         <span className="relative">
           <Icon name={icon} size={iconSize.nav} />

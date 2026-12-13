@@ -41,7 +41,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
         <div className="relative aspect-square w-full bg-brand-lightgray">
           <ListingPhoto src={item.imageUrl} width={400} height={400} lazy />
           {item.verified && (
-            <span className="absolute start-2 top-2 flex items-center gap-1 rounded-full bg-brand-success px-2 py-1 font-sans-bold text-xs text-brand-on-primary shadow-sm">
+            <span className="absolute start-2 top-2 flex items-center gap-1 rounded-full bg-brand-primary-text px-2 py-1 font-sans-bold text-xs text-brand-on-primary shadow-sm">
               <Icon name="BadgeCheck" size={12} />
               {t('card.verified')}
             </span>
@@ -73,7 +73,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
           <p className="mt-3 font-sans-bold text-xs text-brand-warmgray">{auction ? t('card.currentBid') : t('card.buyNow')}</p>
           <Price fils={item.priceFils} className="text-lg" />
           {item.refurbished && !auction ? (
-            <p className="mt-1 flex items-center gap-1 font-sans-bold text-xs text-brand-primary">
+            <p className="mt-1 flex items-center gap-1 font-sans-bold text-xs text-brand-primary-text">
               <Icon name="Shield" size={14} />
               <span className="truncate">
                 {item.refurbished.warrantyMonths ? t('card.warranty', { months: item.refurbished.warrantyMonths }) : t('card.brandInspected')}
@@ -89,7 +89,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
       {auction && (
         <div className="px-3 pb-3">
           {ended ? (
-            <span aria-disabled="true" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary py-2.5 font-sans-bold text-xs text-brand-on-primary opacity-40">
+            <span aria-disabled="true" className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary-text py-2.5 font-sans-bold text-xs text-brand-on-primary opacity-40">
               <Icon name="Gavel" size={16} />
               {t('time.ended')}
             </span>
@@ -97,7 +97,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
             <Link
               to={to}
               tabIndex={-1}
-              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary py-2.5 font-sans-bold text-xs text-brand-on-primary transition-transform hover:brightness-95 active:scale-[0.98]"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary-text py-2.5 font-sans-bold text-xs text-brand-on-primary transition-transform hover:brightness-95 active:scale-[0.98]"
             >
               <Icon name="Gavel" size={16} />
               {t('card.bidNow')}

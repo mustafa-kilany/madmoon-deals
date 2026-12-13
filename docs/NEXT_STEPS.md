@@ -115,6 +115,9 @@ The emulator has no real radio, camera, GPS or notification tray. Nothing has ev
 | A5.4 | `LAUNCH_READINESS.md` §4: its boxes still say ⬜ for work finished since. Bring it up to date or point it here. | 🤖 | ✅ 2026-11-10 |
 | A5.5 | A copy of `backend/.env` somewhere safe that isn't this PC: it isn't in git, and `ID_HASH_SECRET` can never change once real IDs are stored. | 👤 | ⬜ |
 | A5.6 | Rerun Maestro 01 to 11 once on the merged `main` (02 to 05, 08 and 09 last ran before the auction extension). | 🤖 | ⬜ |
+| A5.7 | The app's Sell form: Publish stays greyed out until every part passes the rules, with a line under it saying what's still needed, as the website does (the owner's decision of 2026-12-06, `web-app/PLAN.md` W6.1). A Maestro check. | 🤖 | ⬜ |
+| A5.8 | The app's Make Offer: Send Offer stays off until the amount is a positive number (today "abc" is sent and the answer is "Enter a valid card number"), and a refusal shows the server's reason instead of always "Something went wrong", as the website does (`web-app/PLAN.md` W5.2). | 🤖 | ⬜ |
+| A5.9 | The app's offer card in a chat: on a phone, Accept and Reject squeeze their words letter by letter (`docs/app-screens` `20-chat`). Let them wrap onto their own lines, as the website does (`web-app/PLAN.md` W5.2). | 🤖 | ⬜ |
 
 ### A6. From the backend review, no account needed
 

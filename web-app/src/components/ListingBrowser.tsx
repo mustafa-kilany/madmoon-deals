@@ -189,7 +189,7 @@ export function ListingBrowser({
                       }`}
                     >
                       <span>{label}</span>
-                      <span dir="ltr" className={active ? 'text-brand-primary' : 'text-brand-warmgray'}>
+                      <span dir="ltr" className={active ? 'text-brand-primary-text' : 'text-brand-warmgray'}>
                         {counts?.[id] ?? ''}
                       </span>
                     </button>
@@ -258,7 +258,7 @@ export function ListingBrowser({
           <Icon name="Filter" size={16} />
           <span>{t('browse.filters')}</span>
           {count > 0 && (
-            <span dir="ltr" className="flex size-5 items-center justify-center rounded-full bg-brand-primary text-brand-on-primary">
+            <span dir="ltr" className="flex size-5 items-center justify-center rounded-full bg-brand-primary-text text-brand-on-primary">
               {count}
             </span>
           )}
@@ -298,7 +298,7 @@ export function ListingBrowser({
     <StatusView status="error" onRetry={() => void listings.refetch()} />
   ) : (
     <div className="flex flex-col items-center gap-3 px-3 py-12 text-center">
-      <span className="flex size-16 items-center justify-center rounded-2xl bg-brand-success-soft text-brand-primary">
+      <span className="flex size-16 items-center justify-center rounded-2xl bg-brand-success-soft text-brand-primary-text">
         <Icon name={auctionsView ? 'Gavel' : 'Search'} size={28} />
       </span>
       <h2 className="font-heading-black text-lg text-brand-espresso">{auctionsView ? t('browse.noMatchingAuctions') : t('browse.noMatchingItems')}</h2>
@@ -336,7 +336,7 @@ export function ListingBrowser({
                         active ? 'border-brand-primary bg-brand-success-soft' : 'border-brand-border bg-brand-surface'
                       }`}
                     >
-                      {active && <Icon name="Check" size={16} className="text-brand-primary" />}
+                      {active && <Icon name="Check" size={16} className="text-brand-primary-text" />}
                       <span>{brand}</span>
                     </button>
                   );

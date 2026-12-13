@@ -81,7 +81,7 @@ export function CityPicker({
         }}
         className={`min-h-11 flex-row items-center gap-2 rounded-xl border border-brand-border bg-brand-surface px-4 py-4 ${className}`}
       >
-        <Icon name="MapPin" size={18} color={colors.primary} />
+        <Icon name="MapPin" size={18} color={colors.primaryText} />
         <Text className="flex-1 font-sans-bold text-base" numberOfLines={1}>
           {selected ? placeLabel(selected, localized) : t('location.choose')}
         </Text>
@@ -123,16 +123,16 @@ export function CityPicker({
               {locate.isPending ? (
                 <ActivityIndicator color={colors.primary} />
               ) : (
-                <Icon name="MapPin" size={20} color={colors.primary} />
+                <Icon name="MapPin" size={20} color={colors.primaryText} />
               )}
-              <Text className="flex-1 font-sans-bold text-sm text-brand-primary">
+              <Text className="flex-1 font-sans-bold text-sm text-brand-primary-text">
                 {t('location.useCurrent')}
               </Text>
             </Pressable>
             {locate.isError && (
               <Text
                 accessibilityRole="alert"
-                className="font-sans-bold text-xs text-brand-danger"
+                className="font-sans-bold text-xs text-brand-danger-text"
               >
                 {t(locateErrorKey(locate.error))}
               </Text>
@@ -171,14 +171,14 @@ export function CityPicker({
                   <Text
                     className={`flex-1 text-sm ${
                       active
-                        ? 'font-sans-bold text-brand-primary'
+                        ? 'font-sans-bold text-brand-primary-text'
                         : 'font-sans-medium'
                     }`}
                   >
                     {localized(city.name)}
                   </Text>
                   {active && (
-                    <Icon name="Check" size={18} color={colors.primary} />
+                    <Icon name="Check" size={18} color={colors.primaryText} />
                   )}
                 </Pressable>
               );

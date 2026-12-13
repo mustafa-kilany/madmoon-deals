@@ -152,7 +152,7 @@ export function MakeOfferScreen({
               </Text>
               <Price
                 fils={breakdown.totalFils}
-                className="text-xl text-brand-primary"
+                className="text-xl text-brand-primary-text"
               />
             </View>
           </Card>

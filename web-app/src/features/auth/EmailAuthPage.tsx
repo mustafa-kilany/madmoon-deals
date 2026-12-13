@@ -158,13 +158,13 @@ export function EmailAuthPage() {
               className="flex min-h-11 cursor-pointer flex-wrap items-center justify-center gap-1 rounded-xl hover:underline"
             >
               <span className="font-sans-medium text-sm text-brand-warmgray">{t(isSignUp ? 'auth.haveAccountQuestion' : 'auth.noAccountQuestion')}</span>
-              <span className="font-sans-bold text-sm text-brand-primary">{t(isSignUp ? 'auth.haveAccountAction' : 'auth.noAccountAction')}</span>
+              <span className="font-sans-bold text-sm text-brand-primary-text">{t(isSignUp ? 'auth.haveAccountAction' : 'auth.noAccountAction')}</span>
             </button>
           )}
           <ul className="flex">
             {TRUST.map(item => (
               <li key={item.icon} className="flex flex-1 flex-col items-center gap-1.5">
-                <span className="flex size-9 items-center justify-center rounded-full bg-brand-success-soft text-brand-primary">
+                <span className="flex size-9 items-center justify-center rounded-full bg-brand-success-soft text-brand-primary-text">
                   <Icon name={item.icon} size={18} />
                 </span>
                 <span className="text-center font-sans-bold text-[11px] text-brand-warmgray">{t(item.label)}</span>
@@ -237,7 +237,7 @@ export function EmailAuthPage() {
             <Link
               to={urls.resetPassword(lang)}
               state={{ email, next: nextParam }}
-              className="-mt-1 flex min-h-11 items-center self-end rounded-xl font-sans-bold text-sm text-brand-primary hover:underline"
+              className="-mt-1 flex min-h-11 items-center self-end rounded-xl font-sans-bold text-sm text-brand-primary-text hover:underline"
             >
               {t('auth.forgotPassword')}
             </Link>
@@ -245,7 +245,7 @@ export function EmailAuthPage() {
 
           <div className="mt-2 flex flex-col gap-3">
             {message && (
-              <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger">
+              <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger-text">
                 {message}
               </p>
             )}
@@ -272,13 +272,13 @@ export function EmailAuthPage() {
             type="button"
             onClick={() => sendCode()}
             disabled={sendOtp.isPending}
-            className="flex min-h-11 cursor-pointer items-center self-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline disabled:opacity-40"
+            className="flex min-h-11 cursor-pointer items-center self-center rounded-xl px-2 font-sans-bold text-sm text-brand-primary-text hover:underline disabled:opacity-40"
           >
             {t('auth.resendOtp')}
           </button>
           <div className="mt-2 flex flex-col gap-3">
             {(message || sendOtp.isError) && (
-              <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger">
+              <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger-text">
                 {message ?? t(errorMessageKey(sendOtp.error))}
               </p>
             )}

@@ -99,7 +99,7 @@ export function FilterFields({ facets, categories, categoryFilters, format, valu
           />
         </div>
         {!valid && (
-          <p role="alert" className="mt-2 font-sans-bold text-xs text-brand-danger">
+          <p role="alert" className="mt-2 font-sans-bold text-xs text-brand-danger-text">
             {t('filters.rangeError')}
           </p>
         )}

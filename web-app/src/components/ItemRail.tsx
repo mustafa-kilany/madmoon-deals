@@ -33,7 +33,7 @@ export function ItemRail({ items, size = 'lg' }: { items: Item[]; size?: 'lg' | 
               </div>
               <div className={s.body}>
                 <p className={`truncate font-sans-bold text-brand-espresso ${s.title}`}>{title}</p>
-                <Price fils={item.priceFils} className={`mt-0.5 text-brand-primary ${s.price}`} unitClassName={s.unit} />
+                <Price fils={item.priceFils} className={`mt-0.5 text-brand-primary-text ${s.price}`} unitClassName={s.unit} />
               </div>
             </Link>
           </li>

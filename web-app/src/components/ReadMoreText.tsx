@@ -35,7 +35,7 @@ export function ReadMoreText({ text, lines = 5, className = '' }: ReadMoreTextPr
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(value => !value)}
-          className="mt-1 flex min-h-11 items-center font-sans-bold text-sm text-brand-primary hover:underline"
+          className="mt-1 flex min-h-11 items-center font-sans-bold text-sm text-brand-primary-text hover:underline"
         >
           {t(expanded ? 'common.showLess' : 'common.readMore')}
         </button>

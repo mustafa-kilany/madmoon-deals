@@ -201,7 +201,7 @@ export function AuctionBiddingScreen({
           </Text>
           <Price
             fils={currentBidFils}
-            className="text-3xl text-brand-primary"
+            className="text-3xl text-brand-primary-text"
           />
           <Text className="font-sans-medium text-xs text-brand-warmgray">
             {t('auctionBidding.minBidNote', {
@@ -308,7 +308,7 @@ export function AuctionBiddingScreen({
                 >
                   <View className="flex-row items-center gap-3">
                     <View className="h-9 w-9 items-center justify-center rounded-full bg-brand-lightgray">
-                      <Icon name="Gavel" size={16} color={colors.primary} />
+                      <Icon name="Gavel" size={16} color={colors.primaryText} />
                     </View>
                     <View>
                       <Text className="font-sans-bold text-sm">
@@ -321,7 +321,7 @@ export function AuctionBiddingScreen({
                   </View>
                   <Price
                     fils={bid.amountFils}
-                    className="text-base text-brand-primary"
+                    className="text-base text-brand-primary-text"
                   />
                 </Card>
               ))}

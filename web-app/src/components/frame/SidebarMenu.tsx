@@ -142,12 +142,12 @@ function MenuContent({
           {user ? user.name : t('sidebar.guest')}
         </h2>
         {courier ? (
-          <p className="mt-1 flex items-center gap-1 font-sans-bold text-sm text-brand-primary">
+          <p className="mt-1 flex items-center gap-1 font-sans-bold text-sm text-brand-primary-text">
             <Icon name="Truck" size={16} />
             {t('courier.role')}
           </p>
         ) : user?.verified ? (
-          <p className="mt-1 flex items-center gap-1 font-sans-bold text-sm text-brand-success">
+          <p className="mt-1 flex items-center gap-1 font-sans-bold text-sm text-brand-primary-text">
             <Icon name="BadgeCheck" size={16} />
             {t('sidebar.verifiedIdentity')}
           </p>
@@ -197,7 +197,7 @@ function MenuContent({
 function MenuRow({ to, icon, label, onClose }: { to: string; icon: IconName; label: string; onClose: () => void }) {
   return (
     <Link to={to} onClick={onClose} className="flex items-center gap-3 rounded-xl p-4 font-sans-bold text-brand-espresso hover:bg-brand-lightgray active:bg-brand-lightgray">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-lightgray text-brand-primary">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-lightgray text-brand-primary-text">
         <Icon name={icon} size={20} />
       </span>
       {label}

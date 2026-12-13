@@ -159,7 +159,7 @@ function Kit({ lang, shots, categories, cities, listings }: KitProps) {
     <main className="mx-auto w-full max-w-7xl px-5 pb-24 lg:px-8">
       <div className="flex items-center justify-between gap-3 py-6">
         <h1 className="font-heading-black text-xl text-brand-espresso">{t('web.kitTitle')}</h1>
-        <Link to={`/dev/kit/${other}`} className="font-sans-semibold text-sm text-brand-primary hover:underline">
+        <Link to={`/dev/kit/${other}`} className="font-sans-semibold text-sm text-brand-primary-text hover:underline">
           {i18nFor(other).t('web.otherLanguage')}
         </Link>
       </div>
@@ -186,9 +186,9 @@ function Kit({ lang, shots, categories, cities, listings }: KitProps) {
           ))}
         </div>
         <Row>
-          <Icon name="Heart" filled className="text-brand-danger" />
-          <Icon name="ChevronLeft" className="text-brand-primary" />
-          <Icon name="ChevronRight" className="text-brand-primary" />
+          <Icon name="Heart" filled className="text-brand-danger-text" />
+          <Icon name="ChevronLeft" className="text-brand-primary-text" />
+          <Icon name="ChevronRight" className="text-brand-primary-text" />
           <Icon name="Bell" size={16} />
           <Icon name="Bell" size={20} />
           <Icon name="Bell" size={24} />
@@ -211,7 +211,7 @@ function Kit({ lang, shots, categories, cities, listings }: KitProps) {
         <Text className="font-sans-bold text-sm text-brand-warmgray">{t('card.currentBid')}</Text>
         <Row>
           <Price fils={520_000} className="text-lg" />
-          <Price fils={780_500} className="text-3xl text-brand-primary" unitClassName="text-sm" />
+          <Price fils={780_500} className="text-3xl text-brand-primary-text" unitClassName="text-sm" />
           <Ltr className="font-heading-black text-2xl">{'4829'}</Ltr>
         </Row>
         <Row>

@@ -60,7 +60,7 @@ export function BuyBar({ item, variant }: { item: Item; variant: 'fixed' | 'colu
         <>
           <Link
             to={actions.makeOffer}
-            className="flex min-h-11 flex-1 items-center justify-center rounded-xl border-2 border-brand-primary bg-brand-surface py-4 font-sans-bold text-base text-brand-primary transition-transform hover:bg-brand-lightgray active:scale-[0.98]"
+            className="flex min-h-11 flex-1 items-center justify-center rounded-xl border-2 border-brand-primary bg-brand-surface py-4 font-sans-bold text-base text-brand-primary-text transition-transform hover:bg-brand-lightgray active:scale-[0.98]"
           >
             {t('product.makeOffer')}
           </Link>

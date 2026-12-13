@@ -149,7 +149,7 @@ function ProductDetail({ item }: { item: Item }) {
             <Heading className="text-2xl leading-tight">{title}</Heading>
             <Price
               fils={item.priceFils}
-              className="mt-2 text-3xl text-brand-primary"
+              className="mt-2 text-3xl text-brand-primary-text"
               unitClassName="text-lg"
             />
           </View>
@@ -168,7 +168,7 @@ function ProductDetail({ item }: { item: Item }) {
                 {t('product.location')}
               </Text>
               <View className="mt-0.5 flex-row items-center gap-1">
-                <Icon name="MapPin" size={14} color={colors.primary} />
+                <Icon name="MapPin" size={14} color={colors.primaryText} />
                 <Text className="font-sans-bold text-sm">
                   {placeLabel(item.location, localized)}
                 </Text>
@@ -200,13 +200,13 @@ function ProductDetail({ item }: { item: Item }) {
 
           <View className="flex-row gap-2">
             <Card className="flex-1 flex-row items-center gap-2 p-3">
-              <Icon name="Shield" size={20} color={colors.success} />
+              <Icon name="Shield" size={20} color={colors.primaryText} />
               <Text className="flex-1 font-sans-bold text-[11px] leading-tight">
                 {t('product.buyerProtection')}
               </Text>
             </Card>
             <Card className="flex-1 flex-row items-center gap-2 p-3">
-              <Icon name="Truck" size={20} color={colors.primary} />
+              <Icon name="Truck" size={20} color={colors.primaryText} />
               <Text className="flex-1 font-sans-bold text-[11px] leading-tight">
                 {t('product.delivery48h')}
               </Text>
@@ -226,7 +226,7 @@ function ProductDetail({ item }: { item: Item }) {
                   {localized(item.seller)}
                 </Text>
                 {item.verified && (
-                  <Icon name="BadgeCheck" size={16} color={colors.success} />
+                  <Icon name="BadgeCheck" size={16} color={colors.primaryText} />
                 )}
               </View>
               <View className="mt-0.5 flex-row flex-wrap items-center gap-1">
@@ -243,7 +243,7 @@ function ProductDetail({ item }: { item: Item }) {
                 accessibilityRole="button"
                 className="rounded-xl bg-brand-primary/10 px-3 py-2"
               >
-                <Text className="font-sans-bold text-xs text-brand-primary">
+                <Text className="font-sans-bold text-xs text-brand-primary-text">
                   {t('product.chat')}
                 </Text>
               </Pressable>
@@ -354,7 +354,7 @@ function ProductDetail({ item }: { item: Item }) {
               accessibilityRole="button"
               className="flex-1 items-center rounded-xl border-2 border-brand-primary bg-brand-surface py-4 active:scale-[0.98]"
             >
-              <Text className="font-sans-bold text-base text-brand-primary">
+              <Text className="font-sans-bold text-base text-brand-primary-text">
                 {t('product.makeOffer')}
               </Text>
             </Pressable>
@@ -390,8 +390,8 @@ function ShopTested({ certificate }: { certificate: TestCertificate }) {
         />
         <View className="flex-1">
           <View className="flex-row items-center gap-1">
-            <Icon name="ClipboardCheck" size={16} color={colors.success} />
-            <Text className="flex-1 font-sans-bold text-sm text-brand-success">
+            <Icon name="ClipboardCheck" size={16} color={colors.primaryText} />
+            <Text className="flex-1 font-sans-bold text-sm text-brand-primary-text">
               {t('certificate.testedBy', { shop: certificate.shopName })}
             </Text>
           </View>
@@ -401,7 +401,7 @@ function ShopTested({ certificate }: { certificate: TestCertificate }) {
               ...certificate.specs,
             ].join(' · ')}
           </Text>
-          <Text className="mt-0.5 font-sans-bold text-xs text-brand-primary">
+          <Text className="mt-0.5 font-sans-bold text-xs text-brand-primary-text">
             {t('certificate.view')}
           </Text>
         </View>
@@ -471,7 +471,7 @@ function RefurbishedGuarantee({
             key={icon}
             className="flex-1 gap-1.5 rounded-xl bg-brand-surface/10 p-2.5"
           >
-            <Icon name={icon} size={16} color={colors.primary} />
+            <Icon name={icon} size={16} color={colors.primaryText} />
             <Text className="font-sans-bold text-xs leading-tight text-brand-on-primary">
               {label}
             </Text>

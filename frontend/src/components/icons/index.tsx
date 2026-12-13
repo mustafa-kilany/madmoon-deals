@@ -2,7 +2,7 @@
 // 24×24 grid, outline only, stroke 2.5, round caps and joins. Color comes from
 // the `color` prop (React Native has no inherited text color).
 //
-//   <Icon name="Home" size={iconSize.nav} color={colors.primary} />
+//   <Icon name="Home" size={iconSize.nav} color={colors.primaryText} />
 //
 // Directional icons (ChevronLeft/Right) don't flip themselves: pick the one
 // that points toward the start edge, as BackButton does.

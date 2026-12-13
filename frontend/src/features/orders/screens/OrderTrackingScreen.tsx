@@ -135,7 +135,7 @@ function OrderCard({ order }: { order: Order }) {
         </View>
       </View>
 
-      <Text className="font-sans-bold text-xs text-brand-primary">
+      <Text className="font-sans-bold text-xs text-brand-primary-text">
         {t(STATUS_KEY[order.status])}
       </Text>
       <Text className="text-xs text-brand-warmgray" numberOfLines={2}>

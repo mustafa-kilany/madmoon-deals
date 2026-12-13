@@ -89,8 +89,8 @@ export function PickerSheet({ open, onClose, title, query, onQuery, searchLabel,
                     onMouseMove={() => setActive(mine)}
                     className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 py-3 ${mine === active ? 'bg-brand-lightgray' : ''}`}
                   >
-                    <span className={`flex-1 text-sm ${row.selected ? 'font-sans-bold text-brand-primary' : 'font-sans-medium text-brand-espresso'}`}>{row.text}</span>
-                    {row.selected && <Icon name="Check" size={18} className="text-brand-primary" />}
+                    <span className={`flex-1 text-sm ${row.selected ? 'font-sans-bold text-brand-primary-text' : 'font-sans-medium text-brand-espresso'}`}>{row.text}</span>
+                    {row.selected && <Icon name="Check" size={18} className="text-brand-primary-text" />}
                   </div>
                 );
               })}

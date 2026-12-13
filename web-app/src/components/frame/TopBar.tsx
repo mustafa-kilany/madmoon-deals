@@ -61,7 +61,7 @@ export function TopBar() {
           <BarLink to={urls.refurbished(lang)} icon="BadgeCheck" label={t('sidebar.refurbished')} />
           <Link
             to={urls.sell(lang)}
-            className="mx-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary px-4 font-sans-bold text-base text-brand-on-primary shadow-lg shadow-brand-primary/20 hover:brightness-95 active:scale-[0.98]"
+            className="mx-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary-text px-4 font-sans-bold text-base text-brand-on-primary shadow-lg shadow-brand-primary/20 hover:brightness-95 active:scale-[0.98]"
           >
             <Icon name="Add" size={20} />
             <span>{t('tabs.sell')}</span>
@@ -94,7 +94,7 @@ function BarLink({ to, icon, label, badge }: { to: string; icon: IconName; label
       to={to}
       aria-current={active ? 'page' : undefined}
       className={`flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 font-sans-bold text-sm hover:bg-brand-lightgray ${
-        active ? 'text-brand-primary' : 'text-brand-espresso'
+        active ? 'text-brand-primary-text' : 'text-brand-espresso'
       }`}
     >
       <span className="relative">

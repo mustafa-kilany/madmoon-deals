@@ -45,7 +45,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
   const input = useRef<HTMLInputElement>(null);
   const check = certificate?.check;
   const link =
-    'inline-flex min-h-11 cursor-pointer items-center font-sans-bold text-xs text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
+    'inline-flex min-h-11 cursor-pointer items-center font-sans-bold text-xs text-brand-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 
   const choose = () => input.current?.click();
 
@@ -73,8 +73,8 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
             aria-describedby={!ready ? 'sell-certificate-brand-first' : undefined}
             className="flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-border bg-brand-surface p-4 hover:border-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-brand-border"
           >
-            <Icon name="ClipboardCheck" size={22} className="text-brand-primary" />
-            <span className="font-sans-bold text-sm text-brand-primary">{t('certificate.add')}</span>
+            <Icon name="ClipboardCheck" size={22} className="text-brand-primary-text" />
+            <span className="font-sans-bold text-sm text-brand-primary-text">{t('certificate.add')}</span>
           </button>
           {!ready && (
             <p id="sell-certificate-brand-first" className="font-sans-medium text-xs text-brand-warmgray">
@@ -96,11 +96,11 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
                     {t('certificate.checking')}
                   </p>
                 )}
-                {status === 'error' && <p className="font-sans-bold text-sm text-brand-danger">{t(errorMessageKey(certificate.error))}</p>}
+                {status === 'error' && <p className="font-sans-bold text-sm text-brand-danger-text">{t(errorMessageKey(certificate.error))}</p>}
                 {status === 'stale' && <p className="font-sans-bold text-sm text-brand-warning-text">{t('certificate.stale')}</p>}
                 {status === 'passed' && check && (
                   <>
-                    <p className="flex items-center gap-1 font-sans-bold text-sm text-brand-success">
+                    <p className="flex items-center gap-1 font-sans-bold text-sm text-brand-primary-text">
                       <Icon name="Check" size={16} />
                       {t('certificate.passed')}
                     </p>
@@ -114,7 +114,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
                 )}
                 {status === 'failed' && check && (
                   <>
-                    <p className="font-sans-bold text-sm text-brand-danger">{t('certificate.failed')}</p>
+                    <p className="font-sans-bold text-sm text-brand-danger-text">{t('certificate.failed')}</p>
                     <ul className="flex flex-col gap-0.5">
                       {check.problems.map(problem => (
                         <li key={problem} className="font-sans-medium text-xs text-brand-espresso">
@@ -142,7 +142,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
           </div>
         )}
       </div>
-      {error &&<p className="font-sans-bold text-xs text-brand-danger">{error}</p>}
+      {error &&<p className="font-sans-bold text-xs text-brand-danger-text">{error}</p>}
       <input
         ref={input}
         type="file"

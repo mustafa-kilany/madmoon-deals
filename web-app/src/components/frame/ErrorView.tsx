@@ -45,13 +45,13 @@ export function ErrorView({ error, lang }: { error: unknown; lang: Lang }) {
         </I18nextProvider>
       )}
       {status === 503 && (
-        <Link reloadDocument to={pathname + search} className="inline-flex min-h-11 items-center rounded-xl px-3 font-sans-semibold text-brand-primary hover:underline">
+        <Link reloadDocument to={pathname + search} className="inline-flex min-h-11 items-center rounded-xl px-3 font-sans-semibold text-brand-primary-text hover:underline">
           {t('common.retry')}
         </Link>
       )}
       <Link
         to={urls.home(lang)}
-        className="inline-flex min-h-11 items-center rounded-xl bg-brand-primary px-5 py-3 font-sans-bold text-brand-on-primary hover:brightness-95 active:scale-[0.98]"
+        className="inline-flex min-h-11 items-center rounded-xl bg-brand-primary-text px-5 py-3 font-sans-bold text-brand-on-primary hover:brightness-95 active:scale-[0.98]"
       >
         {t('web.goHome')}
       </Link>

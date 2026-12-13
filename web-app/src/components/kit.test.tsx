@@ -255,7 +255,7 @@ describe('Badge and ConditionTag', () => {
 
   it('ConditionTag: the app’s words and colours; refurbished grades in espresso', () => {
     renderIn('ar', <ConditionTag condition="excellent" />);
-    expect(screen.getByText(wordsIn('ar')('condition.excellent')).className).toContain('text-brand-info');
+    expect(screen.getByText(wordsIn('ar')('condition.excellent')).className).toContain('text-brand-info-text');
     renderIn('en', <ConditionTag condition="refurbished_good" size="md" />);
     const tag = screen.getByText(wordsIn('en')('condition.refurbished_good'));
     expect(tag.className).toContain('bg-brand-espresso');

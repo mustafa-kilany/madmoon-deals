@@ -67,7 +67,7 @@ export function RefurbishedPage({ initial }: { initial: StoreData }) {
         <ul className="mb-5 flex gap-2 lg:max-w-3xl">
           {promises.map(([icon, label]) => (
             <li key={icon} className="flex flex-1 flex-col items-center gap-2 rounded-2xl border border-brand-border bg-brand-surface p-3">
-              <span className="flex size-8 items-center justify-center rounded-full bg-brand-success-soft text-brand-primary">
+              <span className="flex size-8 items-center justify-center rounded-full bg-brand-success-soft text-brand-primary-text">
                 <Icon name={icon} size={16} />
               </span>
               <Text as="span" className="text-center font-sans-bold text-xs leading-tight">
@@ -96,7 +96,7 @@ export function RefurbishedPage({ initial }: { initial: StoreData }) {
                     aria-pressed={active}
                     onClick={() => toggle('brands', brand)}
                     className={`flex h-14 min-w-24 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border px-4 shadow-sm hover:border-brand-primary ${
-                      active ? 'border-brand-primary bg-brand-success-soft text-brand-primary' : 'border-brand-border bg-brand-surface'
+                      active ? 'border-brand-primary bg-brand-success-soft text-brand-primary-text' : 'border-brand-border bg-brand-surface'
                     }`}
                   >
                     {active && <Icon name="Check" size={16} />}
@@ -129,7 +129,7 @@ export function RefurbishedPage({ initial }: { initial: StoreData }) {
                 <StatusView status="error" onRetry={() => void listings.refetch()} />
               ) : (
                 <div className="flex flex-col items-center gap-3 px-3 py-12">
-                  <span className="flex size-16 items-center justify-center rounded-2xl bg-brand-success-soft text-brand-primary">
+                  <span className="flex size-16 items-center justify-center rounded-2xl bg-brand-success-soft text-brand-primary-text">
                     <Icon name="Search" size={28} />
                   </span>
                   <Heading level={2} className="text-center text-lg">

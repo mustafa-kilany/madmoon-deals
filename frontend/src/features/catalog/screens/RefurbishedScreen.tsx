@@ -65,7 +65,7 @@ export function RefurbishedScreen() {
                   className="flex-1 items-center gap-2 rounded-2xl border border-brand-border bg-brand-surface p-3"
                 >
                   <View className="h-8 w-8 items-center justify-center rounded-full bg-brand-success-soft">
-                    <Icon name={icon} size={16} color={colors.primary} />
+                    <Icon name={icon} size={16} color={colors.primaryText} />
                   </View>
                   <Text className="text-center font-sans-bold text-xs leading-tight">
                     {label}

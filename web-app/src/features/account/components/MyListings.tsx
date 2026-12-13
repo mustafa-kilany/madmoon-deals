@@ -43,7 +43,7 @@ export function MyListings() {
                 {item.status !== 'active' && (
                   <Badge label={t(`listing.${item.status}`)} tone={item.status === 'sold' ? 'neutral' : 'warning'} className="absolute start-1 top-1" />
                 )}
-                <Price fils={item.priceFils} className="p-1.5 text-[11px] text-brand-primary" unitClassName="text-[11px]" />
+                <Price fils={item.priceFils} className="p-1.5 text-[11px] text-brand-primary-text" unitClassName="text-[11px]" />
               </Link>
             </li>
           ))}
@@ -51,7 +51,7 @@ export function MyListings() {
       )}
       <Link
         to={urls.sell(lang)}
-        className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-sans-bold text-sm text-brand-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
+        className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-sans-bold text-sm text-brand-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary"
       >
         <Icon name="Add" size={16} />
         {t('screens.addListing')}

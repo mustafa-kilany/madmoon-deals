@@ -262,7 +262,7 @@ function EditForm({
               </View>
             </ScrollView>
             {!photosOk && (
-              <Text className="font-sans-bold text-xs text-brand-danger">
+              <Text className="font-sans-bold text-xs text-brand-danger-text">
                 {t('addListing.photoRequired')}
               </Text>
             )}

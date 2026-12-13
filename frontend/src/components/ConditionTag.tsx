@@ -10,10 +10,10 @@ import type { Condition } from '@/lib/types';
 const refurbished = { box: 'bg-brand-espresso', text: 'text-brand-on-primary' };
 
 const classes: Record<Condition, { box: string; text: string }> = {
-  new: { box: 'bg-brand-success-soft', text: 'text-brand-success' },
-  excellent: { box: 'bg-brand-info-soft', text: 'text-brand-info' },
+  new: { box: 'bg-brand-success-soft', text: 'text-brand-primary-text' },
+  excellent: { box: 'bg-brand-info-soft', text: 'text-brand-info-text' },
   good: { box: 'bg-brand-warning-soft', text: 'text-brand-warning-text' },
-  loved: { box: 'bg-brand-danger-soft', text: 'text-brand-danger' },
+  loved: { box: 'bg-brand-danger-soft', text: 'text-brand-danger-text' },
   refurbished_like_new: refurbished,
   refurbished_excellent: refurbished,
   refurbished_good: refurbished,

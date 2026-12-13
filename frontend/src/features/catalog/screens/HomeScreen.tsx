@@ -83,7 +83,7 @@ export function HomeScreen() {
         >
           <Icon name="Heart" size={iconSize.nav} />
           {savedCount > 0 && (
-            <View className="absolute -end-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-brand-surface bg-brand-primary px-1">
+            <View className="absolute -end-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-brand-surface bg-brand-primary-text px-1">
               <Text className="font-heading-black text-[10px] leading-3 text-brand-on-primary">
                 {savedCount}
               </Text>
@@ -204,13 +204,13 @@ function RefurbishedBanner() {
           {brands.slice(0, 4).join(' · ')}
         </Text>
         <View className="mt-auto flex-row items-center gap-1 pt-3">
-          <Text className="font-sans-bold text-sm text-brand-primary">
+          <Text className="font-sans-bold text-sm text-brand-primary-text">
             {t('refurbished.shop')}
           </Text>
           <Icon
             name={I18nManager.isRTL ? 'ChevronLeft' : 'ChevronRight'}
             size={16}
-            color={colors.primary}
+            color={colors.primaryText}
           />
         </View>
       </View>
@@ -243,7 +243,7 @@ function FeaturedAuction({ item }: { item: Item }) {
           accessibilityRole="button"
           className="py-2"
         >
-          <Text className="font-sans-bold text-sm text-brand-primary">
+          <Text className="font-sans-bold text-sm text-brand-primary-text">
             {t('home.seeAll')}
           </Text>
         </Pressable>
@@ -257,7 +257,7 @@ function FeaturedAuction({ item }: { item: Item }) {
             resizeMode="cover"
             accessibilityIgnoresInvertColors
           />
-          <View className="absolute start-3 top-3 rounded-full bg-brand-primary px-3 py-1 shadow-md">
+          <View className="absolute start-3 top-3 rounded-full bg-brand-primary-text px-3 py-1 shadow-md">
             <Text className="font-sans-bold text-xs text-brand-on-primary">
               {t('home.hotBid')}
             </Text>
@@ -289,7 +289,7 @@ function FeaturedAuction({ item }: { item: Item }) {
             onPress={() => openItem(item)}
             accessibilityRole="button"
             accessibilityLabel={`${t('card.bidNow')}: ${title}`}
-            className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3 active:scale-[0.98]"
+            className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary-text py-3 active:scale-[0.98]"
           >
             <Icon name="Gavel" size={20} color={colors.onPrimary} />
             <Text className="font-sans-bold text-base text-brand-on-primary">

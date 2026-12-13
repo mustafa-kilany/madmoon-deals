@@ -390,7 +390,7 @@ function SellForm() {
             onChange={type => changeType({ type })}
             size="md"
           />
-          {errorOf('type') && <p className="font-sans-bold text-xs text-brand-danger">{errorOf('type')}</p>}
+          {errorOf('type') && <p className="font-sans-bold text-xs text-brand-danger-text">{errorOf('type')}</p>}
         </div>
       )}
 
@@ -419,7 +419,7 @@ function SellForm() {
           onChange={brand => change({ brand, model: '' }, ['brand', 'model', 'certificate'])}
           placeholder={t('addListing.brandPlaceholder')}
         />
-        {errorOf('brand') && <p className="font-sans-bold text-xs text-brand-danger">{errorOf('brand')}</p>}
+        {errorOf('brand') && <p className="font-sans-bold text-xs text-brand-danger-text">{errorOf('brand')}</p>}
       </div>
 
       {fields.brand !== '' && (
@@ -432,7 +432,7 @@ function SellForm() {
             onChange={chooseModel}
             placeholder={t(modelOptions.length ? 'addListing.modelPlaceholder' : 'addListing.modelTypeIt')}
           />
-          {errorOf('model') && <p className="font-sans-bold text-xs text-brand-danger">{errorOf('model')}</p>}
+          {errorOf('model') && <p className="font-sans-bold text-xs text-brand-danger-text">{errorOf('model')}</p>}
         </div>
       )}
 
@@ -455,7 +455,7 @@ function SellForm() {
       <div id={fieldId('location')} tabIndex={-1} className="flex flex-col gap-2 rounded-xl outline-none">
         <p className={label}>{t('addListing.location')}</p>
         <CityPicker label={t('addListing.location')} value={fields.cityId} onChange={cityId => change({ cityId }, ['location'])} />
-        {errorOf('location') && <p className="font-sans-bold text-xs text-brand-danger">{errorOf('location')}</p>}
+        {errorOf('location') && <p className="font-sans-bold text-xs text-brand-danger-text">{errorOf('location')}</p>}
       </div>
 
       {/* The pickup: where the courier collects it after a sale. Never shown to buyers. */}
@@ -577,13 +577,13 @@ function SellForm() {
                 />
               ))}
             </div>
-            {errorOf('duration') && <p className="font-sans-bold text-xs text-brand-danger">{errorOf('duration')}</p>}
+            {errorOf('duration') && <p className="font-sans-bold text-xs text-brand-danger-text">{errorOf('duration')}</p>}
           </div>
         </div>
       )}
 
       {sendError && (
-        <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger">
+        <p role="alert" className="text-center font-sans-bold text-sm text-brand-danger-text">
           {sendError}
         </p>
       )}

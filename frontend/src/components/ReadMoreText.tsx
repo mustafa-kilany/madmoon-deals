@@ -43,7 +43,7 @@ export function ReadMoreText({
           hitSlop={8}
           className="mt-1 min-h-11 justify-center self-start"
         >
-          <Text className="font-sans-bold text-sm text-brand-primary">
+          <Text className="font-sans-bold text-sm text-brand-primary-text">
             {t(expanded ? 'common.showLess' : 'common.readMore')}
           </Text>
         </Pressable>

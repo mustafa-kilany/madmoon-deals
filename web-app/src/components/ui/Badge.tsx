@@ -3,10 +3,10 @@
 export type BadgeTone = 'success' | 'info' | 'warning' | 'danger' | 'neutral';
 
 const toneClasses: Record<BadgeTone, { box: string; text: string; dot: string }> = {
-  success: { box: 'bg-brand-success-soft', text: 'text-brand-success', dot: 'bg-brand-success' },
-  info: { box: 'bg-brand-info-soft', text: 'text-brand-info', dot: 'bg-brand-info' },
+  success: { box: 'bg-brand-success-soft', text: 'text-brand-primary-text', dot: 'bg-brand-success' },
+  info: { box: 'bg-brand-info-soft', text: 'text-brand-info-text', dot: 'bg-brand-info' },
   warning: { box: 'bg-brand-warning-soft', text: 'text-brand-warning-text', dot: 'bg-brand-warning-text' },
-  danger: { box: 'bg-brand-danger-soft', text: 'text-brand-danger', dot: 'bg-brand-danger' },
+  danger: { box: 'bg-brand-danger-soft', text: 'text-brand-danger-text', dot: 'bg-brand-danger' },
   neutral: { box: 'bg-brand-lightgray', text: 'text-brand-warmgray', dot: 'bg-brand-warmgray' },
 };
 

@@ -43,8 +43,8 @@ export function RefurbishedBanner({ initial, className = '' }: { initial?: Listi
         <Text as="span" className="mt-2 truncate font-sans-bold text-xs">
           {brands.slice(0, 4).join(' · ')}
         </Text>
-        <span className="mt-auto flex items-center gap-1 pt-3 text-brand-primary">
-          <Text as="span" className="font-sans-bold text-sm text-brand-primary">
+        <span className="mt-auto flex items-center gap-1 pt-3 text-brand-primary-text">
+          <Text as="span" className="font-sans-bold text-sm text-brand-primary-text">
             {t('refurbished.shop')}
           </Text>
           <Icon name="ChevronRight" size={16} />

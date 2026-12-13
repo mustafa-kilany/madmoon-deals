@@ -120,7 +120,7 @@ function BidForm({ item, bids, userId }: { item: Item; bids: Bid[]; userId: stri
         <p
           role="status"
           data-testid="bid-standing"
-          className={`rounded-xl px-4 py-3 font-sans-bold text-sm ${where === 'highest' ? 'bg-brand-primary/10 text-brand-primary' : 'bg-brand-secondary/10 text-brand-secondary'}`}
+          className={`rounded-xl px-4 py-3 font-sans-bold text-sm ${where === 'highest' ? 'bg-brand-primary/10 text-brand-primary-text' : 'bg-brand-secondary/10 text-brand-secondary'}`}
         >
           {t(where === 'highest' ? 'web.bidding.highest' : 'web.bidding.outbid')}
         </p>
