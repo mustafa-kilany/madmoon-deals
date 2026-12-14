@@ -69,7 +69,7 @@ test('a courier sees “use the app” on every page but terms, privacy and supp
   for (const [path, title] of [
     ['/legal/terms', null],
     ['/legal/privacy', null],
-    ['/support', t('common.comingSoon')],
+    ['/support', t('support.title')],
   ] as const) {
     await open(`/${lang}${path}`);
     await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible();

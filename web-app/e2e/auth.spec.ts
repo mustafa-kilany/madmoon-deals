@@ -72,7 +72,7 @@ test('log in with Enter, come back to the private page, log out: the private pag
   await page.getByLabel(t('auth.password')).fill(NEW_CUSTOMER_PASSWORD);
   await page.getByLabel(t('auth.password')).press('Enter');
   await expect(page).toHaveURL(`/${lang}/orders`);
-  await expect(page.getByRole('heading', { name: t('common.comingSoon') })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: t('screens.orderTracking') })).toBeVisible();
 
   await open(`/${lang}`);
   await openMenu(page, t);
