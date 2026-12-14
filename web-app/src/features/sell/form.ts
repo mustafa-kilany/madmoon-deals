@@ -1,7 +1,8 @@
 // The sell form's rules, without React (the app's frontend/src/features/listings/screens/AddListingScreen.tsx
-// checks the same things in handleSubmit). The rules themselves are the app's: the 10-word description
+// checks the same things in handleSubmit), as a Zod schema (W-D21). The rules themselves are the app's: the 10-word description
 // (lib/listing.ts), the pickup's phone and address (lib/delivery.ts), money in fils (lib/money.ts). The
 // server checks everything again; a VALIDATION answer naming a field lands on that field (serverProblems).
+import { z } from 'zod';
 import { ADDRESS_MAX, ADDRESS_MIN, normalizeJordanMobile } from '@app/lib/delivery';
 import { TITLE_MAX, descriptionValid, titleValid } from '@app/lib/listing';
 import { jod } from '@app/lib/money';
@@ -94,30 +95,75 @@ export function parseJodToFils(text: string): number | undefined {
   return fils > 0 ? fils : undefined;
 }
 
+const problem = (key: Problem) => ({ message: key });
+const priced = z.string().refine(value => parseJodToFils(value) !== undefined, problem('priceRequired'));
+const step = z.string().refine(value => (parseJodToFils(value) ?? 0) >= INCREMENT_MIN_FILS, problem('incrementTooLow'));
+
 /**
- * Every problem, before anything is sent (empty = ready). `certificatePassed`: the shop's test report passed
- * the server's check for the device chosen now (certificate.ts).
+ * The typed fields' rules (each message is a Problem). `needsCertificate`: the chosen type needs the shop's
+ * test report, which is checked against the brand, so the brand is needed first (the app's needs).
+ */
+export function sellSchema(needsCertificate: boolean) {
+  return z
+    .object({
+      title: z.string().refine(titleValid, problem('titleRequired')),
+      description: z.string().refine(descriptionValid, problem('descriptionTooShort')),
+      category: z.string(),
+      type: z.string(),
+      condition: z.enum(['new', 'excellent', 'good', 'loved']),
+      brand: z.string().refine(value => !needsCertificate || value.trim() !== '', problem('brandRequired')),
+      model: z.string(),
+      cityId: z.string(),
+      saleType: z.enum(['fixed', 'auction']),
+      price: z.string(),
+      startingBid: z.string(),
+      increment: z.string(),
+      duration: z.enum(DURATIONS),
+      pickupAddress: z.string().refine(value => {
+        const length = value.trim().length;
+        return length >= ADDRESS_MIN && length <= ADDRESS_MAX;
+      }, problem('pickupAddress')),
+      pickupPhone: z.string().refine(value => Boolean(normalizeJordanMobile(value)), problem('pickupPhone')),
+      pickupNotes: z.string(),
+    })
+    .superRefine((fields, ctx) => {
+      // Only the prices of the chosen way of selling count.
+      const check = (schema: z.ZodType, key: 'price' | 'startingBid' | 'increment') => {
+        const result = schema.safeParse(fields[key]);
+        if (!result.success) ctx.addIssue({ code: 'custom', path: [key], message: result.error.issues[0]!.message });
+      };
+      if (fields.saleType === 'fixed') check(priced, 'price');
+      else {
+        check(priced, 'startingBid');
+        check(step, 'increment');
+      }
+    });
+}
+
+/** The typed fields' problems, by the schema (the first for each field). */
+export function fieldProblems(fields: SellFields, needsCertificate: boolean): Problems {
+  const result = sellSchema(needsCertificate).safeParse(fields);
+  const problems: Problems = {};
+  if (result.success) return problems;
+  for (const issue of result.error.issues) {
+    const key = issue.path[0] as FieldKey;
+    problems[key] ??= issue.message as Problem;
+  }
+  return problems;
+}
+
+/**
+ * Every problem, before anything is sent (empty = ready): the photos, the typed fields' schema, and the
+ * test report. `certificatePassed`: the shop's test report passed the server's check for the device chosen
+ * now (certificate.ts).
  */
 export function findProblems(fields: SellFields, photos: PhotoStatus[], needsCertificate: boolean, certificatePassed = false): Problems {
   const problems: Problems = {};
   if (photos.length === 0) problems.photos = 'photoRequired';
   else if (photos.some(status => status !== 'done')) problems.photos = 'photosPending';
-  if (!titleValid(fields.title)) problems.title = 'titleRequired';
-  if (!descriptionValid(fields.description)) problems.description = 'descriptionTooShort';
-  // A type that needs the shop's test report: the report is checked against the brand, so that comes
-  // first (the app's needs), and Publish waits for a pass.
-  if (needsCertificate && !fields.brand.trim()) problems.brand = 'brandRequired';
+  Object.assign(problems, fieldProblems(fields, needsCertificate));
+  // Publish waits for a passed report.
   if (needsCertificate && !certificatePassed) problems.certificate = 'certificateMissing';
-  const address = fields.pickupAddress.trim().length;
-  if (address < ADDRESS_MIN || address > ADDRESS_MAX) problems.pickupAddress = 'pickupAddress';
-  if (!normalizeJordanMobile(fields.pickupPhone)) problems.pickupPhone = 'pickupPhone';
-  if (fields.saleType === 'fixed') {
-    if (parseJodToFils(fields.price) === undefined) problems.price = 'priceRequired';
-  } else {
-    if (parseJodToFils(fields.startingBid) === undefined) problems.startingBid = 'priceRequired';
-    const step = parseJodToFils(fields.increment);
-    if (step === undefined || step < INCREMENT_MIN_FILS) problems.increment = 'incrementTooLow';
-  }
   return problems;
 }
 

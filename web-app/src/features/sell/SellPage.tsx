@@ -5,8 +5,11 @@
 //
 // Publish stays off until every part passes the app's rules (DESIGN.md §6.15, the owner's choice); a line
 // under it says what's still missing. Each field's message shows once it has been changed or left. The server checks everything again: a VALIDATION answer naming a field lands on
-// that field. Work in progress asks before the page is left (PATTERNS.md §7).
+// that field. Work in progress asks before the page is left (PATTERNS.md §7). The values are React Hook
+// Form's and the rules form.ts's Zod schema (W-D21); which messages show is this page's own, as it covers the
+// photos and the test report too.
 import { useEffect, useRef, useState } from 'react';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBlocker, useNavigate } from 'react-router';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN_WORDS, countWords, needsTestCertificate } from '@app/lib/listing';
@@ -106,7 +109,7 @@ function SellForm() {
 
   // This person's last place and pickup (the page shows only once /me has answered, in the browser).
   const [saved] = useState(() => (user ? loadPickup(user.id) : {}));
-  const [fields, setFields] = useState<SellFields>(() => ({
+  const [defaults] = useState<SellFields>(() => ({
     title: '',
     description: '',
     category: categories[0]?.id ?? 'mobiles',
@@ -124,6 +127,9 @@ function SellForm() {
     pickupPhone: saved.phone ?? '',
     pickupNotes: saved.notes ?? '',
   }));
+  const { control, setValue } = useForm<SellFields>({ defaultValues: defaults });
+  // Every value, as the page draws it (all of them have a default, so none is missing).
+  const fields = useWatch({ control, defaultValue: defaults }) as SellFields;
   // A field's message shows once it has been changed or left (blur), or after a press of Publish.
   const [touched, setTouched] = useState<ReadonlySet<FieldKey>>(() => new Set());
   const touch = (...keys: FieldKey[]) =>
@@ -194,7 +200,7 @@ function SellForm() {
   /** Changes fields; whatever the server said about them no longer holds. */
   // Typed text (title, description) waits for the field to be left, so the word count shows while typing.
   const change = (patch: Partial<SellFields>, about: FieldKey[] = [], touchNow = true) => {
-    setFields(current => ({ ...current, ...patch }));
+    for (const [key, value] of Object.entries(patch) as [keyof SellFields, string][]) setValue(key, value, { shouldDirty: true });
     if (touchNow && about.length) touch(...about);
     if (about.some(key => fromServer[key])) {
       setFromServer(current => Object.fromEntries(Object.entries(current).filter(([key]) => !about.includes(key as FieldKey))));

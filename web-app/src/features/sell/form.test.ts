@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as listingRules from '@app/lib/listing';
 import {
   auctionEnd,
+  fieldProblems,
   findProblems,
   firstProblem,
   loadPickup,
@@ -10,6 +11,7 @@ import {
   parseJodToFils,
   photoFileProblem,
   savePickup,
+  sellSchema,
   serverProblems,
   type SellFields,
 } from './form';
@@ -112,6 +114,45 @@ describe('the sell form', () => {
     expect(parseJodToFils('0')).toBeUndefined();
     expect(parseJodToFils('-3')).toBeUndefined();
     expect(parseJodToFils('abc')).toBeUndefined();
+  });
+});
+
+describe('the typed fields’ Zod schema', () => {
+  it('passes a filled-in fixed-price listing and an auction', () => {
+    expect(sellSchema(false).safeParse(ready).success).toBe(true);
+    expect(sellSchema(false).safeParse({ ...ready, saleType: 'auction', price: '', startingBid: '10', increment: '0.5' }).success).toBe(true);
+  });
+
+  it('refuses each part with its own message', () => {
+    expect(
+      fieldProblems({ ...ready, title: 'x', description: 'too short', pickupAddress: 'abc', pickupPhone: '123', price: '0' }, false),
+    ).toEqual({
+      title: 'titleRequired',
+      description: 'descriptionTooShort',
+      pickupAddress: 'pickupAddress',
+      pickupPhone: 'pickupPhone',
+      price: 'priceRequired',
+    });
+  });
+
+  it('wants the brand only for a type that needs the shop’s test report', () => {
+    expect(fieldProblems(ready, false)).toEqual({});
+    expect(fieldProblems(ready, true)).toEqual({ brand: 'brandRequired' });
+    expect(fieldProblems({ ...ready, brand: 'Apple' }, true)).toEqual({});
+  });
+
+  it('checks only the prices of the chosen way of selling', () => {
+    // An auction ignores the fixed price; a fixed price ignores the auction's.
+    expect(fieldProblems({ ...ready, saleType: 'auction', price: '', startingBid: '', increment: '0.05' }, false)).toEqual({
+      startingBid: 'priceRequired',
+      increment: 'incrementTooLow',
+    });
+    expect(fieldProblems({ ...ready, startingBid: 'x', increment: '0' }, false)).toEqual({});
+  });
+
+  it('refuses a condition or a duration that isn’t one of the app’s', () => {
+    expect(sellSchema(false).safeParse({ ...ready, condition: 'broken' }).success).toBe(false);
+    expect(sellSchema(false).safeParse({ ...ready, duration: '5' }).success).toBe(false);
   });
 });
 

@@ -2,8 +2,11 @@
 // the account's email → the server emails a 6-digit code → the code and a new password → signed in, then
 // on to where the log-in page was going. The first step never says whether the email has an account: the
 // API answers the same, and the app's words say "if … has an account". The log-in page passes the email
-// it had and its `next` along (the router's state), as the app passes the email.
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
+// it had and its `next` along (the router's state), as the app passes the email. Both steps are React Hook
+// Form with validation.ts's schemas (the app's rules).
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useId, useState, type ReactNode } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { BackButton } from '~/components/BackButton';
@@ -15,7 +18,7 @@ import { toast } from '~/stores/toast';
 import { AuthCard } from './components/AuthCard';
 import { useForgotPassword, useLeaveAuth, useResetPassword } from './hooks';
 import { apiErrorField, useFieldError } from './useFieldError';
-import { emailValid, resetErrors } from './validation';
+import { forgotSchema, resetSchema, type ValidationKey } from './validation';
 
 type Carried = { email?: unknown; next?: unknown } | null;
 
@@ -29,20 +32,20 @@ export function ResetPasswordPage() {
   const fieldError = useFieldError();
 
   const [step, setStep] = useState<'email' | 'code'>('email');
-  const [email, setEmail] = useState(typeof carried?.email === 'string' ? carried.email : '');
-  const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
-  const [tried, setTried] = useState(false);
-  const [triedCode, setTriedCode] = useState(false);
+  const emailForm = useForm<{ email: string }>({
+    resolver: zodResolver(forgotSchema),
+    defaultValues: { email: typeof carried?.email === 'string' ? carried.email : '' },
+  });
+  const codeForm = useForm<{ code: string; password: string }>({ resolver: zodResolver(resetSchema), defaultValues: { code: '', password: '' } });
   const ids = { email: useId(), code: useId(), password: useId() };
 
   useEffect(() => {
     if (step === 'code') document.getElementById(ids.code)?.focus();
   }, [step, ids.code]);
 
-  const address = email.trim();
-  const emailError = tried && !emailValid(email) ? 'validation.emailInvalid' : undefined;
-  const codeErrors = triedCode ? resetErrors({ code, password }) : {};
+  const address = useWatch({ control: emailForm.control, name: 'email' }).trim();
+  const emailError = emailForm.formState.errors.email?.message as ValidationKey | undefined;
+  const codeErrors = codeForm.formState.errors;
   const active = step === 'email' ? forgot : reset;
   const message = active.isError && !apiErrorField(active.error) ? t(errorMessageKey(active.error)) : undefined;
 
@@ -57,33 +60,19 @@ export function ResetPasswordPage() {
       },
     );
 
-  const submitEmail = (event: FormEvent) => {
-    event.preventDefault();
-    if (forgot.isPending) return;
-    setTried(true);
-    if (!emailValid(email)) {
-      document.getElementById(ids.email)?.focus();
-      return;
-    }
-    sendCode();
-  };
+  // A wrong field gets the focus (React Hook Form, through each TextField's ref).
+  const submitEmail = emailForm.handleSubmit(() => {
+    if (!forgot.isPending) sendCode();
+  });
 
-  const submitCode = (event: FormEvent) => {
-    event.preventDefault();
-    if (reset.isPending) return;
-    setTriedCode(true);
-    const found = resetErrors({ code, password });
-    const first = (['code', 'password'] as const).find(field => found[field]);
-    if (first) {
-      document.getElementById(ids[first])?.focus();
-      return;
-    }
-    reset.mutate({ email: address, code: code.trim(), password });
-  };
+  const submitCode = codeForm.handleSubmit(({ code, password }) => {
+    if (!reset.isPending) reset.mutate({ email: address, code: code.trim(), password });
+  });
 
   const backToEmail = () => {
     setStep('email');
-    setTriedCode(false);
+    // What was typed stays; the messages start over, as they did.
+    codeForm.reset(codeForm.getValues());
     reset.reset();
   };
 
@@ -101,53 +90,68 @@ export function ResetPasswordPage() {
       }
     >
       {step === 'email' ? (
-        <form noValidate onSubmit={submitEmail} className="flex flex-col gap-5">
+        <form noValidate onSubmit={event => void submitEmail(event)} className="flex flex-col gap-5">
           <Text className="font-sans-medium text-sm text-brand-warmgray">{t('auth.resetBody')}</Text>
-          <TextField
-            id={ids.email}
-            variant="form"
-            type="email"
-            inputMode="email"
-            value={email}
-            onChange={event => setEmail(event.target.value)}
-            placeholder={t('auth.email')}
-            aria-label={t('auth.email')}
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            ltr
-            error={fieldError('email', emailError, forgot.error)}
+          <Controller
+            control={emailForm.control}
+            name="email"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                id={ids.email}
+                variant="form"
+                type="email"
+                inputMode="email"
+                placeholder={t('auth.email')}
+                aria-label={t('auth.email')}
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                ltr
+                error={fieldError('email', emailError, forgot.error)}
+              />
+            )}
           />
           <Footer message={message}>
             <Button type="submit" size="lg" label={t('auth.sendCode')} loading={forgot.isPending} className="w-full" />
           </Footer>
         </form>
       ) : (
-        <form noValidate onSubmit={submitCode} className="flex flex-col gap-5">
+        <form noValidate onSubmit={event => void submitCode(event)} className="flex flex-col gap-5">
           <Text className="font-sans-medium text-sm text-brand-warmgray">{t('auth.otpSentTo', { email: address })}</Text>
-          <TextField
-            id={ids.code}
-            variant="form"
-            value={code}
-            onChange={event => setCode(event.target.value)}
-            placeholder={t('auth.otpCode')}
-            aria-label={t('auth.otpCode')}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            ltr
-            error={fieldError('code', codeErrors.code, reset.error)}
+          <Controller
+            control={codeForm.control}
+            name="code"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                id={ids.code}
+                variant="form"
+                placeholder={t('auth.otpCode')}
+                aria-label={t('auth.otpCode')}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                ltr
+                error={fieldError('code', codeErrors.code?.message as ValidationKey | undefined, reset.error)}
+              />
+            )}
           />
-          <TextField
-            id={ids.password}
-            variant="form"
-            type="password"
-            value={password}
-            onChange={event => setPassword(event.target.value)}
-            placeholder={t('auth.newPassword')}
-            aria-label={t('auth.newPassword')}
-            autoComplete="new-password"
-            error={fieldError('password', codeErrors.password, reset.error)}
+          <Controller
+            control={codeForm.control}
+            name="password"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                id={ids.password}
+                variant="form"
+                type="password"
+                placeholder={t('auth.newPassword')}
+                aria-label={t('auth.newPassword')}
+                autoComplete="new-password"
+                error={fieldError('password', codeErrors.password?.message as ValidationKey | undefined, reset.error)}
+              />
+            )}
           />
           <button
             type="button"

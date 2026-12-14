@@ -2,7 +2,7 @@
 // focused, red with an error; a label above, the error (or a hint, and the count) below; things inside
 // at the start and end (a search icon, a clear button). On the web the label is a real <label>, and the
 // message is linked to the field for screen readers. `multiline` makes it a <textarea>.
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { textClasses } from './Text';
 
 type Shared = {
@@ -26,8 +26,9 @@ type Shared = {
   className?: string;
 };
 
-type InputProps = Shared & { multiline?: false } & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
-type AreaProps = Shared & { multiline: true } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>;
+// `ref` reaches the input (React 19 passes it as a prop): a form library focuses the first wrong field with it.
+type InputProps = Shared & { multiline?: false; ref?: Ref<HTMLInputElement> } & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>;
+type AreaProps = Shared & { multiline: true; ref?: Ref<HTMLTextAreaElement> } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>;
 
 export function TextField(props: InputProps | AreaProps) {
   const {

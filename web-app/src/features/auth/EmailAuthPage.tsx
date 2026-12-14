@@ -1,9 +1,11 @@
 // The app's frontend/src/features/auth/screens/EmailAuthScreen.tsx (PLAN.md W4.1, DESIGN.md §6.9,
 // `15-email-auth`): log in with email and password, or sign up: name, email and password → the emailed
 // 6-digit code → the account. `?mode=signup|login` picks which; switching keeps the address in step.
-// The checks are the app's (validation.ts); the server checks again, and its message shows above the
+// The checks are the app's (validation.ts's Zod schemas, on React Hook Form like the app); the server checks again, and its message shows above the
 // button, or under the field it names. Signed in, the page goes on to `next` (hooks.ts).
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { IconName } from '@app/components/icons/names';
@@ -22,7 +24,7 @@ import { AuthCard } from './components/AuthCard';
 import { useLeaveAuth, useLogInWithEmail, useSendOtp, useSignUpWithEmail } from './hooks';
 import { TermsNote } from './TermsNote';
 import { apiErrorField, useFieldError } from './useFieldError';
-import { codeValid, credentialErrors, type CredentialField } from './validation';
+import { codeSchema, logInSchema, signUpSchema, type CredentialValues, type ValidationKey } from './validation';
 
 /** What an account on Madmoon Deals gets you (the app's footer). */
 const TRUST = [
@@ -50,17 +52,20 @@ export function EmailAuthPage() {
   const fieldError = useFieldError();
 
   const [step, setStep] = useState<'credentials' | 'otp'>('credentials');
-  const [values, setValues] = useState({ name: '', email: '', password: '' });
-  const [code, setCode] = useState('');
-  const [tried, setTried] = useState(false);
-  const [triedCode, setTriedCode] = useState(false);
+  // Messages show after the first press of the button, then change as the field is typed in (the app's).
+  const credentials = useForm<CredentialValues>({
+    resolver: zodResolver(isSignUp ? signUpSchema : logInSchema),
+    defaultValues: { name: '', email: '', password: '' },
+  });
+  const codeForm = useForm<{ code: string }>({ resolver: zodResolver(codeSchema), defaultValues: { code: '' } });
   /** Back from the code step with a taken email: the email field gets the focus once it is there again. */
   const refocusEmail = useRef(false);
 
   const ids = { name: useId(), email: useId(), password: useId(), code: useId() };
 
-  const errors = tried ? credentialErrors(values, mode) : {};
-  const codeError = triedCode && !codeValid(code) ? 'validation.codeInvalid' : undefined;
+  const errors = credentials.formState.errors;
+  const local = (field: keyof CredentialValues) => errors[field]?.message as ValidationKey | undefined;
+  const codeError = codeForm.formState.errors.code?.message as ValidationKey | undefined;
   const active = step === 'otp' ? signUp : isSignUp ? sendOtp : logIn;
   // A taken email comes back from the code step: shown under the email field, where it can be changed.
   const shownError = active.error ?? (step === 'credentials' && isSignUp ? signUp.error : null);
@@ -76,8 +81,7 @@ export function EmailAuthPage() {
     document.getElementById(ids.email)?.focus();
   }, [step, ids.email]);
 
-  const set = (field: CredentialField) => (event: { target: { value: string } }) => setValues(v => ({ ...v, [field]: event.target.value }));
-  const email = values.email.trim();
+  const email = useWatch({ control: credentials.control, name: 'email' }).trim();
 
   const sendCode = (onSent?: () => void) =>
     sendOtp.mutate(
@@ -90,45 +94,34 @@ export function EmailAuthPage() {
       },
     );
 
-  const submitCredentials = (event: FormEvent) => {
-    event.preventDefault();
+  // A wrong field gets the focus (React Hook Form, through each TextField's ref).
+  const submitCredentials = credentials.handleSubmit(values => {
     if (active.isPending) return;
-    setTried(true);
-    const found = credentialErrors(values, mode);
-    const first = (['name', 'email', 'password'] as const).find(field => found[field]);
-    if (first) {
-      document.getElementById(ids[first])?.focus();
-      return;
-    }
     signUp.reset();
     if (isSignUp) sendCode(() => setStep('otp'));
     else logIn.mutate({ email, password: values.password });
-  };
+  });
 
-  const submitCode = (event: FormEvent) => {
-    event.preventDefault();
-    if (signUp.isPending) return;
-    setTriedCode(true);
-    if (!codeValid(code)) {
-      document.getElementById(ids.code)?.focus();
-      return;
-    }
-    signUp.mutate(
-      { name: values.name.trim(), email, password: values.password, code: code.trim() },
-      {
-        onError: error => {
-          if (apiErrorField(error) !== 'email') return;
-          setStep('credentials');
-          setCode('');
-          setTriedCode(false);
-          refocusEmail.current = true;
+  const submitCode = (event: FormEvent) =>
+    codeForm.handleSubmit(({ code }) => {
+      if (signUp.isPending) return;
+      const { name, password } = credentials.getValues();
+      signUp.mutate(
+        { name: name.trim(), email, password, code: code.trim() },
+        {
+          onError: error => {
+            if (apiErrorField(error) !== 'email') return;
+            setStep('credentials');
+            codeForm.reset();
+            refocusEmail.current = true;
+          },
         },
-      },
-    );
-  };
+      );
+    })(event);
 
   const switchMode = () => {
-    setTried(false);
+    // The address and password stay; the messages and "pressed once" start over.
+    credentials.reset(credentials.getValues());
     signUp.reset();
     logIn.reset();
     sendOtp.reset();
@@ -137,8 +130,7 @@ export function EmailAuthPage() {
 
   const backToCredentials = () => {
     setStep('credentials');
-    setCode('');
-    setTriedCode(false);
+    codeForm.reset();
     signUp.reset();
   };
 
@@ -185,47 +177,62 @@ export function EmailAuthPage() {
       </div>
 
       {step === 'credentials' ? (
-        <form noValidate onSubmit={submitCredentials} className="flex flex-col gap-4">
+        <form noValidate onSubmit={event => void submitCredentials(event)} className="flex flex-col gap-4">
           {isSignUp && (
-            <TextField
-              id={ids.name}
-              variant="form"
-              value={values.name}
-              onChange={set('name')}
-              placeholder={t('auth.fullName')}
-              aria-label={t('auth.fullName')}
-              autoComplete="name"
-              leading={<Icon name="Profile" size={20} />}
-              error={fieldError('name', errors.name, shownError)}
+            <Controller
+              control={credentials.control}
+              name="name"
+              render={({ field }) => (
+                <TextField
+                  {...field}
+                  id={ids.name}
+                  variant="form"
+                  placeholder={t('auth.fullName')}
+                  aria-label={t('auth.fullName')}
+                  autoComplete="name"
+                  leading={<Icon name="Profile" size={20} />}
+                  error={fieldError('name', local('name'), shownError)}
+                />
+              )}
             />
           )}
-          <TextField
-            id={ids.email}
-            variant="form"
-            type="email"
-            inputMode="email"
-            value={values.email}
-            onChange={set('email')}
-            placeholder={t('auth.email')}
-            aria-label={t('auth.email')}
-            autoComplete="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            ltr
-            leading={<Icon name="Mail" size={20} />}
-            error={fieldError('email', errors.email, shownError)}
+          <Controller
+            control={credentials.control}
+            name="email"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                id={ids.email}
+                variant="form"
+                type="email"
+                inputMode="email"
+                placeholder={t('auth.email')}
+                aria-label={t('auth.email')}
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                ltr
+                leading={<Icon name="Mail" size={20} />}
+                error={fieldError('email', local('email'), shownError)}
+              />
+            )}
           />
-          <TextField
-            id={ids.password}
-            variant="form"
-            type="password"
-            value={values.password}
-            onChange={set('password')}
-            placeholder={t('auth.password')}
-            aria-label={t('auth.password')}
-            autoComplete={isSignUp ? 'new-password' : 'current-password'}
-            leading={<Icon name="Lock" size={20} />}
-            error={fieldError('password', errors.password, shownError)}
+          <Controller
+            control={credentials.control}
+            name="password"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                id={ids.password}
+                variant="form"
+                type="password"
+                placeholder={t('auth.password')}
+                aria-label={t('auth.password')}
+                autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                leading={<Icon name="Lock" size={20} />}
+                error={fieldError('password', local('password'), shownError)}
+              />
+            )}
           />
 
           {isSignUp ? (
@@ -254,19 +261,24 @@ export function EmailAuthPage() {
           </div>
         </form>
       ) : (
-        <form noValidate onSubmit={submitCode} className="flex flex-col gap-2">
-          <TextField
-            id={ids.code}
-            variant="form"
-            value={code}
-            onChange={event => setCode(event.target.value)}
-            placeholder={CODE_EXAMPLE}
-            aria-label={t('auth.otpCode')}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            ltr
-            error={fieldError('code', codeError, active.error)}
+        <form noValidate onSubmit={event => void submitCode(event)} className="flex flex-col gap-2">
+          <Controller
+            control={codeForm.control}
+            name="code"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                id={ids.code}
+                variant="form"
+                placeholder={CODE_EXAMPLE}
+                aria-label={t('auth.otpCode')}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                ltr
+                error={fieldError('code', codeError, active.error)}
+              />
+            )}
           />
           <button
             type="button"

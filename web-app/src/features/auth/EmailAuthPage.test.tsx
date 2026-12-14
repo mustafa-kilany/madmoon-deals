@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The email page (PLAN.md W4.1, DESIGN.md §6.9): one h1, the fields browsers and password managers can
 // fill (autocomplete), the terms note with sign-up only, and the app's messages under the wrong fields,
-// the first of them focused, before anything is sent.
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+// the first of them focused, before anything is sent (React Hook Form checks a moment after the press).
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { languages } from '~/i18n';
 import { renderIn, wordsIn } from '~/test/render';
@@ -36,22 +36,22 @@ describe.each(languages)('in %s', lang => {
     expect(screen.getByRole('link', { name: t('legal.privacy') }).getAttribute('href')).toBe(`/${lang}/legal/privacy`);
   });
 
-  it("sign-up sent empty or with a common password: the app's messages, the first wrong field focused, nothing sent", () => {
+  it("sign-up sent empty or with a common password: the app's messages, the first wrong field focused, nothing sent", async () => {
     const fetch = vi.spyOn(globalThis, 'fetch');
     renderIn(lang, <EmailAuthPage />, { path: `/${lang}/account/email?mode=signup` });
     fireEvent.click(screen.getByRole('button', { name: t('auth.createAccount') }));
-    expect(screen.getByText(t('validation.nameRequired'))).toBeTruthy();
+    expect(await screen.findByText(t('validation.nameRequired'))).toBeTruthy();
     expect(screen.getByText(t('validation.emailInvalid'))).toBeTruthy();
     expect(screen.getByText(t('validation.passwordShort'))).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByLabelText(t('auth.fullName')));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(t('auth.fullName'))));
     expect(screen.getByLabelText(t('auth.fullName')).getAttribute('aria-invalid')).toBe('true');
 
     fireEvent.change(screen.getByLabelText(t('auth.fullName')), { target: { value: 'Layla' } });
     fireEvent.change(screen.getByLabelText(t('auth.email')), { target: { value: 'layla@example.com' } });
     fireEvent.change(screen.getByLabelText(t('auth.password')), { target: { value: 'password123' } });
     fireEvent.click(screen.getByRole('button', { name: t('auth.createAccount') }));
-    expect(screen.getByText(t('validation.passwordCommon'))).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByLabelText(t('auth.password')));
+    expect(await screen.findByText(t('validation.passwordCommon'))).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(t('auth.password'))));
     expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,9 @@
 // The name and the city. The city is the app's ProfileScreen part: the CityPicker, saved as soon as an
 // area is chosen. The app has no name field on this screen yet; the website's plan asks for one (W4.4): one
-// field and Save, with the server's rule (2 to 60 letters) checked again there (PATTERNS.md §7).
-import { useState, type FormEvent } from 'react';
+// field and Save, with the server's rule (2 to 60 letters) checked again there (PATTERNS.md §7). React Hook
+// Form with the sign-up's name rule (auth/validation.ts); the message shows on Save and stays until the next.
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@app/lib/types';
 import { ApiError, errorMessageKey } from '~/api/client';
@@ -9,6 +11,7 @@ import { CityPicker } from '~/components/CityPicker';
 import { Button } from '~/components/ui/Button';
 import { TextField } from '~/components/ui/TextField';
 import { toast } from '~/stores/toast';
+import { nameSchema, type ValidationKey } from '~/features/auth/validation';
 import { useUpdateProfile } from '../hooks';
 import { SectionLabel } from './SectionLabel';
 
@@ -18,44 +21,48 @@ export function NameAndCity({ user }: { user: User }) {
   const { t } = useTranslation();
   const saveName = useUpdateProfile();
   const saveCity = useUpdateProfile();
-  const [name, setName] = useState(user.name);
-  const [error, setError] = useState<string>();
-  const trimmed = name.trim();
+  const { control, handleSubmit, reset, setError, formState } = useForm<{ name: string }>({
+    resolver: zodResolver(nameSchema),
+    defaultValues: { name: user.name },
+    reValidateMode: 'onSubmit',
+  });
+  const trimmed = useWatch({ control, name: 'name' }).trim();
+  const error = formState.errors.name?.message as ValidationKey | undefined;
 
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
+  const onSubmit = handleSubmit(({ name }) => {
     if (saveName.isPending) return;
-    if (trimmed.length < 2) {
-      setError(t('validation.nameRequired'));
-      return;
-    }
-    setError(undefined);
     saveName.mutate(
-      { name: trimmed },
+      { name: name.trim() },
       {
         onSuccess: user => {
-          setName(user.name);
+          reset({ name: user.name });
           toast.success(t('web.account.nameSaved'));
         },
         // A VALIDATION answer here can only be about the name: under the field. Anything else: a toast.
-        onError: e => (e instanceof ApiError && e.code === 'VALIDATION' ? setError(t('validation.nameRequired')) : toast.info(t(errorMessageKey(e)))),
+        onError: e =>
+          e instanceof ApiError && e.code === 'VALIDATION' ? setError('name', { message: 'validation.nameRequired' }) : toast.info(t(errorMessageKey(e))),
       },
     );
-  };
+  });
 
   return (
     <>
       <section aria-labelledby="account-name">
         <SectionLabel id="account-name" icon="Profile" label={t('auth.fullName')} />
-        <form onSubmit={onSubmit} noValidate className="flex items-start gap-2">
-          <TextField
-            className="flex-1"
-            aria-label={t('auth.fullName')}
-            value={name}
-            onChange={e => setName(e.target.value)}
-            maxLength={NAME_MAX}
-            autoComplete="name"
-            error={error}
+        <form onSubmit={event => void onSubmit(event)} noValidate className="flex items-start gap-2">
+          <Controller
+            control={control}
+            name="name"
+            render={({ field }) => (
+              <TextField
+                {...field}
+                className="flex-1"
+                aria-label={t('auth.fullName')}
+                maxLength={NAME_MAX}
+                autoComplete="name"
+                error={error && t(error)}
+              />
+            )}
           />
           <Button type="submit" size="sm" className="px-5" label={t('profile.save')} loading={saveName.isPending} disabled={trimmed === user.name} />
         </form>
