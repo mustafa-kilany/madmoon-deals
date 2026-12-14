@@ -11,21 +11,16 @@ test('the way back keeps the page’s search parameters', async ({ page, lang, o
   await expect(page).toHaveURL(`/${lang}/account/sign-in?next=${encodeURIComponent(`/${lang}/support?order=SA-1`)}`);
 });
 
-test('someone signed in gets the page (coming soon for now)', async ({ page, lang, open, signIn, t }) => {
+test('someone signed in gets the page', async ({ page, lang, open, signIn, t }) => {
   await signIn();
-  await open(`/${lang}/account/id`); // W7.3, still to come
-  await expect(page.getByRole('heading', { name: t('common.comingSoon') })).toBeVisible();
+  await open(`/${lang}/account/id`);
+  await expect(page.getByRole('heading', { level: 1, name: t('screens.idVerification') })).toBeVisible();
   await expect(page).toHaveURL(`/${lang}/account/id`);
 });
 
-test('every address of the plan answers: nothing is a broken link while the website is built', async ({ page, lang, t }) => {
+test('every public address of the plan answers', async ({ page, lang }) => {
   for (const path of ['refurbished', 'search?q=x', 'c/mobiles', 'auctions', 'listing/mobiles-0', 'legal/terms', 'account/sign-in', 'account/email?mode=login', 'account/reset-password']) {
     const answer = await page.goto(`/${lang}/${path}`);
     expect(answer?.status(), path).toBe(200);
-    // A page still "coming soon" stays out of Google. Once its task builds it, that page's own spec
-    // checks its robots line (public pages are indexed; searches stay noindex).
-    if (await page.getByRole('heading', { name: t('common.comingSoon') }).isVisible()) {
-      await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute('content', 'noindex');
-    }
   }
 });

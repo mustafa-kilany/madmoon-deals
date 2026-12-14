@@ -1,5 +1,5 @@
 // The app's ProfileScreen verification card: Verified (green), or "Become Verified" with the button to the
-// ID verification page (W7.3; "coming soon" until then).
+// ID verification page (W7.3).
 import { useTranslation } from 'react-i18next';
 import { Icon } from '~/components/icons/Icon';
 import { Button } from '~/components/ui/Button';

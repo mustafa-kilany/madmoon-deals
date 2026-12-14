@@ -2,14 +2,14 @@
 // where the bank's card check and the notifications come back to. After the bank, `?payment=<outcome>`
 // shows a banner once and leaves the address. Both refresh every 15 s (the app's), so the courier's steps
 // show by themselves. A centred column on a computer.
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useParams } from 'react-router';
 import { EmptyState } from '~/components/EmptyState';
 import { PageHeader } from '~/components/PageHeader';
 import { StatusView } from '~/components/StatusView';
 import { Button } from '~/components/ui/Button';
 import { useWordsLang } from '~/hooks/useLang';
+import { useReturnOutcome } from '~/hooks/useReturnOutcome';
 import { urls } from '~/lib/urls';
 import { ApiError } from '~/api/client';
 import { useMyOrders, useOrder } from './hooks';
@@ -17,26 +17,9 @@ import { OrderCard } from './OrderCard';
 
 const OUTCOMES = ['paid', 'already_paid', 'sold', 'failed', 'pending', 'unknown'] as const;
 type Outcome = (typeof OUTCOMES)[number];
-const isOutcome = (value: string | null): value is Outcome => OUTCOMES.includes(value as Outcome);
 
 /** The bank's answer from the address, shown once: the address drops it straight away. */
-function usePaymentOutcome(): Outcome | undefined {
-  const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const [outcome] = useState(() => {
-    const value = params.get('payment');
-    return isOutcome(value) ? value : value ? 'unknown' : undefined;
-  });
-  useEffect(() => {
-    if (params.has('payment')) {
-      const rest = new URLSearchParams(params);
-      rest.delete('payment');
-      const search = rest.toString();
-      void navigate({ search: search ? `?${search}` : '' }, { replace: true, preventScrollReset: true });
-    }
-  }, [params, navigate]);
-  return outcome;
-}
+const usePaymentOutcome = () => useReturnOutcome('payment', OUTCOMES, 'unknown');
 
 function PaymentBanner({ outcome }: { outcome: Outcome }) {
   const { t } = useTranslation();

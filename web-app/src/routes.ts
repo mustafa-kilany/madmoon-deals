@@ -1,9 +1,7 @@
 import { type RouteConfig, index, layout, route } from '@react-router/dev/routes';
 
 // Every page lives under its language: /ar/... and /en/... (PLAN.md W-D5). Every address in PLAN.md §4
-// is here; lib/urls.ts builds them. A page not built yet shows routes/coming-soon.tsx (W2.4): its task
-// points its line at the real module.
-const soon = (path: string, id: string) => route(path, 'routes/coming-soon.tsx', { id: `soon-${id}` });
+// is here; lib/urls.ts builds them.
 
 export default [
   index('routes/start.tsx'),
@@ -40,7 +38,7 @@ export default [
     layout('routes/account-only.tsx', [
       route('account', 'routes/account.tsx'), // W4.4
 
-      soon('account/id', 'id-verification'), // W7.3
+      route('account/id', 'routes/id-verification.tsx'), // W7.3
 
       route('saved', 'routes/saved.tsx'), // W5.1
 

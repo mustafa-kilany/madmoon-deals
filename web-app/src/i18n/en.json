@@ -100,5 +100,13 @@
       "pending": "The bank is still checking the payment. This page updates by itself.",
       "unknown": "We couldn’t find this payment."
     }
+  },
+  "idVerification": {
+    "outcome": {
+      "cancelled": "Verification was cancelled. You can try again.",
+      "expired": "This check has expired. Please start again.",
+      "id_used": "This ID already verifies another Madmoon Deals account.",
+      "failed": "We couldn’t check with Sanad. Please try later."
+    }
   }
 }
