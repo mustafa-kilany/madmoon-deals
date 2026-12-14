@@ -1,7 +1,7 @@
 // W5.4 (DESIGN.md §6.13) against the real API with the pretend payments (PAYMENT_MODE=fake: the card's last
 // 4 digits choose: 0002 declined, 3155 the bank's card check, anything else paid). Each test has a seller and
 // a buyer of its own (new accounts), so nothing is shared between views.
-// * A fixed-price listing paid with a new card: the order's page with the PIN.
+// * A fixed-price listing paid with a new card: one Pay on screen; the order's page with the PIN.
 // * Declined: the app's message; the address corrected; the same order paid with another card, going to the
 //   corrected address.
 // * An accepted offer: its price is the one charged.
@@ -13,8 +13,9 @@ import { ASKING_FILS, fitsScreen, listFixed, newSeller, sellerBrowser } from './
 
 type Words = (key: string) => string;
 
-/** The Pay button on screen (the bottom bar on a phone, the summary card on a computer). */
-const payButton = (page: Page, t: Words) => page.locator('button:visible', { hasText: t('checkout.pay').split('{{')[0]!.trim() }).first();
+/** The Pay buttons on screen: exactly one (the bottom bar on a phone, the summary card on a computer). */
+const payButtons = (page: Page, t: Words) => page.locator('button:visible', { hasText: t('checkout.pay').split('{{')[0]!.trim() });
+const payButton = (page: Page, t: Words) => payButtons(page, t).first();
 
 async function fillDelivery(page: Page, t: Words) {
   await page.getByLabel(t('checkout.phone')).fill('0791234567');
@@ -38,6 +39,7 @@ test('a fixed-price listing paid with a new card: the order’s page shows the P
   await openCheckout(page, lang, t, id);
   await expect(page.getByTestId('checkout-breakdown')).toContainText(lang === 'ar' ? '53.5' : '53.5'); // 50 + 1.5 + 2
   await expect(payButton(page, t)).toBeDisabled(); // no card yet
+  await expect(payButtons(page, t), 'one Pay on screen').toHaveCount(1);
   await page.getByLabel(t('checkout.newCard')).fill('4242 4242 4242 4242');
 
   // Pay with the address missing: the fields say what's wrong, nothing is sent.

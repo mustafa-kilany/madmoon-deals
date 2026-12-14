@@ -301,7 +301,10 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
               <span className="font-sans-bold text-base text-brand-espresso">{t('offers.totalToPay')}</span>
               <Price fils={breakdown.totalFils} className="text-xl text-brand-primary-text" />
             </div>
-            <Button type="submit" size="lg" className="mt-2 hidden w-full lg:flex" label={payLabel} disabled={!cardReady} loading={busy} />
+            {/* Computer only: the wrapper hides it (on the Button, its own inline-flex would win over hidden). */}
+            <div className="mt-2 hidden lg:block">
+              <Button type="submit" size="lg" className="w-full" label={payLabel} disabled={!cardReady} loading={busy} />
+            </div>
           </div>
           <p className="flex items-start gap-2 rounded-xl border border-brand-secondary bg-brand-secondary/15 p-3 font-sans-medium text-xs leading-relaxed text-brand-espresso">
             <Icon name="Lock" size={18} className="shrink-0 text-brand-primary-text" />
