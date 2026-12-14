@@ -1,8 +1,9 @@
 // Secure checkout: the app's frontend/src/features/checkout/screens/CheckoutScreen.tsx in a browser
 // (PLAN.md W5.4, DESIGN.md §6.13). The item, the delivery details, the card, the breakdown and Pay. The
 // price is the listing's, an accepted offer's (`?offer=<id>`) or the winning bid's; it's shown only: the
-// server prices the order. Pay makes the order once (a declined card can be tried again on the same
-// order), saves the details for next time, then pays: paid → the order's page; the bank's card check →
+// server prices the order. Pay sends the order every time, as the app does: the server keeps one unpaid
+// order per buyer and listing and updates it, so after a declined card the same order is paid with the
+// details as they are now (a corrected address included). It saves the details for next time, then pays: paid → the order's page; the bank's card check →
 // the bank's page in this tab, which comes back to the order's page (W1.5). The first time (nothing saved),
 // the app's question offers to fill the area and street from the location; the browser then asks too.
 //
@@ -97,8 +98,6 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
   }));
   const [showErrors, setShowErrors] = useState(false);
   const [cardNumber, setCardNumber] = useState('');
-  /** The order made by the first Pay: a declined card pays the same order again. */
-  const [orderId, setOrderId] = useState<string>();
   const [gone, setGone] = useState(false);
   const [toBank, setToBank] = useState(false);
   const set = (field: keyof DeliveryDetails) => (value: string) => setDelivery(d => ({ ...d, [field]: value }));
@@ -142,11 +141,8 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
     }
     try {
       const cardToken = savedCard ? SAVED_CARD : tokenizeCard(cardNumber);
-      let id = orderId;
-      if (!id) {
-        id = (await createOrder.mutateAsync({ listingId: item.id, offerId: offer?.id, delivery })).id;
-        setOrderId(id);
-      }
+      // The server reuses this buyer's unpaid order of this listing, with these details.
+      const { id } = await createOrder.mutateAsync({ listingId: item.id, offerId: offer?.id, delivery });
       saveDelivery(user.id, delivery);
       const paid = await payOrder.mutateAsync({ orderId: id, cardToken, lang });
       if (paid.status === 'awaiting_payment' && paid.paymentUrl) {

@@ -2,7 +2,8 @@
 // 4 digits choose: 0002 declined, 3155 the bank's card check, anything else paid). Each test has a seller and
 // a buyer of its own (new accounts), so nothing is shared between views.
 // * A fixed-price listing paid with a new card: the order's page with the PIN.
-// * Declined: the app's message, and the same order paid with another card.
+// * Declined: the app's message; the address corrected; the same order paid with another card, going to the
+//   corrected address.
 // * An accepted offer: its price is the one charged.
 // * The bank's card check: its page, Approve, and back on the order's page with "paid" once.
 // * The first time, the location fills the area (a faked position, the browser's question granted).
@@ -67,7 +68,7 @@ test('a fixed-price listing paid with a new card: the order’s page shows the P
   await page.context().close();
 });
 
-test('declined: the app’s message, then the same order paid with another card', async ({ browser, request, baseURL, lang, t }, testInfo) => {
+test('declined: the app’s message, then the same order paid with another card, at the corrected address', async ({ browser, request, baseURL, lang, t }, testInfo) => {
   test.setTimeout(90_000);
   const seller = await newSeller(request, 'Sana Seller');
   const id = await listFixed(request, seller.token, testInfo.project.name);
@@ -82,13 +83,17 @@ test('declined: the app’s message, then the same order paid with another card'
   await expect(page.getByRole('alert').filter({ hasText: t('errors.PAYMENT_DECLINED') })).toBeVisible();
   await expect(page).toHaveURL(`/${lang}/checkout/${id}`);
 
+  // A typo seen after the decline: the corrected address is the one the courier gets.
+  await page.getByLabel(t('checkout.address')).fill('Mecca St, building 14, 3rd floor');
   await card.fill('4242 4242 4242 4242');
   await payButton(page, t).click();
   await expect(page).toHaveURL(new RegExp(`/${lang}/orders/SA-\\d+$`), { timeout: 15_000 });
   const orders = (await (await request.get(`${API_URL}/me/orders`, { headers: { Authorization: `Bearer ${buyer.token}` } })).json()) as {
     status: string;
+    delivery: { address: string };
   }[];
   expect(orders.map(o => o.status)).toEqual(['escrow_held']); // one order, paid on the second try
+  expect(orders[0]!.delivery.address).toBe('Mecca St, building 14, 3rd floor');
   await page.context().close();
 });
 
