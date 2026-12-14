@@ -61,6 +61,7 @@
     "priceRequired": "Enter a price above 0.",
     "incrementTooLow": "The bid increment is at least 0.1 JOD.",
     "leaveConfirm": "Leave this page? What you’ve entered will be lost.",
+    "partBrand": "Brand",
     "partPhotos": "Photos",
     "stillNeeded": "Still needed to publish: {{parts}}."
   },

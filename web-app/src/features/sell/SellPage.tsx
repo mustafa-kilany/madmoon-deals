@@ -54,7 +54,7 @@ const partName = {
   title: 'addListing.title',
   description: 'addListing.description',
   type: 'addListing.itemType',
-  brand: 'addListing.brand',
+  brand: 'web.sell.partBrand', // its label without “(optional)”: here the brand is needed
   model: 'addListing.model',
   certificate: 'certificate.title',
   location: 'addListing.location',

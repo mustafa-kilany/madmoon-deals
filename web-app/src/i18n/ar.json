@@ -61,6 +61,7 @@
     "priceRequired": "أدخل سعراً أكبر من 0.",
     "incrementTooLow": "أقل زيادة للمزايدة 0.1 دينار.",
     "leaveConfirm": "هل تريد مغادرة الصفحة؟ سيضيع ما أدخلته.",
+    "partBrand": "العلامة التجارية",
     "partPhotos": "الصور",
     "stillNeeded": "ما زال ينقص للنشر: {{parts}}."
   },

@@ -39,7 +39,8 @@ test('a passing report unlocks Publish, and the new listing carries it', async (
   await expect(page.getByText(t('certificate.explain'))).toBeVisible();
   await expect(add).toBeDisabled();
   await expect(page.getByText(t('certificate.brandFirst'))).toBeVisible();
-  await expect(missing).toContainText(t('addListing.brand'));
+  await expect(missing).toContainText(t('web.sell.partBrand'));
+  await expect(missing, 'the brand is needed here: not “(optional)”').not.toContainText(t('addListing.brand'));
   await expect(missing).toContainText(t('certificate.title'));
 
   await chooseDevice(page, t, PASSING);
