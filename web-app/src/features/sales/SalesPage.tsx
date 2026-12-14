@@ -91,7 +91,8 @@ function SaleCard({ order }: { order: Order }) {
   return (
     <article className="flex flex-col gap-3 rounded-2xl border border-brand-border bg-brand-surface p-3 shadow-sm" data-testid={`sale-${order.id}`} data-state={state.key}>
       <div className="flex items-center gap-4">
-        <Link to={urls.listing(lang, order.itemId)} className="size-16 shrink-0 overflow-hidden rounded-xl">
+        {/* The photo opens the listing; its name is the item's, so a screen reader says what it opens. */}
+        <Link to={urls.listing(lang, order.itemId)} aria-label={localized(order.itemTitle)} className="size-16 shrink-0 overflow-hidden rounded-xl">
           <ListingPhoto src={order.itemImageUrl} width={64} height={64} />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col gap-1">

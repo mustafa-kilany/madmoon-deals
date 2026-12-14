@@ -150,6 +150,9 @@ test('my sales: a sale moves along as the courier’s steps are made', async ({ 
   const sale = page.getByTestId(`sale-${orderId}`);
   await expect(sale).toHaveAttribute('data-state', 'getReady', { timeout: 15_000 });
   await expect(sale).toContainText(t('sales.getReadyHint'));
+  // The photo opens the listing, named with its title (not a nameless link to a screen reader).
+  const title = ((await (await request.get(`${API_URL}/listings/${id}`)).json()) as { title: Record<string, string> }).title[lang]!;
+  await expect(sale.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', `/${lang}/listing/${id}`);
   await markPage(page);
 
   const admin = await staff(request, 'admin');
