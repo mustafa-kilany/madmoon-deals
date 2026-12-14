@@ -37,7 +37,7 @@ export function ChatList({ threads, activeId }: { threads: ChatThread[]; activeI
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="flex items-center justify-between gap-2">
-                  <Text as="span" className="truncate font-sans-bold text-base">
+                  <Text as="span" dir="auto" className="truncate font-sans-bold text-base">
                     <bdi>{thread.otherPartyName}</bdi>
                   </Text>
                   <span className="flex shrink-0 items-center gap-2">
@@ -45,11 +45,12 @@ export function ChatList({ threads, activeId }: { threads: ChatThread[]; activeI
                     <UnreadBadge count={thread.unreadCount} />
                   </span>
                 </span>
-                <Text as="span" className="truncate font-sans-medium text-xs text-brand-warmgray">
+                <Text as="span" dir="auto" className="truncate font-sans-medium text-xs text-brand-warmgray">
                   <bdi>{localized(thread.itemTitle)}</bdi>
                 </Text>
                 <Text
                   as="span"
+                  dir="auto"
                   className={`mt-1 truncate text-xs ${thread.unreadCount > 0 ? 'font-sans-bold text-brand-espresso' : 'font-sans-medium text-brand-warmgray'}`}
                 >
                   <bdi>{thread.lastMessage}</bdi>

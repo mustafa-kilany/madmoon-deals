@@ -32,7 +32,7 @@ export function ItemRail({ items, size = 'lg' }: { items: Item[]; size?: 'lg' | 
                 <img src={item.imageUrl} alt="" loading="lazy" width={200} height={200} className="size-full object-cover" />
               </div>
               <div className={s.body}>
-                <p className={`truncate font-sans-bold text-brand-espresso ${s.title}`}>{title}</p>
+                <p dir="auto" className={`truncate font-sans-bold text-brand-espresso ${s.title}`}>{title}</p>
                 <Price fils={item.priceFils} className={`mt-0.5 text-brand-primary-text ${s.price}`} unitClassName={s.unit} />
               </div>
             </Link>

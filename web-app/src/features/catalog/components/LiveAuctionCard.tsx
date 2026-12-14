@@ -54,7 +54,7 @@ export function LiveAuctionCard({ item, className = '' }: Props) {
           </span>
         </div>
         <div className="bg-brand-espresso p-4">
-          <Heading level={3} className="truncate text-lg text-brand-on-primary">
+          <Heading level={3} dir="auto" className="truncate text-lg text-brand-on-primary">
             {title}
           </Heading>
           <Link

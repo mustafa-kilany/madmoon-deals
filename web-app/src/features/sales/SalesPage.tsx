@@ -95,7 +95,7 @@ function SaleCard({ order }: { order: Order }) {
           <ListingPhoto src={order.itemImageUrl} width={64} height={64} />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="truncate font-heading-black text-base text-brand-espresso">
+          <h2 dir="auto" className="truncate font-heading-black text-base text-brand-espresso">
             <bdi>{localized(order.itemTitle)}</bdi>
           </h2>
           <Price fils={order.itemPriceFils} className="text-base" />

@@ -48,7 +48,7 @@ export function OrderCard({ order, linkToOrder = false }: { order: Order; linkTo
   const label = (reason: string) => localized(reasonLabel(reason));
   const area = cities?.find(c => c.id === order.delivery.cityId);
   const title = (
-    <h2 className="truncate font-heading-black text-base text-brand-espresso">
+    <h2 dir="auto" className="truncate font-heading-black text-base text-brand-espresso">
       <bdi>{localized(order.itemTitle)}</bdi>
     </h2>
   );

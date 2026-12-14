@@ -49,7 +49,7 @@ export function BidHistory({ bids, loading }: { bids: Bid[]; loading: boolean })
                     <Icon name="Gavel" size={16} />
                   </span>
                   <div className="min-w-0">
-                    <Text className="truncate font-sans-bold text-sm">{bid.bidderName}</Text>
+                    <Text dir="auto" className="truncate font-sans-bold text-sm">{bid.bidderName}</Text>
                     <Text className="text-[10px] text-brand-warmgray">
                       <Ltr>{bidTime(bid.createdAt, lang, now)}</Ltr>
                     </Text>

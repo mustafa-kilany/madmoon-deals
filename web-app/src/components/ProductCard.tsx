@@ -61,7 +61,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
           {state && (
             <Badge label={state} tone={item.status === 'sold' ? 'neutral' : 'warning'} className="mb-1.5" />
           )}
-          <h3 className="truncate font-heading-black text-sm text-brand-espresso">{title}</h3>
+          <h3 dir="auto" className="truncate font-heading-black text-sm text-brand-espresso">{title}</h3>
           <div className="mt-1 flex items-center gap-1.5">
             <ConditionTag condition={item.condition} />
             {!auction && (

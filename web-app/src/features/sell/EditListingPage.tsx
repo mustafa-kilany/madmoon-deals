@@ -169,7 +169,7 @@ function EditForm({ item }: { item: Item }) {
         {fixed.map(row => (
           <div key={row.label} className="flex min-w-0 flex-col gap-0.5">
             <dt className="font-sans-bold text-xs text-brand-warmgray">{row.label}</dt>
-            <dd className="truncate font-sans-bold text-sm text-brand-espresso">
+            <dd dir="auto" className="truncate font-sans-bold text-sm text-brand-espresso">
               <bdi>{row.value}</bdi>
             </dd>
           </div>

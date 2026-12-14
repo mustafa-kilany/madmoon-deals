@@ -27,7 +27,7 @@ export function WonAuctions({ className = '' }: { className?: string }) {
                 <Text as="span" className="font-sans-bold text-sm text-brand-primary-text">
                   {t('auctionBidding.wonBanner')}
                 </Text>
-                <Text as="span" className="truncate text-sm">
+                <Text as="span" dir="auto" className="truncate text-sm">
                   {title}
                 </Text>
                 <Price fils={item.priceFils} as="span" className="text-base" />

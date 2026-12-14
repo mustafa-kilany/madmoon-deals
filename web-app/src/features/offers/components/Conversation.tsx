@@ -117,10 +117,10 @@ export function Conversation({ thread, pollMs }: { thread: ChatThread; pollMs: n
             <ListingPhoto src={thread.itemImageUrl} width={36} height={36} />
           </span>
           <span className="flex min-w-0 flex-col">
-            <h2 id="conversation-name" className="truncate font-heading-black text-base text-brand-espresso">
+            <h2 id="conversation-name" dir="auto" className="truncate font-heading-black text-base text-brand-espresso">
               <bdi>{thread.otherPartyName}</bdi>
             </h2>
-            <span className="truncate font-sans-regular text-xs text-brand-warmgray">
+            <span dir="auto" className="truncate font-sans-regular text-xs text-brand-warmgray">
               <bdi>{localized(thread.itemTitle)}</bdi>
             </span>
           </span>

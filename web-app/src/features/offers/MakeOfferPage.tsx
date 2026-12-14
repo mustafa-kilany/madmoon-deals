@@ -92,7 +92,7 @@ function OfferForm({ itemId, title, imageUrl, priceFils }: { itemId: string; tit
           <ListingPhoto src={imageUrl} width={80} height={80} />
         </span>
         <div className="min-w-0 flex-1">
-          <Heading level={2} className="truncate text-base">
+          <Heading level={2} dir="auto" className="truncate text-base">
             <bdi>{localized(title)}</bdi>
           </Heading>
           <Text className="mt-1 text-xs text-brand-warmgray">{t('card.buyNow')}</Text>

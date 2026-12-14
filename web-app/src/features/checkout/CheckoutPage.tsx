@@ -182,7 +182,7 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
               <ListingPhoto src={item.imageUrl} width={80} height={80} />
             </span>
             <div className="flex min-w-0 flex-col gap-1">
-              <h2 className="line-clamp-2 font-heading-black text-base text-brand-espresso">
+              <h2 dir="auto" className="line-clamp-2 font-heading-black text-base text-brand-espresso">
                 <bdi>{localized(item.title)}</bdi>
               </h2>
               <p className="text-xs text-brand-warmgray">
