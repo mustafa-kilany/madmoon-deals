@@ -101,7 +101,8 @@ function BarLink({ to, icon, label, badge }: { to: string; icon: IconName; label
         <Icon name={icon} size={iconSize.nav} />
         {badge}
       </span>
-      <span className="sr-only xl:not-sr-only">{label}</span>
+      {/* A badge hangs past the icon's end: the word, shown on a wide screen, starts after it. */}
+      <span className={`sr-only xl:not-sr-only ${badge ? 'xl:ms-1.5' : ''}`}>{label}</span>
     </Link>
   );
 }

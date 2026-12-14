@@ -78,6 +78,12 @@ test('an offer, a counter and an accept, each seen by the other side live; the u
   await expect(row).toContainText('Lina Buyer');
   await expect(row).toContainText(unread(1));
   await expect(chatsLink(other, lang)).toContainText(unread(1));
+  if ((other.viewportSize()?.width ?? 0) >= 1280) {
+    // A wide screen shows the word beside the icon: the count's badge sits beside it, not over it.
+    const pill = (await chatsLink(other, lang).locator('[aria-hidden="true"]', { hasText: '1' }).locator('..').boundingBox())!;
+    const word = (await chatsLink(other, lang).getByText(t('tabs.chats'), { exact: true }).boundingBox())!;
+    expect(pill.x + pill.width <= word.x || word.x + word.width <= pill.x, 'the unread badge clear of the word').toBe(true);
+  }
 
   // Opening it shows the offer with the seller's buttons, and clears the count.
   await row.click();
