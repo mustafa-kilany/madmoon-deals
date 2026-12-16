@@ -9,7 +9,13 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { emptyFilters, validPriceRange } from '@/lib/browsing';
-import type { Item, ListingQuery, LocalPhoto } from '@/lib/types';
+import type {
+  Category,
+  CategoryId,
+  Item,
+  ListingQuery,
+  LocalPhoto,
+} from '@/lib/types';
 import { useUser } from '@/features/auth/sessionStore';
 import { catalogService } from '@/services/catalog';
 import type {
@@ -18,10 +24,24 @@ import type {
 } from '@/services/catalog/types';
 import { queryClient, queryKeys } from '@/services/queryClient';
 
+// The phone app keeps its first 8 categories; the later ones (beauty, pets, solar…) are on the website
+// only (the owner, 2026-12-16). The website reads the categories through its own hooks, not this one.
+export const APP_CATEGORY_IDS: readonly CategoryId[] = [
+  'mobiles',
+  'electronics',
+  'vehicles',
+  'furniture',
+  'appliances',
+  'fashion',
+  'kids',
+  'hobbies',
+];
+
 export const useCategories = () =>
   useQuery({
     queryKey: queryKeys.categories,
     queryFn: catalogService.getCategories,
+    select: (all: Category[]) => all.filter(c => APP_CATEGORY_IDS.includes(c.id)),
   });
 
 export const useCategoryFilters = () =>
