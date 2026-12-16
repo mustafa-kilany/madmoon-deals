@@ -6,10 +6,10 @@ const type = (category: keyof typeof categoryFilters, id: string) =>
   categoryFilters[category].types.find(t => t.id === id)!;
 
 describe('brand catalogue', () => {
-  test('every item type has brands (books have publishers, not brands)', () => {
+  test('every item type has brands (books have publishers, antiques, coins and art have makers, not brands)', () => {
     for (const filters of Object.values(categoryFilters)) {
       for (const t of filters.types) {
-        if (t.id === 'books') continue;
+        if (['books', 'antiques', 'coins-stamps', 'art'].includes(t.id)) continue;
         expect(t.brands?.length).toBeGreaterThan(5);
       }
     }

@@ -4,6 +4,7 @@ import { Outlet, data, useLocation, useParams, useRouteLoaderData, type ShouldRe
 import { api } from '~/api/client';
 import { useLiveAccount } from '~/api/live';
 import { BottomNav } from '~/components/frame/BottomNav';
+import { ChatButton } from '~/components/frame/ChatButton';
 import { ErrorView } from '~/components/frame/ErrorView';
 import { Footer } from '~/components/frame/Footer';
 import { HomeHeader } from '~/components/frame/HomeHeader';
@@ -101,6 +102,7 @@ function Frame({ lang, supportEmail, children }: { lang: Lang; supportEmail?: st
         {bottomRoom && <div aria-hidden data-testid="bottom-room" className="h-24 shrink-0 lg:hidden" />}
         {parts.bottomNav && <BottomNav />}
       </div>
+      <ChatButton />
       <SidebarMenu />
       <TermsGate />
       <Toast />

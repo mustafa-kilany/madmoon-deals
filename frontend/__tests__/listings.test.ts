@@ -34,7 +34,7 @@ describe('server-side listings (GET /listings)', () => {
     expect(page.items).toHaveLength(2);
     expect(page.counts.all).toBe(page.counts.fixed + page.counts.auction);
     expect(page.total).toBe(page.counts.all);
-    expect(page.facets.categories.length).toBe(8);
+    expect(page.facets.categories.length).toBe(21);
   });
 
   test('category, search and ids narrow the results', () => {

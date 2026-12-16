@@ -134,7 +134,9 @@ describe('the frame for a courier', () => {
     renderIn('en', <TopBar />);
     const bar = screen.getByRole('navigation', { name: en('web.frame.mainNav') });
     expect(within(bar).getByRole('search')).toBeTruthy();
-    expect(within(bar).getByRole('link', { name: en('tabs.sell') })).toBeTruthy();
+    expect(within(bar).getByRole('link', { name: en('tabs.auctions') })).toBeTruthy();
+    // Sell is Home's card and the side menu's, not the top bar's (the owner, 2026-12-16).
+    expect(within(bar).queryByRole('link', { name: en('tabs.sell') })).toBeNull();
   });
 
   it('Home’s phone header: no Saved and no bell for a courier; a customer’s stay', () => {

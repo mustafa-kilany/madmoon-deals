@@ -1,12 +1,17 @@
 // Save and unsave, with the app's toasts (frontend/src/features/favorites/hooks/useFavorites.ts). A
-// guest can't save: the app's "please log in" toast instead (W2.7). The Saved page's query (W5.1) is
+// guest can't save: the app's "please log in" toast, and on the web the sign-in page, coming back to
+// the page they were on (the owner, 2026-12-16; W2.7 had the toast only). The Saved page's query (W5.1) is
 // the app's useItemsByIds (features/catalog/hooks/useCatalog.ts) for the saved ids, in the order saved.
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router';
 import { emptyFilters } from '@app/lib/browsing';
 import type { Item } from '@app/lib/types';
 import { queryKeys } from '~/api/queryClient';
 import { searchListings } from '~/features/catalog/api';
+import { useWordsLang } from '~/hooks/useLang';
+import { signInNext } from '~/lib/frame';
+import { urls } from '~/lib/urls';
 import { useFavoritesStore } from '~/stores/favorites';
 import { useSessionStore } from '~/stores/session';
 import { toast } from '~/stores/toast';
@@ -18,6 +23,9 @@ export function useIsFavorite(id: string): boolean {
 export function useToggleFavorite(): (id: string) => void {
   const { t } = useTranslation();
   const toggle = useFavoritesStore(s => s.toggle);
+  const lang = useWordsLang();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   // Until GET /me answers (or for the whole visit when it can't be reached) the status is 'unknown':
   // save if someone was signed in here (the kept hint), else do nothing. Only a guest is told to log in.
   const can = useSessionStore(s => (s.status === 'unknown' ? (s.hint ? 'save' : 'wait') : s.status === 'signedIn' ? 'save' : 'logIn'));
@@ -25,6 +33,7 @@ export function useToggleFavorite(): (id: string) => void {
     if (can === 'wait') return;
     if (can === 'logIn') {
       toast.info(t('favorites.signInRequired'));
+      void navigate(urls.signIn(lang, signInNext(pathname, search)));
       return;
     }
     if (toggle(id)) toast.success(t('favorites.saved'));

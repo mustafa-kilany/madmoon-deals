@@ -1,24 +1,25 @@
 // The computer's one top bar (DESIGN.md §3.3), from 1024 px, instead of the phone's headers and bottom
 // bar: the mark and the name (home); the search field in the style of Home's search pill; Auctions,
-// Certified Refurbished, Sell, Chats with the unread count, the bell, Saved with its count, the account
-// button (it opens the side menu), the language pill. Under 1280 px the links show their icon only
+// Certified Refurbished (its tick green), the bell, Saved with its count, "My activity" (bids, what's on
+// sale and the quick links, ActivityMenu.tsx), the account button (it opens the side menu), the
+// language pill. Chats isn't here: the round button in the corner (ChatButton.tsx); nor is Sell: Home's
+// Sell card and the side menu (the owner, 2026-12-16). Under 1280 px the links show their icon only
 // (screen readers still hear the name); from 1280 px the label too.
 //
 // Search (the board's frame contract §4.8): Enter opens the search page with `q`. On the search page the
 // field shows the address's `q` and replaces it as the person types, after the app's pause (300 ms,
 // frontend/src/hooks/useDebouncedValue.ts), without adding to the history.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { iconSize } from '@app/theme/spacing';
 import { useIsCourier } from '~/features/courier/courier';
-import { useUnreadChats } from '~/features/offers/hooks';
 import { useWordsLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
 import { Icon, type IconName } from '../icons/Icon';
 import { MadmoonMark } from '../MadmoonLogo';
-import { UnreadBadge } from '../UnreadBadge';
 import { AccountButton } from './AccountButton';
+import { ActivityMenu } from './ActivityMenu';
 import { LanguagePill } from './LanguagePill';
 import { NotificationBell } from './NotificationBell';
 import { SavedLink } from './SavedLink';
@@ -28,7 +29,6 @@ const SEARCH_PAUSE_MS = 300;
 export function TopBar() {
   const { t } = useTranslation();
   const lang = useWordsLang();
-  const unread = useUnreadChats();
   const courier = useIsCourier();
   const home = (
     <Link to={urls.home(lang)} className="flex shrink-0 items-center gap-3 rounded-xl">
@@ -58,26 +58,10 @@ export function TopBar() {
         <SearchField />
         <div className="flex shrink-0 items-center gap-1">
           <BarLink to={urls.auctions(lang)} icon="Gavel" label={t('tabs.auctions')} />
-          <BarLink to={urls.refurbished(lang)} icon="BadgeCheck" label={t('sidebar.refurbished')} />
-          <Link
-            to={urls.sell(lang)}
-            className="mx-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-primary-text px-4 font-sans-bold text-base text-brand-on-primary shadow-lg shadow-brand-primary/20 hover:brightness-95 active:scale-[0.98]"
-          >
-            <Icon name="Add" size={20} />
-            <span>{t('tabs.sell')}</span>
-          </Link>
-          <BarLink
-            to={urls.chats(lang)}
-            icon="Chat"
-            label={t('tabs.chats')}
-            badge={
-              <span className="absolute -end-3 -top-1">
-                <UnreadBadge count={unread} />
-              </span>
-            }
-          />
+          <BarLink to={urls.refurbished(lang)} icon="BadgeCheck" iconClassName="text-brand-primary-text" label={t('sidebar.refurbished')} />
           <NotificationBell />
           <SavedLink label />
+          <ActivityMenu />
           <AccountButton />
           <LanguagePill />
         </div>
@@ -86,7 +70,7 @@ export function TopBar() {
   );
 }
 
-function BarLink({ to, icon, label, badge }: { to: string; icon: IconName; label: string; badge?: ReactNode }) {
+function BarLink({ to, icon, iconClassName, label }: { to: string; icon: IconName; iconClassName?: string; label: string }) {
   const { pathname } = useLocation();
   const active = pathname.replace(/\/$/, '') === to;
   return (
@@ -97,12 +81,8 @@ function BarLink({ to, icon, label, badge }: { to: string; icon: IconName; label
         active ? 'text-brand-primary-text' : 'text-brand-espresso'
       }`}
     >
-      <span className="relative">
-        <Icon name={icon} size={iconSize.nav} />
-        {badge}
-      </span>
-      {/* A badge hangs past the icon's end: the word, shown on a wide screen, starts after it. */}
-      <span className={`sr-only xl:not-sr-only ${badge ? 'xl:ms-1.5' : ''}`}>{label}</span>
+      <Icon name={icon} size={iconSize.nav} className={iconClassName} />
+      <span className="sr-only xl:not-sr-only">{label}</span>
     </Link>
   );
 }

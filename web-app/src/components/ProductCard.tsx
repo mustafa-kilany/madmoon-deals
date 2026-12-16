@@ -5,8 +5,10 @@
 //
 // On the web it's an <article>: the photo and the words are one link to the listing (an auction opens
 // at the same address, W-D19); the heart is its own button laid over the photo, never inside the link.
-// A photo that fails shows a box icon (ListingPhoto). It never redraws for the clock: TimeLeft ticks by itself, and the card only when its auction ends.
-import { memo } from 'react';
+// Home's live auctions page through the listing's photos with arrows on the photo (`browsePhotos`; the owner,
+// 2026-12-16): buttons beside the link, never in it, shown on hover or focus (always where nothing hovers),
+// with a dot for each photo. A photo that fails shows a box icon (ListingPhoto). It never redraws for the clock: TimeLeft ticks by itself, and the card only when its auction ends.
+import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { placeLabel } from '@app/lib/places';
@@ -22,7 +24,7 @@ import { Price } from './Price';
 import { TimeLeft } from './TimeLeft';
 import { Badge } from './ui/Badge';
 
-export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
+export const ProductCard = memo(function ProductCard({ item, browsePhotos = false }: { item: Item; browsePhotos?: boolean }) {
   const { t } = useTranslation();
   const lang = useWordsLang();
   const localized = useLocalized();
@@ -34,12 +36,24 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
   const to = urls.listing(lang, item.id);
   // The link's name is the title; a reserved or sold one says so too, as its badge does.
   const state = item.status === 'active' ? undefined : t(`listing.${item.status}`);
+  const photos = item.imageUrls?.length ? item.imageUrls : [item.imageUrl];
+  const arrows = browsePhotos && photos.length > 1;
+  const [shown, setShown] = useState(0);
+  const turn = (by: number) => setShown(at => (at + by + photos.length) % photos.length);
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow hover:shadow-md">
+    <article className="group/card relative flex flex-col overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow hover:shadow-md">
       <Link to={to} prefetch="intent" aria-label={state ? `${title}, ${state}` : title} className="flex grow flex-col">
-        <div className="relative aspect-square w-full bg-brand-lightgray">
-          <ListingPhoto src={item.imageUrl} width={400} height={400} lazy />
+        {/* overflow-hidden: without it a portrait photo stretches the square (CSS aspect-ratio grows to fit its content). */}
+        <div className="relative aspect-square w-full overflow-hidden bg-brand-lightgray">
+          <ListingPhoto key={photos[shown]} src={arrows ? (photos[shown] ?? item.imageUrl) : item.imageUrl} width={400} height={400} lazy />
+          {arrows && (
+            <span aria-hidden className="absolute inset-x-0 bottom-11 flex justify-center gap-1">
+              {photos.map((photo, index) => (
+                <span key={photo} className={`size-1.5 rounded-full shadow-sm ${index === shown ? 'bg-brand-surface' : 'bg-brand-surface/50'}`} />
+              ))}
+            </span>
+          )}
           {item.verified && (
             <span className="absolute start-2 top-2 flex items-center gap-1 rounded-full bg-brand-primary-text px-2 py-1 font-sans-bold text-xs text-brand-on-primary shadow-sm">
               <Icon name="BadgeCheck" size={12} />
@@ -80,9 +94,15 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
               </span>
             </p>
           ) : (
-            <p className="mt-1 truncate font-sans-regular text-xs text-brand-warmgray">
-              {auction ? t('card.bids', { count: auction.bidCount }) : placeLabel(item.location, localized)}
-            </p>
+            auction ? (
+              // The bid count stands out (the owner, 2026-12-16): a yellow chip with the gavel.
+              <p className="mt-1.5 flex w-fit items-center gap-1 rounded-md bg-brand-muted px-2 py-0.5 font-sans-bold text-xs text-brand-espresso">
+                <Icon name="Gavel" size={12} />
+                {t('card.bids', { count: auction.bidCount })}
+              </p>
+            ) : (
+              <p className="mt-1 truncate font-sans-regular text-xs text-brand-warmgray">{placeLabel(item.location, localized)}</p>
+            )
           )}
         </div>
       </Link>
@@ -97,12 +117,31 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
             <Link
               to={to}
               tabIndex={-1}
-              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary-text py-2.5 font-sans-bold text-xs text-brand-on-primary transition-transform hover:brightness-95 active:scale-[0.98]"
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-primary-text py-2.5 font-sans-bold text-xs text-brand-on-primary transition-[box-shadow,transform] duration-300 hover:shadow-[0_0_0_3px_rgb(125_156_101/0.35),0_0_22px_rgb(125_156_101/0.7)] active:scale-[0.98]"
             >
               <Icon name="Gavel" size={16} />
               {t('card.bidNow')}
             </Link>
           )}
+        </div>
+      )}
+      {arrows && (
+        // Over the photo (the square at the card's top), beside the link: the previous photo at the start edge.
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-square items-center justify-between px-1.5">
+          {[
+            { by: -1, label: t('web.home.previousPhoto'), icon: 'ChevronLeft' as const },
+            { by: 1, label: t('web.home.nextPhoto'), icon: 'ChevronRight' as const },
+          ].map(({ by, label, icon }) => (
+            <button
+              key={by}
+              type="button"
+              onClick={() => turn(by)}
+              aria-label={label}
+              className="pointer-events-auto relative flex size-8 items-center justify-center rounded-full bg-brand-surface/90 text-brand-espresso opacity-0 shadow-sm transition-opacity before:absolute before:-inset-1.5 before:content-[''] hover:bg-brand-surface focus-visible:opacity-100 group-hover/card:opacity-100 [@media(hover:none)]:opacity-100"
+            >
+              <Icon name={icon} size={16} className="rtl:rotate-180" />
+            </button>
+          ))}
         </div>
       )}
       {/* After the photo, so it sits on top of it; a 44 px target around the 32 px circle. */}

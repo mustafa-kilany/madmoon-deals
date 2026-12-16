@@ -77,13 +77,7 @@ test('an offer, a counter and an accept, each seen by the other side live; the u
   await expect(row).toBeVisible();
   await expect(row).toContainText('Lina Buyer');
   await expect(row).toContainText(unread(1));
-  await expect(chatsLink(other, lang)).toContainText(unread(1));
-  if ((other.viewportSize()?.width ?? 0) >= 1280) {
-    // A wide screen shows the word beside the icon: the count's badge sits beside it, not over it.
-    const pill = (await chatsLink(other, lang).locator('[aria-hidden="true"]', { hasText: '1' }).locator('..').boundingBox())!;
-    const word = (await chatsLink(other, lang).getByText(t('tabs.chats'), { exact: true }).boundingBox())!;
-    expect(pill.x + pill.width <= word.x || word.x + word.width <= pill.x, 'the unread badge clear of the word').toBe(true);
-  }
+  await expectChatsCount(other, lang, unread(1), true);
 
   // Opening it shows the offer with the seller's buttons, and clears the count.
   await row.click();
@@ -95,7 +89,7 @@ test('an offer, a counter and an accept, each seen by the other side live; the u
   // The count clears: on the row (a computer shows the list beside the conversation) and the Chats link.
   await other.goto(`/${lang}/chats`);
   await expect(other.getByTestId(`chat-${chatId}`)).not.toContainText(unread(1));
-  await expect(chatsLink(other, lang)).not.toContainText(unread(1));
+  await expectChatsCount(other, lang, unread(1), false);
   await other.getByTestId(`chat-${chatId}`).click();
   await liveUp(other);
   await markPage(other);
@@ -188,3 +182,20 @@ test('messages both ways, live; blocking from the menu takes the conversation aw
   await expect(page.getByTestId('chat-gone')).toContainText(t('web.chats.gone'));
   await other.context().close();
 });
+
+/**
+ * The Chats count outside the list: the bottom bar's tab on a phone; on a computer the round button in the
+ * corner, which isn't on the chats pages, so it's read on Home and the page comes back to the chats.
+ */
+async function expectChatsCount(page: Page, lang: string, count: string, shown: boolean) {
+  if (isPhone(page)) {
+    if (shown) await expect(chatsLink(page, lang)).toContainText(count);
+    else await expect(chatsLink(page, lang)).not.toContainText(count);
+    return;
+  }
+  await page.goto(`/${lang}`);
+  const button = page.getByTestId('chat-button');
+  if (shown) await expect(button).toContainText(count);
+  else await expect(button).not.toContainText(count);
+  await page.goto(`/${lang}/chats`);
+}

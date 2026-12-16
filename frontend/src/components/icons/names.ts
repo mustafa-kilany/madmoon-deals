@@ -51,6 +51,19 @@ export const iconNames = [
   'Filter',
   'Flag',
   'More',
+  'Sparkles',
+  'PawPrint',
+  'Wrench',
+  'Gem',
+  'Briefcase',
+  'Monitor',
+  'Lamp',
+  'Gift',
+  'Luggage',
+  'Pencil',
+  'Sun',
+  'Stethoscope',
+  'Sprout',
 ] as const;
 
 export type IconName = (typeof iconNames)[number];

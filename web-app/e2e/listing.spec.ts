@@ -107,12 +107,12 @@ test('signed in, Pay now goes to checkout', async ({ page, request, baseURL, lan
   await expect(page).toHaveURL(`/${lang}/checkout/${id}`);
 });
 
-test("a guest's Save shows the app's toast and saves nothing", async ({ page, request, lang, open, t }) => {
-  await open(`/${lang}/listing/${await kia(request)}`);
-  const save = page.getByRole('button', { name: t('card.save'), exact: true });
-  await save.click();
+test("a guest's Save shows the app's toast and opens sign-in, coming back here", async ({ page, request, lang, open, t }) => {
+  const id = await kia(request);
+  await open(`/${lang}/listing/${id}`);
+  await page.getByRole('button', { name: t('card.save'), exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: t('favorites.signInRequired') })).toBeVisible();
-  await expect(save).toHaveAttribute('aria-pressed', 'false');
+  await expect(page).toHaveURL(`/${lang}/account/sign-in?next=${encodeURIComponent(`/${lang}/listing/${id}`)}`);
 });
 
 // The thumbnails and their arrow keys: ListingPage.test.tsx (no seeded listing has more than one

@@ -9,8 +9,8 @@ describe('mock catalog', () => {
   const items = buildItems(start);
 
   test('4 listings + 1 auction per category, with unique ids', () => {
-    expect(categories).toHaveLength(8);
-    expect(items).toHaveLength(40);
+    expect(categories).toHaveLength(21);
+    expect(items).toHaveLength(105);
     expect(new Set(items.map(i => i.id)).size).toBe(items.length);
   });
 

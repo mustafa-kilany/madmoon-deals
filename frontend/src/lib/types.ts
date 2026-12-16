@@ -21,7 +21,20 @@ export type CategoryId =
   | 'appliances'
   | 'fashion'
   | 'kids'
-  | 'hobbies';
+  | 'hobbies'
+  | 'beauty'
+  | 'pets'
+  | 'tools'
+  | 'collectibles'
+  | 'business'
+  | 'computers'
+  | 'decor'
+  | 'events'
+  | 'travel'
+  | 'stationery'
+  | 'solar'
+  | 'medical'
+  | 'farm';
 
 export type Category = {
   id: CategoryId;

@@ -1,5 +1,6 @@
-// Home (PLAN.md W3.2, DESIGN.md §6.1): the search pill, the category tiles, the refurbished banner,
-// recently viewed and the soonest-ending live auction, all from the real catalog, sent whole by the
+// Home (PLAN.md W3.2, DESIGN.md §6.1, the owner's fuller Home of 2026-12-16): the search pill, the
+// category tiles, the refurbished banner, the live auctions ending soonest, recently viewed and the
+// recommended listings, all from the real catalog, sent whole by the
 // server (JavaScript off too). Home's header and its greeting h1 are the frame's (W3.1), so this spec
 // doesn't look for an h1.
 import { API_URL, BUYER, expect, test } from './support/fixtures';
@@ -36,7 +37,8 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
   if (isMobile) await expect(pill).toHaveAttribute('href', `/${lang}/search`);
   else await expect(pill).toBeHidden();
 
-  // Every category, as a link to its page, four in a row on a phone and eight on a computer.
+  // Every category, as a link to its page: on a phone two rows that scroll sideways (so 11 in the first),
+  // on a computer two rows of 11 (the owner, 2026-12-16).
   const tiles = page.getByRole('navigation', { name: t('web.home.categories') }).getByRole('link');
   await expect(tiles).toHaveCount(categories.length);
   for (const [i, category] of categories.entries()) {
@@ -44,22 +46,33 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
     await expect(tiles.nth(i)).toHaveAttribute('href', `/${lang}/c/${category.id}`);
   }
   const tops = await tiles.evaluateAll(links => links.map(link => Math.round(link.getBoundingClientRect().top)));
-  expect(tops.filter(top => top === tops[0])).toHaveLength(isMobile ? 4 : 8);
+  expect(tops.filter(top => top === tops[0])).toHaveLength(isMobile ? Math.ceil(categories.length / 2) : 11);
+  if (!isMobile) expect(new Set(tops).size).toBe(Math.ceil(categories.length / 11));
 
   // The refurbished banner opens the store.
   await expect(page.getByRole('link', { name: `${t('screens.refurbished')}: ${t('refurbished.bannerTitle')}` })).toHaveAttribute(
     'href',
     `/${lang}/refurbished`,
   );
+  // Beside it, Sell's card opens the sell page (on a computer the top bar has no Sell).
+  await expect(page.getByRole('link', { name: `${t('tabs.sell')}: ${t('web.home.sellTitle')}` })).toHaveAttribute('href', `/${lang}/sell`);
 
-  // The soonest-ending live auction, with "See all".
-  await expect(page.getByRole('heading', { level: 2, name: t('home.liveAuctions') })).toBeVisible();
-  await expect(page.getByRole('link', { name: t('home.seeAll') })).toHaveAttribute('href', `/${lang}/auctions`);
-  await expect(page.getByRole('heading', { level: 3, name: soonest.title[lang] })).toBeVisible();
-  await expect(page.getByRole('link', { name: `${t('card.bidNow')}: ${soonest.title[lang]}` })).toHaveAttribute(
+  // Live auctions, soonest ending first, as cards with "See all": 5 on a 1280 px computer, a sideways row on a phone.
+  const auctions = page.getByRole('region', { name: t('home.liveAuctions') });
+  await expect(auctions.getByRole('link', { name: t('web.home.browseAll') })).toHaveAttribute('href', `/${lang}/auctions`);
+  const auctionCards = auctions.getByRole('article');
+  await expect(auctionCards.first().getByRole('heading', { level: 3, name: soonest.title[lang] })).toBeVisible();
+  await expect(auctionCards.first().getByRole('link', { name: soonest.title[lang], exact: true })).toHaveAttribute(
     'href',
     `/${lang}/listing/${soonest.id}`,
   );
+  if (!isMobile) await expect(auctionCards.locator('visible=true')).toHaveCount(5);
+
+  // Recommended: fixed-price listings, two rows of 5 on a 1280 px computer, with "See all" to the search page.
+  const recommended = page.getByRole('region', { name: t('web.home.recommended') });
+  await expect(recommended.getByRole('link', { name: t('web.home.browseAll') })).toHaveAttribute('href', `/${lang}/search`);
+  await expect(recommended.getByRole('article')).toHaveCount(10);
+  await expect(recommended.getByText(t('card.buyNow'), { exact: true })).toHaveCount(10);
 
   // Nothing opened yet in this browser: no "Recently viewed".
   await expect(page.getByRole('heading', { name: t('home.recentlyViewed') })).toHaveCount(0);
@@ -124,4 +137,69 @@ test('the sign-in helper gives the browser the website’s session', async ({ pa
   const me = await page.request.get(`${API_URL}/me`);
   expect(me.status()).toBe(200);
   expect((await me.json()).email).toBe(BUYER);
+});
+
+test("a card's photo stays square whatever the photo's shape", async ({ page, lang, open }) => {
+  // Medical & Mobility's demo listings include a portrait photo (the wheelchair with a cushion).
+  await open(`/${lang}/c/medical`);
+  const photos = page.getByRole('article').locator('img');
+  await expect(photos.first()).toBeVisible();
+  await expect.poll(() => photos.evaluateAll(images => images.every(image => (image as HTMLImageElement).complete))).toBe(true);
+  const boxes = await photos.evaluateAll(images =>
+    images.map(image => {
+      const img = image as HTMLImageElement;
+      const box = img.parentElement!.getBoundingClientRect();
+      return { portrait: img.naturalHeight > img.naturalWidth, width: Math.round(box.width), height: Math.round(box.height) };
+    }),
+  );
+  expect(boxes.some(box => box.portrait), 'a portrait photo among them').toBe(true);
+  for (const box of boxes) expect(Math.abs(box.height - box.width)).toBeLessThanOrEqual(1);
+});
+
+test("Home's Sell and refurbished cards turn over on hover on a computer, never on a phone", async ({ page, lang, open, t, isMobile }) => {
+  await open(`/${lang}`);
+  const cards = [
+    { id: 'sell-card', back: t('web.home.sellBack') },
+    { id: 'refurbished-card', back: t('web.home.refurbishedBack') },
+  ];
+  for (const { id, back } of cards) {
+    const card = page.getByTestId(id);
+    const flip = card.locator('[data-flip]');
+    // The back's line is there for the eye, not for screen readers (the link has its own name).
+    await expect(card.getByText(back, { exact: true })).toHaveCount(1);
+    await card.hover();
+    // rotateY(180deg) comes back as matrix3d(-1, …); a phone has no hover, so its card stays as it is.
+    await expect.poll(() => flip.evaluate(element => getComputedStyle(element).transform)).toMatch(isMobile ? /^none$/ : /^matrix3d\(-1,/);
+    // Only the card under the pointer turns.
+    const other = page.getByTestId(cards.find(c => c.id !== id)!.id).locator('[data-flip]');
+    expect(await other.evaluate(element => getComputedStyle(element).transform)).toBe('none');
+    await page.mouse.move(0, 0);
+    await expect.poll(() => flip.evaluate(element => getComputedStyle(element).transform)).toMatch(/^(none|matrix3d\(1,)/);
+  }
+  if (isMobile) return;
+  // Straight from one card to the other: the first turns back and stays back, the second turns.
+  const transform = (id: string) => page.getByTestId(id).locator('[data-flip]').evaluate(element => getComputedStyle(element).transform);
+  await page.getByTestId('sell-card').hover();
+  await expect.poll(() => transform('sell-card')).toMatch(/^matrix3d\(-1,/);
+  await page.getByTestId('refurbished-card').hover();
+  await expect.poll(() => transform('refurbished-card')).toMatch(/^matrix3d\(-1,/);
+  await expect.poll(() => transform('sell-card')).toBe('none');
+});
+
+test("Home's auction cards page through their photos without leaving Home", async ({ page, lang, open, t }) => {
+  await open(`/${lang}`);
+  const auctions = page.getByRole('region', { name: t('home.liveAuctions') });
+  const next = page.getByRole('button', { name: t('web.home.nextPhoto') });
+  // A demo auction with more than one photo (frontend/src/services/mock/catalog.ts, auctionPhotos).
+  // Visible: a computer shows the first 5 (the iMac's ends 50 minutes after the seed, second after the iPhone).
+  const card = auctions.getByRole('article').filter({ has: next, visible: true }).first();
+  await card.scrollIntoViewIfNeeded();
+  await card.hover();
+  const photo = card.locator('img').first();
+  const first = await photo.getAttribute('src');
+  await card.getByRole('button', { name: t('web.home.nextPhoto') }).click();
+  await expect(photo).not.toHaveAttribute('src', first!);
+  await expect(page).toHaveURL(new RegExp(`/${lang}/?$`));
+  await card.getByRole('button', { name: t('web.home.previousPhoto') }).click();
+  await expect(photo).toHaveAttribute('src', first!);
 });

@@ -39,6 +39,13 @@ export const getMyListings = async (): Promise<Item[]> => (await api.get<ItemDto
 /** Signed in, in the browser only: auctions won and waiting for payment. */
 export const getAuctionsWon = async (): Promise<Item[]> => (await api.get<ItemDto[]>('/me/auctions-won')).map(toItem);
 
+/** A live auction this person has bid on: their highest bid, and whether it's still the top one. */
+export type MyBid = { item: Item; myBidFils: number; leading: boolean };
+
+/** GET /me/bids: the live auctions this person has bid on, ending soonest first. */
+export const getMyBids = async (): Promise<MyBid[]> =>
+  (await api.get<{ item: ItemDto; myBidFils: number; leading: boolean }[]>('/me/bids')).map(row => ({ ...row, item: toItem(row.item) }));
+
 /** Counts one view when someone opens a listing (W3.4), in the browser only; signed in or not. */
 export const recordView = async (id: string): Promise<void> => {
   await api.post(`/listings/${encodeURIComponent(id)}/views`);

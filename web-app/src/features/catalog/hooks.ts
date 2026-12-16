@@ -8,7 +8,7 @@ import { infiniteQueryOptions, keepPreviousData, queryOptions, useInfiniteQuery,
 import { emptyFilters, validPriceRange } from '@app/lib/browsing';
 import type { Bid, Category, Item, ListingPage, ListingQuery } from '@app/lib/types';
 import { queryKeys } from '~/api/queryClient';
-import { getAuctionsWon, getBids, getCategories, getCategoryFilters, getCities, getItem, getMyListings, searchListings } from './api';
+import { getAuctionsWon, getBids, getCategories, getCategoryFilters, getCities, getItem, getMyBids, getMyListings, searchListings } from './api';
 
 /** How often to refresh an open listing or bid list (the app's config.pollMs values), or false. */
 type PollMs = number | false;
@@ -113,6 +113,13 @@ export const useBids = (itemId: string, pollMs: PollMs, initial?: Bid[]) =>
 // session store arrives (W2.4).
 export const useAuctionsWon = ({ enabled }: { enabled: boolean }) =>
   useQuery({ queryKey: ['auctions-won'], queryFn: getAuctionsWon, enabled });
+
+/**
+ * The live auctions this person has bid on (the top bar's "My activity" menu): asked again each time
+ * the menu opens and every 15 s while it's open, since being outbid is the news.
+ */
+export const useMyBids = ({ enabled }: { enabled: boolean }) =>
+  useQuery({ queryKey: ['my-bids'], queryFn: getMyBids, enabled, refetchOnMount: 'always', refetchInterval: 15_000 });
 
 export const useMyListings = ({ enabled }: { enabled: boolean }) =>
   useQuery({ queryKey: queryKeys.myListings, queryFn: getMyListings, enabled });

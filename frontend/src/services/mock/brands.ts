@@ -2394,6 +2394,299 @@ const hobbies: Record<string, TypeBrands> = {
   },
 };
 
+// --------------------------------------------------------- Beauty & Health
+
+const beauty: Record<string, TypeBrands> = {
+  perfumes: {
+    brands: [
+      'Dior',
+      'Chanel',
+      'Tom Ford',
+      'Creed',
+      'Yves Saint Laurent',
+      'Giorgio Armani',
+      'Versace',
+      'Hugo Boss',
+      'Gucci',
+      'Lancôme',
+      'Carolina Herrera',
+      'Montblanc',
+      'Lattafa',
+      'Rasasi',
+      'Ajmal',
+      'Arabian Oud',
+      'Abdul Samad Al Qurashi',
+    ],
+  },
+  'skincare-makeup': {
+    brands: [
+      "L'Oréal",
+      'Maybelline',
+      'MAC',
+      'NARS',
+      'Huda Beauty',
+      'Fenty Beauty',
+      'Estée Lauder',
+      'Clinique',
+      'The Ordinary',
+      'CeraVe',
+      'La Roche-Posay',
+      'Bioderma',
+      'Nivea',
+    ],
+  },
+  'hair-grooming': {
+    brands: [
+      'Dyson',
+      'Philips',
+      'Braun',
+      'Remington',
+      'Babyliss',
+      'GHD',
+      'Panasonic',
+      'Wahl',
+      'Rowenta',
+    ],
+  },
+  'health-devices': {
+    brands: [
+      'Omron',
+      'Beurer',
+      'Microlife',
+      'Braun',
+      'Philips',
+      'Withings',
+      'Accu-Chek',
+      'OneTouch',
+    ],
+  },
+};
+
+// ------------------------------------------------------------ Pet Supplies
+
+const pets: Record<string, TypeBrands> = {
+  'beds-cages': {
+    brands: ['Ferplast', 'Trixie', 'MidWest', 'Savic', 'Catit', 'IKEA'],
+  },
+  aquariums: {
+    brands: ['Juwel', 'Fluval', 'Tetra', 'Eheim', 'Aqua One', 'Ferplast'],
+  },
+  'pet-accessories': {
+    brands: ['Trixie', 'Kong', 'Flexi', 'Ferplast', 'Catit', 'Petsafe'],
+  },
+  'pet-toys': {
+    brands: ['Kong', 'Trixie', 'Nylabone', 'Chuckit!', 'Catit', 'Petstages', 'Ferplast'],
+  },
+};
+
+// ---------------------------------------------------------- Tools & Garden
+
+const tools: Record<string, TypeBrands> = {
+  'power-tools': {
+    brands: [
+      'Bosch',
+      'Makita',
+      'DeWalt',
+      'Black+Decker',
+      'Milwaukee',
+      'Stanley',
+      'Ryobi',
+      'Hitachi',
+      'Metabo',
+      'Total',
+      'Ingco',
+      'Einhell',
+    ],
+  },
+  'hand-tools': {
+    brands: ['Stanley', 'Bosch', 'Total', 'Ingco', 'Knipex', 'Wera', 'Bahco'],
+  },
+  garden: {
+    brands: ['Bosch', 'Gardena', 'Husqvarna', 'Stihl', 'Makita', 'Black+Decker', 'Keter'],
+  },
+  lighting: {
+    brands: ['Philips', 'Osram', 'IKEA', 'Xiaomi', 'Panasonic', 'Opple', 'Ledvance'],
+  },
+  building: {
+    brands: ['Jotun', 'National Paints', 'Sipes', 'Knauf', 'Sika', 'Grohe', 'Ideal Standard', 'Schneider Electric'],
+  },
+};
+
+// ------------------------------------------------- Collectibles & Antiques
+
+const collectibles: Record<string, TypeBrands> = {
+  // Antiques, coins and stamps, and art have makers, not brands (like books: publishers).
+  antiques: { brands: [] },
+  memorabilia: {
+    brands: ['Panini', 'Topps', 'Funko', 'LEGO', 'Hot Wheels', 'Matchbox'],
+  },
+};
+
+// ---------------------------------------------------- Business & Equipment
+
+const business: Record<string, TypeBrands> = {
+  office: {
+    brands: ['HP', 'Canon', 'Epson', 'Brother', 'Xerox', 'Ricoh', 'Kyocera', 'Herman Miller', 'IKEA'],
+  },
+  restaurant: {
+    brands: ['La Marzocco', 'Rancilio', 'Nuova Simonelli', 'Gaggia', 'Breville', 'Rational', 'Electrolux', 'Hobart'],
+  },
+  shop: {
+    brands: ['Casio', 'Sharp', 'Epson', 'Zebra', 'Honeywell', 'Sunmi'],
+  },
+  machinery: {
+    brands: ['Caterpillar', 'Bosch', 'Makita', 'Honda', 'Atlas Copco', 'Kärcher'],
+  },
+};
+
+// ------------------------------------------------- Computers & Accessories
+
+const computers: Record<string, TypeBrands> = {
+  desktops: {
+    brands: ['Dell', 'HP', 'Lenovo', 'Apple', 'Asus', 'Acer', 'MSI'],
+  },
+  monitors: {
+    brands: ['Samsung', 'LG', 'Dell', 'Asus', 'AOC', 'BenQ', 'MSI', 'Acer'],
+  },
+  'pc-parts': {
+    brands: ['NVIDIA', 'AMD', 'Intel', 'Corsair', 'Kingston', 'Samsung', 'Western Digital', 'Seagate', 'Gigabyte', 'MSI'],
+  },
+  networking: {
+    brands: ['TP-Link', 'Huawei', 'D-Link', 'Netgear', 'Asus', 'Ubiquiti', 'Cisco'],
+  },
+  peripherals: {
+    brands: ['Logitech', 'Apple', 'Razer', 'Corsair', 'HyperX', 'SteelSeries', 'Microsoft', 'Redragon', 'Edifier'],
+  },
+};
+
+// ------------------------------------------------ Home Décor & Kitchenware
+
+const decor: Record<string, TypeBrands> = {
+  kitchenware: {
+    brands: ['Tefal', 'Zwilling', 'Korkmaz', 'Karaca', 'Tupperware', 'Pyrex', 'Le Creuset'],
+  },
+  tableware: {
+    brands: ['Karaca', 'Noritake', 'Corelle', 'Villeroy & Boch', 'Pasabahce', 'Luminarc', 'IKEA'],
+  },
+  'rugs-curtains': {
+    brands: ['IKEA', 'Home Centre', 'Zara Home', 'H&M Home', 'Merinos', 'Pan Emirates'],
+  },
+  bedding: {
+    brands: ['IKEA', 'Home Centre', 'Zara Home', 'H&M Home', 'English Home', 'Taç'],
+  },
+  decorations: {
+    brands: ['IKEA', 'Home Centre', 'Zara Home', 'H&M Home', 'Pottery Barn', 'West Elm'],
+  },
+};
+
+// ------------------------------------------------------- Weddings & Events
+
+const events: Record<string, TypeBrands> = {
+  'wedding-dresses': {
+    brands: ['Pronovias', 'Elie Saab', 'Zuhair Murad', 'Rosa Clará', 'Vera Wang', 'David\'s Bridal'],
+  },
+  'event-decor': {
+    brands: ['Meri Meri', 'Ginger Ray', 'Talking Tables', 'Amscan', 'IKEA', 'Party City'],
+  },
+  'party-supplies': {
+    brands: ['Amscan', 'Party City', 'Meri Meri', 'Ginger Ray', 'Unique', 'Hallmark'],
+  },
+  gifts: {
+    brands: ['Patchi', 'Hallmark', 'Pandora', 'Swarovski', 'Godiva', 'Bateel'],
+  },
+};
+
+// -------------------------------------------------------- Travel & Luggage
+
+const travel: Record<string, TypeBrands> = {
+  suitcases: {
+    brands: ['Samsonite', 'American Tourister', 'Delsey', 'Rimowa', 'Tumi', 'Travelpro', 'Antler'],
+  },
+  backpacks: {
+    brands: ['The North Face', 'Samsonite', 'Herschel', 'JanSport', 'Fjällräven', 'Osprey', 'Deuter', 'Lowepro'],
+  },
+  'travel-accessories': {
+    brands: ['Samsonite', 'Go Travel', 'Anker', 'Belkin', 'Cabeau', 'Tumi'],
+  },
+  'roof-boxes': {
+    brands: ['Thule', 'Yakima', 'Menabo', 'Hapro', 'Kamei', 'Cruz'],
+  },
+};
+
+// ------------------------------------------------ School & Office Supplies
+
+const stationery: Record<string, TypeBrands> = {
+  'school-supplies': {
+    brands: ['Faber-Castell', 'Staedtler', 'Maped', 'Pelikan', 'BIC', 'Deli'],
+  },
+  notebooks: {
+    brands: ['Moleskine', 'Leuchtturm1917', 'Oxford', 'Pilot', 'Parker', 'BIC', 'Stabilo'],
+  },
+  'art-supplies': {
+    brands: ['Faber-Castell', 'Winsor & Newton', 'Staedtler', 'Pebeo', 'Reeves', 'Sakura'],
+  },
+  calculators: {
+    brands: ['Casio', 'Texas Instruments', 'HP', 'Sharp', 'Canon', 'Deli'],
+  },
+};
+
+// ------------------------------------------------------------ Solar Energy
+
+const solar: Record<string, TypeBrands> = {
+  'solar-panels': {
+    brands: ['Jinko', 'LONGi', 'Trina', 'JA Solar', 'Canadian Solar', 'Huawei'],
+  },
+  inverters: {
+    brands: ['Huawei', 'Growatt', 'SMA', 'Fronius', 'Deye', 'Victron', 'Sungrow'],
+  },
+  batteries: {
+    brands: ['Pylontech', 'BYD', 'Huawei', 'Growatt', 'Victron', 'Tesla'],
+  },
+  'solar-heaters': {
+    brands: ['Solahart', 'Ariston', 'Chromagen', 'Rheem', 'Solimpeks', 'Sunrain'],
+  },
+  'portable-power': {
+    brands: ['Anker', 'EcoFlow', 'Jackery', 'Bluetti', 'Goal Zero', 'Xiaomi'],
+  },
+};
+
+// ------------------------------------------------------ Medical & Mobility
+
+const medical: Record<string, TypeBrands> = {
+  wheelchairs: {
+    brands: ['Invacare', 'Drive Medical', 'Sunrise Medical', 'Ottobock', 'Karma', 'Medline'],
+  },
+  walkers: {
+    brands: ['Drive Medical', 'Invacare', 'Topro', 'Medline', 'Carex', 'Days'],
+  },
+  'medical-beds': {
+    brands: ['Invacare', 'Drive Medical', 'Linet', 'Hill-Rom', 'Stryker', 'Joerns'],
+  },
+  clinic: {
+    brands: ['Littmann', 'Omron', 'Welch Allyn', 'Riester', 'Beurer', 'Microlife'],
+  },
+};
+
+// ------------------------------------------------------ Farm & Agriculture
+
+const farm: Record<string, TypeBrands> = {
+  tractors: {
+    brands: ['Massey Ferguson', 'John Deere', 'New Holland', 'Kubota', 'Ford', 'Fiat'],
+  },
+  'farm-tools': {
+    brands: ['Fiskars', 'Gardena', 'Stihl', 'Husqvarna', 'Bosch', 'Truper'],
+  },
+  irrigation: {
+    brands: ['Netafim', 'Rain Bird', 'Gardena', 'Pedrollo', 'Grundfos', 'Hunter'],
+  },
+  beekeeping: {
+    brands: ['Lyson', 'Dadant', 'Mann Lake', 'Thorne', 'Swienty', 'Apimaye'],
+  },
+  greenhouses: {
+    brands: ['Palram', 'Ginegar', 'Polysack', 'Richel', 'Filclair', 'Haygrove'],
+  },
+};
+
 export const brandsByType: Record<CategoryId, Record<string, TypeBrands>> = {
   mobiles,
   electronics,
@@ -2403,4 +2696,17 @@ export const brandsByType: Record<CategoryId, Record<string, TypeBrands>> = {
   fashion,
   kids,
   hobbies,
+  beauty,
+  pets,
+  tools,
+  collectibles,
+  business,
+  computers,
+  decor,
+  events,
+  travel,
+  stationery,
+  solar,
+  medical,
+  farm,
 };

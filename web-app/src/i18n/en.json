@@ -11,6 +11,17 @@
   "kitNoShots": "No screenshot of this screen from the app yet (docs/app-screens).",
   "frame": {
     "skipToContent": "Skip to content",
+    "myActivity": "My activity",
+    "biddingOn": "Bidding on",
+    "notBidding": "You're not bidding on anything right now.",
+    "browseAuctions": "Browse auctions",
+    "yourBid": "Your bid {{price}}",
+    "leading": "Highest bid",
+    "outbid": "Outbid",
+    "selling": "Selling",
+    "nothingOnSale": "Nothing on sale yet.",
+    "activitySignIn": "Sign in to see your bids, what you're selling and your purchases.",
+    "couldNotLoad": "Couldn't load this. Try again in a moment.",
     "mainNav": "Main",
     "tabs": "Tabs",
     "footerNav": "About Madmoon Deals",
@@ -21,6 +32,15 @@
   },
   "home": {
     "categories": "Categories",
+    "recommended": "Recommended",
+    "browseAll": "Browse all",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "sellTitle": "Got something to sell?",
+    "sellBody": "Turn the things you no longer use into cash.",
+    "sellCta": "Start selling",
+    "sellBack": "Someone out there is looking for what you have.",
+    "refurbishedBack": "Like new, for less.",
     "description": "Buy and sell across Jordan: certified refurbished phones and laptops, live auctions, and everything in between, with buyer protection."
   },
   "listing": {

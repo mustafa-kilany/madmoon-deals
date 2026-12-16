@@ -21,9 +21,13 @@ test('the bottom bar shows on a phone and not on a computer, the top bar the oth
   } else {
     await expect(topBar).toBeVisible();
     await expect(bottomBar).toBeHidden();
-    for (const link of ['tabs.auctions', 'sidebar.refurbished', 'tabs.sell', 'tabs.chats', 'home.saved']) {
+    for (const link of ['tabs.auctions', 'sidebar.refurbished', 'home.saved']) {
       await expect(topBar.getByRole('link', { name: t(link) })).toBeVisible();
     }
+    // Chats is the round button in the corner, and Sell is Home's card and the side menu's: neither is a
+    // top-bar link (the owner, 2026-12-16).
+    await expect(topBar.getByRole('link', { name: t('tabs.chats') })).toHaveCount(0);
+    await expect(topBar.getByRole('link', { name: t('tabs.sell') })).toHaveCount(0);
     await expect(topBar.getByRole('searchbox')).toHaveAttribute('placeholder', t('home.searchPlaceholder'));
   }
   // The bottom bar is on the four tabs only, and never on a computer.
@@ -165,13 +169,13 @@ test('Tab reaches every link in order, each with a visible ring', async ({ page,
           t('home.searchPlaceholder'),
           t('tabs.auctions'),
           t('sidebar.refurbished'),
-          t('tabs.sell'),
-          t('tabs.chats'),
           t('home.saved'),
+          t('web.frame.myActivity'),
           t('web.frame.account'),
           t('language.toggleLabel'),
         ],
-        [t('common.appName'), t('legal.terms'), t('legal.privacy'), `${t('web.frame.contactUs')} ${footerEmail}`, t('web.otherLanguage')],
+        // The footer, then the round Chats button in the corner.
+        [t('common.appName'), t('legal.terms'), t('legal.privacy'), `${t('web.frame.contactUs')} ${footerEmail}`, t('web.otherLanguage'), t('tabs.chats')],
       ];
   const reached: string[] = [];
   let inPage = 0;
@@ -315,3 +319,30 @@ async function openMenu(page: Page, t: (key: string) => string) {
   await expect(page.getByRole('dialog')).toBeVisible();
   return opener;
 }
+
+test('a computer reaches Chats by the round button in the bottom corner, on the end side; a phone by the bottom bar', async ({ page, baseURL, lang, open, t }) => {
+  await open(`/${lang}`);
+  const button = page.getByTestId('chat-button');
+  if (isPhone(page)) {
+    await expect(button).toBeHidden();
+    return;
+  }
+  await expect(button).toBeVisible();
+  await expect(button).toHaveAccessibleName(t('tabs.chats'));
+  // Fixed in the bottom corner on the end side: the right in English, the left in Arabic.
+  const box = (await button.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(view.height - (box.y + box.height), 'from the bottom').toBeLessThanOrEqual(32);
+  const fromEnd = lang === 'ar' ? box.x : view.width - (box.x + box.width);
+  expect(fromEnd, 'from the end side').toBeLessThanOrEqual(32);
+  await page.mouse.wheel(0, 1500);
+  await expect(button).toBeInViewport();
+  // A guest is asked to sign in first; the button isn't on the chats pages themselves.
+  await button.click();
+  await expect(page).toHaveURL(new RegExp(`/${lang}/account/sign-in\\?next=%2F${lang}%2Fchats`));
+  // A new customer, not the demo buyer: the test API allows 10 sign-ins per email per 15 minutes.
+  await signUpNewCustomer(page, baseURL!, 'Chat Corner');
+  await open(`/${lang}/chats`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(button).toHaveCount(0);
+});

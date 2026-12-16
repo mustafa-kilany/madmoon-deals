@@ -19,6 +19,7 @@ const tokens = { customer: '', courier: '' };
 const CUSTOMER_ONLY: [string, string][] = [
   ['GET', '/me/listings'],
   ['GET', '/me/auctions-won'],
+  ['GET', '/me/bids'],
   ['POST', '/listings'],
   ['PATCH', '/listings/any-id'],
   ['DELETE', '/listings/any-id'],

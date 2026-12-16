@@ -37,7 +37,7 @@ export function CategoryTile({ category, className = '' }: { category: Category;
       prefetch="intent"
       className={`group flex flex-col items-center gap-2 px-1.5 transition-transform active:scale-95 ${className}`}
     >
-      <span className="aspect-square w-full overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow group-hover:shadow-md">
+      <span className="aspect-square w-full max-w-24 overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-sm transition-shadow group-hover:shadow-md">
         <CategoryImage category={category} />
       </span>
       {/* Two lines: names like "Mobiles & Tablets" wrap instead of being cut. */}

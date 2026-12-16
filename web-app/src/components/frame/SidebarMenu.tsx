@@ -19,6 +19,7 @@ import { Button } from '../ui/Button';
 type MenuLink = {
   icon: IconName;
   label:
+    | 'tabs.sell'
     | 'sidebar.profileSettings'
     | 'sidebar.myPurchases'
     | 'sidebar.mySales'
@@ -30,8 +31,10 @@ type MenuLink = {
   to: (lang: 'ar' | 'en') => string;
 };
 
-// The app's links, in its order. "My listings" and "Settings" are on the account page, as in the app.
+// The app's links, in its order, after Sell (on a computer the top bar has no Sell: the owner, 2026-12-16).
+// "My listings" and "Settings" are on the account page, as in the app.
 const links: MenuLink[] = [
+  { icon: 'Add', label: 'tabs.sell', to: urls.sell },
   { icon: 'Profile', label: 'sidebar.profileSettings', to: urls.account },
   { icon: 'Box', label: 'sidebar.myPurchases', to: urls.orders },
   { icon: 'Truck', label: 'sidebar.mySales', to: urls.sales },

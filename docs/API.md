@@ -4,6 +4,12 @@ This document defines the REST API contract expected by the **Madmoon Deals** mo
 
 The app's HTTP service layer (`frontend/src/services/*/http.ts`) and API client (`frontend/src/services/api/client.ts`) are fully implemented and integrated. Connecting to a real API server requires only a configuration update in `frontend/src/config.ts`. The API itself is in `backend/`.
 
+## Changes on 2026-12-16 (the website's "My activity" menu)
+
+* **`GET /me/bids`** (customers): the live auctions this person has bid on, ending soonest first, at most 50:
+  `[{ item: Item, myBidFils: number, leading: boolean }]`. `myBidFils` is their highest bid; `leading` is true
+  while it is the auction's current bid. An auction leaves the list when it ends.
+
 ## Changes on 2026-11-28 (the customer website, `web-app/PLAN.md` W1)
 
 Nothing changes for the phone app. For requests from the customer website (`Origin` = the server's `WEB_ORIGIN`):

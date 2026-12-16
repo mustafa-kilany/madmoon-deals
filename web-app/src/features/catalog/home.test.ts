@@ -28,12 +28,13 @@ afterEach(() => {
 });
 
 describe('loading Home on the website’s server', () => {
-  it('asks for the categories, the store’s cheapest first and the auctions ending soonest, at the same time', async () => {
+  it('asks for the categories, the store’s cheapest first, the auctions ending soonest and the recommended listings, at the same time', async () => {
     const data = await loadHome();
     expect(fetchMock.mock.calls.map(([url]) => String(url).slice(API.length))).toEqual([
       '/categories',
       '/listings?refurbished=true&sort=price_asc',
       '/listings?format=auction&sort=ending_soon',
+      '/listings?format=fixed&sort=recommended',
     ]);
     expect(data.categories.map(c => [c.id, c.image])).toEqual([['mobiles', { uri: category.imageUrl }]]);
     expect(data.refurbished.total).toBe(0);

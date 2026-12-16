@@ -36,7 +36,7 @@ const threads: ChatThread[] = [
     itemId: 'mobiles-0',
     itemTitle: { ar: 'آيفون 14 برو', en: 'iPhone 14 Pro' },
     itemImageUrl:
-      'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&h=600&fit=crop',
+      'https://images.unsplash.com/photo-1680687688158-e9165395ff00?w=600&h=600&fit=crop',
     otherPartyId: 'user-omar',
     otherPartyName: 'Omar',
     lastMessage: 'Hi! Yes, it is still available.',
