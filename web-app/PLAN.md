@@ -17,7 +17,7 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 
 ---
 
-## Where things stand (2026-12-13)
+## Where things stand (2026-12-16)
 
 | Phase | What | Status |
 |---|---|---|
@@ -25,14 +25,14 @@ Written 2026-11-28 on branch `feat/web-app`, **rewritten in full 2026-11-30**: t
 | W1 | The backend, for browsers | ✅ 8 of 8 |
 | W2 | Foundations: shared data, sign-in, live updates, the design kit, browser tests | ✅ 10 of 10 |
 | W3 | Browse, public and found by Google | 🔨 7 of 8 (W3.8 is the owner's look) |
-| W4 | Accounts | 🔨 3 of 6 |
-| W5 | Buying | 🔨 3 of 7 (W5.7 waits on D2) |
-| W6 | Selling | 🔨 2 of 3 |
-| W7 | Trust and help | 🔨 1 of 7 |
+| W4 | Accounts | 🔨 4 of 6 (W4.2 and W4.3 wait on the owner) |
+| W5 | Buying | 🔨 5 of 7 (W5.7 waits on D2) |
+| W6 | Selling | ✅ 3 of 3 |
+| W7 | Trust and help | 🔨 5 of 7 (W7.5 waits on MoDEE) |
 | W8 | Test gates | ⬜ |
 | W9 | Going live | ⏸ D4 (the host) and the domain |
 
-**Next:** one task at a time in the main session (`/web-next`; the owner, 2026-12-13: no sub agents): W7.1, W7.2, W7.6, W6.3; then W5.4, W5.5, W7.3, W4.6, W5.6 and W7.7; then W8. Waiting on the owner: W3.8 (a look), W4.2 (Google Cloud origins), W4.3 (the Apple developer account, being bought), W7.5 (MoDEE), W5.7 (the payment provider, D2), W7.7's words (a yes before its commit). At launch the website's server needs `PUBLIC_SITE_URL=https://madmoondeals.com` (W3.6).
+**Next:** one task at a time in the main session (`/web-next`; the owner, 2026-12-13: no sub agents). First the rough test of every process on the website and in the app (started 2026-12-16, paused at the owner's request after the backend's and the app's checks passed; see §9), then W5.6 and W7.7, then W8. Waiting on the owner: W3.8 (a look), W4.2 (Google Cloud origins), W4.3 (the Apple developer account, being bought), W7.5 (MoDEE), W5.7 (the payment provider, D2), W7.7's words (a yes before its commit). At launch the website's server needs `PUBLIC_SITE_URL=https://madmoondeals.com` (W3.6). Everything up to `bb2b830` (W4.6) is on GitHub (the owner pushed `feat/web-app` 2026-12-16).
 **Open questions for the owner:** none. W-D15 was decided 2026-12-13 (W2.10).
 
 ---
@@ -510,6 +510,7 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 🤖 · Needs: W3–W7
 - **What:** axe checks inside the Playwright specs; a run through browse → offer → checkout with the keyboard only; a screen-reader pass (NVDA, free, on this PC) on Home, a listing and checkout, in both languages.
 - **Done when:** the axe checks find nothing serious or critical; anything else found is fixed or listed here with the reason.
+- **Already found (the whole-website check, 2026-12-14), to fix here:** label-content-name-mismatch on the language button (its name "Switch to English" doesn't contain the "English" it shows) and on the product card (`aria-label` is the title only, not the price and words shown); two banner landmarks on Home on a computer; heading-order on search, category and auctions (a level skipped). axe has to be loaded with `page.evaluate`: the website's CSP blocks `addScriptTag`.
 
 #### W8.5 ⬜ The website's tests on GitHub
 🤖 · Needs: W8.1
@@ -613,6 +614,8 @@ The command lives in `C:\Users\mustafa\.claude\skills\web-next\SKILL.md`, so it 
 
 ## 9. Changes to this plan
 
+* **2026-12-16, the plan brought up to date and the rough test started.** The table above counts W4.6, W5.4, W5.5, W6.3, W7.1, W7.2, W7.3 and W7.6 as done. The owner pushed `feat/web-app` (through `bb2b830`). The owner asked for a rough test of every process on the website and in the app before the next tasks: the backend's typecheck and unit tests and the app's typecheck and lint passed; still to run are the app's Jest, the website's checks and build, the dashboard's build, `test:api`, the website's whole Playwright suite, a hand test of every process (bad inputs, double clicks, back and refresh in the middle, two tabs, phone size), `check:attack`, and the app on the emulator (Maestro, then by hand). Whatever breaks is fixed one commit at a time, each with a test that fails without it.
+* **2026-12-14, the whole website checked.** Six fixes, each with its test (`1e730c0` checkout sends the delivery details with every Pay; `1e2c3a5` one Pay button on a phone; `f9c0b01` `dir="auto"` on every line that cuts typed text; `72008f5` a sale's photo link is named; `74ef188` "Brand" in the still-needed line when a test report makes it needed; `d30dbcd` the top bar's unread badge), and the auth and courier specs updated for the orders and support pages (`a71d3c9`). The accessibility findings left for W8.4 are listed there.
 * **2026-12-13, what was missing.** Checked against the app's screens and DESIGN.md: every screen has its page (the courier's stay on the phone, W-D6). Added: **W2.10** (the owner decided W-D15: the darker shade, at least 4.5 : 1, app and website together), **W5.7** (real cards on the website once the provider is chosen: no task did it, so the site could have launched taking only test cards) and **W7.7** (About, how buying works, help; web only, the owner approves the words). Three app fixes agreed in W6.1 and W5.2 now have their own lines in `docs/NEXT_STEPS.md` (A5.7–A5.9). Left out on purpose: push to a closed tab (after launch, W-D11) and iPhone app links (the Apple account).
 * **2026-12-13, no more sub agents.** The owner asked for the tasks to be done in the main session, one at a time (`/web-next`), instead of `/web-parallel`'s build and QA agents. W5.2 was the first done that way.
 * **2026-12-07, W3.6, W4.5, W5.3, W6.2 and W7.4 built side by side** (`/web-parallel`, batch 3, setup commit `1821b3e` giving W4.5 and W7.4 their own places in the frame; every agent at medium effort): merged as `84a4a04`, `962e565`, `b67b0d9`, `c1f0541`, `acc5d6c`; joined up in `0873fad` and `0b4efff`. Beside the website: the backend's test-report check now reads a model only as whole words on one line, reads mixed Arabic and English, and refuses a report that names another model too (honest "Xbox One", "iPhone X", "Legion Go", "Quest 3" and "DJI Air 3" reports were being refused); the seed gives the demo accounts the current terms version; the app's bid screen says the minimum bid, not "a valid card number", for a non-number. The website: a 404 has the search box; a courier's Home header has no Saved or bell; logging out on Home no longer moves (the menu stays open). Decided to match the app: the +1 JOD quick bid. Checked together: website typecheck, lint, 360 unit tests, build, 398 browser tests (70 skipped as planned); the backend's 43 and the app's 302 tests.
