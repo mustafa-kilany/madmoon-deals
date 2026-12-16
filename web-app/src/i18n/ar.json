@@ -45,7 +45,9 @@
   },
   "listing": {
     "linkCopied": "تم نسخ الرابط",
-    "copyFailed": "تعذّر نسخ الرابط"
+    "copyFailed": "تعذّر نسخ الرابط",
+    "previousPhoto": "الصورة السابقة",
+    "nextPhoto": "الصورة التالية"
   },
   "browse": {
     "resultsFor": "نتائج البحث عن “{{q}}”",

@@ -98,6 +98,10 @@ export function ListingDetail({ item }: { item: Item }) {
       {/* End column on a computer, staying in view: everything about buying it. */}
       <div className="flex flex-col gap-5 p-5 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:self-start lg:p-0 lg:sticky lg:top-20">
         <div>
+          {/* The phone has it over the photo. */}
+          <div className="mb-2 hidden lg:flex">
+            <BackButton />
+          </div>
           {item.status !== 'active' && (
             <Badge label={t(`listing.${item.status}`)} tone={item.status === 'sold' ? 'neutral' : 'warning'} className="mb-2" />
           )}

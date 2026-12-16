@@ -84,8 +84,9 @@ export function AuctionDetail({ item, bids, bidsLoading, reconnecting }: Auction
         {/* End column on a computer, staying in view: the bid panel. */}
         <div className="flex flex-col gap-5 p-5 lg:sticky lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:self-start lg:p-0">
           <div className="flex flex-col gap-2">
-            {/* The phone shows it in its header bar. */}
-            <div className="hidden lg:flex">
+            {/* The phone shows these in its header bar. */}
+            <div className="hidden items-center gap-3 lg:flex">
+              <BackButton />
               <Badge label={t('auctions.live')} tone="success" dot />
             </div>
             <div className="flex items-start gap-3">
@@ -130,10 +131,13 @@ export function AuctionDetail({ item, bids, bidsLoading, reconnecting }: Auction
         {/* Start column again on a computer: the description, then similar items. */}
         {item.description && (
           <section className="px-5 pb-5 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:px-0">
-            <Heading level={2} className="mb-2 text-base">
-              {t('product.description')}
-            </Heading>
-            <ReadMoreText text={item.description} className="font-sans-medium text-sm leading-relaxed text-brand-warmgray" />
+            {/* A framed box of its own, bigger than the small cards beside it. */}
+            <Card className="border border-brand-border p-5 lg:p-7">
+              <Heading level={2} className="mb-3 border-b border-brand-border pb-3 text-lg lg:text-xl">
+                {t('product.description')}
+              </Heading>
+              <ReadMoreText text={item.description} lines={5} className="font-sans-medium text-base leading-relaxed text-brand-espresso" />
+            </Card>
           </section>
         )}
 

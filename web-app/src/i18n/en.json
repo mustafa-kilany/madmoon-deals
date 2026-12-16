@@ -45,7 +45,9 @@
   },
   "listing": {
     "linkCopied": "Link copied",
-    "copyFailed": "Couldn't copy the link"
+    "copyFailed": "Couldn't copy the link",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
   },
   "browse": {
     "resultsFor": "Results for “{{q}}”",

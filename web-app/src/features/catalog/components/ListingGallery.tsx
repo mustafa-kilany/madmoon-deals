@@ -6,7 +6,11 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWordsLang } from '~/hooks/useLang';
+import { Icon } from '~/components/icons/Icon';
 import { dirOf } from '~/i18n';
+
+const arrowClass =
+  'absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-brand-surface/85 text-brand-espresso shadow-md hover:bg-brand-surface active:scale-95';
 
 type ListingGalleryProps = {
   photos: string[];
@@ -38,6 +42,27 @@ export function ListingGallery({ photos, title, selected, onSelect, overlay }: L
     <div>
       <div className="relative aspect-square w-full overflow-hidden bg-brand-espresso lg:rounded-2xl">
         <img src={photos[selected]} alt={title} width={1200} height={1200} className="size-full object-cover" />
+        {/* Arrows over the big photo, in the reading direction (the chevrons turn round in Arabic). */}
+        {photos.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => onSelect((selected - 1 + photos.length) % photos.length)}
+              aria-label={t('web.listing.previousPhoto')}
+              className={`${arrowClass} start-3`}
+            >
+              <Icon name="ChevronLeft" size={24} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelect((selected + 1) % photos.length)}
+              aria-label={t('web.listing.nextPhoto')}
+              className={`${arrowClass} end-3`}
+            >
+              <Icon name="ChevronRight" size={24} />
+            </button>
+          </>
+        )}
         {overlay}
       </div>
       {photos.length > 0 && (
