@@ -15,5 +15,9 @@ appId: com.madmoondeals
     centerElement: true
 - tapOn: "Log Out"
 - extendedWaitUntil:
-    visible: "Welcome to Madmoon Deals" # signed out → guest Home
+    visible: "Madmoon Deals" # Home
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "notification-bell" # signed out: a guest has no bell
     timeout: 10000

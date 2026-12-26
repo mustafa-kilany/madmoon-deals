@@ -62,7 +62,11 @@ name: Cancel, problem at the door, delivery failed, support
 - tapOn: "Open menu"
 - tapOn: "Log Out"
 - extendedWaitUntil:
-    visible: "Welcome to Madmoon Deals"
+    visible: "Madmoon Deals"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible:
+      id: "notification-bell" # signed out: a guest has no bell
     timeout: 15000
 
 # At the door the buyer finds a defect: no PIN, a problem report instead

@@ -8,8 +8,8 @@ name: A build below the minimum shows only the update screen
     clearState: true
     clearKeychain: true
 - extendedWaitUntil:
-    visible: "Time to update Madmoon Deals"
+    visible: "حان وقت تحديث مضمون ديلز" # Arabic: the app's language the first time
     timeout: 60000 # first launch of a debug build loads the JS bundle
-- assertVisible: ".*Update it from Google Play.*"
-- assertVisible: "Update"
-- assertNotVisible: "Home"
+- assertVisible: ".*حدّثه من Google Play.*"
+- assertVisible: "تحديث"
+- assertNotVisible: "الرئيسية"

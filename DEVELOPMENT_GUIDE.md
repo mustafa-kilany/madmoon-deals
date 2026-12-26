@@ -190,7 +190,7 @@ Porting classes: prototype `font-heading font-black` → `font-heading-black`; p
 5. Switching language calls `changeLanguage()` (`src/i18n`): it saves the choice, calls
    `I18nManager.allowRTL()` + `forceRTL()` and **restarts the app** (`react-native-restart`); React
    Native only applies direction changes on reload. `index.js` also re-applies the saved direction at
-   startup, so an Arabic-language phone still opens in English LTR on first launch.
+   startup, so an English-language phone still opens in Arabic RTL on first launch.
 6. Test every screen in **both** Arabic and English before it is marked done.
 
 ### 3.2 Money and payments
@@ -671,7 +671,7 @@ Added in Phase 3:
 | `@babel/plugin-transform-export-namespace-from` (dev) | 7.29 | Zod 4 uses `export * as`, which the RN Babel preset doesn't compile. After changing `babel.config.js`, restart Metro with `--reset-cache` |
 
 Not installed (changed from the original plan):
-- `react-native-localize`: not needed, since the app always opens in English (§8 decision 2).
+- `react-native-localize`: not needed, since the app always opens in Arabic (§8 decision 2).
 - `@gorhom/bottom-sheet`: not needed; the Phase 2 sheets use `Modal` + Reanimated.
 
 On macOS / cloud iOS builds: `cd ios && pod install`.
@@ -708,7 +708,7 @@ On macOS / cloud iOS builds: `cd ios && pod install`.
 | # | Question | Needed by |
 |---|---|---|
 | ~~1~~ | ~~Palette~~ → **Decided:** sage green / brick red / warm cream (§2.1) | ✅ |
-| ~~2~~ | ~~Default language~~ → **Decided:** English on first launch; user can switch to Arabic in Profile / sidebar, and the choice is saved | ✅ |
+| ~~2~~ | ~~Default language~~ → **Decided:** Arabic on first launch (2026-12-26; English before); user can switch to English on Home, in Profile or the sidebar, and the choice is saved | ✅ |
 | 3 | Backend: custom API (Node/NestJS, Laravel, …) or BaaS (Firebase, Supabase)? | Phase 3 |
 | 4 | Payment provider with Jordan / JOD support and escrow-style holds | Phase 6 |
 | 5 | ID verification: manual review or a KYC provider? | Phase 3 |

@@ -1,9 +1,14 @@
-# Fresh start: wipe app data (session, saved items, language) and open Home.
+# Fresh start: wipe app data (session, saved items, language) and open Home, in English
+# (the app opens in Arabic the first time; the flows read English).
 appId: com.madmoondeals
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
 - extendedWaitUntil:
-    visible: "Welcome to Madmoon Deals"
+    visible: "مضمون ديلز"
     timeout: 60000 # first launch of a debug build loads the JS bundle
+- tapOn: "التبديل إلى الإنجليزية" # the EN button; the app restarts, left to right
+- extendedWaitUntil:
+    visible: "Madmoon Deals"
+    timeout: 60000
