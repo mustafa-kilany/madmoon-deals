@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { routeForPush } from '@app/services/push/routeForPush';
+// As text: its types lead to React Navigation, which the website's check doesn't install (ci.yml).
+import appRoutes from '@app/services/push/routeForPush.ts?raw';
 import { pageForNotification } from './pageFor';
 
 // PLAN.md W7.1: every kind the server sends opens the page its push opens in the app.
@@ -28,11 +29,8 @@ describe('pageForNotification', () => {
   });
 
   it('knows every kind the app knows, except the courier one', () => {
-    const kinds = ['chat', 'offer', 'outbid', 'auction_won', 'order', 'delivery', 'support', 'sale'];
-    for (const type of kinds) {
-      const app = routeForPush({ type, id: 'x-1' });
-      expect(app, type).not.toBeNull();
-      if (type !== 'delivery') expect(open(type), type).not.toBeNull();
-    }
+    const kinds = [...appRoutes.matchAll(/case '(\w+)':/g)].map(match => match[1] ?? '');
+    expect(kinds).toEqual(expect.arrayContaining(['chat', 'offer', 'outbid', 'auction_won', 'order', 'delivery', 'support', 'sale']));
+    for (const type of kinds) if (type !== 'delivery') expect(open(type), type).not.toBeNull();
   });
 });
