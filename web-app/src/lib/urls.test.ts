@@ -30,6 +30,14 @@ describe('the addresses the backend builds', () => {
     expect(urls.orders('en')).toBe('/en' + '/orders');
   });
 
+  it('after Sanad for Business (W10): the verify page, or the RFP’s contract after signing', () => {
+    const code = backend('modules/business/routes.ts');
+    expect(backendPaths('modules/business/routes.ts')).toEqual(['page']);
+    expect(code).toContain("`/business/rfps/${encodeURIComponent(rfpId)}/contract` : '/business/verify'");
+    expect(urls.businessVerify('ar')).toBe('/ar' + '/business/verify');
+    expect(urls.businessContract('en', 'r/1')).toBe('/en' + `/business/rfps/${encodeURIComponent('r/1')}/contract`);
+  });
+
   it('agrees with webReturn.ts on how the language starts the address', () => {
     expect(backend('lib/webReturn.ts')).toContain('`${env.WEB_ORIGIN}/${lang}${path}`');
   });

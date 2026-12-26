@@ -16,6 +16,8 @@ function query(values: Record<string, string | undefined>): string {
 
 export type LegalDoc = 'terms' | 'privacy';
 export type EmailMode = 'signup' | 'login';
+/** The RFP board's tabs: every RFP I can see, mine, the ones I bid on. */
+export type BusinessView = 'open' | 'mine' | 'bids';
 
 export const urls = {
   home: (lang: Lang) => `/${lang}`,
@@ -51,4 +53,13 @@ export const urls = {
   notifications: (lang: Lang) => `/${lang}/notifications`,
   support: (lang: Lang, orderId?: string) => `/${lang}/support${query({ order: orderId })}`,
   report: (lang: Lang, about: { listing: string } | { user: string }) => `/${lang}/report${query(about)}`,
+
+  // Business RFPs (W10): on a computer only (routes/computer-only.tsx). The backend builds two of them after
+  // Sanad for Business: businessVerify and businessContract.
+  business: (lang: Lang, view?: BusinessView) => `/${lang}/business${query({ view: view === 'open' ? undefined : view })}`,
+  businessVerify: (lang: Lang) => `/${lang}/business/verify`,
+  businessNewRfp: (lang: Lang) => `/${lang}/business/new`,
+  businessRfp: (lang: Lang, rfpId: string) => `/${lang}/business/rfps/${part(rfpId)}`,
+  businessBids: (lang: Lang, rfpId: string) => `/${lang}/business/rfps/${part(rfpId)}/bids`,
+  businessContract: (lang: Lang, rfpId: string) => `/${lang}/business/rfps/${part(rfpId)}/contract`,
 };

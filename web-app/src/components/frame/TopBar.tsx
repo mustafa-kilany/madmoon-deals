@@ -2,7 +2,7 @@
 // bar: the mark and the name (home); the search field in the style of Home's search pill; Auctions,
 // Certified Refurbished (its tick green), the bell, Saved with its count, "My activity" (bids, what's on
 // sale and the quick links, ActivityMenu.tsx), the account button (it opens the side menu), the
-// language pill. Chats isn't here: the round button in the corner (ChatButton.tsx); nor is Sell: Home's
+// language pill. Business Madmoon (W10) is on the strip above it (BusinessStrip.tsx). Chats isn't here: the round button in the corner (ChatButton.tsx); nor is Sell: Home's
 // Sell card and the side menu (the owner, 2026-12-16). Under 1280 px the links show their icon only
 // (screen readers still hear the name); from 1280 px the label too.
 //
@@ -19,6 +19,7 @@ import { urls } from '~/lib/urls';
 import { Icon, type IconName } from '../icons/Icon';
 import { MadmoonMark } from '../MadmoonLogo';
 import { AccountButton } from './AccountButton';
+import { BusinessStrip } from './BusinessStrip';
 import { ActivityMenu } from './ActivityMenu';
 import { LanguagePill } from './LanguagePill';
 import { NotificationBell } from './NotificationBell';
@@ -52,6 +53,8 @@ export function TopBar() {
     );
   }
   return (
+    <>
+    <BusinessStrip />
     <header className="sticky top-0 z-30 hidden h-16 border-b border-brand-border bg-brand-surface lg:block">
       <nav aria-label={t('web.frame.mainNav')} className="mx-auto flex h-full w-full max-w-7xl items-center gap-4 px-8">
         {home}
@@ -67,6 +70,7 @@ export function TopBar() {
         </div>
       </nav>
     </header>
+    </>
   );
 }
 

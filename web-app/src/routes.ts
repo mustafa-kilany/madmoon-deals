@@ -61,6 +61,21 @@ export default [
       route('support', 'routes/support.tsx'), // W7.2
       route('report', 'routes/report.tsx'), // W7.6
     ]),
+
+    // Business RFPs (W10): on a computer only (a phone goes Home), signed in only, and every page but
+    // verify for a verified company (routes/business.tsx).
+    layout('routes/computer-only.tsx', [
+      layout('routes/account-only.tsx', { id: 'business-account-only' }, [
+        layout('routes/business.tsx', [
+          route('business', 'routes/business-board.tsx'),
+          route('business/verify', 'routes/business-verify.tsx'),
+          route('business/new', 'routes/business-new.tsx'),
+          route('business/rfps/:rfpId', 'routes/business-rfp.tsx'),
+          route('business/rfps/:rfpId/bids', 'routes/business-bids.tsx'),
+          route('business/rfps/:rfpId/contract', 'routes/business-contract.tsx'),
+        ]),
+      ]),
+    ]),
   ]),
   route('*', 'routes/not-found.tsx'),
 ] satisfies RouteConfig;

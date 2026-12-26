@@ -57,6 +57,7 @@ const apiEnv = {
   PUSH_MODE: 'off',
   MAIL_MODE: 'console',
   DEV_EMAIL_CODE: '123456',
+  RFP_MIN_NOTICE_SECONDS: '5', // W10: business.spec.ts watches an RFP's deadline pass
   GOOGLE_CLIENT_IDS: '',
   LOG_LEVEL: 'warn',
 };

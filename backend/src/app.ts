@@ -15,6 +15,7 @@ import { statsRoutes } from './modules/admin/stats';
 import { adminStoreRoutes } from './modules/admin/stores';
 import { adminUsersRoutes } from './modules/admin/users';
 import { authRoutes } from './modules/auth/routes';
+import { businessRoutes } from './modules/business/routes';
 import { certificateRoutes } from './modules/certificates/routes';
 import { courierRoutes } from './modules/courier/routes';
 import { geocodeRoutes } from './modules/geocode/routes';
@@ -155,6 +156,7 @@ v1.use(supportRoutes);
 v1.use(refurbishedRoutes);
 v1.use(uploadRoutes);
 v1.use(identityRoutes);
+v1.use(businessRoutes);
 
 app.use('/v1', v1);
 app.use(notFound);

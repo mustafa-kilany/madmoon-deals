@@ -28,7 +28,9 @@
     "search": "Search Madmoon Deals",
     "account": "Account and menu",
     "contactUs": "Email us",
-    "logOutFailed": "You're signed out on this device, but we couldn't reach Madmoon Deals, so your session may still be open. Try again later, or sign out from another device."
+    "logOutFailed": "You're signed out on this device, but we couldn't reach Madmoon Deals, so your session may still be open. Try again later, or sign out from another device.",
+    "business": "Business Madmoon",
+    "businessStrip": "For registered companies in Jordan: requests for proposals, sealed bids, and contracts signed with Sanad for Business."
   },
   "home": {
     "categories": "Categories",
@@ -130,6 +132,320 @@
       "expired": "This check has expired. Please start again.",
       "id_used": "This ID already verifies another Madmoon Deals account.",
       "failed": "We couldn’t check with Sanad. Please try later."
+    }
+  },
+  "business": {
+    "badge": "Business",
+    "nav": "Business Madmoon",
+    "verifiedCompany": "✓ Verified company",
+    "verifiedMark": "✓ verified",
+    "check": "✓",
+    "couldNotLoad": "We couldn't load the business side. Please try again.",
+    "budgetFrom": "from",
+    "budgetUpTo": "up to",
+    "budgetHidden": "Budget not disclosed",
+    "closes": "Closes {{when}}",
+    "bidCount": "Bids: {{count}}",
+    "days": "{{count}} days",
+    "download": "Download {{name}}",
+    "titles": {
+      "board": "Requests for proposals",
+      "verify": "Verify your company",
+      "post": "Post a request",
+      "rfp": "Request for proposals",
+      "bids": "Bids",
+      "contract": "Contract"
+    },
+    "tabs": {
+      "open": "All requests",
+      "mine": "My requests",
+      "bids": "My bids"
+    },
+    "category": {
+      "it": "IT and software",
+      "construction": "Construction",
+      "office": "Office supplies",
+      "logistics": "Logistics",
+      "marketing": "Marketing",
+      "other": "Other"
+    },
+    "phase": {
+      "open": "Open",
+      "closed": "Bidding closed",
+      "awarded": "Awarded",
+      "cancelled": "Cancelled"
+    },
+    "fileKind": {
+      "pdf": "PDF",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint"
+    },
+    "verify": {
+      "kicker": "Only for registered companies",
+      "title": "Verify your company to use Business Madmoon",
+      "intro": "Requests for proposals on Madmoon Deals are only for registered Jordanian companies. Sign in with Sanad for Business: we read your company's record from the Companies Control Department. We never see or keep your documents.",
+      "steps": {
+        "one": {
+          "title": "Sign in with Sanad for Business.",
+          "body": "An authorized signatory approves in the Sanad app."
+        },
+        "two": {
+          "title": "We check the company record:",
+          "body": "registration number, legal name, active status and who may sign."
+        },
+        "three": {
+          "title": "Your company is verified:",
+          "body": "Post requests for proposals, bid on others, award and sign contracts here."
+        }
+      },
+      "before": "Before you continue",
+      "points": {
+        "ask": "We ask Sanad only for the company record and the signatory's name.",
+        "shown": "Your company name and Verified badge show on your requests and bids.",
+        "withdraw": "You can withdraw at any time from this page."
+      },
+      "agree": "I agree, and I am authorized to act for this company",
+      "withSanad": "Continue with Sanad for Business",
+      "again": "Update the details from Sanad",
+      "comingSoon": "Sanad for Business is coming soon. You can verify your company as soon as it is switched on.",
+      "tellsUs": "What Sanad tells us",
+      "notYet": "After you approve in Sanad, your company's legal name, registration number, activity, status and authorized signatory appear here.",
+      "warning": "A company that is suspended or struck off can't be verified. If your details change, they update the next time you sign in with Sanad.",
+      "toBoard": "Go to all requests",
+      "withdraw": "Stop acting for this company",
+      "withdrawQuestion": "Stop acting for this company?",
+      "withdrawBody": "This account will no longer see or use Business Madmoon. Your company’s requests, bids and contracts stay on record.",
+      "outcome": {
+        "verified": "Sanad confirmed your company. It is verified.",
+        "cancelled": "You cancelled in Sanad. You can try again.",
+        "expired": "That check took too long. Please start again.",
+        "company_used": "This company is verified on another Madmoon Deals account.",
+        "other_company": "This account already acts for another company.",
+        "inactive": "A suspended or struck-off company can't be verified.",
+        "failed": "We couldn't check with Sanad. Please try again later."
+      }
+    },
+    "company": {
+      "legalName": "Legal name",
+      "registrationNo": "Registration no.",
+      "activity": "Registered activity",
+      "status": "Status",
+      "active": "Active",
+      "activeSince": "Active · registered {{year}}",
+      "signatory": "Authorized signatory"
+    },
+    "board": {
+      "title": {
+        "open": "Requests for proposals",
+        "mine": "My requests",
+        "bids": "Requests I bid on"
+      },
+      "subtitle": "Open requests for proposals from verified Jordanian companies. Only verified companies can see them and bid.",
+      "empty": {
+        "open": "No requests yet. Be the first to post one.",
+        "mine": "You haven't posted a request yet.",
+        "bids": "You haven't bid on a request yet."
+      },
+      "yourRfp": "Your request",
+      "bidIn": "Your bid is in",
+      "seeBids": "See bids",
+      "view": "View",
+      "viewAndBid": "View and bid",
+      "yourBid": "Your bid"
+    },
+    "post": {
+      "button": "Post a request",
+      "title": "Post a request for proposals",
+      "intro": "Only verified companies see it and can bid. Bids stay sealed until the deadline.",
+      "rfpTitle": "Request title",
+      "category": "Category",
+      "closes": "Bids close",
+      "closesHint": "Jordan time. At least a day from now.",
+      "budgetMin": "Budget from (optional, JOD)",
+      "budgetMax": "Budget up to (optional, JOD)",
+      "place": "Delivery location",
+      "summary": "Short summary (shown on the board)",
+      "details": "Details (optional)",
+      "documents": "Request document",
+      "documentsHint": "PDF, Word or Excel, up to 25 MB each. Add annexes (BOQ, drawings) as extra files.",
+      "whoBids": "Who can bid",
+      "anyCompany": "Any verified company",
+      "inviteOnly": "Only companies I invite",
+      "invites": "Companies' national numbers",
+      "invitesHint": "The 9-digit numbers from the Companies Control Department, separated by commas.",
+      "publish": "Publish request",
+      "published": "Your request is live. Verified companies can see it and bid until the deadline."
+    },
+    "how": {
+      "title": "How bidding works",
+      "sealed": "Bids are sealed: nobody, you included, sees prices before the deadline.",
+      "questions": "Vendors can ask questions; every answer is shared with every bidder.",
+      "compare": "After the deadline you compare bids side by side and award one.",
+      "record": "The award, the contract and both signatures stay on record here."
+    },
+    "upload": {
+      "choose": "Drop files here or choose them",
+      "remove": "Remove {{name}}",
+      "tooBig": "Larger than 25 MB",
+      "wrongKind": "This kind of file isn't accepted here",
+      "tooMany": "At most {{max}} files"
+    },
+    "errors": {
+      "title": "Give the request a title (3 to 120 characters).",
+      "summary": "Write a short summary (3 to 300 characters).",
+      "place": "Say where to deliver (3 to 200 characters).",
+      "closes": "Choose a deadline in the future.",
+      "amount": "Enter an amount in JOD, for example 98400.",
+      "budgetOrder": "The highest budget must be at least the lowest.",
+      "invites": "Enter 9-digit national numbers, separated by commas.",
+      "days": "Enter a number of days, 1 to 730.",
+      "valid": "Choose a date.",
+      "reason": "Give a reason (3 to 500 characters).",
+      "text": "Please check this field.",
+      "document": "Add the request document.",
+      "proposal": "Add your proposal."
+    },
+    "rfp": {
+      "notFound": "This request doesn't exist, or it isn't open to your company.",
+      "budget": "Budget",
+      "delivery": "Delivery",
+      "bidsSoFar": "Bids so far",
+      "bidsSealed": "{{count}} (sealed)",
+      "documents": "Documents",
+      "invited": "Invited companies:",
+      "sealedUntil": "Sealed until {{date}}. The requester can't open bids before then.",
+      "yours": "This is your request",
+      "yoursOpen": "You can't bid on your own request. Answer vendors' questions here; after the deadline you compare the bids.",
+      "yoursClosed": "Bidding has closed and the bids are open. Compare them and award one.",
+      "compare": "Compare the bids",
+      "seeBids": "See the bids",
+      "awardedTo": "Awarded to {{name}}.",
+      "youWon": "Your bid won this request.",
+      "notChosen": "This request was awarded to another company. Thank you for your bid.",
+      "awardedOther": "This request has been awarded.",
+      "closedForBids": "Bidding has closed. The requester is comparing the bids."
+    },
+    "qa": {
+      "title": "Questions and answers (shared with every bidder)",
+      "none": "No questions yet.",
+      "q": "Q:",
+      "a": "A:",
+      "waiting": "Waiting for an answer.",
+      "ask": "Ask the requester a question",
+      "send": "Send",
+      "sent": "Your question was sent. The answer will be shared with every bidder.",
+      "answer": "Your answer",
+      "shared": "Every bidder sees it, never who asked.",
+      "publish": "Answer"
+    },
+    "bid": {
+      "title": "Submit your bid",
+      "price": "Total price (JOD, incl. VAT)",
+      "days": "Delivery time (days)",
+      "valid": "Bid valid until",
+      "note": "Note (optional)",
+      "files": "Proposal files",
+      "filesHint": "PDF, PowerPoint, Word or Excel, up to 25 MB each.",
+      "submit": "Submit sealed bid",
+      "saveChange": "Save the changed bid",
+      "submitted": "Sealed bid submitted. Nobody can open it before the deadline.",
+      "sent": "Your sealed bid is in: {{price}}, {{days}} days.",
+      "validUntil": "Valid until {{date}}.",
+      "canChange": "You can change or withdraw it until the deadline. You will hear the result here.",
+      "waiting": "Bidding has closed. You will hear the result here.",
+      "change": "Change my bid",
+      "withdraw": "Withdraw my bid",
+      "withdrawQuestion": "Withdraw your bid?",
+      "withdrawBody": "The requester will never see it. You can bid again until the deadline.",
+      "withdrawn": "Your bid was withdrawn."
+    },
+    "bids": {
+      "title": "Bids ({{count}}) for:",
+      "subtitle": "Bidding closed {{date}}. Bids were opened at the deadline.",
+      "sealedTitle": "Bids are sealed until the deadline",
+      "vendorNote": "Vendors see only their own bid.",
+      "none": "No bids were sent.",
+      "company": "Company",
+      "total": "Total (JOD)",
+      "delivery": "Delivery",
+      "validUntil": "Valid until",
+      "proposal": "Proposal",
+      "actions": "Actions",
+      "record": "Contracts on Madmoon Deals: {{count}}",
+      "new": "New on Madmoon Deals",
+      "awarded": "Awarded",
+      "shortlist": "Shortlist",
+      "shortlisted": "Shortlisted ✓",
+      "award": "Award",
+      "kept": "Every bid is kept unchanged with its time, so the award can be checked later.",
+      "backToRfp": "Back to the request"
+    },
+    "award": {
+      "question": "Award this request to",
+      "others": "The other bidders are told the request was awarded, without anyone else’s prices.",
+      "reason": "Reason for the decision (kept on record)",
+      "contract": "The contract",
+      "contractHint": "A PDF, up to 25 MB. The vendor signs it here.",
+      "confirm": "Award and send the contract",
+      "notYet": "Not yet",
+      "done": "Awarded. The contract was sent, and the other bidders were told."
+    },
+    "contract": {
+      "open": "See the contract",
+      "none": "No contract yet",
+      "noneBody": "A contract appears here once the request is awarded.",
+      "awardedTo": "Awarded to",
+      "title": "Contract",
+      "version": "version {{version}}",
+      "current": "current",
+      "vendor": "Vendor",
+      "requester": "Requester",
+      "you": "you",
+      "signatory": "Authorized signatory:",
+      "signedAt": "✓ Signed {{date}}",
+      "notSigned": "Waiting for the signature",
+      "agree": "I have read version {{version}} and I am authorized to sign it for my company",
+      "sign": "Sign with Sanad for Business",
+      "askChanges": "Request changes",
+      "changesNote": "What should change?",
+      "sendChanges": "Send",
+      "changesSent": "Your change request was sent with the contract.",
+      "changesBy": {
+        "requester": "The requester asked for changes:",
+        "vendor": "The vendor asked for changes:"
+      },
+      "newVersion": "Send a new version",
+      "newVersionHint": "A PDF. Both signatures start again on the new version.",
+      "sendVersion": "Send this version",
+      "versionSent": "The new version was sent. Both sides sign it again.",
+      "waitingOther": "Your side has signed. Waiting for the other side.",
+      "completeNote": "Signed by both sides. The contract is complete and on record.",
+      "onRecord": "Both signatures, the final PDF and every earlier version stay on record with the bids and the award decision.",
+      "decision": "Award decision",
+      "reason": "Reason given",
+      "decidedBy": "Decided by",
+      "delivery": "Delivery",
+      "others": "Other bidders",
+      "othersNote": "Told the request was awarded, without anyone else's prices. Their files stay private.",
+      "progress": "The contract’s progress",
+      "waiting": "Waiting",
+      "steps": {
+        "awarded": "Bid awarded",
+        "sent": "Contract sent",
+        "vendor": "Signed by the vendor",
+        "requester": "Signed by the requester",
+        "complete": "Complete"
+      },
+      "outcome": {
+        "signed": "Signed with Sanad for Business.",
+        "cancelled": "You cancelled in Sanad. Nothing was signed.",
+        "expired": "That signing took too long. Please start again.",
+        "wrong_company": "The signatory in Sanad isn't your company's. Nothing was signed.",
+        "inactive": "A suspended or struck-off company can't sign.",
+        "failed": "We couldn't sign with Sanad. If a new version was sent meanwhile, sign that one."
+      },
+      "decidedAt": "Decided on"
     }
   }
 }

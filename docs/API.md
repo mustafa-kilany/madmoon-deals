@@ -10,6 +10,10 @@ The app's HTTP service layer (`frontend/src/services/*/http.ts`) and API client 
   `[{ item: Item, myBidFils: number, leading: boolean }]`. `myBidFils` is their highest bid; `leading` is true
   while it is the auction's current bid. An auction leaves the list when it ends.
 
+## Changes on 2026-12-18 (Business RFPs, `web-app/PLAN.md` W10)
+
+Nothing changes for the phone app. New endpoints under `/business` for registered companies on the website: see **Business RFPs** below.
+
 ## Changes on 2026-11-28 (the customer website, `web-app/PLAN.md` W1)
 
 Nothing changes for the phone app. For requests from the customer website (`Origin` = the server's `WEB_ORIGIN`):
@@ -1357,6 +1361,83 @@ type SupportMessage = {
   `GET /admin/support/:userId` → `{ user, open, messages }` (messages carry `senderName` for admins);
   `POST /admin/support/:userId/messages` `{ text }`; `POST /admin/support/:userId/close` → 204 (logged).
   The overview counts conversations waiting for an answer (`queues.supportWaiting`).
+
+### Business RFPs (2026-12-18, `web-app/PLAN.md` W10)
+
+Requests for proposals between **registered Jordanian companies**, on the website only (on a computer; the phone app
+never calls these). A customer account verifies its company with **Sanad for Business**; the company then posts RFPs,
+sends sealed bids on others' RFPs, awards one bid after the deadline, and signs the contract. Couriers get `403`;
+an account without a verified company gets `403 FORBIDDEN` on everything but `GET /business/me` and
+`POST /business/verify`. Money is in fils, at most 2,000,000 JOD. Nothing is ever deleted: every bid (a change makes a
+new one and keeps the old), the award decision and every contract version stay on record.
+
+**Who sees what.** An RFP is seen by its company, by every verified company when `openToAll`, by the companies it
+invited (by 9-digit national number), and by any company that bid on it; anyone else gets `404`. **Bids are sealed:**
+before `closesAt` nobody but the bidder sees a bid, the requester included (only `bidCount`). After it the requester
+sees every bid; a bidder only ever its own. Once awarded, only the two parties see who won, for how much and why.
+
+```ts
+type BusinessCompany = { id: string; registrationNo: string; legalName: string; activity: string; registeredYear: number | null;
+  signatoryName: string; signatoryTitle: string; city: string; verifiedAt: string };
+type BusinessFile = { id: string; name: string; sizeBytes: number; kind: 'pdf' | 'word' | 'excel' | 'powerpoint'; version?: number };
+type RfpSummary = { id: string; code: string /* RFP-2027-0142 */; title: string;
+  category: 'it' | 'construction' | 'office' | 'logistics' | 'marketing' | 'other'; summary: string;
+  company: { name: string; city: string }; budgetMinFils: number | null; budgetMaxFils: number | null; deliveryPlace: string;
+  closesAt: string; openToAll: boolean; phase: 'open' | 'closed' | 'awarded' | 'cancelled'; // closed = past the deadline, not awarded yet
+  bidCount: number; mine: boolean; bidding: boolean /* this company has a bid in */; createdAt: string };
+type Rfp = RfpSummary & { details: string; invites?: string[] /* its own company only */; files: BusinessFile[];
+  questions: { id: string; question: string; answer: string | null; askedAt: string; answeredAt: string | null; mine: boolean }[];
+  myBid: RfpBid | null; award: null | { youWon: boolean; decidedAt: string; companyName?: string; priceFils?: number;
+    deliveryDays?: number; reason?: string; decidedBy?: string } /* the details for the two parties only */ };
+type RfpBid = { id: string; priceFils: number; deliveryDays: number; validUntil: string; note: string; files: BusinessFile[]; submittedAt: string };
+type RfpBidForRequester = RfpBid & { company: { name: string; registrationNo: string; city: string; verifiedAt: string; contractsDone: number };
+  shortlisted: boolean; awarded: boolean };
+type RfpContract = { rfpId: string; code: string; title: string; you: 'requester' | 'vendor'; version: number; complete: boolean; sentAt: string;
+  award: { priceFils: number; deliveryDays: number; reason: string | null; decidedBy: string | null; decidedAt: string | null };
+  requester: { name: string; signatory: string; signedAt: string | null; signedBy: string | null };
+  vendor: { name: string; signatory: string; signedAt: string | null; signedBy: string | null };
+  changes: { by: 'requester' | 'vendor'; note: string; at: string } | null; files: BusinessFile[] /* every version, newest first */ };
+```
+
+* **`GET /business/me`** *(Authenticated, customers)* → `{ "company": BusinessCompany | null, "sanadAvailable": boolean }`.
+* **`POST /business/verify`** *(Authenticated, customers)* → Body `{ "consent": true, "lang"?: "ar" | "en" }` → `{ "redirectUrl" }`:
+  Sanad for Business, where an authorized signatory approves. `503 SANAD_UNAVAILABLE` until MoDEE gives access
+  (`SANAD_MODE=fake` in development and tests). Sanad comes back to **`GET /business/sanad/callback`** *(public; it checks
+  its own one-time state, 15 minutes)*, which answers `303` to `/<lang>/business/verify?sanad=<outcome>` on the website:
+  `verified`, `cancelled`, `expired`, `company_used` (verified on another account), `other_company` (this account acts for
+  another), `inactive` (suspended or struck off), `failed`. One company, one account. A new check brings its details up to date.
+* **`DELETE /business/me`** → 204: this account stops acting for its company (the company's records stay).
+* **`POST /business/files`** *(multipart, field `file`, up to 25 MB)* → 201 `BusinessFile`. PDF, Word, Excel or PowerPoint,
+  judged by the bytes and the name together; anything else `VALIDATION`. Uploaded first, attached when the RFP, bid or
+  contract version is sent (each file once). 60 an hour.
+* **`GET /business/files/:id`** → the file (`Content-Disposition: attachment`, `Cache-Control: private, no-store`) for whoever
+  may read it: an RFP's to whoever sees the RFP; a bid's to its company, and to the requester after the deadline; a
+  contract's to the two parties; not sent yet, to its company. Anyone else `404`.
+* **`GET /business/rfps?view=open|mine|bids`** → `{ "rfps": RfpSummary[] }`, newest first, at most 100. `open`: every RFP this
+  company sees; `mine`: its own; `bids`: the ones it bid on.
+* **`POST /business/rfps`** → Body `{ title (3–120), category, summary (3–300), details? (≤5000), budgetMinFils?, budgetMaxFils?,
+  deliveryPlace (3–200), closesAt (ISO, at least a day ahead, at most 180 days), openToAll, invites?: string[] (9-digit numbers,
+  needed when not openToAll), fileIds: string[] (1–10: PDF, Word or Excel) }` → 201 `Rfp`. 20 a day.
+* **`GET /business/rfps/:id`** → `Rfp`.
+* **`POST /business/rfps/:id/questions`** → Body `{ "question" }` → 201 `Rfp`. Not on your own RFP; only while it's open.
+  Answers are shared with everyone who sees the RFP, never who asked; an unanswered question only with the requester and the asker.
+* **`POST /business/rfps/:id/questions/:questionId/answer`** *(the requester)* → Body `{ "answer" }` → `Rfp`.
+* **`PUT /business/rfps/:id/bid`** → Body `{ priceFils, deliveryDays (1–730), validUntil (after closesAt, within a year of it),
+  note? (≤2000), fileIds (1–5; new uploads, or files of the bid being changed) }` → `Rfp & { bidId }`. Sends or changes this
+  company's bid until the deadline; `403` on your own RFP; `VALIDATION` once bidding has closed.
+* **`DELETE /business/rfps/:id/bid`** → `Rfp`: withdraws it, until the deadline.
+* **`GET /business/rfps/:id/bids`** → `{ "bids": RfpBidForRequester[] }`, cheapest first. The requester: `403` until the
+  deadline ("Bids stay sealed until the deadline"), then every live bid. A bidder: its own.
+* **`POST /business/rfps/:id/bids/:bidId/shortlist`** *(the requester, after the deadline)* → Body `{ "shortlisted": boolean }` → 204.
+* **`POST /business/rfps/:id/award`** *(the requester, after the deadline)* → Body `{ bidId, reason (3–500), contractFileId (a PDF) }`
+  → `RfpContract` (version 1). Once only.
+* **`GET /business/rfps/:id/contract`** *(the two parties)* → `RfpContract`.
+* **`POST /business/rfps/:id/contract/version`** → Body `{ "fileId" }` (a PDF) → `RfpContract`: a new version; both
+  signatures and any change request are cleared. Not once both have signed.
+* **`POST /business/rfps/:id/contract/changes`** → Body `{ "note" }` → `RfpContract`.
+* **`POST /business/rfps/:id/contract/sign`** → Body `{ "consent": true, "lang"? }` → `{ "redirectUrl" }`: the company's signatory
+  signs this version with Sanad for Business; back at `/<lang>/business/rfps/<id>/contract?sanad=<outcome>` (`signed`,
+  `wrong_company` when the signatory isn't this company's, or the outcomes above). A version sent meanwhile isn't signed.
 
 ---
 

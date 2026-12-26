@@ -75,3 +75,22 @@
 .frame-loading {
   animation: frame-loading 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
 }
+
+/* Business Madmoon (W10, the owner 2026-12-18): its pages look firmer and more formal than the shop:
+   sharper corners and a heavier body font. Only inside the pages (business.tsx): the top bar, the strip
+   and the business bar keep the site's look. Round things (rounded-full: avatars, spinners) stay round. */
+.business-ui {
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  font-family: 'IBMPlexSansArabic-Medium', system-ui, sans-serif;
+}
+.business-ui .font-sans-regular {
+  font-family: 'IBMPlexSansArabic-Medium', system-ui, sans-serif;
+}
+.business-ui .font-sans-medium {
+  font-family: 'IBMPlexSansArabic-SemiBold', system-ui, sans-serif;
+}

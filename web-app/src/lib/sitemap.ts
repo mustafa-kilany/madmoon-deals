@@ -93,6 +93,7 @@ export function disallowedPaths(): string[] {
     urls.notifications(l),
     urls.support(l),
     urls.report(l, { listing: '' }), // no choice: /<lang>/report
+    urls.business(l), // W10: every page under it
   ]);
 }
 

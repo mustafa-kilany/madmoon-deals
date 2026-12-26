@@ -99,6 +99,8 @@ Browser ──(photos)──▶ cdn.madmoondeals.com
 * **The API client** (`src/api/client.ts`, W0.5) is the website's only way to the API: on the server, public reads only and never a cookie; in the browser, the cookie, `X-Device-Id` and, on every change, `X-Requested-With: madmoon-web`. No `X-App-Build`: the website is always the newest.
 * **Ports on this PC:** 5173 figma-prototype, 5174 dashboard, **5175 website**, 4000 API; 4100 and 5185 the backend and website the browser tests start for themselves (W2.3).
 
+| W-D22 | Business RFPs (requests for proposals between companies) | On a computer only · everywhere | | ✅ 2026-12-18 **the owner: on a computer only, not on phones, following the clickable prototype** (`Madmoon Deals business RFPs prototype`, kept in the owner's Downloads). Under 1024 px the pages don't exist: no link shows, and their addresses go Home without a message. Only registered Jordanian companies, verified with **Sanad for Business** (the same fake mode as the personal check until MoDEE gives access, W7.5). Bids are sealed until the deadline; nothing is ever deleted. The phone app has no business side. |
+
 ---
 
 ## 4. Pages
@@ -136,6 +138,12 @@ Browser ──(photos)──▶ cdn.madmoondeals.com
 | Report | `/ar/report?listing=<id>` or `?user=<id>` | ReportScreen | Frame | W7.6 |
 | About, how buying works, help | `/ar/about`, `/ar/how-it-works`, `/ar/help` | (web only) | ✅ | W7.7 |
 | A courier's account | any page | (phone only) "use the app" | Frame | W7.4 |
+| Business: the RFP board | `/ar/business?view=open\|mine\|bids` (computer only, W-D22) | (web only) | Frame | W10 |
+| Business: verify the company | `/ar/business/verify?sanad=…` (the backend builds this address) | (web only) | Frame | W10 |
+| Business: post an RFP | `/ar/business/new` | (web only) | Frame | W10 |
+| Business: an RFP, the sealed bid | `/ar/business/rfps/<id>` | (web only) | Frame | W10 |
+| Business: the bids, the award | `/ar/business/rfps/<id>/bids` | (web only) | Frame | W10 |
+| Business: the contract | `/ar/business/rfps/<id>/contract?sanad=…` (the backend builds this address) | (web only) | Frame | W10 |
 | The kit (development only) | `/dev/kit` | | | W2.8 |
 | Not found, error | anything else | | ✅ 404 / 500 | W0.1 ✅, W3.1 |
 
@@ -560,6 +568,16 @@ Nothing new for a visitor yet, except the kit page. Everything the pages need is
 
 ---
 
+### W10. Business RFPs, on a computer ✅ 🤖
+
+#### W10.1 ✅ Requests for proposals between verified companies
+- **What:** W-D22, the owner's prototype. A customer account verifies its company with Sanad for Business (the company record: national number, legal name, activity, status, the authorized signatory); the company posts RFPs (title, category, deadline, budget optional, where, a summary for the board, details, the RFP document and annexes, open to every verified company or only invited ones by national number); other companies ask questions (the answers are shared with every bidder, never who asked) and send sealed bids (price, delivery days, valid until, a note, proposal files), changed or withdrawn until the deadline; after it the requester compares the bids, shortlists, awards one with a reason and the contract (a PDF); both sides sign with Sanad for Business; either side can ask for changes or send a new version, which clears both signatures. On a computer only: the top bar's "Business RFPs" and a side-menu row shown from 1024 px; under it every `/business` address goes Home.
+- **Done when:** the API's rules have an end-to-end test (sealed bids, who sees what, the award once, the signatures); the website's flow passes in both computer views; on a phone the addresses go Home and no link shows; each test fails without what it checks.
+- **Result (2026-12-18):** Backend: `backend/src/modules/business/` (`routes.ts`, `rfps.ts`, `companies.ts`, `files.ts`, `sanadBusiness.ts`), migration `20261218000000_business_rfps` (Company, BusinessCheck, Rfp, RfpInvite, RfpQuestion, RfpBid, RfpContract, BusinessFile), `RFP_MIN_NOTICE_SECONDS` in `env.ts` (a day; at least an hour in production; 5 s in `e2e/run.cjs`), `docs/API.md` → Business RFPs. Documents (PDF, Word, Excel, PowerPoint, judged by their bytes, 25 MB) live in private storage and leave only through `GET /business/files/:id`, which checks who may read each one. A bid is never changed: a change makes a new row and marks the old one replaced. `business.e2e.ts` 14 tests (with the requester's sealed check taken out, "bids are sealed" fails); `authz.e2e.ts` lists the callback as public and tries every business id route as a verified outsider (404, nothing changed). Website: `routes/computer-only.tsx` (the layout that sends a phone Home; `hooks/useIsComputer.ts` waits half a second before a computer becomes "not a computer", because a dragged window or a full-page picture passes under 1024 px for an instant), `routes/business.tsx` (the business bar; unverified → verify), six pages in `features/business/`, `web.business.*` words in both languages, `lib/urls.ts` (+ `urls.test.ts` keeps the two return addresses equal to the backend's), `robots.txt` keeps `/business` out, `business` is a private query root. `e2e/business.spec.ts`: on a computer, verify → post → another company asks and bids sealed (the requester sees only the count) → answers; after a deadline: compare, shortlist, award with the contract, both sign → complete; a computer window made phone-narrow leaves for Home; on a phone four business addresses go Home and the menu has no Business row (with the gate switched off this fails: the address went to sign-in). `frame.spec.ts`'s Tab order has the new link. Screenshots `e2e/shots/W10-*-computer-{ar,en}.png` follow the prototype's screens in the site's frame. Typecheck, lint, 428 unit tests, build; business, frame, seo, direction and session specs 102 passed, 14 skipped.
+- **Later, not built:** notifications and emails about RFPs (a new bid, an answer, the award, a signature); the admin dashboard's view of companies and RFPs; a contract made by Madmoon Deals from a template (the requester uploads it now). Real Sanad for Business waits on MoDEE (W7.5).
+
+---
+
 ## 6. Risks to watch
 
 * **The cookie is new attack surface.** Forged requests from other sites are the main one. W1.3 and W1.7 aren't optional, and they're in `SECURITY_PLAN.md`.
@@ -599,7 +617,7 @@ Still open: W-D15 (small coloured text) and W-D18 (saved items on the account).
 
 The command lives in `C:\Users\mustafa\.claude\skills\web-next\SKILL.md`, so it works from any folder. It follows this routine; change the routine here, not there.
 
-1. **Find the project and check it.** The repo is the folder with `web-app/PLAN.md` (`Desktop\MadmoonDeals\MadmoonDeals` once the folders are renamed, `Desktop\Sahla\Sahla` until then). It must be on `feat/web-app`; if not, stop and ask. Look at `git status`: the owner's own `frontend/android/gradle.properties` line is never committed; anything else uncommitted belongs to the task marked 🔨, so read it before going on.
+1. **Find the project and check it.** The repo is the folder with `web-app/PLAN.md` (`Desktop\MadmoonDeals\app` once the folders are renamed, `Desktop\Sahla\Sahla` until then). It must be on `feat/web-app`; if not, stop and ask. Look at `git status`: the owner's own `frontend/android/gradle.properties` line is never committed; anything else uncommitted belongs to the task marked 🔨, so read it before going on.
 2. **Pick the task.** The first task in §5, in order, marked 🔨, else ⬜, whose "Needs" are all ✅, skipping 👤 and ⏸ tasks (they're listed for the owner instead). With a task id, that task. With a number, that many tasks.
 3. **Read before building:** the task, the DESIGN.md and PATTERNS.md sections it names (all of PATTERNS.md at the start of a session), the app's files it names, and the `docs/API.md` sections for its endpoints.
 4. **Build it** the way PATTERNS.md says. Write the test first where possible, and show it fails without the change.

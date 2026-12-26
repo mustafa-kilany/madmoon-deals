@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
+import { BusinessMark } from '../BusinessMark';
 import { useWordsLang } from '~/hooks/useLang';
 import { useLogOut } from '~/hooks/useLogOut';
 import { otherLanguagePath, signInNext } from '~/lib/frame';
@@ -165,7 +166,15 @@ function MenuContent({
             <MenuRow to={otherLanguagePath(lang, pathname, search)} icon="Settings" label={t('language.toggleLabel')} onClose={onClose} />
           </>
         ) : (
-          links.map(link => <MenuRow key={link.label} to={link.to(lang)} icon={link.icon} label={t(link.label)} onClose={onClose} />)
+          <>
+            {links.map(link => (
+              <MenuRow key={link.label} to={link.to(lang)} icon={link.icon} label={t(link.label)} onClose={onClose} />
+            ))}
+            {/* Business Madmoon (W10) exists on a computer only: no row on a phone or a tablet. Its emblem, not an icon. */}
+            <Link to={urls.business(lang)} onClick={onClose} aria-label={t('web.frame.business')} className="hidden items-center gap-3 rounded-xl p-4 hover:bg-brand-lightgray active:bg-brand-lightgray lg:flex">
+              <BusinessMark size={40} />
+            </Link>
+          </>
         )}
         {/* A courier finds support, terms and privacy on the notice that takes every page's place. */}
         {!courier && (
@@ -199,7 +208,7 @@ function MenuContent({
 
 function MenuRow({ to, icon, label, onClose }: { to: string; icon: IconName; label: string; onClose: () => void }) {
   return (
-    <Link to={to} onClick={onClose} className="flex items-center gap-3 rounded-xl p-4 font-sans-bold text-brand-espresso hover:bg-brand-lightgray active:bg-brand-lightgray">
+    <Link to={to} onClick={onClose} className={`flex items-center gap-3 rounded-xl p-4 font-sans-bold text-brand-espresso hover:bg-brand-lightgray active:bg-brand-lightgray`}>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-lightgray text-brand-primary-text">
         <Icon name={icon} size={20} />
       </span>

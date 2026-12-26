@@ -165,6 +165,7 @@ test('Tab reaches every link in order, each with a visible ring', async ({ page,
     : [
         [
           t('web.frame.skipToContent'),
+          t('web.frame.business'), // W10: the strip above the top bar, a computer's only
           t('common.appName'),
           t('home.searchPlaceholder'),
           t('tabs.auctions'),

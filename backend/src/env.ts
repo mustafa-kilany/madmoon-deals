@@ -92,6 +92,9 @@ const schema = z
     // ID verification with Sanad (backend/docs/ID-VERIFICATION.md). off = 503 SANAD_UNAVAILABLE
     // until MoDEE gives Madmoon Deals access; fake = a pretend Sanad for development and tests.
     SANAD_MODE: z.enum(['off', 'fake']).default('off'),
+    // Business RFPs (web-app/PLAN.md W10): how far ahead an RFP's deadline must be when it's posted, in
+    // seconds. A day; the website's browser tests use a few seconds so they can see the bids opened.
+    RFP_MIN_NOTICE_SECONDS: z.coerce.number().int().min(0).default(86_400),
     // Key for hashing national ID numbers (one ID, one verified account). Set it before
     // Sanad goes live and never change it; until then the JWT secret is used.
     ID_HASH_SECRET: z.string().min(32).optional(),
@@ -164,6 +167,10 @@ const schema = z
   .refine(e => !(e.NODE_ENV === 'production' && e.RATE_LIMIT_MULTIPLIER !== 1), {
     message: 'RATE_LIMIT_MULTIPLIER is for tests only',
     path: ['RATE_LIMIT_MULTIPLIER'],
+  })
+  .refine(e => !(e.NODE_ENV === 'production' && e.RFP_MIN_NOTICE_SECONDS < 3600), {
+    message: 'RFP_MIN_NOTICE_SECONDS is for tests below an hour',
+    path: ['RFP_MIN_NOTICE_SECONDS'],
   })
   .refine(e => !(e.NODE_ENV === 'production' && e.SANAD_MODE === 'fake'), {
     message: 'SANAD_MODE=fake must not be used in production',

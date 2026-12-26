@@ -36,6 +36,7 @@ const privateRoots = new Set<unknown>([
   'notifications',
   'courier',
   'auctions-won',
+  'business', // W10: the company, its RFPs, bids and contracts
 ]);
 
 export const isPrivateQuery = (key: QueryKey) => privateRoots.has(key[0]);
