@@ -43,7 +43,7 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_IDS: '',
   APPLE_CLIENT_IDS: '',
   GOOGLE_MAPS_API_KEY: '',
-  OCR_MODE: 'fake',
+  OCR_MODE: 'paddle', // production refuses the pretend reader
   ANTHROPIC_API_KEY: '',
   LOG_LEVEL: 'silent',
   SENTRY_DSN: '',
