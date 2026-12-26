@@ -188,6 +188,7 @@ export type RiskFlag = {
 
 export type CertificateToCheck = {
   id: string;
+  kind: 'shop_certificate' | 'device_screenshot';
   listing: { id: string; title: string; imageUrl: string; priceFils: number; status: string } | null;
   seller: Person;
   /** What the seller chose when listing. */

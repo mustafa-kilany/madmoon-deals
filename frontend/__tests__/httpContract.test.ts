@@ -245,6 +245,7 @@ const rows: Row[] = [
     call: () =>
       httpCatalogService.checkTestCertificate({
         photo,
+        kind: 'shop_certificate',
         category: 'mobiles',
         type: 'phones',
         brand: 'Apple',
@@ -561,6 +562,7 @@ test('the test certificate form names the device', async () => {
   });
   const check = await httpCatalogService.checkTestCertificate({
     photo,
+    kind: 'shop_certificate',
     category: 'mobiles',
     type: 'phones',
     brand: 'Apple',

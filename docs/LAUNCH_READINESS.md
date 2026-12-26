@@ -157,7 +157,7 @@ Answered 2026-11-07 (built as `BACKEND_PLAN.md` B15):
 
 ⏸ Domain `madmoondeals.com` (blocks email, staff domain D9, HTTPS hosts) · ⏸ Postmark approval (B9.1) · ⏸ payment
 provider + merchant account (D2, B7.9) · ⏸ hosting + managed PostgreSQL (D4, B12) · ⏸ R2 bucket (D1) · ⏸
-Google Vision key (real OCR) · ⏸ Sentry · ⏸ MoDEE / Sanad (B11) · ⏸ Google Play Console (release SHA-1, store
+~~Google Vision key~~ (our own OCR since 2026-12-26) · ⏸ Sentry · ⏸ MoDEE / Sanad (B11) · ⏸ Google Play Console (release SHA-1, store
 listing) · ⏸ Apple Developer account (iOS build, Apple sign-in, APNs).
 
 ## Log

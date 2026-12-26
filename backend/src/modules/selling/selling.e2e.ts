@@ -270,3 +270,33 @@ test('the certificate must be the seller’s, passed, and for this type, brand a
   // Types without certificates ignore the field.
   assert.equal((await call('POST', '/listings', await sofa({ testCertificateId: 'nope' }))).status, 201);
 });
+
+// The owner's rule (2026-12-26): a screenshot of the settings is enough under 300 JOD.
+test('a screenshot of the settings: enough for a fixed price under 300 JOD, and only there', async () => {
+  const screenshot = async () => {
+    const cert = await certificate({ ...IPHONE, kind: 'device_screenshot' });
+    assert.equal(cert.status, 'passed');
+    return cert.id as string;
+  };
+  const id = await screenshot();
+  for (const [name, extra] of Object.entries({
+    'exactly 300 JOD': { priceFils: 300_000 },
+    'an auction, which can end at any price': { priceFils: 1_000, saleType: 'auction', auctionEndsAt: new Date(Date.now() + 86_400_000).toISOString(), incrementFils: 1000 },
+  })) {
+    const r = await call('POST', '/listings', await phone({ testCertificateId: id, ...extra }));
+    assert.deepEqual([r.status, r.body.error?.code], [422, 'VALIDATION'], name);
+    assert.match(r.body.error.message, /shop certificate/, name);
+  }
+
+  const r = await call('POST', '/listings', await phone({ testCertificateId: id, priceFils: 299_999 }));
+  assert.equal(r.status, 201);
+  assert.equal(r.body.testCertificate, undefined, 'not "tested by a shop"');
+  assert.deepEqual([r.body.deviceProof.device, r.body.deviceProof.specs], ['Apple iPhone 14 Pro', ['128GB']]);
+  const cert = await prisma.testCertificate.findUniqueOrThrow({ where: { id } });
+  assert.ok(!JSON.stringify(r.body).includes(cert.photoUrl.replace('private:', '')), 'the screenshot stays private');
+
+  // Publishing low and raising the price afterwards isn't a way around it.
+  const raise = await call('PATCH', `/listings/${r.body.id}`, { priceFils: 300_000 });
+  assert.deepEqual([raise.status, raise.body.error?.code], [422, 'VALIDATION']);
+  assert.equal((await call('PATCH', `/listings/${r.body.id}`, { priceFils: 250_000 })).status, 200);
+});

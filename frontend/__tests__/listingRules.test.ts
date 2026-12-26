@@ -113,9 +113,31 @@ describe('shop test certificates', () => {
     ).rejects.toMatchObject({ code: 'VALIDATION' });
   });
 
+  test('a settings screenshot: only for a fixed price under 300 JOD', async () => {
+    const check = await catalog.checkTestCertificate({
+      photo,
+      kind: 'device_screenshot',
+      category: 'mobiles',
+      type: 'phones',
+      brand: 'Samsung',
+      model: 'Galaxy S24',
+    });
+    const withIt = { ...phone, testCertificateId: check.id };
+    await expect(
+      catalog.createListing({ ...withIt, priceFils: 300_000 }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    await expect(
+      catalog.createListing({ ...withIt, priceFils: 5_000, saleType: 'auction' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    const item = await catalog.createListing({ ...withIt, priceFils: 299_999 });
+    expect(item.testCertificate).toBeUndefined();
+    expect(item.deviceProof?.device).toBe('Samsung Galaxy S24');
+  });
+
   test('checked for this device, it goes on the listing, once', async () => {
     const check = await catalog.checkTestCertificate({
       photo,
+      kind: 'shop_certificate',
       category: 'mobiles',
       type: 'phones',
       brand: 'Samsung',

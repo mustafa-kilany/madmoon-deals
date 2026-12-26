@@ -35,7 +35,7 @@ const GOOD_2 = 'Zq9Xw2Ev7Rt4Yu1Io6Pa3Sd8Fg5Hj0Kl';
 /** Starts the settings check alone with these variables; its exit code and output. */
 function startWith(vars: Record<string, string>) {
   const r = spawnSync(process.execPath, ['--import', 'tsx', '-e', "import('./src/env.ts').then(() => console.log('started'))"], {
-    env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.madmoondeals.com', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.madmoondeals.com', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '', MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', ADMIN_2FA: 'on', WEB_ORIGIN: 'https://madmoondeals.com', ...vars },
+    env: { ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.madmoondeals.com', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.madmoondeals.com', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '', MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', OCR_MODE: 'paddle', ADMIN_2FA: 'on', WEB_ORIGIN: 'https://madmoondeals.com', ...vars },
     encoding: 'utf8',
   });
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
@@ -76,12 +76,18 @@ test('S0.5 production needs cloud storage with a separate private bucket', () =>
   assert.match(startWith({ FILES_PUBLIC_URL: 'http://files.madmoondeals.com' }).out, /must be https/);
 });
 
+test('production refuses the pretend certificate reader, which accepts everything', () => {
+  const r = startWith({ OCR_MODE: 'fake' });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /OCR_MODE=fake/);
+});
+
 test('S5.2 the demo seed refuses to run in production', () => {
   const r = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/seed.ts'], {
     env: {
       ...process.env, NODE_ENV: 'production', JWT_SECRET: GOOD_1, ID_HASH_SECRET: GOOD_2, PUBLIC_URL: 'https://api.madmoondeals.com', STORAGE: 's3', S3_ENDPOINT: 'https://s3.example.com',
       S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's', S3_PUBLIC_BUCKET: 'pub', S3_PRIVATE_BUCKET: 'priv', FILES_PUBLIC_URL: 'https://files.madmoondeals.com', RATE_LIMIT_MULTIPLIER: '1', DEV_EMAIL_CODE: '',
-      MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', ADMIN_2FA: 'on', WEB_ORIGIN: 'https://madmoondeals.com',
+      MAIL_MODE: 'postmark', POSTMARK_SERVER_TOKEN: 'x', SANAD_MODE: 'off', PAYMENT_MODE: 'off', GEOCODER: 'off', OCR_MODE: 'paddle', ADMIN_2FA: 'on', WEB_ORIGIN: 'https://madmoondeals.com',
     },
     encoding: 'utf8',
   });

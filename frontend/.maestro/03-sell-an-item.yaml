@@ -51,9 +51,21 @@ name: Sell an item
 # Phones need a shop test certificate; the mock check passes any photo
 - scrollUntilVisible:
     element:
+        id: "proof-shop_certificate"
+- tapOn:
+    id: "proof-shop_certificate"
+- scrollUntilVisible:
+    element:
         text: "Add certificate photo"
 - tapOn: "Add certificate photo"
 - runFlow: subflows/pick-first-photo.yaml
+# Crop: keep the whole photo
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/menu_crop"
+    timeout: 10000
+- tapOn:
+    id: ".*:id/menu_crop"
 - extendedWaitUntil:
     visible: "Certificate accepted"
     timeout: 15000

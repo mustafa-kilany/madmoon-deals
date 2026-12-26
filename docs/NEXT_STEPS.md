@@ -148,7 +148,7 @@ Start B1 to B4 this week: they take days or weeks and nothing in Part A waits fo
 | B7 | **Postmark** 👥 | After B3. Account, the domain's DNS records, approval, `MAIL_MODE=postmark`, a real code to a real inbox. | Real email | 1–2 days |
 | B8 | **Sentry** 👥 | Project, `SENTRY_DSN`, throw a test error, see it arrive with no personal data in it. Then the app and dashboard sides (S0.10). | Seeing production errors | 15 min + 🤖 half a day |
 | B9 | **Keys** 👤 | Make a new Maps key and delete the old one (it was pasted into a chat on 2026-11-02). Restrict it to the app's package and SHA-1. Restrict the Firebase key the same way (S0.6, S0.7). | A safe release | 20 min |
-| B10 | **Google Vision** 👥 | Key restricted to the Vision API, `GOOGLE_VISION_API_KEY`, one real certificate photo read. | Real OCR | 15 min |
+| B10 | ✅ **OCR** 🤖 | Google Vision dropped (the owner, 2026-12-26): the server reads photos itself with PaddleOCR (`backend/docs/OCR.md`). Left 👥: try about 20 real certificates and screenshots. | Real OCR | 15 min |
 | B11 | **Apple Developer + a Mac** 👤 | Yearly fee. iOS build, Apple sign-in on both platforms, iPhone push key. Not possible from this PC. | iPhone, and the Apple button on Android | Account: days |
 | B12 | **Lawyer** 👤 | Reads the privacy policy and terms in the app. Answers: may customer data be stored outside Jordan (decides the region in B5), is the escrow model allowed without a licence, what the consumer law requires for returns. | Launch | Their time |
 

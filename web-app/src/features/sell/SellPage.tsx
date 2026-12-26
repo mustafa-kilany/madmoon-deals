@@ -30,7 +30,9 @@ import { urls } from '~/lib/urls';
 import { useUser } from '~/stores/session';
 import { toast } from '~/stores/toast';
 import { PhotoBox } from './components/PhotoBox';
+import { deviceInText, type ProofKind } from '@app/lib/deviceProof';
 import { TestCertificateField } from './TestCertificateField';
+import { canReadHere, readPhotoHere } from './readHere';
 import { certificateStatus, deviceKey, useTestCertificate, type CertificateDevice } from './certificate';
 import {
   CONDITIONS,
@@ -59,7 +61,7 @@ const partName = {
   type: 'addListing.itemType',
   brand: 'web.sell.partBrand', // its label without “(optional)”: here the brand is needed
   model: 'addListing.model',
-  certificate: 'certificate.title',
+  certificate: 'certificate.proofTitle',
   location: 'addListing.location',
   pickupAddress: 'addListing.pickupAddress',
   pickupPhone: 'addListing.pickupPhone',
@@ -106,6 +108,11 @@ function SellForm() {
   const createListing = useCreateListing();
   const uploads = usePhotoUploads();
   const certificate = useTestCertificate();
+  const [proofKind, setProofKind] = useState<ProofKind>('device_screenshot');
+  // This page is only drawn in the browser (after /me), so the computer can be asked here.
+  const [readsHere] = useState(canReadHere);
+  const [reading, setReading] = useState(false);
+  const readingFor = useRef('');
 
   // This person's last place and pickup (the page shows only once /me has answered, in the browser).
   const [saved] = useState(() => (user ? loadPickup(user.id) : {}));
@@ -160,11 +167,12 @@ function SellForm() {
     uploads.photos.map(photo => photo.status),
     needsCertificate,
     reportStatus === 'passed',
+    proofKind,
   );
   const problems: Problems = {
     ...Object.fromEntries(Object.entries(local).filter(([key]) => key !== 'certificate' && touched.has(key as FieldKey))),
     // The test report's line shows from the start, until a photo is there (its box then says how the check went).
-    ...(local.certificate && reportStatus === 'none' && { certificate: local.certificate }),
+    ...(local.certificate && (reportStatus === 'none' || local.certificate === 'certificateNeedsShop') && { certificate: local.certificate }),
     ...fromServer,
   };
   // Publish stays off until everything passes the app's rules (DESIGN.md §6.15); the line under it says what's missing.
@@ -234,7 +242,9 @@ function SellForm() {
       case 'descriptionTooShort':
         return t('addListing.descriptionTooShort', { min: DESCRIPTION_MIN_WORDS });
       case 'certificateMissing':
-        return t('certificate.missing');
+        return t(proofKind === 'device_screenshot' ? 'web.sell.screenshotMissing' : 'certificate.missing');
+      case 'certificateNeedsShop':
+        return t('certificate.needsShop');
       case 'pickupAddress':
         return t('addListing.pickupAddressError');
       case 'pickupPhone':
@@ -253,6 +263,31 @@ function SellForm() {
     : t('web.sell.stillNeeded', {
         parts: new Intl.ListFormat(lang, { type: 'conjunction' }).format(missing.map(key => t(partName[key]))),
       });
+
+  const deviceNow = deviceKey(device);
+  useEffect(() => {
+    readingFor.current = deviceNow;
+  }, [deviceNow]);
+
+  /** Without a brand or model yet, this computer reads them off the photo first; the server checks it either way. */
+  const pickProof = async (file: File) => {
+    let { brand: name, model: exact } = device;
+    if (readsHere && typeInfo && (!name || (!exact && typeInfo.models?.[name]))) {
+      setReading(true);
+      const found = deviceInText(await readPhotoHere(file), typeInfo);
+      setReading(false);
+      // The seller chose something else meanwhile: theirs wins, and they add the photo again.
+      if (readingFor.current !== deviceNow) return;
+      if (found && (!name || found.brand === name)) {
+        name = found.brand;
+        exact ??= found.model;
+        const title = exact && !fields.title.trim() ? (exact.startsWith(name) ? exact : `${name} ${exact}`) : fields.title;
+        change({ brand: name, model: exact ?? '', title }, ['brand', 'model', 'certificate']);
+      }
+    }
+    if (name) certificate.pick(file, proofKind, { ...device, brand: name, model: exact });
+    else toast.error(t('web.sell.brandNotRead'));
+  };
 
   const publish = () => {
     if (createListing.isPending) return;
@@ -445,13 +480,19 @@ function SellForm() {
       {needsCertificate && (
         <TestCertificateField
           id={fieldId('certificate')}
+          kind={proofKind}
+          onKind={kind => {
+            setProofKind(kind);
+            certificate.clear();
+          }}
+          type={activeType}
+          readsHere={readsHere}
+          reading={reading}
           ready={brand !== ''}
           certificate={certificate.certificate}
           status={reportStatus}
           error={errorOf('certificate')}
-          onPick={file => {
-            if (device.brand) certificate.pick(file, { ...device, brand: device.brand });
-          }}
+          onPick={file => void pickProof(file)}
           onRecheck={() => {
             if (device.brand) certificate.recheck({ ...device, brand: device.brand });
           }}

@@ -4,7 +4,7 @@
 import { signUpNewCustomer } from './support/accounts';
 import { API_URL, expect, test } from './support/fixtures';
 import { ADDRESS, PHONE, addPhotos, photo, photosUploaded } from './support/sell';
-import { CATEGORY, OTHER_MODEL, PASSING, TYPE, addReport, chooseDevice, pick } from './support/certificate';
+import { CATEGORY, OTHER_MODEL, PASSING, TYPE, addReport, chooseDevice, chooseShopReport, pick } from './support/certificate';
 import type { Page } from '@playwright/test';
 
 const DESCRIPTION = 'A PlayStation console in its box, two controllers, every port works, no scratches on top.';
@@ -34,22 +34,28 @@ test('a passing report unlocks Publish, and the new listing carries it', async (
   const missing = page.locator('#sell-missing');
   const add = page.getByRole('button', { name: t('certificate.add') });
 
-  // The app's first choice (Mobiles → Phones) needs one; the report waits for the brand.
-  await expect(page.getByRole('heading', { level: 2, name: t('certificate.title') })).toBeVisible();
+  // The app's first choice (Mobiles → Phones) needs a proof; the report waits for the brand, except on a
+  // computer, which can read it off the photo (sell-read-here.spec.ts).
+  await chooseShopReport(page, t);
+  await expect(page.getByRole('heading', { level: 2, name: t('certificate.proofTitle') })).toBeVisible();
   await expect(page.getByText(t('certificate.explain'))).toBeVisible();
-  await expect(add).toBeDisabled();
-  await expect(page.getByText(t('certificate.brandFirst'))).toBeVisible();
+  if (await page.evaluate(() => matchMedia('(pointer: fine)').matches)) await expect(page.getByText(t('web.sell.photoFirst'))).toBeVisible();
+  else {
+    await expect(add).toBeDisabled();
+    await expect(page.getByText(t('certificate.brandFirst'))).toBeVisible();
+  }
   await expect(missing).toContainText(t('web.sell.partBrand'));
   await expect(missing, 'the brand is needed here: not “(optional)”').not.toContainText(t('addListing.brand'));
-  await expect(missing).toContainText(t('certificate.title'));
+  await expect(missing).toContainText(t('certificate.proofTitle'));
 
   await chooseDevice(page, t, PASSING);
   await expect(add).toBeEnabled();
   await expect(page.getByText(t('certificate.brandFirst'))).toHaveCount(0);
+  await expect(page.getByText(t('web.sell.photoFirst'))).toHaveCount(0);
   const title = uniqueTitle(lang);
   await fillTheRest(page, t, title);
   // Everything else is there: only the report is missing, and Publish stays off.
-  await expect(missing).toHaveText(t('web.sell.stillNeeded').replace('{{parts}}', t('certificate.title')));
+  await expect(missing).toHaveText(t('web.sell.stillNeeded').replace('{{parts}}', t('certificate.proofTitle')));
   await expect(publish).toBeDisabled();
   await expect(page.getByText(t('certificate.missing'))).toBeVisible();
 
@@ -87,6 +93,7 @@ test('a report for another model is refused with the server’s reason, and anot
   await signUpNewCustomer(page, baseURL!, 'Report Refused');
   await open(`/${lang}/sell`);
   await chooseDevice(page, t, PASSING);
+  await chooseShopReport(page, t);
   await fillTheRest(page, t, uniqueTitle(lang));
   const publish = page.getByRole('button', { name: t('addListing.submit') });
 
@@ -102,7 +109,7 @@ test('a report for another model is refused with the server’s reason, and anot
   await expect(result.getByRole('listitem')).toHaveText([`• ${t('certificate.problem.device_mismatch')}`]);
   await expect(result.getByText(t('certificate.passed'))).toHaveCount(0);
   await expect(publish).toBeDisabled();
-  await expect(page.locator('#sell-missing')).toHaveText(t('web.sell.stillNeeded').replace('{{parts}}', t('certificate.title')));
+  await expect(page.locator('#sell-missing')).toHaveText(t('web.sell.stillNeeded').replace('{{parts}}', t('certificate.proofTitle')));
   await shot('W6.2-sell-certificate-refused');
 
   // Another photo, read by the server for real: it passes and Publish comes on.
@@ -120,6 +127,7 @@ test('the server refuses a report checked for another model at Publish, on the r
   await signUpNewCustomer(page, baseURL!, 'Report Publish');
   await open(`/${lang}/sell`);
   await chooseDevice(page, t, PASSING);
+  await chooseShopReport(page, t);
   await fillTheRest(page, t, uniqueTitle(lang));
   const publish = page.getByRole('button', { name: t('addListing.submit') });
   await addReport(page, page.getByRole('button', { name: t('certificate.add') }));
@@ -152,6 +160,7 @@ test('a changed model asks for the report to be checked again', async ({ page, l
   await signUpNewCustomer(page, baseURL!, 'Report Stale');
   await open(`/${lang}/sell`);
   await chooseDevice(page, t, PASSING);
+  await chooseShopReport(page, t);
   await fillTheRest(page, t, uniqueTitle(lang));
   const publish = page.getByRole('button', { name: t('addListing.submit') });
   const result = page.getByTestId('sell-certificate-result');
@@ -180,6 +189,7 @@ test('a check that couldn’t be made says why, and can be tried again', async (
   await signUpNewCustomer(page, baseURL!, 'Report Retry');
   await open(`/${lang}/sell`);
   await chooseDevice(page, t, PASSING);
+  await chooseShopReport(page, t);
   await fillTheRest(page, t, uniqueTitle(lang));
   let calls = 0;
   await page.route(`${API_URL}/test-certificates`, route => {

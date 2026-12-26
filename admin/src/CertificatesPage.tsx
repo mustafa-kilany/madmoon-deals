@@ -26,8 +26,8 @@ export function CertificatesPage() {
     <div className="page">
       <h1>Test certificates</h1>
       <p className="muted small">
-        Check that the paper has a real testing shop’s stamp and that it matches the device being sold. The oldest come first: they have been
-        on sale the longest.
+        A shop’s report: check the stamp is a real testing shop’s and that it matches the device being sold. A settings screenshot: check it
+        doesn’t look edited and shows that device. The oldest come first: they have been on sale the longest.
       </p>
 
       {isPending ? (
@@ -39,6 +39,7 @@ export function CertificatesPage() {
       ) : (
         <div className="stack">
           {data.map(c => {
+            const screenshot = c.kind === 'device_screenshot';
             const paid = c.listing?.status === 'reserved';
             return (
               <article key={c.id} className="card box">
@@ -47,6 +48,7 @@ export function CertificatesPage() {
                     {c.listing?.imageUrl && <img src={c.listing.imageUrl} alt="" />}
                     <div>
                       <strong>{c.listing?.title ?? 'No listing'}</strong>{' '}
+                      <Badge tone="grey">{screenshot ? 'settings screenshot' : 'shop report'}</Badge>{' '}
                       {paid && <Badge tone="amber">paid, waiting for delivery</Badge>}
                       <div className="muted small">
                         {c.listing && <>{jod(c.listing.priceFils)} · </>}
@@ -56,7 +58,7 @@ export function CertificatesPage() {
                   </div>
                   <div className="actions">
                     <button className="secondary" onClick={() => setDecision({ kind: 'approve', certificate: c })}>
-                      Stamp is fine
+                      {screenshot ? 'Screenshot is fine' : 'Stamp is fine'}
                     </button>
                     <button
                       className="danger"
@@ -72,7 +74,7 @@ export function CertificatesPage() {
                   <div>
                     <PrivateImage path={`/admin/certificates/${c.id}/photo`} alt="The original certificate photo" />
                     <p className="muted small">
-                      The original (IMEI visible: admins only).{' '}
+                      The original (IMEI visible: admins only).{screenshot && ' Buyers never see it.'}{' '}
                       {c.blurredUrl && (
                         <a href={c.blurredUrl} target="_blank" rel="noreferrer">
                           What buyers see
@@ -85,14 +87,18 @@ export function CertificatesPage() {
                     <dd>
                       {c.device.brand} {c.device.model ?? ''} <span className="muted">({c.device.type})</span>
                     </dd>
-                    <dt>Paper says</dt>
+                    <dt>{screenshot ? 'Screenshot says' : 'Paper says'}</dt>
                     <dd>{c.read.device ?? '—'}</dd>
-                    <dt>Shop</dt>
-                    <dd>{c.read.shopName ?? '—'}</dd>
-                    <dt>Shop phone</dt>
-                    <dd>{c.read.shopPhone ?? '—'}</dd>
-                    <dt>Tested on</dt>
-                    <dd>{c.read.testedAt ? new Date(c.read.testedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '—'}</dd>
+                    {!screenshot && (
+                      <>
+                        <dt>Shop</dt>
+                        <dd>{c.read.shopName ?? '—'}</dd>
+                        <dt>Shop phone</dt>
+                        <dd>{c.read.shopPhone ?? '—'}</dd>
+                        <dt>Tested on</dt>
+                        <dd>{c.read.testedAt ? new Date(c.read.testedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '—'}</dd>
+                      </>
+                    )}
                     <dt>Specs</dt>
                     <dd>{c.read.specs.length ? c.read.specs.join(' · ') : '—'}</dd>
                   </dl>
@@ -105,7 +111,7 @@ export function CertificatesPage() {
 
       {decision?.kind === 'approve' && (
         <ConfirmDialog
-          title="The stamp is fine?"
+          title={decision.certificate.kind === 'device_screenshot' ? 'The screenshot is fine?' : 'The stamp is fine?'}
           body={<p>The certificate leaves this queue and the listing stays on sale.</p>}
           confirmLabel="Approve"
           onConfirm={() => api.post(`/admin/certificates/${decision.certificate.id}/approve`).then(changed)}

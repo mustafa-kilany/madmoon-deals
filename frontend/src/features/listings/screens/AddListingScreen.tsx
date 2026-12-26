@@ -57,6 +57,7 @@ import type { RootScreenProps } from '@/navigation/types';
 import { toast } from '@/store/toastStore';
 import { colors } from '@/theme/colors';
 import { StillNeeded, type ListingNeed } from '../StillNeeded';
+import { screenshotEnough, type ProofKind } from '@/lib/deviceProof';
 import { TestCertificateField } from '../TestCertificateField';
 
 const conditions: Condition[] = ['new', 'excellent', 'good', 'loved'];
@@ -85,8 +86,9 @@ function lastPickup(): { phone?: string; address?: string; notes?: string } {
   }
 }
 
-/** A test report photo and the device it was checked against. */
+/** A proof photo (shop's report or settings screenshot) and the device it was checked against. */
 type Certificate = {
+  kind: ProofKind;
   photo: LocalPhoto;
   /** Device key (deviceKey) at check time; the result counts only for it. */
   device: string;
@@ -124,6 +126,7 @@ export function AddListingScreen({
   const [incrementJod, setIncrementJod] = useState('1');
   const [durationDays, setDurationDays] = useState<'1' | '3' | '7'>('3');
   const [certificate, setCertificate] = useState<Certificate>();
+  const [proofKind, setProofKind] = useState<ProofKind>('device_screenshot');
   const [savedPickup] = useState(lastPickup);
   const [pickupPhone, setPickupPhone] = useState(savedPickup.phone ?? '');
   const [pickupAddress, setPickupAddress] = useState(savedPickup.address ?? '');
@@ -180,7 +183,9 @@ export function AddListingScreen({
     !!certificate && certificate.device !== deviceKey(device);
   const certificateOk =
     !needsCertificate ||
-    (certificate?.check?.status === 'passed' && !certificateStale);
+    (certificate?.check?.status === 'passed' &&
+      certificate.kind === proofKind &&
+      !certificateStale);
   const words = countWords(description);
   const descriptionOk = descriptionValid(description);
   const pickupPhoneOk = !!normalizeJordanMobile(pickupPhone);
@@ -194,6 +199,13 @@ export function AddListingScreen({
   const incrementOk =
     incrementFils >= MIN_INCREMENT_FILS && incrementFils <= MAX_PRICE_FILS;
 
+  // A screenshot isn't enough for this sale. Before there is a price, nobody is told off.
+  const needsShop =
+    needsCertificate &&
+    proofKind === 'device_screenshot' &&
+    (saleType === 'auction' || priceOk) &&
+    !screenshotEnough({ saleType, priceFils });
+
   // Publish waits until nothing is missing; the line by it says what is.
   const needs: ListingNeed[] = [];
   if (!photos.length) needs.push('photos');
@@ -201,7 +213,8 @@ export function AddListingScreen({
   if (!descriptionOk) needs.push('description');
   if (!typeInfo) needs.push('type');
   if (needsCertificate && !device.brand) needs.push('brand');
-  if (!certificateOk) needs.push('certificate');
+  if (needsShop) needs.push('shopCertificate');
+  else if (!certificateOk) needs.push('certificate');
   if (!pickupAddressOk) needs.push('pickupAddress');
   if (!pickupPhoneOk) needs.push('pickupPhone');
   if (!priceOk) needs.push(saleType === 'fixed' ? 'price' : 'startingBid');
@@ -209,10 +222,10 @@ export function AddListingScreen({
 
   const runCheck = (photo: LocalPhoto) => {
     if (!device.brand) return;
-    const checked = { photo, device: deviceKey(device) };
+    const checked = { kind: proofKind, photo, device: deviceKey(device) };
     setCertificate(checked);
     checkCertificate.mutate(
-      { photo, ...device, brand: device.brand },
+      { photo, kind: proofKind, ...device, brand: device.brand },
       {
         onSuccess: check =>
           // Only if no newer photo or check replaced this one meanwhile.
@@ -223,11 +236,23 @@ export function AddListingScreen({
 
   const handleAddCertificate = async () => {
     try {
-      const photo = await pickCertificatePhoto();
+      const photo = await pickCertificatePhoto({
+        title: t('certificate.crop'),
+        done: t('certificate.cropDone'),
+        cancel: t('common.cancel'),
+      });
       if (photo) runCheck(photo);
     } catch {
       toast.error(t('addListing.error'));
     }
+  };
+
+  // The other kind of proof needs another photo.
+  const changeProofKind = (kind: ProofKind) => {
+    if (kind === proofKind) return;
+    setProofKind(kind);
+    setCertificate(undefined);
+    checkCertificate.reset();
   };
 
   // Brands and models belong to the type, so a new type starts them over.
@@ -497,6 +522,10 @@ export function AddListingScreen({
 
         {needsCertificate && (
           <TestCertificateField
+            kind={proofKind}
+            onKind={changeProofKind}
+            type={activeType}
+            needsShop={needsShop}
             ready={!!device.brand}
             photo={certificate?.photo}
             check={certificate?.check}

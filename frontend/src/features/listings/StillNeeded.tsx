@@ -13,6 +13,7 @@ export type ListingNeed =
   | 'type'
   | 'brand'
   | 'certificate'
+  | 'shopCertificate'
   | 'pickupAddress'
   | 'pickupPhone'
   | 'price'

@@ -1,4 +1,4 @@
-// The shop's test report for phones and electronics (PLAN.md W6.2), as the app's AddListingScreen and
+// The proof of a device (a settings screenshot or a shop's test report) for phones and electronics (PLAN.md W6.2), as the app's AddListingScreen and
 // TestCertificateField do it: the seller photographs the stamped report after choosing the brand (and
 // model); the server reads it (POST /test-certificates) and says whether it passes for that device. The
 // result counts only for the device it was checked against: change the type, brand or model and it has
@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toCertificateCheck, type CertificateCheckDto } from '@app/services/catalog/dto';
 import type { CertificateCheck, CategoryId } from '@app/lib/types';
+import type { ProofKind } from '@app/lib/deviceProof';
 import { ApiError, api } from '~/api/client';
 
 /** What the check is made against (docs/API.md → POST /test-certificates). */
@@ -19,9 +20,11 @@ export const deviceKey = (device: CertificateDevice) =>
 export async function checkTestCertificate(
   file: File,
   device: CertificateDevice & { brand: string },
+  kind: ProofKind,
   signal?: AbortSignal,
 ): Promise<CertificateCheck> {
   const form = new FormData();
+  form.append('kind', kind);
   form.append('category', device.category);
   form.append('type', device.type);
   form.append('brand', device.brand);
@@ -34,6 +37,7 @@ export async function checkTestCertificate(
 /** One report photo and what came of it. */
 export type Certificate = {
   file: File;
+  kind: ProofKind;
   /** A blob: address of the photo, shown beside the result. */
   preview: string;
   /** deviceKey at the time of the check. */
@@ -63,12 +67,12 @@ export function useTestCertificate() {
   const running = useRef<AbortController | null>(null);
   const previews = useRef(new Set<string>());
 
-  const run = useCallback((file: File, preview: string, device: CertificateDevice & { brand: string }) => {
+  const run = useCallback((file: File, kind: ProofKind, preview: string, device: CertificateDevice & { brand: string }) => {
     running.current?.abort();
     const stop = new AbortController();
     running.current = stop;
-    setCertificate({ file, preview, device: deviceKey(device), checking: true });
-    checkTestCertificate(file, device, stop.signal).then(
+    setCertificate({ file, kind, preview, device: deviceKey(device), checking: true });
+    checkTestCertificate(file, device, kind, stop.signal).then(
       check => {
         if (running.current !== stop) return;
         running.current = null;
@@ -84,10 +88,10 @@ export function useTestCertificate() {
 
   /** A new photo: shown at once and checked against this device. */
   const pick = useCallback(
-    (file: File, device: CertificateDevice & { brand: string }) => {
+    (file: File, kind: ProofKind, device: CertificateDevice & { brand: string }) => {
       const preview = URL.createObjectURL(file);
       previews.current.add(preview);
-      run(file, preview, device);
+      run(file, kind, preview, device);
     },
     [run],
   );
@@ -95,10 +99,17 @@ export function useTestCertificate() {
   /** The same photo again, against the device chosen now. */
   const recheck = useCallback(
     (device: CertificateDevice & { brand: string }) => {
-      if (certificate) run(certificate.file, certificate.preview, device);
+      if (certificate) run(certificate.file, certificate.kind, certificate.preview, device);
     },
     [certificate, run],
   );
+
+  /** The other kind of proof was chosen: this photo doesn't count for it. */
+  const clear = useCallback(() => {
+    running.current?.abort();
+    running.current = null;
+    setCertificate(undefined);
+  }, []);
 
   // Leaving the page: stop the check and free the previews.
   useEffect(() => {
@@ -110,5 +121,5 @@ export function useTestCertificate() {
     };
   }, []);
 
-  return { certificate, pick, recheck };
+  return { certificate, pick, recheck, clear };
 }

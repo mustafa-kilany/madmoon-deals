@@ -625,7 +625,19 @@ the listing with the returned URLs.
     other types. The listing gets `testCertificate` and the certificate is used up.
   * **Response (201):** `Item`
 
-#### Shop test certificates (phones & electronics)
+#### Proof of the device: shop test certificates and settings screenshots (phones & electronics)
+
+Two kinds of proof go through the same endpoint (`kind`):
+
+| `kind` | What | Enough for | Buyers see |
+|---|---|---|---|
+| `shop_certificate` (default) | A shop's stamped test report | Everything | `Item.testCertificate`: the photo with IMEI / serial blurred, shop, date, specs |
+| `device_screenshot` | A screenshot (or photo) of the device's own "About" page | A **fixed price under 300 JOD** (`screenshotEnough()` in `frontend/src/lib/deviceProof.ts`), since a screenshot can be edited | `Item.deviceProof`: `{ device, specs, checkedAt }`, never the picture |
+
+With a screenshot, `POST /listings` for an auction or from 300 JOD, and `PATCH` raising the price to 300 JOD or
+more, are `VALIDATION` (422). Its possible `problems`: `unreadable`, `device_mismatch`, `no_specs`,
+`already_used`. Staff look at the ones that aren't clear or show no serial number.
+
 
 Sellers of phones, laptops, consoles and other electronics a shop can test must show a **test report
 from a phone or electronics shop**: a paper with the shop's stamp that names the device (brand, model)
@@ -636,11 +648,12 @@ type, brand or model, the app asks them to check it again.
 * **`POST /test-certificates` *(Authenticated)***
   * **Request:** `multipart/form-data` with `photo` (JPEG/PNG/WebP, up to 10 MB; the app sends up to
     2000 px, sharp enough to read) and the device the seller chose: `category`, `type`, `brand`,
-    `model?` (no field when there is no model).
+    `model?` (no field when there is no model), and `kind?` (`shop_certificate` when left out).
   * **Response (201):**
     ```ts
     type CertificateCheck = {
       id: string;              // the app sends it as testCertificateId with POST /listings
+      kind: 'shop_certificate' | 'device_screenshot';
       status: 'passed' | 'failed';
       problems: (              // empty when passed; the app shows a message for each
         | 'unreadable'         // too blurry / dark / cut off to read
@@ -662,9 +675,7 @@ type, brand or model, the app asks them to check it again.
     `requiresTestCertificate` → `VALIDATION` (422).
   * Answer within ~10 s (the app's upload timeout is 60 s, but the seller is waiting).
 * **How the server checks the photo (OCR + stamp detection)**
-  1. **Read the text** with an OCR service that reads Arabic and English, e.g. Google Cloud Vision
-     (`DOCUMENT_TEXT_DETECTION`) or Azure AI Vision (Read); not AWS Textract, which has no Arabic
-     (comparison: `backend/docs/OCR.md`). Keep the text and the per-word confidence. Too little text or low confidence → `unreadable` (stop here).
+  1. **Read the text** with our own OCR, Arabic and English, on the server (`backend/docs/OCR.md`). Keep the text and the per-word confidence. Too little text or low confidence → `unreadable` (stop here).
   2. **Shop:** a shop name (letterhead or stamp text) and a Jordanian phone number (mobile
      `07[789]XXXXXXX` or landline `0[2356]XXXXXXX`, with or without spaces, Arabic digits too) →
      `shopName`; missing → `no_shop`.

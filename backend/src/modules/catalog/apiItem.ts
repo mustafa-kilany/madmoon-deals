@@ -10,7 +10,7 @@ export const itemInclude = {
   sellerUser: { select: { name: true } },
   store: { select: { nameEn: true, nameAr: true } },
   testCertificate: {
-    select: { blurredUrl: true, shopName: true, testedAt: true, specs: true },
+    select: { kind: true, blurredUrl: true, shopName: true, testedAt: true, specs: true, device: true, createdAt: true },
   },
 } satisfies Prisma.ListingInclude;
 
@@ -64,6 +64,10 @@ export function toApiItem(listing: ListingRow, req: Request) {
       }),
     views: listing.views,
     ...(listing.storeId && { refurbished: { warrantyMonths: listing.warrantyMonths ?? 0 } }),
+    // A screenshot of the settings: what it said, never the picture (it can show a phone number).
+    ...(cert?.kind === 'device_screenshot' && {
+      deviceProof: { device: cert.device ?? '', specs: cert.specs, checkedAt: cert.createdAt.toISOString() },
+    }),
     // Buyers only ever get the blurred copy; the original (IMEI visible) is private.
     ...(cert &&
       cert.testedAt &&

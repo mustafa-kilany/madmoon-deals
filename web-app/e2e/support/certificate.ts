@@ -61,6 +61,9 @@ export async function pick(page: Page, label: string, value: string) {
   await expect(page.getByRole('button', { name: `${label}: ${value}`, exact: true })).toBeVisible();
 }
 
+/** The shop's report instead of the settings screenshot the form starts with. */
+export const chooseShopReport = (page: Page, t: (key: string) => string) => page.getByText(t('certificate.kind.shop_certificate'), { exact: true }).click();
+
 /** Electronics → Gaming, then the brand and model. */
 export async function chooseDevice(page: Page, t: (key: string) => string, device: { brand: string; model: string }) {
   await page.getByRole('combobox', { name: t('addListing.category') }).selectOption(CATEGORY);

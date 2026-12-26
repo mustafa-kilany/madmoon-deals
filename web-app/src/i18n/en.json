@@ -88,7 +88,11 @@
     "leaveConfirm": "Leave this page? What you’ve entered will be lost.",
     "partBrand": "Brand",
     "partPhotos": "Photos",
-    "stillNeeded": "Still needed to publish: {{parts}}."
+    "stillNeeded": "Still needed to publish: {{parts}}.",
+    "screenshotMissing": "Add a screenshot of the settings that passes the check.",
+    "readingHere": "Reading the photo on this computer…",
+    "photoFirst": "No brand yet? Add the photo and this computer reads the brand and model from it.",
+    "brandNotRead": "We couldn't find the brand in the photo. Choose it, then add the photo again."
   },
   "auctions": {
     "step": "Bid step: {{amount}}",

@@ -8,6 +8,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '@app/lib/dates';
+import type { ProofKind } from '@app/lib/deviceProof';
 import { errorMessageKey } from '~/api/client';
 import { Icon } from '~/components/icons/Icon';
 import { Badge } from '~/components/ui/Badge';
@@ -20,6 +21,13 @@ import { PHOTO_TYPES, photoFileProblem } from './form';
 type TestCertificateFieldProps = {
   /** Where the form's focus goes for the report. */
   id: string;
+  kind: ProofKind;
+  onKind: (kind: ProofKind) => void;
+  /** Item type id: the guide says where that device shows its details. */
+  type: string;
+  /** This computer can read the brand and model off the photo, so it may come first. */
+  readsHere: boolean;
+  reading: boolean;
   /** A brand is chosen: the report is checked against it. */
   ready: boolean;
   certificate?: Certificate;
@@ -39,11 +47,27 @@ const box: Record<CertificateStatus, string> = {
   none: 'border-brand-border bg-brand-surface',
 };
 
-export function TestCertificateField({ id, ready, certificate, status, error, onPick, onRecheck }: TestCertificateFieldProps) {
+const KINDS: ProofKind[] = ['device_screenshot', 'shop_certificate'];
+
+/** Where a device shows its own details (the app's guideFor). */
+const guideFor = (type: string) => (type === 'phones' || type === 'tablets' ? 'phone' : type === 'laptops' ? 'computer' : 'other');
+
+export function TestCertificateField({ id, kind, onKind, type, readsHere, reading, ready: brandChosen, certificate, status, error, onPick, onRecheck }: TestCertificateFieldProps) {
   const { t } = useTranslation();
   const lang = useLang();
   const input = useRef<HTMLInputElement>(null);
   const check = certificate?.check;
+  const screenshot = kind === 'device_screenshot';
+  const ready = (brandChosen || readsHere) && !reading;
+  /** The same message, worded for this kind of proof. */
+  const say = (key: 'add' | 'checking' | 'passed' | 'failed' | 'stale') => t(screenshot ? `certificate.screenshot.${key}` : `certificate.${key}`);
+  const take = (file: File | undefined) => {
+    if (!file || !ready) return;
+    // The same checks as a listing photo (JPEG, PNG or WebP, up to 10 MB); the server reads the bytes.
+    const problem = photoFileProblem(file);
+    if (problem) toast.error(t(`web.sell.${problem}`));
+    else onPick(file);
+  };
   const link =
     'inline-flex min-h-11 cursor-pointer items-center font-sans-bold text-xs text-brand-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary';
 
@@ -58,11 +82,29 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
     >
       <div className="flex items-center gap-2">
         <h2 id="sell-certificate-title" className="font-sans-bold text-sm text-brand-espresso">
-          {t('certificate.title')}
+          {t('certificate.proofTitle')}
         </h2>
         <Badge tone="warning" label={t('certificate.required')} />
       </div>
-      <p className="font-sans-medium text-xs leading-relaxed text-brand-warmgray">{t('certificate.explain')}</p>
+      <p className="font-sans-medium text-xs leading-relaxed text-brand-warmgray">{t('certificate.proofExplain')}</p>
+
+      <div role="radiogroup" aria-labelledby="sell-certificate-title" className="flex gap-3">
+        {KINDS.map(k => (
+          <label
+            key={k}
+            className={`flex flex-1 cursor-pointer flex-col gap-1 rounded-xl border p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-primary ${
+              k === kind ? 'border-brand-primary bg-brand-success-soft' : 'border-brand-border bg-brand-surface hover:border-brand-primary'
+            }`}
+          >
+            <input type="radio" name="proof-kind" value={k} checked={k === kind} onChange={() => onKind(k)} className="sr-only" />
+            <span className="font-sans-bold text-xs text-brand-espresso">{t(`certificate.kind.${k}`)}</span>
+            <span className="font-sans-medium text-[11px] leading-snug text-brand-warmgray">{t(`certificate.kindHint.${k}`)}</span>
+          </label>
+        ))}
+      </div>
+      <p className="font-sans-medium text-xs leading-relaxed text-brand-warmgray">
+        {screenshot ? t(`certificate.guide.${guideFor(type)}`) : t('certificate.explain')}
+      </p>
 
       {!certificate ? (
         <>
@@ -70,15 +112,22 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
             type="button"
             onClick={choose}
             disabled={!ready}
-            aria-describedby={!ready ? 'sell-certificate-brand-first' : undefined}
+            onDragOver={event => event.preventDefault()}
+            onDrop={event => {
+              event.preventDefault();
+              take(event.dataTransfer.files[0]);
+            }}
+            aria-describedby={!brandChosen ? 'sell-certificate-brand-first' : undefined}
             className="flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-border bg-brand-surface p-4 hover:border-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-brand-border"
           >
-            <Icon name="ClipboardCheck" size={22} className="text-brand-primary-text" />
-            <span className="font-sans-bold text-sm text-brand-primary-text">{t('certificate.add')}</span>
+            {reading ? <Spinner /> : <Icon name="ClipboardCheck" size={22} className="text-brand-primary-text" />}
+            <span aria-live="polite" className="font-sans-bold text-sm text-brand-primary-text">
+              {reading ? t('web.sell.readingHere') : say('add')}
+            </span>
           </button>
-          {!ready && (
+          {!brandChosen && (
             <p id="sell-certificate-brand-first" className="font-sans-medium text-xs text-brand-warmgray">
-              {t('certificate.brandFirst')}
+              {t(readsHere ? 'web.sell.photoFirst' : 'certificate.brandFirst')}
             </p>
           )}
         </>
@@ -87,22 +136,22 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
       <div aria-live="polite">
         {certificate && (
           <div className={`flex gap-3 rounded-xl border-2 p-3 ${box[status]}`} data-testid="sell-certificate-result">
-            <img src={certificate.preview} alt={t('certificate.title')} className="h-24 w-[72px] shrink-0 rounded-lg bg-brand-lightgray object-cover" />
+            <img src={certificate.preview} alt={t(`certificate.kind.${kind}`)} className="h-24 w-[72px] shrink-0 rounded-lg bg-brand-lightgray object-cover" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-col gap-1">
                 {status === 'checking' && (
                   <p className="flex items-center gap-2 font-sans-bold text-sm text-brand-espresso">
                     <Spinner />
-                    {t('certificate.checking')}
+                    {say('checking')}
                   </p>
                 )}
                 {status === 'error' && <p className="font-sans-bold text-sm text-brand-danger-text">{t(errorMessageKey(certificate.error))}</p>}
-                {status === 'stale' && <p className="font-sans-bold text-sm text-brand-warning-text">{t('certificate.stale')}</p>}
+                {status === 'stale' && <p className="font-sans-bold text-sm text-brand-warning-text">{say('stale')}</p>}
                 {status === 'passed' && check && (
                   <>
                     <p className="flex items-center gap-1 font-sans-bold text-sm text-brand-primary-text">
                       <Icon name="Check" size={16} />
-                      {t('certificate.passed')}
+                      {say('passed')}
                     </p>
                     <p className="font-sans-medium text-xs text-brand-espresso">
                       <Parts parts={[check.shopName, check.testedAt ? formatDate(check.testedAt, lang) : undefined]} />
@@ -114,7 +163,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
                 )}
                 {status === 'failed' && check && (
                   <>
-                    <p className="font-sans-bold text-sm text-brand-danger-text">{t('certificate.failed')}</p>
+                    <p className="font-sans-bold text-sm text-brand-danger-text">{say('failed')}</p>
                     <ul className="flex flex-col gap-0.5">
                       {check.problems.map(problem => (
                         <li key={problem} className="font-sans-medium text-xs text-brand-espresso">
@@ -128,7 +177,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
               {status !== 'checking' && (
                 <div className="mt-1 flex flex-wrap gap-x-4">
                   {(status === 'stale' || status === 'error') && (
-                    <button type="button" onClick={onRecheck} disabled={!ready} className={`${link} disabled:cursor-not-allowed disabled:opacity-50`}>
+                    <button type="button" onClick={onRecheck} disabled={!brandChosen} className={`${link} disabled:cursor-not-allowed disabled:opacity-50`}>
                       {t('certificate.checkAgain')}
                     </button>
                   )}
@@ -137,7 +186,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
                   </button>
                 </div>
               )}
-              {!ready && <p className="font-sans-medium text-xs text-brand-warmgray">{t('certificate.brandFirst')}</p>}
+              {!brandChosen && <p className="font-sans-medium text-xs text-brand-warmgray">{t('certificate.brandFirst')}</p>}
             </div>
           </div>
         )}
@@ -152,11 +201,7 @@ export function TestCertificateField({ id, ready, certificate, status, error, on
         onChange={event => {
           const file = event.target.files?.[0];
           event.target.value = ''; // the same file can be chosen again
-          if (!file) return;
-          // The same checks as a listing photo (JPEG, PNG or WebP, up to 10 MB); the server reads the bytes.
-          const problem = photoFileProblem(file);
-          if (problem) toast.error(t(`web.sell.${problem}`));
-          else onPick(file);
+          take(file);
         }}
       />
     </section>

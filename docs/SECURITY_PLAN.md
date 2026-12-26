@@ -26,7 +26,7 @@ audit of the code on `feat/backend-b8-admin` (`5a8e2d3`). **Edit freely**: tick 
 | Pickup addresses + phones | `Listing` (never in listing responses), `Order` | Burglary / harassment of sellers |
 | Test-certificate originals (IMEI, serial) | `uploads-private` | Phone cloning / fraud |
 | Admin powers | `/v1/admin/*`, dashboard | Refunds, suspensions, payouts by an attacker |
-| Paid API keys | Google Maps, Vision, Postmark, Firebase, Anthropic | A big bill |
+| Paid API keys | Google Maps, Postmark, Firebase, Anthropic | A big bill |
 | Delivery PIN | Order, buyer's app | Courier "delivers" without the buyer → seller paid, buyer robbed |
 
 **Attackers to plan for:** a curious user poking the API with their own token (most likely), a scammer
@@ -40,7 +40,7 @@ courier or seller, someone who steals a phone or an admin's laptop, a leaked key
 | # | Sev | Finding | Fix | How to check it's fixed |
 |---|---|---|---|---|
 | S0.1 | ✅ | **No rate limit on paying and saving cards** (`POST /orders/:id/pay`, `POST /me/payment-card`). A bot can test stolen card numbers through us ("card testing"): the provider then fines or closes the merchant account. | Per-user and per-IP limit (e.g. 5 card attempts / hour / user, 20 / day), `429 RATE_LIMITED`; risk flag after N declines. | e2e: the 6th attempt in an hour → 429. |
-| S0.2 | ✅ | **No rate limit on endpoints that cost money or spam people**: `POST /test-certificates` (Google Vision, paid per page), `POST /uploads/listing-photo`, `POST /me/avatar`, `POST /chats/:id/messages`, `POST /listings/:id/offers`, `POST /listings/:id/bids`, `POST /reports`, `POST /listings`, `POST /orders`. Only log-in/sign-up, the dashboard log-in and `/geocode/reverse` have limits today. | One shared limiter helper with a budget per endpoint (e.g. certificates 10/day, uploads 60/hour, messages 30/min, reports 20/day). | e2e per endpoint: over the budget → 429. |
+| S0.2 | ✅ | **No rate limit on endpoints that cost money or spam people**: `POST /test-certificates` (a second of the server's processor each), `POST /uploads/listing-photo`, `POST /me/avatar`, `POST /chats/:id/messages`, `POST /listings/:id/offers`, `POST /listings/:id/bids`, `POST /reports`, `POST /listings`, `POST /orders`. Only log-in/sign-up, the dashboard log-in and `/geocode/reverse` have limits today. | One shared limiter helper with a budget per endpoint (e.g. certificates 10/day, uploads 60/hour, messages 30/min, reports 20/day). | e2e per endpoint: over the budget → 429. |
 | S0.3 | 🔨 code ✅, key ⏸ owner | **Android release is signed with the debug keystore** (`frontend/android/app/build.gradle`, `release { signingConfig signingConfigs.debug }`). Anyone has that key. | Make an upload keystore, keep it and its passwords **outside git** (password manager + an offline copy), sign release with it, turn on **Play App Signing**, add its SHA-1/256 to Firebase (Google sign-in breaks without it). | `keytool -list -printcert -jarfile app-release.aab` shows our certificate, not "Android Debug". |
 | S0.4 | ✅ | **`PUBLIC_URL` is optional in production**: file URLs are then built from the request's `Host` header (`backend/src/lib/publicUrl.ts`), so a forged header puts an attacker's domain into photo URLs that get cached. | `env.ts`: refuse to start in production without `PUBLIC_URL` (same style as the other `.refine` rules). | Start with `NODE_ENV=production` and no `PUBLIC_URL` → refuses. |
 | S0.5 | 🔨 code ✅, bucket ⏸ | **Photos are on the API server's disk** (`lib/storage.ts`, D1 not built). On Railway/Render-style hosting the disk is wiped on deploy, and private certificate originals sit next to the app. | Build the R2/S3 storage behind the same interface: a **public** bucket for listing photos (random names), a **private** bucket for certificate originals (dashboard reads via short-lived signed URLs or the existing proxy). | Upload, redeploy, photo still there; a certificate original's URL without a signature → 403. |
@@ -208,7 +208,7 @@ without query strings, headers or bodies · ✅ `.env` refuses dangerous product
       `PUBLIC_URL` set, real secrets).
 - [ ] Backups restored once; alerts reach the owner's phone.
 - [ ] Seed data and demo accounts absent from production.
-- [ ] Keys restricted and budget alerts on (Maps, Vision, Firebase, Postmark, Anthropic).
+- [ ] Keys restricted and budget alerts on (Maps, Firebase, Postmark, Anthropic).
 
 ## S11 — After launch (on a schedule)
 
@@ -266,7 +266,6 @@ Who: the owner decides; [ask the owner: a second person who can act if the owner
 | `DATABASE_URL` | backend | host secrets | owner | new DB password |
 | `POSTMARK_SERVER_TOKEN` | backend | host secrets | owner | Postmark → Servers → API tokens |
 | `GOOGLE_MAPS_API_KEY` | backend | host secrets | owner | Cloud console → regenerate (S0.6) |
-| `GOOGLE_VISION_API_KEY` | backend | host secrets | owner | Cloud console |
 | `FIREBASE_SERVICE_ACCOUNT` | backend (push) | host secrets | owner | Firebase → service accounts → new key, delete old |
 | `ANTHROPIC_API_KEY` | backend (B5.4, optional) | host secrets | owner | console.anthropic.com |
 | Payment provider keys | backend (B7.9) | host secrets | owner | provider dashboard |

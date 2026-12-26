@@ -141,6 +141,14 @@ describe('the listing page', () => {
     expect(screen.getByRole('img', { name: en('certificate.testedBy', { shop: 'Smart Fix Mobile' }) })).toBeTruthy();
   });
 
+  it('a settings screenshot shows what was checked, and that no shop tested it', () => {
+    const deviceProof = { device: 'Apple iPhone 13', specs: ['128GB'], checkedAt: Date.UTC(2026, 11, 26) };
+    renderIn('en', <ListingDetail item={{ ...item, deviceProof }} />, { path: '/en/listing/vehicles-3' });
+    expect(screen.getByTestId('device-proof').textContent).toBe(
+      `${en('certificate.detailsChecked')}Apple iPhone 13 · 128GB${en('certificate.detailsCheckedHint')}`,
+    );
+  });
+
   it("a certified refurbished listing shows the brand's guarantee", () => {
     renderIn('en', <ListingDetail item={{ ...item, refurbished: { warrantyMonths: 12 } }} />, { path: '/en/listing/vehicles-3' });
     expect(screen.getByRole('heading', { name: en('refurbished.certifiedBy', { brand: 'Kia' }) })).toBeTruthy();

@@ -390,7 +390,8 @@
       "pickupPhone": "the pickup phone",
       "price": "a price",
       "startingBid": "a starting bid",
-      "increment": "a bid increment of 0.1 JOD or more"
+      "increment": "a bid increment of 0.1 JOD or more",
+      "shopCertificate": "a certificate from a shop (from 300 JOD, and for auctions)"
     },
     "priceError": "Enter a price above 0.",
     "incrementError": "Enter 0.1 JOD or more."
@@ -417,8 +418,35 @@
       "device_mismatch": "The brand or model on it doesn't match this listing.",
       "no_specs": "It doesn't list the device's specs (e.g. storage, RAM).",
       "too_old": "It's more than 30 days old.",
-      "already_used": "This certificate is already on another listing."
-    }
+      "already_used": "It's already used on another listing."
+    },
+    "proofTitle": "Proof of the device",
+    "proofExplain": "Show buyers it is what you say it is. We read the photo and check it matches the brand and model you chose.",
+    "kind": {
+      "device_screenshot": "Settings screenshot",
+      "shop_certificate": "Shop certificate"
+    },
+    "kindHint": {
+      "device_screenshot": "For a fixed price under 300 JOD",
+      "shop_certificate": "For any price, and auctions"
+    },
+    "needsShop": "From 300 JOD, and for auctions, a certificate from a shop is needed.",
+    "guide": {
+      "phone": "On that phone, open Settings, then “About phone” (iPhone: General, then About). The model and storage must show. Take a screenshot and add it here.",
+      "computer": "Windows: Settings, System, About. Mac: Apple menu, About This Mac. The model and memory must show. Add a screenshot, or a clear photo of the screen.",
+      "other": "Open the page in its settings that shows the model, and its storage or serial number. Add a screenshot, or a clear photo of the screen."
+    },
+    "crop": "Keep only the device details",
+    "screenshot": {
+      "add": "Add the screenshot",
+      "checking": "Reading the screenshot…",
+      "passed": "The details match",
+      "failed": "We couldn't accept this screenshot:",
+      "stale": "You changed the device details. Check the screenshot again."
+    },
+    "detailsChecked": "Device details checked",
+    "detailsCheckedHint": "From the device's own settings. Not tested by a shop.",
+    "cropDone": "Use this"
   },
   "offers": {
     "title": "Make an Offer",

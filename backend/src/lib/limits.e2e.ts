@@ -57,7 +57,7 @@ test('S0.1 five card tries an hour: paying and saving a card, refused tries coun
   assert.deepEqual(card.slice(5), [429]);
 });
 
-test('S0.2 ten certificate checks a day (each costs a Google Vision read)', async () => {
+test('S0.2 ten certificate checks a day (each is a second of heavy work)', async () => {
   const statuses = await tries(11, '/test-certificates');
   assert.equal(statuses[9] === 429, false);
   assert.equal(statuses[10], 429);

@@ -6,6 +6,8 @@ import {
   launchImageLibrary,
   type ImagePickerResponse,
 } from 'react-native-image-picker';
+import { openCropper } from 'react-native-image-crop-picker';
+import { colors } from '@/theme/colors';
 import type { LocalPhoto } from '@/lib/types';
 
 /** The picker failed (no camera, no storage access…), not a cancel. */
@@ -36,9 +38,44 @@ export const pickAvatarPhoto = async (): Promise<LocalPhoto | null> =>
     'avatar.jpg',
   );
 
-// A shop's test report: sharp enough for the server to read (OCR).
-export const pickCertificatePhoto = async (): Promise<LocalPhoto | null> =>
-  toPhoto(
+/**
+ * The seller cuts the photo down to the part that matters. All the phone does is crop and
+ * shrink; the server reads the text, so an older phone isn't slowed down. Null if the seller
+ * backs out. If this phone can't open the crop tool, the photo goes as it is.
+ */
+async function cropped(
+  photo: LocalPhoto,
+  labels: { title: string; done: string; cancel: string },
+): Promise<LocalPhoto | null> {
+  try {
+    const cut = await openCropper({
+      path: photo.uri,
+      mediaType: 'photo',
+      freeStyleCropEnabled: true,
+      enableRotationGesture: true,
+      compressImageMaxWidth: 1600,
+      compressImageMaxHeight: 2000,
+      compressImageQuality: 0.85,
+      cropperToolbarTitle: labels.title,
+      cropperChooseText: labels.done,
+      cropperCancelText: labels.cancel,
+      cropperActiveWidgetColor: colors.primaryText,
+    });
+    const uri = cut.path.startsWith('/') ? `file://${cut.path}` : cut.path;
+    return { uri, mimeType: cut.mime, fileName: photo.fileName };
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    return code === 'E_PICKER_CANCELLED' ? null : photo;
+  }
+}
+
+// A shop's test report or a screenshot of the settings: sharp enough to read (OCR).
+export const pickCertificatePhoto = async (labels: {
+  title: string;
+  done: string;
+  cancel: string;
+}): Promise<LocalPhoto | null> => {
+  const photo = toPhoto(
     await launchImageLibrary({
       mediaType: 'photo',
       selectionLimit: 1,
@@ -48,6 +85,8 @@ export const pickCertificatePhoto = async (): Promise<LocalPhoto | null> =>
     }),
     'test-certificate.jpg',
   );
+  return photo && cropped(photo, labels);
+};
 
 export const pickListingPhoto = async (): Promise<LocalPhoto | null> =>
   toPhoto(

@@ -91,7 +91,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
 - ✅ **B3.8** `PUT /admin/categories/:id/image` (admin only, same image pipeline, logged); the dashboard button
   comes in B8.
 
-## B4 — Selling + test certificates 🟡 (branch `feat/backend-b4-selling`) (needs a Google Vision key for real OCR)
+## B4 — Selling + test certificates 🟡 (branch `feat/backend-b4-selling`) (OCR: our own since 2026-12-26, `backend/docs/OCR.md`)
 - ✅ **B4.1** `POST /listings`: every rule in `API.md` (description ≥ 10 words with the app's own rule,
   seller grades only, the caller's own unused uploads only, auctions 1 h – 14 days, area, brand/model);
   the photos are marked used so the clean-up keeps them.
@@ -104,7 +104,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
   the shop's phone and the date stay readable.
 - ✅ **B4.5** `POST /listings` requires a passed, unused certificate for `requiresTestCertificate` types
   (the seller's, same type, brand, model); `Item.testCertificate` in listing responses, always the blurred copy.
-- ✅ **B4.6** Fake reader for development without a Google Vision key (a passing report for the chosen
+- ✅ **B4.6** Fake reader for tests (`OCR_MODE=fake`) (a passing report for the chosen
   device, today's date, an IMEI from the photo); tests script any page of text. Production without a key: 503.
 
 ## B5 — Safety 🟡 (B5.1–B5.2 built with B6: the app's negotiation service includes them)

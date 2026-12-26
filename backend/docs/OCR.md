@@ -1,4 +1,4 @@
-# Certificate OCR: providers and plan
+# Certificate OCR: our own reader
 
 Sellers of phones and electronics must upload a **shop test certificate**: a stamped paper from a
 phone/electronics shop that names the device and its specs. Publish stays blocked until it passes
@@ -11,21 +11,45 @@ The server needs three things from the photo:
 2. **Where each word is**, to blur IMEI / serial numbers before buyers see the photo.
 3. **Is there a stamp?** OCR can't answer this; it is a separate image check.
 
-## OCR providers
+## The reader
 
-| Provider | Arabic | Word positions (for blurring) | Price (check current pricing) | Fit for Madmoon Deals |
-|---|---|---|---|---|
-| **Google Cloud Vision**, `DOCUMENT_TEXT_DETECTION` | ✅ printed and handwritten | ✅ per word | First 1,000 images/month free, then about $1.50 per 1,000 | **Recommended start.** Simple REST call with an API key; already written in `src/modules/certificates/ocr.ts` |
-| Google Document AI (Enterprise Document OCR) | ✅ | ✅ | Similar per-page price | Better on complex layouts; more setup (processors, a GCP project). Upgrade path if Vision struggles |
-| Azure AI Vision **Read** / Document Intelligence | ✅ printed (test handwriting on your own samples) | ✅ | Similar per-page price | A good second choice; same shape of result |
-| AWS Textract | ❌ **no Arabic** | ✅ | n/a | **Not suitable** |
-| Claude (vision model), e.g. `claude-opus-5-5` | ✅ reads messy photos and handwriting well | ❌ no word positions | $4 / $20 per million input / output tokens: a few cents per photo | Not the OCR itself, but a strong **second opinion**: one call can return shop, phone, date, device, specs **and "is there a stamp?"** as JSON |
-| Tesseract (free, self-hosted) | ⚠️ weak on Arabic photos | ✅ | Free | Not good enough for phone photos of paper |
-| Open models (e.g. Qwen2.5-VL Arabic fine-tunes) | ✅ | Varies | Your own GPU server | Only worth it at very high volume |
+No outside service (the owner's decision, 2026-12-26): the server reads photos itself with **PaddleOCR**'s
+open-source models. No key, no cost per photo, and the photo never leaves the server.
 
-**Plan:** Google Vision reads the text and the word positions. The rule checks in
-`src/modules/certificates/checks.ts` decide pass or fail (already written and tested). Claude can be
-added later for the stamp and for hard cases.
+| Part | What | Where |
+|---|---|---|
+| Finds the lines of text | `PP-OCRv5_mobile_det`, 4.8 MB, Apache-2.0 | `backend/assets/ocr/detect.onnx` |
+| Reads a line (Arabic + English + digits) | `arabic_PP-OCRv5_mobile_rec`, 8 MB, Apache-2.0 | `backend/assets/ocr/read.onnx` |
+| Runs the models | `onnxruntime-node`, MIT, on the processor | `src/modules/certificates/paddleWorker.ts` |
+| Everything around them: boxes, straightening, Arabic order, which way up | Our own TypeScript, shared with the website | `frontend/src/lib/ocr/paddle.ts` |
+
+The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `detect.onnx`
+`a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d`, `read.onnx`
+`799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110`.
+
+* **On a thread of its own, one photo at a time** (`paddleOcr.ts`): bids and chat don't wait for it. With 8
+  photos in line the next seller gets 503 "try again in a minute". The thread ends after 5 minutes without photos.
+* **Measured 2026-12-26 on the owner's PC:** 0.6–1.6 s a page (a sideways one about double); the whole API
+  peaked at 351 MB while reading (164 MB before). Render's half processor will be slower: not measured yet.
+* **Accuracy, 2026-12-26:**
+  * 161 real photos from the web (settings pages, and other pages with no device): 71 of the 73 that show a
+    device passed for it, no wrong device passed. The rules were improved on these same photos, so expect
+    somewhat less on new ones. Stamped Jordanian shop papers are still **not** measured.
+  * 678 drawn pages, new to the final reader (every phone, tablet and laptop in our list; dark, tilted, blurred,
+    stamped, creased, upside down): 657 passed for the right device, none for a wrong one.
+  * 78 more pictures from the web (shop bills, receipts, boxes, adverts), 10 of them papers with a real stamp:
+    30 of the 41 with a known model passed for it. At first 3 passed for a wrong one (17e as 17, 15 Pro Max as
+    15 Pro, AirPods Pro 2 as the first); after the fix, none. All 5 stamped papers with a printed model we list
+    were right, stamp and all. Model names written by hand are mostly missed (staff look at those). None of the
+    papers is Jordanian. The owner's PC keeps them in `Desktop\ocr-photos`; never in the repo.
+  * Scanned Arabic books, letters right: 81% (1948 print), 45% (1946), 14% (1869). It is made for short lines
+    on screens and shop papers, not for books or handwriting.
+* **A paper that fails is read a second time without its coloured ink** (`withoutInk`), which shows print under
+  a blue or red stamp. What either reading shows counts; IMEIs from both are blurred.
+* **Finding the model** in the text is `frontend/src/lib/modelNames.ts`: misread letters, Arabic names, wrapped names.
+* An all-Arabic line with English in it is read in pieces: on its own the model skips the English part.
+* Tests: `paddleOcr.test.ts` reads the pages in `samples/` with the real models. The end-to-end tests use
+  `OCR_MODE=fake`, refused in production.
 
 ## The stamp, in three phases
 
@@ -40,16 +64,6 @@ added later for the stamp and for hard cases.
 3. **Later:** a list of **trusted shops** (name + phone). Reports from known shops pass faster;
    shops whose reports keep getting rejected are blocked.
 
-## Setting up Google Vision (when you're ready)
-
-1. Go to https://console.cloud.google.com, create a project (e.g. "madmoon-deals"), and turn on **billing**.
-   The free tier still needs a card.
-2. **APIs & Services → Library →** search **"Cloud Vision API" → Enable**.
-3. **APIs & Services → Credentials → Create credentials → API key.** Click the key → **API
-   restrictions → Restrict key → Cloud Vision API** only.
-4. Put it in `backend/.env`: `GOOGLE_VISION_API_KEY=...`
-5. Set a **budget alert** (Billing → Budgets), e.g. 10 USD/month, so a bug can't run up a bill.
-
 ## Built (BACKEND_PLAN B4)
 
 - `POST /test-certificates` (`src/modules/certificates/service.ts`): the photo is turned upright and
@@ -57,7 +71,7 @@ added later for the stamp and for hard cases.
   fingerprint or same IMEI / serial hash on a listing that isn't withdrawn → `already_used`) → a
   `TestCertificate` row. The original goes to `uploads-private` (never served).
 - Blurred copy for buyers (`photo.ts`): the boxes of the words that make up an IMEI / serial are blurred.
-- No key in development: a fake reader (`fakeOcr.ts`) "reads" a passing report for the chosen device.
-  In production without a key the endpoint answers 503.
+- Settings screenshots (`kind: device_screenshot`): `checkScreenshotText()` in `frontend/src/lib/deviceProof.ts`; no
+  blurred copy, because buyers never see them.
 - `POST /listings` refuses a `requiresTestCertificate` type without a passed, unused certificate for the
   same type / brand / model (B4.5).

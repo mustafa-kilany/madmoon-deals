@@ -7,6 +7,7 @@ import type {
   Auction,
   Category,
   CertificateCheck,
+  DeviceProof,
   Item,
   ListingPage,
   ListingQuery,
@@ -23,9 +24,13 @@ type TestCertificateDto = Omit<TestCertificate, 'image' | 'testedAt'> & {
   testedAt: string;
 };
 /** Auction end time and test date are ISO-8601 strings on the wire. */
-export type ItemDto = Omit<Item, 'auction' | 'testCertificate'> & {
+export type ItemDto = Omit<
+  Item,
+  'auction' | 'testCertificate' | 'deviceProof'
+> & {
   auction?: Omit<Auction, 'endsAt'> & { endsAt: string };
   testCertificate?: TestCertificateDto;
+  deviceProof?: Omit<DeviceProof, 'checkedAt'> & { checkedAt: string };
 };
 export type CertificateCheckDto = Omit<CertificateCheck, 'testedAt'> & {
   testedAt?: string;
@@ -76,10 +81,15 @@ export const toCategory = ({
 export const toItem = ({
   auction,
   testCertificate,
+  deviceProof,
   ...rest
 }: ItemDto): Item => ({
   ...rest,
   auction: auction && { ...auction, endsAt: Date.parse(auction.endsAt) },
+  deviceProof: deviceProof && {
+    ...deviceProof,
+    checkedAt: Date.parse(deviceProof.checkedAt),
+  },
   testCertificate: testCertificate && {
     image: { uri: testCertificate.imageUrl },
     shopName: testCertificate.shopName,

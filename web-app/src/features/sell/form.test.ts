@@ -93,6 +93,16 @@ describe('the sell form', () => {
     expect(findProblems(ready, ['done'], false, false)).toEqual({});
   });
 
+  it('takes a settings screenshot only for a fixed price under 300 JOD', () => {
+    const phone = { ...ready, category: 'mobiles', type: 'phones', brand: 'Apple', model: 'iPhone 15' };
+    const withScreenshot = (fields: object) => findProblems({ ...phone, ...fields }, ['done'], true, true, 'device_screenshot');
+    expect(withScreenshot({ price: '299.999' })).toEqual({});
+    expect(withScreenshot({ price: '300' })).toEqual({ certificate: 'certificateNeedsShop' });
+    expect(withScreenshot({ saleType: 'auction', startingBid: '10' })).toEqual({ certificate: 'certificateNeedsShop' });
+    // No price yet: only the price is missing.
+    expect(withScreenshot({ price: '' })).toEqual({ price: 'priceRequired' });
+  });
+
   it('checks the starting bid and the step of an auction instead of the price', () => {
     const auction = { ...ready, saleType: 'auction' as const, price: '' };
     expect(findProblems({ ...auction, startingBid: '10' }, ['done'], false)).toEqual({});

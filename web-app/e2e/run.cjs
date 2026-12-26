@@ -54,6 +54,7 @@ const apiEnv = {
   PAYMENT_MODE: 'fake',
   SANAD_MODE: 'fake',
   GEOCODER: 'fake',
+  OCR_MODE: 'fake',
   PUSH_MODE: 'off',
   MAIL_MODE: 'console',
   DEV_EMAIL_CODE: '123456',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
-import { findSerials } from './checks';
+import { findSerials } from '@/lib/deviceProof';
 import type { OcrWord } from './ocr';
 import { imageHash, serialWords } from './photo';
 

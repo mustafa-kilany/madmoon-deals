@@ -29,7 +29,7 @@ import { useLang, useLocalized } from '@/i18n';
 import { formatDate } from '@/lib/dates';
 import { formatJOD, jod } from '@/lib/money';
 import { placeLabel } from '@/lib/places';
-import type { Item, TestCertificate } from '@/lib/types';
+import type { Item, DeviceProof, TestCertificate } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
 import { ApiError } from '@/services/api/errors';
 import { colors } from '@/theme/colors';
@@ -186,6 +186,7 @@ function ProductDetail({ item }: { item: Item }) {
           {item.testCertificate && (
             <ShopTested certificate={item.testCertificate} />
           )}
+          {item.deviceProof && <DetailsChecked proof={item.deviceProof} />}
 
           {item.brand && (
             <Card className="p-3">
@@ -371,6 +372,27 @@ function ProductDetail({ item }: { item: Item }) {
 }
 
 /** The shop's test report on a phone or electronics listing; tap to see it. */
+/** The seller's settings screenshot matched the listing. Weaker than a shop's test, and it says so. */
+function DetailsChecked({ proof }: { proof: DeviceProof }) {
+  const { t } = useTranslation();
+  return (
+    <Card className="flex-row items-center gap-3 p-3">
+      <Icon name="ClipboardCheck" size={20} color={colors.primaryText} />
+      <View className="flex-1">
+        <Text className="font-sans-bold text-sm">
+          {t('certificate.detailsChecked')}
+        </Text>
+        <Text className="mt-0.5 font-sans-medium text-xs">
+          {[proof.device, ...proof.specs].filter(Boolean).join(' · ')}
+        </Text>
+        <Text className="mt-0.5 font-sans-medium text-xs text-brand-warmgray">
+          {t('certificate.detailsCheckedHint')}
+        </Text>
+      </View>
+    </Card>
+  );
+}
+
 function ShopTested({ certificate }: { certificate: TestCertificate }) {
   const { t } = useTranslation();
   const lang = useLang();

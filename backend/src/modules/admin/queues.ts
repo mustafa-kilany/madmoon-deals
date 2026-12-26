@@ -242,6 +242,7 @@ adminQueueRoutes.get('/admin/certificates', ...can('certificates'), async (req, 
   res.json(
     certificates.map(c => ({
       id: c.id,
+      kind: c.kind,
       listing: c.listing && {
         id: c.listing.id,
         title: c.listing.titleEn,

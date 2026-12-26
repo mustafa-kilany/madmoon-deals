@@ -114,8 +114,9 @@ const schema = z
     // The Firebase service account key: a file path (e.g. ./firebase-service-account.json) or
     // the JSON itself (hosting with no files). A secret: never commit it.
     FIREBASE_SERVICE_ACCOUNT: optional,
+    // Certificate photos and settings screenshots (backend/docs/OCR.md): our own reader, or fake for tests.
+    OCR_MODE: z.enum(['paddle', 'fake']).default('paddle'),
     // Optional until those features are switched on (backend/docs/); blank = off.
-    GOOGLE_VISION_API_KEY: optional, // certificate OCR
     ANTHROPIC_API_KEY: optional, // AI reviewer for the risk queue
   })
   // S1.1: a secret an attacker could guess signs anyone's log-in. npm run secret makes good ones.
@@ -159,6 +160,10 @@ const schema = z
   .refine(e => !(e.NODE_ENV === 'production' && e.DEV_EMAIL_CODE), {
     message: 'DEV_EMAIL_CODE must not be set in production',
     path: ['DEV_EMAIL_CODE'],
+  })
+  .refine(e => !(e.NODE_ENV === 'production' && e.OCR_MODE === 'fake'), {
+    message: 'OCR_MODE=fake accepts every certificate: tests only',
+    path: ['OCR_MODE'],
   })
   .refine(e => !(e.NODE_ENV === 'production' && e.ADMIN_2FA === 'off'), {
     message: 'ADMIN_2FA=off must not be used in production: admins need the authenticator code',

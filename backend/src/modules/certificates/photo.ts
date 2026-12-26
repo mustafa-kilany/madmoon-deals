@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { westernDigits } from './checks';
+import { westernDigits } from '@/lib/deviceProof';
 import type { OcrWord } from './ocr';
 
 // The certificate photo: a fingerprint to catch the same photo twice (step 7), and
@@ -28,6 +28,15 @@ export function serialWords(words: OcrWord[], serials: string[]) {
     const text = compact(word.text);
     return text.length >= 3 && serials.some(serial => serial.includes(text));
   });
+}
+
+/**
+ * Takes coloured ink off a photo's pixels, in place: each dot gets its brightest colour, so a
+ * blue or red stamp turns pale and the black print under it stays.
+ */
+export function withoutInk(pixels: Uint8Array, channels: number) {
+  for (let i = 0; i < pixels.length; i += channels)
+    pixels[i] = pixels[i + 1] = pixels[i + 2] = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
 }
 
 /** A copy with every given word box blurred (padded, so no digit edge survives). */

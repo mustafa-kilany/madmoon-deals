@@ -2,6 +2,7 @@
 // checks the same things in handleSubmit), as a Zod schema (W-D21). The rules themselves are the app's: the 10-word description
 // (lib/listing.ts), the pickup's phone and address (lib/delivery.ts), money in fils (lib/money.ts). The
 // server checks everything again; a VALIDATION answer naming a field lands on that field (serverProblems).
+import { screenshotEnough, type ProofKind } from '@app/lib/deviceProof';
 import { z } from 'zod';
 import { ADDRESS_MAX, ADDRESS_MIN, normalizeJordanMobile } from '@app/lib/delivery';
 import { TITLE_MAX, descriptionValid, titleValid } from '@app/lib/listing';
@@ -73,6 +74,7 @@ export type Problem =
   | 'brandRequired'
   | 'descriptionTooShort'
   | 'certificateMissing'
+  | 'certificateNeedsShop'
   | 'pickupAddress'
   | 'pickupPhone'
   | 'priceRequired'
@@ -152,18 +154,32 @@ export function fieldProblems(fields: SellFields, needsCertificate: boolean): Pr
   return problems;
 }
 
+/** A settings screenshot isn't enough for this sale. Before there is a price, nobody is told off. */
+export function needsShopFor(fields: Pick<SellFields, 'saleType' | 'price'>): boolean {
+  if (fields.saleType === 'auction') return true;
+  const priceFils = parseJodToFils(fields.price);
+  return !!priceFils && !screenshotEnough({ saleType: 'fixed', priceFils });
+}
+
 /**
  * Every problem, before anything is sent (empty = ready): the photos, the typed fields' schema, and the
  * test report. `certificatePassed`: the shop's test report passed the server's check for the device chosen
  * now (certificate.ts).
  */
-export function findProblems(fields: SellFields, photos: PhotoStatus[], needsCertificate: boolean, certificatePassed = false): Problems {
+export function findProblems(
+  fields: SellFields,
+  photos: PhotoStatus[],
+  needsCertificate: boolean,
+  certificatePassed = false,
+  kind: ProofKind = 'shop_certificate',
+): Problems {
   const problems: Problems = {};
   if (photos.length === 0) problems.photos = 'photoRequired';
   else if (photos.some(status => status !== 'done')) problems.photos = 'photosPending';
   Object.assign(problems, fieldProblems(fields, needsCertificate));
   // Publish waits for a passed report.
   if (needsCertificate && !certificatePassed) problems.certificate = 'certificateMissing';
+  if (needsCertificate && kind === 'device_screenshot' && needsShopFor(fields)) problems.certificate = 'certificateNeedsShop';
   return problems;
 }
 

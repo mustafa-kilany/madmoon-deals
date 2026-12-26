@@ -1,15 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import {
-  brandOnPaper,
-  checkCertificateText,
-  findDates,
-  findJordanPhone,
-  findSpecs,
-  modelOnPaper,
-  recentTestDate,
-  westernDigits,
-} from './checks';
+import { brandOnPaper, checkScreenshotText, deviceInText, findSerials, findSpecs, modelOnPaper, westernDigits } from '@/lib/deviceProof';
+import { bothReadings, checkCertificateText, findDates, findJordanPhone, recentTestDate } from './checks';
 import type { OcrResult } from './ocr';
 
 const ocr = (text: string, confidence = 0.95): OcrResult => ({
@@ -181,7 +173,95 @@ test('another known model on the paper as well is refused', () => {
   assert.equal(modelOnPaper('iPhone 14 Pro\ncase for iPhone 14 Pro Max', pro), 'iPhone 14 Pro');
 });
 
-test('one line only: "iPhone 14 Pro" then "Max" on the next line reads as Pro (the trade-off)', () => {
+test('a name that goes on lower down is not the shorter model: refused, and staff look', () => {
   const device = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
-  assert.equal(modelOnPaper('Apple iPhone 14 Pro\nMax', device), 'iPhone 14 Pro');
+  for (const paper of ['Apple iPhone 14 Pro\nMax', 'IPHONE 14 PRO\nProduct:\nMAX,NAMM,512GB,BLUE'])
+    assert.equal(modelOnPaper(paper, device), undefined, paper);
+  for (const paper of ['iPhone 14 Pro\nMax brightness 1000 nits', 'iPhone 14 Pro 256GB\nMax', 'iPhone 14 Pro\nIMEI 1\nSerial\nMax'])
+    assert.equal(modelOnPaper(paper, device), 'iPhone 14 Pro', paper);
+});
+
+test('from real shop papers (2026-12-26): a model we do not list, a generation, a worn receipt', () => {
+  const named = (text: string, model: string, knownModels: string[]) => modelOnPaper(text, { brand: 'Apple', model, knownModels });
+  // An iPhone 17e box: its small print was read as "17,".
+  const known = ['iPhone 17 Pro', 'iPhone 17'];
+  assert.equal(named('iPhone17e\nMHRN4/A iPhone 17,Black, 256GB', 'iPhone 17', known), 'iPhone 17e');
+  assert.equal(named('MHRN4/A iPhone 17,Black, 256GB', 'iPhone 17', known), 'iPhone 17');
+  const pods = ['AirPods Pro 3', 'AirPods Pro 2', 'AirPods Pro', 'AirPods 4', 'AirPods 3'];
+  assert.equal(named('Apple Store\nAirpod Pro (2nd Generatian) $329.00', 'AirPods Pro', pods), 'AirPods Pro 2');
+  assert.equal(named('Apple Store\nAirpod Pro (2nd Generatian) $329.00', 'AirPods Pro 2', pods), 'AirPods Pro 2');
+  assert.equal(named('AirPods (3rd generation)', 'AirPods 3', pods), 'AirPods 3');
+  assert.equal(named('Apple Chadstone\nHOE 14 PRO MAX Space Black 1TB', 'iPhone 14 Pro Max', iphones), 'iPhone 14 Pro Max');
+  assert.equal(named('Apple Chadstone\nHOE 14 Space Black', 'iPhone 14', iphones), undefined);
+});
+
+test('names as real photos had them: misread, glued, in Arabic', () => {
+  const cases: [text: string, brand: string, model: string, near: string[]][] = [
+    ['Model Name iPhe XS Max', 'Apple', 'iPhone XS Max', ['iPhone XS']],
+    ['Phone 14 Pro Max', 'Apple', 'iPhone 14 Pro Max', ['iPhone 14 Pro', 'iPhone 14']],
+    ['ASUS EXPERTBOOKB9400BA_', 'Asus', 'ExpertBook', ['Vivobook']],
+    ['Device: AppleiPhone XR', 'Apple', 'iPhone XR', ['iPhone X']],
+    ['iPhone 15 Plus\niPhone15,5 (A3094)', 'Apple', 'iPhone 15 Plus', ['iPhone 15']],
+    ['Infinix Hot 401', 'Infinix', 'Hot 40i', ['Hot 40']],
+    ['نوع الجهاز: سامسونج جالكسي س 25 التر', 'Samsung', 'Galaxy S25 Ultra', ['Galaxy S25']],
+    ['جالكسي يه 16', 'Samsung', 'Galaxy A16', ['Galaxy A15']],
+    ['سامسونج جالكسي زد فليب 6', 'Samsung', 'Galaxy Z Flip6', ['Galaxy Z Fold6']],
+  ];
+  for (const [text, brand, model, near] of cases) {
+    const knownModels = [model, ...near];
+    assert.equal(modelOnPaper(text, { brand, model, knownModels }), model, text);
+    for (const other of near) assert.notEqual(modelOnPaper(text, { brand, model: other, knownModels }), other, `${text} is no ${other}`);
+  }
+});
+
+test('ordinary words and numbers on real pages are not devices', () => {
+  const cases: [text: string, brand: string, model: string][] = [
+    ['iPhone XR\n2,523 photos', 'Samsung', 'Galaxy S23'],
+    ['Oman Arab Bank', 'HP', 'Omen'],
+    ['Page W11 of the manual', 'Nintendo', 'Wii'],
+    ['Write the model, e.g. iPhone 16 Pro', 'Apple', 'iPhone 16 Pro'],
+    ['Wi-Fi clixs', 'JBL', 'Clip 5'],
+    // The 14 is a calendar's, behind the window.
+    ['MacBook Pro 14\n16-inch, Nov 2023\nChip Apple M3 Pro', 'Apple', 'MacBook Pro 14" (M3)'],
+  ];
+  for (const [text, brand, model] of cases) assert.equal(modelOnPaper(text, { brand, model, knownModels: [model] }), undefined, text);
+});
+
+test("a short name without its brand: enough on the device's own page, not on a shop's paper", () => {
+  const vivo = { brand: 'Vivo', model: 'Y29', knownModels: ['Y29', 'Y28'] };
+  const page = 'About phone\nModel name Y29\nRAM 8 GB\nStorage 128 GB';
+  assert.deepEqual(checkScreenshotText(page, vivo).problems, []);
+  assert.deepEqual(checkScreenshotText(page, { ...vivo, model: 'Y28' }).problems, ['device_mismatch']);
+  // Another maker on the page, or no label: not enough.
+  assert.deepEqual(checkScreenshotText(`itel\n${page}`, vivo).problems, ['device_mismatch']);
+  assert.deepEqual(checkScreenshotText('Room Y29\nStorage 128 GB', vivo).problems, ['device_mismatch']);
+  assert.equal(modelOnPaper('Device: Y29', vivo), undefined);
+  // Windows puts the model beside a button, with no label.
+  const msi = { brand: 'MSI', model: 'Titan', knownModels: ['Titan'] };
+  assert.deepEqual(checkScreenshotText('Titan Rename this PC\nInstalled RAM 16.0 GB', msi).problems, []);
+  // Two makers sell an "A3": the website offers neither.
+  assert.equal(deviceInText('Model name A3', { brands: ['Oppo', 'Realme'], models: { Oppo: ['A3'], Realme: ['A3'] } }), undefined);
+});
+
+test('specs and serials on Arabic Windows and Mac pages', () => {
+  assert.deepEqual(findSpecs('ذاكرة الوصول العشوائي المثبتة 12.0 GB'), ['12GB RAM']);
+  assert.deepEqual(findSpecs('12 GB Memory'), ['12GB RAM']);
+  assert.deepEqual(findSpecs('Intel(R) Core(TM) 17-1360P'), ['i7-1360P']);
+  assert.deepEqual(findSerials('KJQBKSXF2C7 Serial number'), ['KJQBKSXF2C7']);
+});
+
+test('two readings of one paper: what either shows counts, and every serial is kept to blur', () => {
+  const device = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
+  const read = (text: string) => checkCertificateText(ocr(text), device, now);
+  const underStamp = read(report.replace('25/10/2026', ''));
+  const withoutPen = read(report.replace('Apple iPhone 14 Pro', '').replace('IMEI: 356789012345678', ''));
+  assert.deepEqual([underStamp.problems, withoutPen.problems], [['too_old'], ['device_mismatch']]);
+  const both = bothReadings(underStamp, withoutPen);
+  assert.deepEqual([both.problems, both.device, both.serials], [[], 'Apple iPhone 14 Pro', ['356789012345678']]);
+  assert.ok(both.testedAt);
+  // A page nobody can read adds nothing, and doesn't clear the other's problems.
+  const blank = read('');
+  assert.deepEqual(blank.problems, ['unreadable']);
+  assert.deepEqual(bothReadings(underStamp, blank).problems, ['too_old']);
+  assert.deepEqual(bothReadings(blank, underStamp).problems, ['too_old']);
 });

@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto';
+import type { ProofKind } from '@/lib/deviceProof';
 import sharp from 'sharp';
 import type { OcrProvider, OcrWord } from './ocr';
 
-// BACKEND_PLAN B4.6. Development without a Google Vision key: "reads" a passing
+// BACKEND_PLAN B4.6. OCR_MODE=fake, for tests whose photos are only noise: "reads" a passing
 // shop report for the device the seller chose, dated today. The IMEI comes from
 // the photo's bytes, so the same photo twice is caught as already_used (and a
-// new photo isn't). Never used in production (the server answers 503 there).
+// new photo isn't). Refused in production (env.ts).
 
-export type FakeDevice = { brand: string; model?: string };
+export type FakeDevice = { kind?: ProofKind; brand: string; model?: string };
 
 export function fakeOcr(device: FakeDevice): OcrProvider {
   return {
@@ -18,7 +19,8 @@ export function fakeOcr(device: FakeDevice): OcrProvider {
       const imei = `35${digits.slice(0, 13)}`;
       const today = new Date();
       const date = `${String(today.getUTCDate()).padStart(2, '0')}/${String(today.getUTCMonth() + 1).padStart(2, '0')}/${today.getUTCFullYear()}`;
-      const lines = [
+      const about = ['About', `Model Name ${device.brand} ${device.model ?? ''}`.trim(), 'Capacity 128 GB', `IMEI: ${imei}`];
+      const report = [
         'مركز مضمون ديلز التجريبي للخلويات',
         'Madmoon Deals Demo Mobile Center',
         'Tel: 0791234567',
@@ -27,6 +29,7 @@ export function fakeOcr(device: FakeDevice): OcrProvider {
         `IMEI: ${imei}`,
         `Date: ${date}`,
       ];
+      const lines = device.kind === 'device_screenshot' ? about : report;
       // One word per space, laid out top to bottom, so blurring has boxes to use.
       const words: OcrWord[] = lines.flatMap((line, row) => {
         let x = Math.round(width * 0.08);

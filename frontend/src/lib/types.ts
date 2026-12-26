@@ -3,6 +3,7 @@
 // being translated at creation time, and money is integer fils (1 JOD = 1000).
 
 // No React Native here: the backend and the website share this file (web-app/PLAN.md W0.4).
+import type { ProofKind } from './deviceProof';
 import type { IconName } from '@/components/icons/names';
 
 export type Lang = 'ar' | 'en';
@@ -132,6 +133,17 @@ export type Item = {
   refurbished?: { warrantyMonths: number };
   /** The shop's test report, on phones and electronics (ItemType.requiresTestCertificate). */
   testCertificate?: TestCertificate;
+  /** Instead of a report, on cheaper devices: the seller's settings screenshot, checked. */
+  deviceProof?: DeviceProof;
+};
+
+/** What a settings screenshot said, as buyers see it (never the screenshot itself). */
+export type DeviceProof = {
+  /** Brand and model. */
+  device: string;
+  specs: string[];
+  /** Epoch ms. */
+  checkedAt: number;
 };
 
 /** A shop's test report that passed the server's check, as buyers see it. */
@@ -160,6 +172,8 @@ export type CertificateProblem =
 export type CertificateCheck = {
   /** Sent as testCertificateId when the listing is published. */
   id: string;
+  /** Missing from servers before 2026-12-26: a shop's report. */
+  kind?: ProofKind;
   status: 'passed' | 'failed';
   /** Empty when passed. */
   problems: CertificateProblem[];

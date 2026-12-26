@@ -74,7 +74,14 @@ test('S6.5 every screen with a delivery PIN, card number or bank account hides f
 
 test('S6.9 the app asks only for the permissions it uses', () => {
   const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
-  const asked = [...manifest.matchAll(/uses-permission android:name="([^"]+)"/g)].map(m => m[1]).sort();
+  const lines = [...manifest.matchAll(/<uses-permission android:name="([^"]+)"([^>]*)>/g)];
+  const taken = (m: RegExpMatchArray) => m[2].includes('tools:node="remove"');
+  // A library's permission this app takes back out (the crop tool's storage access).
+  expect(lines.filter(taken).map(m => m[1])).toEqual([
+    'android.permission.WRITE_EXTERNAL_STORAGE',
+    'android.permission.READ_EXTERNAL_STORAGE',
+  ]);
+  const asked = lines.filter(m => !taken(m)).map(m => m[1]).sort();
   expect(asked).toEqual([
     'android.permission.ACCESS_COARSE_LOCATION',
     'android.permission.ACCESS_FINE_LOCATION',

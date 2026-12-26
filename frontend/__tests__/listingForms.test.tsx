@@ -132,6 +132,7 @@ beforeEach(async () => {
     .mockReturnValue({ mutate: createMutate, isPending: false } as never);
   jest.mocked(useCheckTestCertificate).mockReturnValue({
     mutate: checkMutate,
+    reset: jest.fn(),
     isPending: false,
     error: null,
   } as never);
@@ -277,8 +278,54 @@ describe('Sell form: Publish waits for a complete form', () => {
     checkMutate.mockImplementation((_input: unknown, { onSuccess }: { onSuccess: (c: object) => void }) =>
       onSuccess({ id: 'cert-1', status: 'passed', problems: [], specs: ['256GB'] }),
     );
-    await fireEvent.press(screen.getByText('Add certificate photo'));
+    // Under 300 JOD, a screenshot of the phone's settings is enough.
+    expect(screen.getByText(/About phone/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Add the screenshot'));
+    expect(checkMutate.mock.calls[0][0]).toMatchObject({
+      kind: 'device_screenshot',
+      brand: 'Samsung',
+    });
+    expect(screen.getByText('The details match')).toBeTruthy();
     expect(publish()).toBeEnabled();
+
+    // From 300 JOD it isn't, and the form says so.
+    await type('listing-price', '300');
+    expect(publish()).toBeDisabled();
+    expect(stillNeeded()).toHaveTextContent(
+      'Still needed: a certificate from a shop (from 300 JOD, and for auctions).',
+    );
+    await type('listing-price', '299.999');
+    expect(publish()).toBeEnabled();
+    await type('listing-price', '520');
+
+    // The other kind of proof needs its own photo.
+    await fireEvent.press(screen.getByTestId('proof-shop_certificate'));
+    expect(screen.queryByText('The details match')).toBeNull();
+    expect(stillNeeded()).toHaveTextContent(
+      'Still needed: a test certificate that passes.',
+    );
+    await fireEvent.press(screen.getByText('Add certificate photo'));
+    expect(checkMutate.mock.calls[1][0]).toMatchObject({
+      kind: 'shop_certificate',
+    });
+    expect(publish()).toBeEnabled();
+
+    await fireEvent.press(publish());
+    expect(createMutate.mock.calls[0][0]).toMatchObject({
+      testCertificateId: 'cert-1',
+    });
+  });
+
+  it('a screenshot is never enough for an auction', async () => {
+    await fillSofa(['price']);
+    await fireEvent.press(screen.getByLabelText('Category'));
+    await fireEvent.press(screen.getByText('Mobiles'));
+    await fireEvent.changeText(screen.getByTestId('picker-Brand (optional)'), 'Samsung');
+    expect(screen.queryByText(/for auctions, a certificate/)).toBeNull();
+    await fireEvent.press(screen.getByText('Auction'));
+    expect(
+      screen.getByText('From 300 JOD, and for auctions, a certificate from a shop is needed.'),
+    ).toBeTruthy();
   });
 });
 

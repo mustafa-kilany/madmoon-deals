@@ -342,8 +342,16 @@ enum CertificateStatus {
 }
 
 // POST /test-certificates: one checked photo of a shop's stamped test report.
+// What the photo shows. A screenshot proves less than a shop's stamp: only for a fixed price under
+// SCREENSHOT_LIMIT_FILS (frontend/src/lib/deviceProof.ts).
+enum CertificateKind {
+  shop_certificate // a shop's stamped test report
+  device_screenshot // the device's own "About" page in Settings
+}
+
 model TestCertificate {
   id           String            @id @default(cuid())
+  kind         CertificateKind   @default(shop_certificate)
   userId       String
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   status       CertificateStatus

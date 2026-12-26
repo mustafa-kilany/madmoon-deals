@@ -136,6 +136,20 @@ export function ListingDetail({ item }: { item: Item }) {
 
         {item.testCertificate && <TestReportSheet certificate={item.testCertificate} />}
 
+        {/* The seller's settings screenshot matched the listing: weaker than a shop's test, and it says so. */}
+        {item.deviceProof && (
+          <Card className="flex items-center gap-3 p-3" data-testid="device-proof">
+            <Icon name="ClipboardCheck" size={20} className="shrink-0 text-brand-primary-text" />
+            <div className="min-w-0 flex-1">
+              <p className="font-sans-bold text-sm text-brand-espresso">{t('certificate.detailsChecked')}</p>
+              <p className="mt-0.5 font-sans-medium text-xs text-brand-espresso">
+                <bdi>{[item.deviceProof.device, ...item.deviceProof.specs].filter(Boolean).join(' · ')}</bdi>
+              </p>
+              <p className="mt-0.5 font-sans-medium text-xs text-brand-warmgray">{t('certificate.detailsCheckedHint')}</p>
+            </div>
+          </Card>
+        )}
+
         {item.brand && (
           <Card className="p-3">
             <p className="font-sans-bold text-[11px] text-brand-warmgray">{t('product.brand')}</p>

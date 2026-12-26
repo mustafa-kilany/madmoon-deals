@@ -113,12 +113,12 @@ test('a 9-word description and missing parts show the app’s messages, Publish 
   // Off from the start, and the line under it (tied to it for screen readers) says what's missing.
   await expect(publish).toBeDisabled();
   await expect(publish).toHaveAttribute('aria-describedby', 'sell-missing');
-  for (const part of ['web.sell.partPhotos', 'addListing.title', 'addListing.description', 'certificate.title', 'addListing.priceJod']) {
+  for (const part of ['web.sell.partPhotos', 'addListing.title', 'addListing.description', 'certificate.proofTitle', 'addListing.priceJod']) {
     await expect(missing).toContainText(t(part));
   }
   // No field says anything before it's been touched; the test report's line (Mobiles → Phones) does.
   await expect(titleMessage).toHaveCount(0);
-  await expect(page.getByText(t('certificate.missing'))).toBeVisible();
+  await expect(page.getByText(t('web.sell.screenshotMissing'))).toBeVisible();
 
   // Left empty: the title's, the address's and the price's messages.
   const title = page.getByLabel(t('addListing.title'), { exact: true });

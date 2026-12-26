@@ -14,10 +14,15 @@ COPY frontend/tsconfig.json /app/frontend/tsconfig.json
 COPY backend/package.json backend/package-lock.json backend/prisma.config.ts backend/tsconfig.json ./
 COPY backend/prisma ./prisma
 # prisma generate (postinstall) reads the schema only; the address is never used at build time.
-RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm ci --omit=dev
+# ONNXRUNTIME_NODE_INSTALL=skip: no graphics-card files (hundreds of MB; the OCR runs on the processor).
+# Its programs for Windows and Mac are dead weight here.
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build ONNXRUNTIME_NODE_INSTALL=skip npm ci --omit=dev \
+ && rm -rf node_modules/onnxruntime-node/bin/napi-v6/win32 node_modules/onnxruntime-node/bin/napi-v6/darwin
 
 COPY backend/src ./src
 COPY backend/scripts ./scripts
+# The OCR models (docs/OCR.md).
+COPY backend/assets ./assets
 
 ENV NODE_ENV=production
 EXPOSE 4000

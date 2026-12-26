@@ -27,7 +27,7 @@ Written so it is one setting away once the host is chosen (decision D4). Everyth
    | `MAIL_MODE=postmark`, `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | `docs/EMAIL.md` |
    | `SUPPORT_EMAIL`, `STAFF_EMAIL_DOMAIN` | The real ones |
    | `PUSH_MODE=fcm`, `FIREBASE_SERVICE_ACCOUNT` | The JSON itself (no files on most hosts) |
-   | `GEOCODER=google`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_VISION_API_KEY`, `GOOGLE_CLIENT_IDS` | Restricted keys |
+   | `GEOCODER=google`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_CLIENT_IDS` | Restricted keys |
    | `SENTRY_DSN` | When there is a Sentry project |
    | `RELEASE` | The commit, if the host can set it: error reports then name the version |
 

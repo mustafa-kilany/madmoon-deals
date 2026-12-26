@@ -12,7 +12,7 @@ vi.mock('~/api/client', async original => {
 const IPHONE = { category: 'mobiles', type: 'phones', brand: 'Apple', model: 'iPhone 15' } as const;
 const passed: CertificateCheck = { id: 'c1', status: 'passed', problems: [], specs: ['128GB'] };
 const file = new File(['x'], 'report.png', { type: 'image/png' });
-const at = (change: Partial<Certificate>): Certificate => ({ file, preview: 'blob:x', device: deviceKey(IPHONE), checking: false, ...change });
+const at = (change: Partial<Certificate>): Certificate => ({ file, kind: 'shop_certificate', preview: 'blob:x', device: deviceKey(IPHONE), checking: false, ...change });
 
 describe('the shop’s test report', () => {
   beforeEach(() => vi.mocked(api.upload).mockReset());
@@ -37,17 +37,17 @@ describe('the shop’s test report', () => {
 
   it('sends the photo and the device as docs/API.md asks, and reads the answer with the app’s converter', async () => {
     vi.mocked(api.upload).mockResolvedValueOnce({ ...passed, testedAt: '2026-12-01T00:00:00.000Z' });
-    const check = await checkTestCertificate(file, IPHONE);
+    const check = await checkTestCertificate(file, IPHONE, 'device_screenshot');
     const [path, form] = vi.mocked(api.upload).mock.calls[0]!;
     expect(path).toBe('/test-certificates');
-    expect(Object.fromEntries([...form.entries()].filter(([key]) => key !== 'photo'))).toEqual(IPHONE);
+    expect(Object.fromEntries([...form.entries()].filter(([key]) => key !== 'photo'))).toEqual({ ...IPHONE, kind: 'device_screenshot' });
     expect(form.get('photo')).toBeInstanceOf(File);
     expect(check).toMatchObject({ id: 'c1', status: 'passed', testedAt: Date.parse('2026-12-01T00:00:00.000Z') });
   });
 
   it('sends no model field when there is no model', async () => {
     vi.mocked(api.upload).mockResolvedValueOnce(passed);
-    await checkTestCertificate(file, { ...IPHONE, model: undefined });
+    await checkTestCertificate(file, { ...IPHONE, model: undefined }, 'shop_certificate');
     expect(vi.mocked(api.upload).mock.calls[0]![1].has('model')).toBe(false);
   });
 });
