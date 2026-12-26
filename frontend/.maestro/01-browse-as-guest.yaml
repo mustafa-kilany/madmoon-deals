@@ -6,11 +6,17 @@ tags: [smoke]
 - runFlow: subflows/launch.yaml
 - tapOn: "Search for anything..."
 - inputText: "cerato"
-- hideKeyboard
+- extendedWaitUntil: # the suggestions
+    visible: "Cerato"
+    timeout: 10000
+- pressKey: Enter # the results
 - extendedWaitUntil:
     visible: "Kia Cerato 2019"
     timeout: 10000
-- tapOn: "Kia Cerato 2019"
+- tapOn: # the card, not a suggestion
+    text: "Kia Cerato 2019"
+    below:
+      text: '\d+ results?'
 - assertVisible: "Brand"
 - assertVisible: "Kia · Cerato"
 - assertVisible: "Pay Now"

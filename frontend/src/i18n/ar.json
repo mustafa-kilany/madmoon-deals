@@ -284,7 +284,9 @@
   "search": {
     "label": "البحث في السوق",
     "recent": "عمليات البحث الأخيرة",
-    "browseByCategory": "تصفح حسب الفئة"
+    "browseByCategory": "تصفح حسب الفئة",
+    "searchFor": "ابحث عن \"{{query}}\"",
+    "category": "فئة"
   },
   "auctions": {
     "live": "مباشر",

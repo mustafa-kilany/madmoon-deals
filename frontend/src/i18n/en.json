@@ -284,7 +284,9 @@
   "search": {
     "label": "Search marketplace",
     "recent": "Recent searches",
-    "browseByCategory": "Browse by category"
+    "browseByCategory": "Browse by category",
+    "searchFor": "Search for \"{{query}}\"",
+    "category": "Category"
   },
   "auctions": {
     "live": "Live",

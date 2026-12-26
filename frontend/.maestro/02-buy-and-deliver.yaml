@@ -18,11 +18,14 @@ name: Buy, driver picks up and delivers with the PIN
 - tapOn: "Home"
 - tapOn: "Search for anything..."
 - inputText: "14 pro"
-- hideKeyboard
+- pressKey: Enter # the results, not the suggestions
 - extendedWaitUntil:
     visible: "iPhone 14 Pro"
     timeout: 10000
-- tapOn: "iPhone 14 Pro"
+- tapOn:
+    text: "iPhone 14 Pro"
+    below:
+      text: '\d+ results?'
 - tapOn: "Pay Now"
 
 # No saved address yet (fresh app), so checkout offers to use the location.
