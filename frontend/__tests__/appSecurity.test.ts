@@ -101,3 +101,8 @@ test('accessibility: every tappable thing is a button to a screen reader, and ic
 test('the app’s name is translated', () => {
   expect(readFileSync('android/app/src/main/res/values-ar/strings.xml', 'utf8')).toContain('مضمون ديلز');
 });
+
+test('coming back after Android closed the app in the background doesn’t crash (react-native-screens’ setup)', () => {
+  const activity = readFileSync('android/app/src/main/java/com/madmoondeals/MainActivity.kt', 'utf8');
+  expect(activity).toMatch(/fragmentFactory = RNScreensFragmentFactory\(\)\s+super\.onCreate\(savedInstanceState\)/);
+});
