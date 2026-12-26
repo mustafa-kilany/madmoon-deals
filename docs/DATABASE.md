@@ -437,6 +437,7 @@ erDiagram
   User ||--o{ Block : "is blocked (blockedId)"
   User ||--o{ AccountSignal : "has"
   User ||--o{ RiskFlag : "flagged (userId)"
+  User ||--o| BehaviourScore : "how unusual"
   User |o--o{ RiskFlag : "reviews (reviewedById)"
   User |o--o{ AdminAction : "admin does (adminId)"
   Report {
@@ -471,11 +472,25 @@ erDiagram
     jsonb signals
     text aiSummary
     text aiModel
+    jsonb behaviour "the behaviour checker that day"
     RiskFlagStatus status "open | dismissed | actioned"
     text reviewedById FK
     text reviewNote
     timestamp createdAt
     timestamp reviewedAt
+  }
+  BehaviourScore {
+    text userId PK,FK
+    int score "0 to 100"
+    jsonb reasons "the top 3"
+    timestamp updatedAt
+  }
+  BehaviourModel {
+    text id PK "current"
+    jsonb data "totals, nobody's data"
+    int accounts
+    timestamp trainedAt
+    timestamp readySince
   }
   AdminAction {
     text id PK
@@ -495,6 +510,8 @@ erDiagram
 | **Block** | ✅ table, endpoints B5 | Who blocked whom; works both ways in listings, chats, offers and orders. | primary key `(blockerId, blockedId)`, `blockedId` |
 | **AccountSignal** | ✅ | What the suspicious-account checker noticed. | `(userId, createdAt)` |
 | **RiskFlag** | ✅ | The admin queue. The checker only creates these; it never acts. | `(status, createdAt)`, `userId` |
+| **BehaviourModel** | ✅ B5.4 | One row: what the behaviour checker learned last night. | |
+| **BehaviourScore** | ✅ B5.4 | How unusual an account's last 30 days are; only accounts with something unusual, replaced every night. | `score` |
 | **AdminAction** | ✅ B8.1 | Audit log: every admin action (log-ins too) with who, when, from which IP and the details (before / after where it matters). Never edited or deleted; deleting the admin keeps the rows. | `createdAt`, `(targetType, targetId)` |
 
 ---

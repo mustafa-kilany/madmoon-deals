@@ -41,8 +41,8 @@ export const privacyPolicy: LegalDoc = {
     s(
       'Why we use it',
       'لماذا نستخدمها',
-      'To run your account and the marketplace; to hold payments until delivery and pay sellers; to deliver orders (our driver sees the pickup and delivery details of the orders assigned to them); to send codes, receipts and notifications; to answer support; to keep Madmoon Deals safe (fraud checks flag suspicious accounts for a human to review — they never act on their own); and to meet our legal obligations.',
-      'لإدارة حسابك والسوق؛ ولحفظ المبالغ حتى التسليم والدفع للبائعين؛ ولتوصيل الطلبات (يرى السائق تفاصيل الاستلام والتسليم للطلبات المسندة إليه فقط)؛ ولإرسال الرموز والإيصالات والإشعارات؛ وللرد على الدعم؛ وللحفاظ على أمان مضمون ديلز (فحوص الاحتيال تُنبّه فريقنا لمراجعة الحسابات المشبوهة ولا تتخذ إجراءً بنفسها)؛ وللوفاء بالتزاماتنا القانونية.',
+      'To run your account and the marketplace; to hold payments until delivery and pay sellers; to deliver orders (our driver sees the pickup and delivery details of the orders assigned to them); to send codes, receipts and notifications; to answer support; to keep Madmoon Deals safe (automatic fraud checks compare what accounts do, such as listings, prices, orders and reports, and flag unusual ones for a human to review — they never read your chats and never act on their own); and to meet our legal obligations.',
+      'لإدارة حسابك والسوق؛ ولحفظ المبالغ حتى التسليم والدفع للبائعين؛ ولتوصيل الطلبات (يرى السائق تفاصيل الاستلام والتسليم للطلبات المسندة إليه فقط)؛ ولإرسال الرموز والإيصالات والإشعارات؛ وللرد على الدعم؛ وللحفاظ على أمان مضمون ديلز (تقارن فحوص الاحتيال الآلية نشاط الحسابات، كالإعلانات والأسعار والطلبات والبلاغات، وتُنبّه فريقنا لمراجعة غير المعتاد منها، ولا تقرأ محادثاتك ولا تتخذ إجراءً بنفسها)؛ وللوفاء بالتزاماتنا القانونية.',
     ),
     s(
       'Who we share it with',

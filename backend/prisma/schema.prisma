@@ -76,6 +76,7 @@ model User {
   accountSignals   AccountSignal[]
   riskFlags        RiskFlag[]        @relation("flagged")
   riskFlagsHandled RiskFlag[]        @relation("reviewer")
+  behaviourScore   BehaviourScore?
   uploads          Upload[]
   chatsAsBuyer     Chat[]
   messages         Message[]
@@ -240,6 +241,7 @@ model Listing {
   @@index([status, sellerVerified, createdAt])
   @@index([status, priceFils])
   @@index([locationId])
+  @@index([auctionWinnerId])
 }
 
 // One viewer per listing per day (POST /listings/:id/views); Listing.views is the
@@ -380,6 +382,7 @@ model TestCertificate {
 
   @@index([userId])
   @@index([imageHash])
+  @@index([serialHashes], type: Gin)
 }
 
 // ─── ID verification (Sanad, or a manual photo review until Sanad is live) ──
@@ -700,6 +703,8 @@ model RiskFlag {
   signals      Json // the signals behind it
   aiSummary    String? // a short explanation for the admin, when the AI reviewer is on
   aiModel      String?
+  // The behaviour checker that day: { score, reasons, counts }. With the decision below, what a better model can learn from.
+  behaviour    Json?
   status       RiskFlagStatus @default(open)
   reviewedById String?
   reviewedBy   User?          @relation("reviewer", fields: [reviewedById], references: [id])
@@ -709,6 +714,26 @@ model RiskFlag {
 
   @@index([status, createdAt])
   @@index([userId])
+}
+
+// The behaviour checker (docs/ACCOUNT-RISK.md): one row, learned again every night. Totals only, nobody's data.
+model BehaviourModel {
+  id         String    @id // "current"
+  data       Json // src/modules/risk/model.ts Model
+  accounts   Int // how many it learned from
+  trainedAt  DateTime
+  readySince DateTime? // the first night in a row with enough accounts; its points count two weeks later
+}
+
+// How unusual an account's last 30 days are, with the top reasons. No row = nothing unusual.
+model BehaviourScore {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score     Int // 0–100
+  reasons   Json
+  updatedAt DateTime
+
+  @@index([score])
 }
 
 // ─── Push notifications (B9) ───────────────────────────────────────────────

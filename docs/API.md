@@ -1216,7 +1216,11 @@ the audit log) unless said otherwise. Queues return at most 100 entries.
   | `actioned` (the latest review first). `{ id, user: Person & { suspended, createdAt }, score, signals: { kind,
   points, details }[], aiSummary, status, reviewedBy: { id, name } | null, reviewNote, createdAt, reviewedAt }[]`.
 * **`POST /admin/risk-flags/:id/review`** *(admin)* → Body: `{ "status": "dismissed" | "actioned", "note": "..." }`
-  → 204. Once only (`VALIDATION` after). The checker can flag the account again later if its score is still high.
+  → 204. Once only (`VALIDATION` after). The checker flags the account again only for something new, or 10 more points.
+* **`GET /admin/behaviour`** *(admin, permission `risk`)* → what the behaviour checker is doing: `{ state: "learning" |
+  "watching" | "on", accounts, accountsNeeded, trainedAt, countsFrom, top: { user: Person & { createdAt }, score (0–100),
+  reasons: { kind, value, oneIn }[], updatedAt }[] }` (the 10 most unusual accounts, suspended ones left out). See
+  `backend/docs/ACCOUNT-RISK.md`.
 * **`GET /admin/certificates`** *(admin)* → test certificates that passed on the text but whose stamp nobody has
   checked, on a listing that is on sale or paid for, the oldest first: `{ id, listing: { id, title, imageUrl,
   priceFils, status } | null, seller: Person, device: { category, type, brand, model }, read: { shopName,

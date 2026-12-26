@@ -8,6 +8,7 @@ import { currentUser } from '../auth/requireUser';
 import { coverUrl } from '../catalog/apiItem';
 import { ADMIN_REJECTED } from '../certificates/service';
 import { pushListingRemoved } from '../notifications/notify';
+import { behaviourState } from '../risk/learner';
 import { adminDid } from './audit';
 import { can } from './permissions';
 
@@ -187,6 +188,7 @@ adminQueueRoutes.get('/admin/risk-flags', ...can('risk'), async (req, res) => {
       user: { select: { id: true, name: true, email: true, suspended: true, createdAt: true } },
       reviewedBy: { select: { id: true, name: true } },
     },
+    omit: { behaviour: true },
     orderBy: status === 'open' ? [{ score: 'desc' }, { createdAt: 'asc' }] : [{ reviewedAt: 'desc' }],
     take: QUEUE_SIZE,
   });
@@ -206,10 +208,32 @@ adminQueueRoutes.get('/admin/risk-flags', ...can('risk'), async (req, res) => {
   );
 });
 
+/** What the behaviour checker is doing (learning, watching, on) and the accounts it finds the most unusual. */
+adminQueueRoutes.get('/admin/behaviour', ...can('risk'), async (_req, res) => {
+  const [state, top] = await Promise.all([
+    behaviourState(),
+    prisma.behaviourScore.findMany({
+      where: { user: { suspended: false, role: null } },
+      include: { user: { select: { id: true, name: true, email: true, createdAt: true } } },
+      orderBy: [{ score: 'desc' }, { userId: 'asc' }],
+      take: 10,
+    }),
+  ]);
+  res.json({
+    ...state,
+    top: top.map(s => ({
+      user: { ...s.user, email: s.user.email ?? '', createdAt: s.user.createdAt.toISOString() },
+      score: s.score,
+      reasons: s.reasons,
+      updatedAt: s.updatedAt.toISOString(),
+    })),
+  });
+});
+
 /**
  * dismissed = an admin looked and nothing is wrong; actioned = they did
- * something (warned, suspended…). The checker only adds a new flag for this
- * account once this one is closed and the score is still high.
+ * something (warned, suspended…). The checker adds a new flag for this account
+ * only for something new, or clearly more of the same (risk/checker.ts).
  */
 adminQueueRoutes.post('/admin/risk-flags/:id/review', ...can('risk'), async (req, res) => {
   const { status, note } = z

@@ -6,6 +6,7 @@ import { currentUser, requireCustomer } from '../auth/requireUser';
 import { checkImage } from '../uploads/images';
 import { checkCertificate, toCertificateCheck } from './service';
 import { LIMITS } from '../../lib/rateLimit';
+import { queueRiskCheck } from '../risk/triggers';
 
 export const certificateRoutes = Router();
 
@@ -25,5 +26,6 @@ certificateRoutes.post('/test-certificates', ...requireCustomer, ...LIMITS.certi
   if (!req.file) throw new ApiError(422, 'VALIDATION', 'Missing file field "photo"');
   await checkImage(req.file.buffer, 'photo');
   const check = await checkCertificate(currentUser(res.locals).id, req.file.buffer, device.parse(req.body));
+  queueRiskCheck(check.userId); // another account's device, or refused again and again
   res.status(201).json(toCertificateCheck(check));
 });

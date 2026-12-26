@@ -112,6 +112,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
   (`Listing.reportHidden`) until an admin looks (B8).
 - ✅ **B5.2** `POST/GET/DELETE /me/blocked`; blocked users vanish from each other's `GET /listings` (both
   ways); chats, offers and bids in B6.
+- ✅ **B5.4** (2026-12-26) Behaviour checker: a small model of our own learns nightly what's normal and scores accounts (`backend/docs/ACCOUNT-RISK.md`); seven more rules; silent until 200 accounts + 14 days; never flags alone
 - ✅ **B5.3** Risk checker runs after sign-up and log-in, new listing, report and block, plus nightly at 03:00
   (Jordan). Jobs run inside the server (`src/lib/jobs.ts`): nothing must survive a restart, the nightly run
   catches a lost check. With several servers (B12), move them to `pg-boss` on the same PostgreSQL.

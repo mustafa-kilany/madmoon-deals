@@ -6,6 +6,7 @@ import { ApiError } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 import { paymentProvider, type ChargeResult, type PaymentProvider } from '../payments/provider';
 import { pushSold } from '../notifications/notify';
+import { queueRiskCheck } from '../risk/triggers';
 import { orderInclude } from './shapes';
 
 // POST /orders/:id/pay and the bank's callback (BACKEND_PLAN B7.4). Paying
@@ -91,7 +92,10 @@ export async function payOrder(buyerId: string, orderId: string, cardToken: stri
       providerData: result.data,
     },
   });
-  if (result.status === 'failed') throw new ApiError(402, 'PAYMENT_DECLINED', 'The card was declined');
+  if (result.status === 'failed') {
+    queueRiskCheck(buyerId); // card after card declined: they may not be theirs
+    throw new ApiError(402, 'PAYMENT_DECLINED', 'The card was declined');
+  }
   if (result.status === 'succeeded' && (await settle(payment, result)) === 'sold') throw unavailable();
   return prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude });
 }

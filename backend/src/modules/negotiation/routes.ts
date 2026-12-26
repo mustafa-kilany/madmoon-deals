@@ -6,6 +6,7 @@ import { listChats, listMessages, markChatRead, MESSAGE_MAX, sendMessage, unread
 import { getOffer, makeOffer, respondToOffer } from './offers';
 import { toApiBid, toApiMessage, toApiOffer, toApiThread } from './shapes';
 import { LIMITS } from '../../lib/rateLimit';
+import { queueRiskCheck } from '../risk/triggers';
 
 // docs/API.md → Phase 5: Negotiation, Chat & Auction Bids (BACKEND_PLAN B6).
 
@@ -43,6 +44,7 @@ negotiationRoutes.post('/chats/:id/read', ...requireCustomer, ...LIMITS.chatRead
 negotiationRoutes.post('/listings/:id/offers', ...requireCustomer, ...LIMITS.offer, async (req, res) => {
   const { amountFils } = z.object({ amountFils: fils }).parse(req.body);
   const { offer, chatId } = await makeOffer(currentUser(res.locals).id, id(req.params.id), amountFils);
+  queueRiskCheck(offer.buyerId); // the same person writing to many sellers
   res.status(201).json({ offer: toApiOffer(offer, req), chatId });
 });
 

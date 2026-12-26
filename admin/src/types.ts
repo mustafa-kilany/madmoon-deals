@@ -186,6 +186,18 @@ export type RiskFlag = {
   reviewedAt: string | null;
 };
 
+/** One thing the behaviour checker noticed: about 1 in `oneIn` accounts does it this much. */
+export type BehaviourReason = { kind: string; value: number; oneIn: number };
+
+export type Behaviour = {
+  state: 'learning' | 'watching' | 'on';
+  accounts: number;
+  accountsNeeded: number;
+  trainedAt: string | null;
+  countsFrom: string | null;
+  top: { user: Person & { createdAt: string }; score: number; reasons: BehaviourReason[]; updatedAt: string }[];
+};
+
 export type CertificateToCheck = {
   id: string;
   kind: 'shop_certificate' | 'device_screenshot';
