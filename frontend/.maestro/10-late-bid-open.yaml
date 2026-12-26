@@ -19,10 +19,12 @@ name: Open an auction that's about to end
 - extendedWaitUntil:
     visible: "Acoustic Guitar"
     timeout: 10000
-- tapOn:
-    text: "Acoustic Guitar"
-    below:
-      text: '\d+ results?'
+# Two listings have this name, one at a fixed price: only the auction's card has this button.
+- scrollUntilVisible:
+    element:
+      text: "Bid now"
+    centerElement: true
+- tapOn: "Bid now"
 - extendedWaitUntil:
     visible: "Current Highest Bid"
     timeout: 10000
