@@ -1,5 +1,5 @@
 // Home (PLAN.md W3.2, DESIGN.md §6.1, the owner's fuller Home of 2026-12-16): the search pill, the
-// category tiles, the refurbished banner, the live auctions ending soonest, recently viewed and the
+// category tiles, the refurbished banner, the live auctions with the most bids (Hot bids), recently viewed and the
 // recommended listings, all from the real catalog, sent whole by the
 // server (JavaScript off too). Home's header and its greeting h1 are the frame's (W3.1), so this spec
 // doesn't look for an h1.
@@ -14,14 +14,14 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
     if (request.url().startsWith(`${API_URL}/listings`) || request.url().startsWith(`${API_URL}/categories`)) listingReads.push(request.url());
   });
   const categories = await apiGet<CategoryDto[]>(page, '/categories');
-  // Home shows the soonest-ending auction. bidding.spec's own auction is that for a few seconds before
-  // it closes: read it before and after Home is made, and make Home again if it changed meanwhile.
-  const soonestNow = async () => nth((await apiGet<ListingPageDto>(page, '/listings?format=auction&sort=ending_soon')).items, 0, 'live auction');
+  // Home's Hot bids starts with the most-bid auction. Another spec's bids can change that while Home is
+  // made: read it before and after, and make Home again if it changed meanwhile.
+  const soonestNow = async () => nth((await apiGet<ListingPageDto>(page, '/listings?format=auction&sort=most_bids')).items, 0, 'live auction');
   let soonest!: ListingDto;
   await expect(async () => {
     const before = await soonestNow();
     await open(`/${lang}`);
-    expect((await soonestNow()).id, 'the soonest-ending auction while Home was made').toBe(before.id);
+    expect((await soonestNow()).id, 'the most-bid auction while Home was made').toBe(before.id);
     soonest = before;
   }).toPass({ timeout: 30_000 });
 
@@ -57,8 +57,8 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
   // Beside it, Sell's card opens the sell page (on a computer the top bar has no Sell).
   await expect(page.getByRole('link', { name: `${t('tabs.sell')}: ${t('web.home.sellTitle')}` })).toHaveAttribute('href', `/${lang}/sell`);
 
-  // Live auctions, soonest ending first, as cards with "See all": 5 on a 1280 px computer, a sideways row on a phone.
-  const auctions = page.getByRole('region', { name: t('home.liveAuctions') });
+  // Hot bids, the most bids first, as cards with "See all": 5 on a 1280 px computer, a sideways row on a phone.
+  const auctions = page.getByRole('region', { name: t('web.home.hotBids') });
   await expect(auctions.getByRole('link', { name: t('web.home.browseAll') })).toHaveAttribute('href', `/${lang}/auctions`);
   const auctionCards = auctions.getByRole('article');
   await expect(auctionCards.first().getByRole('heading', { level: 3, name: soonest.title[lang] })).toBeVisible();
@@ -83,17 +83,17 @@ test('Home starts in its language with the real catalog, indexed, and asks for n
 });
 
 test('Home shows the real catalog with JavaScript off', async ({ browser, baseURL, viewport, lang, t }) => {
-  const soonestNow = async () => nth(((await (await fetch(`${API_URL}/listings?format=auction&sort=ending_soon`)).json()) as ListingPageDto).items, 0, 'live auction');
+  const soonestNow = async () => nth(((await (await fetch(`${API_URL}/listings?format=auction&sort=most_bids`)).json()) as ListingPageDto).items, 0, 'live auction');
   const categories = await (await fetch(`${API_URL}/categories`)).json() as CategoryDto[];
   const { page, close } = await pageWithoutScripts(browser, baseURL!, viewport);
   try {
-    // The soonest-ending auction, read before and after the page is made (bidding.spec's own auction is
-    // the soonest for a few seconds before it closes).
+    // Hot bids' first auction (the most bids), read before and after the page is made (another spec's
+    // bids can change it meanwhile).
     let soonest!: ListingDto;
     await expect(async () => {
       const before = await soonestNow();
       await page.goto(`/${lang}`);
-      expect((await soonestNow()).id, 'the soonest-ending auction while Home was made').toBe(before.id);
+      expect((await soonestNow()).id, 'the most-bid auction while Home was made').toBe(before.id);
       soonest = before;
     }).toPass({ timeout: 30_000 });
     await expect(page.getByRole('link', { name: nth(categories, 0, 'category').name[lang], exact: true })).toBeVisible();
@@ -188,7 +188,7 @@ test("Home's Sell and refurbished cards turn over on hover on a computer, never 
 
 test("Home's auction cards page through their photos without leaving Home", async ({ page, lang, open, t }) => {
   await open(`/${lang}`);
-  const auctions = page.getByRole('region', { name: t('home.liveAuctions') });
+  const auctions = page.getByRole('region', { name: t('web.home.hotBids') });
   const next = page.getByRole('button', { name: t('web.home.nextPhoto') });
   // A demo auction with more than one photo (frontend/src/services/mock/catalog.ts, auctionPhotos).
   // Visible: a computer shows the first 5 (the iMac's ends 50 minutes after the seed, second after the iPhone).

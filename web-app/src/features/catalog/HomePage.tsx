@@ -4,7 +4,8 @@
 // * the 21 categories, small and close together: on a phone two rows that scroll sideways; on a
 //   computer two rows of 11 (the owner, 2026-12-16);
 // * the Certified Refurbished banner, smaller, beside the Sell card (on a computer the top bar has no Sell);
-// * Live auctions: a row of auction cards with their countdowns and "See all" (sideways on a phone);
+// * Hot bids (the owner, 2026-12-18): the live auctions with the most bids, as cards with their countdowns
+//   and "See all" (sideways on a phone);
 // * recently viewed (this browser's, stores/history.ts, so it fills in once the page has started);
 // * Recommended: fixed-price listings, verified sellers first, then newest, with "See all".
 //
@@ -26,9 +27,9 @@ import { urls } from '~/lib/urls';
 import { useHistoryStore } from '~/stores/history';
 import { FlipCard } from './components/FlipCard';
 import { RefurbishedBanner } from './components/RefurbishedBanner';
-import { LIVE_AUCTIONS_QUERY, RECOMMENDED_QUERY, type HomeData } from './home';
+import { HOT_BIDS_QUERY, RECOMMENDED_QUERY, type HomeData } from './home';
 
-/** Live auctions on Home: a computer shows 4 (5 from 1280 px); a phone scrolls through up to 10. */
+/** Hot bids on Home: a computer shows 4 (5 from 1280 px); a phone scrolls through up to 10. */
 const AUCTIONS_SHOWN = 10;
 /** Recommended on Home: two full rows on a computer (4 or 5 a row), five rows of two on a phone. */
 const RECOMMENDED_SHOWN = 10;
@@ -37,7 +38,7 @@ export function HomePage({ initial }: { initial: HomeData }) {
   const { t } = useTranslation();
   const lang = useWordsLang();
   const { data: categories = [] } = useCategories(initial.categories);
-  const { items: auctions } = useListings(LIVE_AUCTIONS_QUERY, { initial: initial.auctions });
+  const { items: auctions } = useListings(HOT_BIDS_QUERY, { initial: initial.auctions });
   const { items: recommended } = useListings(RECOMMENDED_QUERY, { initial: initial.recommended });
 
   return (
@@ -69,7 +70,7 @@ export function HomePage({ initial }: { initial: HomeData }) {
         <SellCard />
       </div>
 
-      <LiveAuctions items={auctions.slice(0, AUCTIONS_SHOWN)} />
+      <HotBids items={auctions.slice(0, AUCTIONS_SHOWN)} />
 
       <RecentlyViewed />
 
@@ -130,12 +131,12 @@ function SellCard() {
   );
 }
 
-/** The auctions ending soonest, as cards with their countdowns: a sideways row on a phone, a row of 4 or 5 on a computer. */
-function LiveAuctions({ items }: { items: Item[] }) {
+/** The live auctions with the most bids, as cards with their countdowns: a sideways row on a phone, a row of 4 or 5 on a computer. */
+function HotBids({ items }: { items: Item[] }) {
   const { t } = useTranslation();
   const lang = useWordsLang();
   return (
-    <Section id="live-auctions" title={t('home.liveAuctions')} seeAll={urls.auctions(lang)} items={items} live>
+    <Section id="hot-bids" title={t('web.home.hotBids')} seeAll={urls.auctions(lang)} items={items} live>
       <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0 lg:pb-0 xl:grid-cols-5">
         {items.map((item, index) => (
           <li key={item.id} className={`w-44 shrink-0 lg:w-auto lg:min-w-0 ${index >= 5 ? 'lg:hidden' : index === 4 ? 'lg:hidden xl:block' : ''}`}>

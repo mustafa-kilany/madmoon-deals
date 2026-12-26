@@ -32,6 +32,7 @@
   },
   "home": {
     "categories": "Categories",
+    "hotBids": "Hot bids",
     "recommended": "Recommended",
     "browseAll": "Browse all",
     "previousPhoto": "Previous photo",
