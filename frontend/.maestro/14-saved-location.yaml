@@ -1,0 +1,136 @@
+# The exact delivery place (B7): the buyer shares their location once, the next
+# order fills in the address and the place without asking, and the driver is
+# told the map opens at that exact place.
+appId: com.madmoondeals
+name: Saved location, next order, driver's map
+---
+- setLocation: # a street in north-west Amman
+    latitude: 31.98765
+    longitude: 35.84123
+- runFlow: subflows/launch.yaml
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
+- runFlow: subflows/accept-terms.yaml
+
+# First order
+- tapOn: "Home"
+- tapOn: "Search for anything..."
+- inputText: "s21"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Samsung Galaxy S21"
+    timeout: 10000
+- tapOn:
+    text: "Samsung Galaxy S21"
+    below:
+      text: '\d+ results?'
+- tapOn: "Pay Now"
+- runFlow: # offered when there's no address yet
+    when:
+      visible: "Deliver to where you are?"
+    commands:
+      - tapOn: "Use my location"
+- runFlow: # an earlier flow's order filled in its address: ask for the location instead
+    when:
+      notVisible:
+        id: "delivery-spot"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Use my current location"
+      - tapOn: "Use my current location"
+- scrollUntilVisible:
+    element:
+      id: "delivery-spot"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "delivery-phone"
+- tapOn:
+    id: "delivery-phone"
+- eraseText
+- inputText: "0791234567"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "delivery-address"
+- assertVisible: "Main Street, .*" # the street found from the location
+- scrollUntilVisible:
+    element:
+      text: 'Pay \d.*'
+- tapOn: 'Pay \d.*'
+- extendedWaitUntil:
+    visible: "Track Order"
+    timeout: 20000
+
+# Next order, somewhere else by now: nothing is asked, the saved place is used.
+- setLocation:
+    latitude: 32.5556
+    longitude: 35.85
+- repeat:
+    times: 5
+    while:
+      notVisible: "Profile"
+    commands:
+      - back
+- tapOn: "Home"
+- scrollUntilVisible:
+    element:
+      text: "Search for anything..."
+    direction: UP
+- tapOn: "Search for anything..."
+- tapOn: "Search for anything..."
+- inputText: "ipad air"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "iPad Air"
+    timeout: 10000
+- tapOn:
+    text: "iPad Air"
+    below:
+      text: '\d+ results?'
+- tapOn: "Pay Now"
+- extendedWaitUntil:
+    visible: "Secure Checkout"
+    timeout: 10000
+- assertNotVisible: "Deliver to where you are?"
+- scrollUntilVisible:
+    element:
+      id: "delivery-spot"
+- scrollUntilVisible:
+    element:
+      text: "Main Street, .*"
+- scrollUntilVisible:
+    element:
+      text: 'Pay \d.*'
+- tapOn: 'Pay \d.*'
+- extendedWaitUntil:
+    visible: "Track Order"
+    timeout: 20000
+
+# The driver of that second order gets the exact place.
+- runScript: scripts/newest-order.js
+- runScript: scripts/assign-courier.js
+- runScript: scripts/check-spot.js
+- runFlow: subflows/sign-out.yaml
+- runFlow:
+    file: subflows/sign-in-courier.yaml
+    env:
+      EMAIL: courier@madmoondeals.com
+      PASSWORD: madmoon1234
+- extendedWaitUntil:
+    visible: ${output.orderId}
+    timeout: 35000
+- tapOn: ${output.orderId}
+- scrollUntilVisible:
+    element:
+      text: "The buyer shared their exact location. Maps opens right there."
+- tapOn:
+    text: "Open in Maps"
+    below: "The buyer shared their exact location. Maps opens right there."
+- extendedWaitUntil: # Google Maps, or the browser without it
+    notVisible: "Deliver to (buyer)"
+    timeout: 15000
