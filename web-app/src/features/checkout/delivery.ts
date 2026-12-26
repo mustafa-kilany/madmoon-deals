@@ -3,6 +3,7 @@
 // sign-out with the rest of what's personal: stores/session.ts PRIVATE_KEYS), and the address from the
 // browser's location, as the app's features/checkout/hooks/useDeliveryLocation.ts: one precise fix → the
 // nearest area and, when the fix is close enough, the street from GET /geocode/reverse.
+import { SPOT_ACCURACY_M, validSpot } from '@app/lib/delivery';
 import { distanceKm, nearestCity } from '@app/lib/places';
 import type { City, DeliveryDetails, Position } from '@app/lib/types';
 import { PRIVATE_KEYS } from '~/stores/session';
@@ -14,9 +15,9 @@ export function loadDelivery(userId: string): Partial<DeliveryDetails> {
     const saved = JSON.parse(localStorage.getItem(deliveryKey(userId)) ?? '{}') as unknown;
     if (!saved || typeof saved !== 'object') return {};
     const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
-    const { name, phone, cityId, address, notes } = saved as Record<string, unknown>;
+    const { name, phone, cityId, address, notes, spot } = saved as Record<string, unknown>;
     return Object.fromEntries(
-      Object.entries({ name: text(name), phone: text(phone), cityId: text(cityId), address: text(address), notes: text(notes) }).filter(
+      Object.entries({ name: text(name), phone: text(phone), cityId: text(cityId), address: text(address), notes: text(notes), spot: validSpot(spot) }).filter(
         ([, value]) => value !== undefined,
       ),
     );
@@ -39,14 +40,15 @@ export const STREET_ACCURACY_M = 150;
 const MAX_AREA_KM = 60;
 
 export type Fix = Position & { accuracy: number };
-/** cityId missing = outside Jordan; address '' = only the area is known. */
-export type FoundAddress = { cityId?: string; address: string };
+/** cityId missing = outside Jordan; address '' = only the area is known; spot missing = too rough to send a driver to. */
+export type FoundAddress = { cityId?: string; address: string; spot?: Position };
 
 export async function addressAt(fix: Fix, cities: City[], lookUpStreet: (position: Position) => Promise<string>): Promise<FoundAddress> {
   const area = nearestCity(cities, fix);
   if (!area || distanceKm(area, fix) > MAX_AREA_KM) return { address: '' };
   const address = fix.accuracy <= STREET_ACCURACY_M ? await lookUpStreet(fix).catch(() => '') : '';
-  return { cityId: area.id, address };
+  const spot = fix.accuracy <= SPOT_ACCURACY_M ? validSpot(fix) : undefined;
+  return { cityId: area.id, address, ...(spot && { spot }) };
 }
 
 export class LocateError extends Error {

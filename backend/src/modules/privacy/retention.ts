@@ -57,6 +57,8 @@ export async function runRetention(now = Date.now()) {
         deliveryPhone: '',
         deliveryAddress: '',
         deliveryNotes: null,
+        deliveryLat: null,
+        deliveryLng: null,
         pickupPhone: null,
         pickupAddress: null,
         pickupNotes: null,

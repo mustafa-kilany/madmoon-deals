@@ -93,8 +93,8 @@ refuses staff-domain emails; customer endpoints answer `FORBIDDEN` for couriers.
   shop, the device, the specs and the date (see [Shop test certificates](#shop-test-certificates-phones--electronics)).
 * `Item.testCertificate`: the passed report on the listing (photo, shop, date, specs). Buyers see it.
 * `GET /geocode/reverse`: the street at the buyer's GPS position, so checkout can fill in the delivery
-  address (see [Phase 6](#phase-6-checkout-orders--escrow)). Coordinates are only sent for this lookup;
-  orders still carry only the typed `DeliveryDetails`.
+  address (see [Phase 6](#phase-6-checkout-orders--escrow)). The coordinates of
+  this lookup aren't kept. (Since 2026-12-26 a precise position also goes with the order: `DeliveryDetails.spot`.)
 
 ## Changes on 2026-10-26 (backend: please read)
 
@@ -502,7 +502,8 @@ an id (listings and accounts store them).
   GPS → nearest area(s) using these centres. Listings, accounts and filters only ever send **area
   ids** (`cityId`, `locationId`, `cities=` filter), never coordinates, so the backend doesn't need to
   store locations. The one exception is checkout: when the buyer taps "Use my location", the app sends
-  the position once to `GET /geocode/reverse` to name the street; don't store or log it.
+  the position once to `GET /geocode/reverse` to name the street (don't store or log it), and, when the fix
+  is precise, with the order as `delivery.spot` for the driver.
 * `Item.location` is a `Place` with `governorate` (no `lat`/`lng`): `{ id, name, governorate }`.
 
 #### 4. `GET /listings` — search, filter, sort, paginate
@@ -831,8 +832,15 @@ The app remembers the last delivery details on the phone and fills them in next 
 app asks the buyer whether to use their location (there is also a "Use my current location" button
 above the fields). It takes one precise GPS fix, picks the area itself (nearest area centre from
 `GET /cities`), and asks the server for the street; the buyer then checks the fields, adds the
-building and floor, and can change anything. The order is unchanged: it carries only the
-`DeliveryDetails` as finally typed, no coordinates.
+building and floor, and can change anything. The order carries the `DeliveryDetails` as finally typed.
+
+**The exact place (2026-12-26).** A fix within 100 m is kept as `DeliveryDetails.spot`
+(`{ "lat": 31.98765, "lng": 35.84123 }`, 5 decimals, in Jordan or `VALIDATION`). The app and the website say
+so, and let the buyer remove it. It is saved with the address, so the next order has both without asking
+(on the device, else from the last order). It isn't sent once the buyer changes the area or types another
+street (`spotFor` in `frontend/src/lib/delivery.ts`). Only the buyer (`Order.delivery`) and the assigned
+driver (`dropoff`, until the job is done) get it: never the seller, and it isn't in the staff dashboard. It
+is wiped with the address, 90 days after the order ends or when the account is deleted.
 
 * **`GET /geocode/reverse?lat=31.95395&lng=35.91063&lang=ar` *(Authenticated)*** → `{ "address": "شارع مكة، تلاع العلي" }`
   * `lat` / `lng`: WGS-84 degrees, 5 decimals. `lang`: `ar` or `en` (the app's language).

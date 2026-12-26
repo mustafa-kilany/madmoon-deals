@@ -182,7 +182,11 @@ describe('delivery address from GPS', () => {
       cities,
       street,
     );
-    expect(found).toEqual({ cityId: 'salt', address: 'Mecca St' });
+    expect(found).toEqual({
+      cityId: 'salt',
+      address: 'Mecca St',
+      spot: { lat: 32.039, lng: 35.727 },
+    });
   });
 
   test('a rough fix gives only the area, without asking for the street', async () => {
@@ -203,7 +207,11 @@ describe('delivery address from GPS', () => {
         throw new Error('offline');
       },
     );
-    expect(found).toEqual({ cityId: 'salt', address: '' });
+    expect(found).toEqual({
+      cityId: 'salt',
+      address: '',
+      spot: { lat: 32.039, lng: 35.727 },
+    });
   });
 
   test('outside Jordan (the emulator sits in California) gives nothing', async () => {

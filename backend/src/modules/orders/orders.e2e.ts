@@ -85,6 +85,13 @@ test('the server prices the order; the phone is stored as 07XXXXXXXX', async () 
   );
   assert.deepEqual(o.delivery, { ...delivery, phone: '0791234567', notes: 'Ring twice' });
 
+  // The exact place, to about a metre, when the buyer shared it; checking out again without it takes it off.
+  const placed = await order(LISTINGS[1], buyer(), { delivery: { ...delivery, spot: { lat: 31.9876543, lng: 35.8412345, accuracy: 9 } } });
+  assert.deepEqual([placed.status, placed.body.delivery.spot], [201, { lat: 31.98765, lng: 35.84123 }]);
+  assert.equal((await order(LISTINGS[1])).body.delivery.spot, undefined);
+  for (const spot of [{ lat: 48.85, lng: 2.35 }, { lat: 31.9 }, 'here'])
+    assert.equal((await order(LISTINGS[1], buyer(), { delivery: { ...delivery, spot } })).status, 422);
+
   // Cheap items: at least 1 JOD protection. Amounts in the body are ignored.
   const cheap = await order(LISTINGS[0], buyer(), { itemPriceFils: 1, totalFils: 1 });
   assert.deepEqual([cheap.body.itemPriceFils, cheap.body.buyerProtectionFils, cheap.body.totalFils], [20_000, 1000, 23_000]);

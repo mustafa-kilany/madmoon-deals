@@ -524,12 +524,15 @@
     "bankCheck": "Your bank needs to confirm this payment. Finish on the page that opened, then come back to Madmoon Deals.",
     "locationPrompt": {
       "title": "Deliver to where you are?",
-      "body": "Share your location and we'll fill in your area and street. You can change anything that's wrong before you pay.",
+      "body": "Share your location and we'll fill in your area and street. We save the exact spot with your address, so the driver finds you and you don't have to share it again.",
       "use": "Use my location",
       "skip": "I'll type it myself"
     },
     "locatedStreet": "We filled in your area and street from your location. Add the building and floor, and fix anything that's wrong.",
     "locatedArea": "We found your area from your location. Type the street, building and floor.",
+    "spotSaved": "Your exact location is saved with this address. Only your driver sees it.",
+    "spotRemove": "Remove",
+    "spotRemoveLabel": "Remove the exact location",
     "locationOutside": "Your location doesn't seem to be in Jordan. Choose your area from the list."
   },
   "orders": {
@@ -576,6 +579,7 @@
     "noPickupYet": "The seller hasn’t added the pickup address yet. Contact Madmoon Deals support before going.",
     "call": "Call",
     "maps": "Open in Maps",
+    "exactSpot": "The buyer shared their exact location. Maps opens right there.",
     "pickedUp": "I Picked It Up",
     "handOver": "Hand over",
     "body": "Hand over the item and ask the buyer for their 4-digit PIN.",

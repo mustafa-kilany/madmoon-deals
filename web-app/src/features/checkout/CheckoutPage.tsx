@@ -12,7 +12,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { deliveryProblems } from '@app/lib/delivery';
+import { deliveryProblems, lastOrderDelivery, spotFor, type DeliveryProblem, type SharedSpot } from '@app/lib/delivery';
 import { calculateCheckoutBreakdown, formatJOD } from '@app/lib/money';
 import type { DeliveryDetails, Item, Offer, User } from '@app/lib/types';
 import { ApiError, errorMessageKey } from '~/api/client';
@@ -31,7 +31,7 @@ import { TextField } from '~/components/ui/TextField';
 import { useCities, useItem } from '~/features/catalog/hooks';
 import { cardDigits, cardNumberComplete, testCardsAllowed, tokenizeCard } from '~/features/account/card';
 import { useOffer } from '~/features/offers/hooks';
-import { reverseGeocode, useCreateOrder, usePayOrder } from '~/features/orders/hooks';
+import { reverseGeocode, useCreateOrder, useMyOrders, usePayOrder } from '~/features/orders/hooks';
 import { useLocalized, useWordsLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
 import { useUser } from '~/stores/session';
@@ -52,16 +52,20 @@ export function CheckoutPage() {
   const user = useUser();
   const item = useItem(listingId);
   const offer = useOffer(offerId);
+  // The details from last time: in this browser, or else from the last order (one try, then the buyer types them).
+  const [inBrowser] = useState(() => (user ? loadDelivery(user.id) : {}));
+  const orders = useMyOrders(!!user && !inBrowser.address);
 
   const body = () => {
-    if (item.isPending || (offerId && offer.isPending)) return <StatusView status="loading" />;
+    if (item.isPending || (offerId && offer.isPending) || (orders.isLoading && orders.failureCount === 0)) return <StatusView status="loading" />;
     if (item.isError && !(item.error instanceof ApiError && item.error.code === 'NOT_FOUND'))
       return <StatusView status="error" onRetry={() => void item.refetch()} />;
     if (!item.data || item.data.status !== 'active' || item.data.sellerId === user?.id) return <Unavailable />;
     const usable = !offerId || (offer.data?.status === 'accepted' && offer.data.itemId === listingId);
     if (!usable)
       return <EmptyState icon="Tag" title={t('checkout.offerNotReady')} action={{ label: t('chats.title'), to: urls.chats(lang) }} />;
-    return <CheckoutForm item={item.data} offer={offerId ? offer.data : undefined} user={user!} />;
+    const saved = inBrowser.address ? inBrowser : lastOrderDelivery(orders.data);
+    return <CheckoutForm item={item.data} offer={offerId ? offer.data : undefined} user={user!} saved={saved} />;
   };
 
   return (
@@ -79,7 +83,7 @@ function Unavailable() {
   return <EmptyState icon="Tag" title={t('errors.ITEM_UNAVAILABLE')} action={{ label: t('web.goHome'), to: urls.home(lang) }} />;
 }
 
-function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: User }) {
+function CheckoutForm({ item, offer, user, saved }: { item: Item; offer?: Offer; user: User; saved: Partial<DeliveryDetails> }) {
   const { t } = useTranslation();
   const lang = useWordsLang();
   const localized = useLocalized();
@@ -88,7 +92,6 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
   const createOrder = useCreateOrder();
   const payOrder = usePayOrder();
 
-  const [saved] = useState(() => loadDelivery(user.id));
   const [delivery, setDelivery] = useState<DeliveryDetails>(() => ({
     name: user.name,
     phone: '',
@@ -100,11 +103,16 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
   const [cardNumber, setCardNumber] = useState('');
   const [gone, setGone] = useState(false);
   const [toBank, setToBank] = useState(false);
-  const set = (field: keyof DeliveryDetails) => (value: string) => setDelivery(d => ({ ...d, [field]: value }));
+  const set = (field: DeliveryProblem) => (value: string) => setDelivery(d => ({ ...d, [field]: value }));
 
   // Nothing from last time: offer to fill the address from the location.
   const [promptOpen, setPromptOpen] = useState(!saved.address);
   const [locating, setLocating] = useState(false);
+  // The exact place, for the driver: shared now, or with the last order.
+  const [shared, setShared] = useState<SharedSpot | undefined>(
+    () => saved.spot && { spot: saved.spot, cityId: delivery.cityId, address: delivery.address },
+  );
+  const spot = spotFor(shared, delivery);
   const [located, setLocated] = useState<'street' | 'area'>();
   const fillFromLocation = async () => {
     setLocating(true);
@@ -113,6 +121,7 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
       if (!found.cityId) toast.info(t('checkout.locationOutside'));
       else {
         setDelivery(d => ({ ...d, cityId: found.cityId!, address: found.address || d.address }));
+        setShared(found.spot && { spot: found.spot, cityId: found.cityId, address: found.address });
         setLocated(found.address ? 'street' : 'area');
       }
     } catch (error) {
@@ -129,7 +138,7 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
   const cardReady = !!savedCard || cardNumberComplete(cardNumber);
   const busy = createOrder.isPending || payOrder.isPending || toBank;
   const problems = deliveryProblems(delivery);
-  const fieldError = (field: keyof DeliveryDetails, message: string) => (showErrors && problems.includes(field) ? message : undefined);
+  const fieldError = (field: DeliveryProblem, message: string) => (showErrors && problems.includes(field) ? message : undefined);
 
   const pay = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -142,8 +151,9 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
     try {
       const cardToken = savedCard ? SAVED_CARD : tokenizeCard(cardNumber);
       // The server reuses this buyer's unpaid order of this listing, with these details.
-      const { id } = await createOrder.mutateAsync({ listingId: item.id, offerId: offer?.id, delivery });
-      saveDelivery(user.id, delivery);
+      const details = { ...delivery, spot };
+      const { id } = await createOrder.mutateAsync({ listingId: item.id, offerId: offer?.id, delivery: details });
+      saveDelivery(user.id, details);
       const paid = await payOrder.mutateAsync({ orderId: id, cardToken, lang });
       if (paid.status === 'awaiting_payment' && paid.paymentUrl) {
         // The bank's card check, in this tab; it comes back to the order's page.
@@ -211,6 +221,20 @@ function CheckoutForm({ item, offer, user }: { item: Item; offer?: Offer; user: 
                 <Icon name="MapPin" size={16} className="shrink-0 text-brand-primary-text" />
                 {t(located === 'street' ? 'checkout.locatedStreet' : 'checkout.locatedArea')}
               </p>
+            )}
+            {spot && (
+              <div data-testid="delivery-spot" className="flex items-center gap-2 rounded-xl border border-brand-border px-3 font-sans-medium text-xs leading-relaxed text-brand-espresso">
+                <Icon name="Check" size={16} className="shrink-0 text-brand-primary-text" />
+                <p className="flex-1 py-3">{t('checkout.spotSaved')}</p>
+                <button
+                  type="button"
+                  onClick={() => setShared(undefined)}
+                  aria-label={t('checkout.spotRemoveLabel')}
+                  className="min-h-11 font-sans-bold text-xs text-brand-primary-text hover:underline"
+                >
+                  {t('checkout.spotRemove')}
+                </button>
+              </div>
             )}
             <TextField
               id="checkout-name"

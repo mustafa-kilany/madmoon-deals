@@ -78,7 +78,7 @@ export async function deleteAccount(user: User) {
     // Finished orders stay for the accounts, without who or where. The other side keeps the item and the amounts.
     await tx.order.updateMany({
       where: { buyerId: userId },
-      data: { deliveryName: '', deliveryPhone: '', deliveryAddress: '', deliveryNotes: null, cancelNote: null, itemIssueNote: null },
+      data: { deliveryName: '', deliveryPhone: '', deliveryAddress: '', deliveryNotes: null, deliveryLat: null, deliveryLng: null, cancelNote: null, itemIssueNote: null },
     });
     await tx.order.updateMany({
       where: { sellerUserId: userId },

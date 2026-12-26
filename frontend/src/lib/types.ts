@@ -326,6 +326,11 @@ export type DeliveryDetails = {
   /** Street, building, floor, landmark. */
   address: string;
   notes?: string;
+  /**
+   * The exact place, when the buyer shared it ("Use my location"): saved with
+   * their address for next time, and opened in the driver's maps app.
+   */
+  spot?: Position;
 };
 
 /** A purchase. Amounts are computed by the server (mock: calculateCheckoutBreakdown). */

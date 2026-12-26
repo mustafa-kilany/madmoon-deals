@@ -26,7 +26,7 @@ const call = async (method: string, path: string, who: { token: string }, body?:
   });
   return { status: r.status, body: r.status === 204 ? undefined : await r.json() };
 };
-const dropoff = { name: 'Rana', phone: '0799998887', cityId: 'amman-khalda', address: 'Wasfi Al-Tal St, building 40' };
+const dropoff = { name: 'Rana', phone: '0799998887', cityId: 'amman-khalda', address: 'Wasfi Al-Tal St, building 40', spot: { lat: 31.98765, lng: 35.84123 } };
 // What the seller gave with the listing; the order adds the seller's name and the listing's area.
 const pickup = { phone: '0785551234', address: 'Factory St, warehouse 3', notes: 'Call first' };
 
@@ -70,6 +70,8 @@ test('assign → picked up → delivered: pickup and drop-off come from the orde
   // The seller sees on the sale where it will be collected; the old seller form is gone.
   const [sale] = (await call('GET', '/me/sales', seller())).body;
   assert.deepEqual(sale.pickup, expectedPickup);
+  // The buyer's exact place is for the driver: the seller never gets it.
+  assert.ok(!JSON.stringify(sale).includes('31.98765'));
   assert.equal((await call('POST', `/orders/${order.id}/pickup`, seller(), pickup)).status, 404);
   // A pickup changed on the listing afterwards is for new orders: this one keeps its own.
   await prisma.listing.update({ where: { id: LISTING }, data: { pickupAddress: 'Somewhere else 1' } });
@@ -105,4 +107,7 @@ test('assign → picked up → delivered: pickup and drop-off come from the orde
   // Delivered today: still on the list, marked delivered.
   const [today] = (await call('GET', '/courier/deliveries', courier())).body;
   assert.deepEqual([today.status, !!today.deliveredAt], ['delivered', true]);
+  assert.equal(today.dropoff.spot, undefined); // the job is done
+  // The buyer keeps it with the order: the next checkout starts from it.
+  assert.deepEqual((await call('GET', '/me/orders', buyer())).body[0].delivery.spot, dropoff.spot);
 });

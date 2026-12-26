@@ -290,7 +290,7 @@ Each page copies the app's screen named here (and its screenshot in `docs/app-sc
 
 ### 6.13 Checkout: `/ar/checkout/<listing id>` (CheckoutScreen, LocationPrompt, `21-checkout`)
 
-* The item and its price; the delivery details (name, a Jordanian mobile number, the area from `CityPicker`, street, building, notes), remembered in this browser for next time; the first time, the app's prompt offers to fill them from the location (then the browser asks); the card (the saved one, or a new one); the breakdown; Pay (`lg`, `loading`) with the escrow line under it. Pay goes to the bank's page; the order page shows the result (§6.14).
+* The item and its price; the delivery details (name, a Jordanian mobile number, the area from `CityPicker`, street, building, notes), remembered in this browser for next time (another browser takes them from the last order); the first time, the app's prompt offers to fill them from the location (then the browser asks); a precise location is saved with the address for the driver, with a line saying so and a Remove button; the card (the saved one, or a new one); the breakdown; Pay (`lg`, `loading`) with the escrow line under it. Pay goes to the bank's page; the order page shows the result (§6.14).
 * **Phone:** the app's screen, Pay in the bottom bar. **Computer:** the form in the wide column, the summary card with Pay in the narrow one, staying in view.
 * **States:** declined: the app's message, try again. Not available any more: the app's message and a link back to browsing.
 

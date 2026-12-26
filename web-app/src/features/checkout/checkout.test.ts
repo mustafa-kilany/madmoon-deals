@@ -13,7 +13,11 @@ const cities = [city('amman', 31.95, 35.93), city('salt', 32.04, 35.73)];
 describe('addressAt', () => {
   it('the nearest area, and the street when the fix is close enough', async () => {
     const street = vi.fn(async () => 'Main St');
-    expect(await addressAt({ lat: 32.03, lng: 35.72, accuracy: 20 }, cities, street)).toEqual({ cityId: 'salt', address: 'Main St' });
+    expect(await addressAt({ lat: 32.03, lng: 35.72, accuracy: 20 }, cities, street)).toEqual({
+      cityId: 'salt',
+      address: 'Main St',
+      spot: { lat: 32.03, lng: 35.72 },
+    });
     expect(await addressAt({ lat: 32.03, lng: 35.72, accuracy: 2000 }, cities, street)).toEqual({ cityId: 'salt', address: '' });
     expect(street).toHaveBeenCalledTimes(1); // a rough fix asks no maps service
   });
@@ -23,6 +27,7 @@ describe('addressAt', () => {
     expect(await addressAt({ lat: 31.95, lng: 35.93, accuracy: 10 }, cities, () => Promise.reject(new Error('down')))).toEqual({
       cityId: 'amman',
       address: '',
+      spot: { lat: 31.95, lng: 35.93 },
     });
   });
 });
@@ -33,6 +38,10 @@ describe('the delivery details from last time', () => {
     expect(localStorage.getItem(`${PRIVATE_KEYS.lastDelivery}u1`)).toContain('Main St 2');
     expect(loadDelivery('u1')).toEqual({ name: 'Rami', phone: '0791234567', cityId: 'salt', address: 'Main St 2' });
     expect(loadDelivery('u2')).toEqual({});
+    saveDelivery('u5', { name: 'Rami', phone: '0791234567', cityId: 'salt', address: 'Main St 2', spot: { lat: 32.03, lng: 35.72 } });
+    expect(loadDelivery('u5').spot).toEqual({ lat: 32.03, lng: 35.72 });
+    localStorage.setItem(`${PRIVATE_KEYS.lastDelivery}u6`, '{"name":"Ok","spot":{"lat":"32","lng":2}}');
+    expect(loadDelivery('u6')).toEqual({ name: 'Ok' });
     localStorage.setItem(`${PRIVATE_KEYS.lastDelivery}u3`, '{"address":5,"evil":"x","name":"Ok"}');
     expect(loadDelivery('u3')).toEqual({ name: 'Ok' });
     localStorage.setItem(`${PRIVATE_KEYS.lastDelivery}u4`, 'not json');

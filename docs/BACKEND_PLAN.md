@@ -131,7 +131,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
 - **Switch the app:** after B7, with `mock.catalog` and `mock.orders` (see B2).
 
 ## B7 — Orders, payments, escrow, delivery 🔨 (branch `feat/backend-b7-orders`; needs D2 and a merchant account, fake provider until then)
-- ✅ **B7.1** `GET /geocode/reverse` (D6), no coordinates stored or logged, 20/hour per user. `GEOCODER=nominatim`
+- ✅ **B7.1** `GET /geocode/reverse` (D6), the lookup's coordinates aren't stored or logged, 20/hour per user. A precise place is kept with the order for the driver (`delivery.spot`, 2026-12-26). `GEOCODER=nominatim`
   (OpenStreetMap, free) for development; streets are often Arabic-only there even for `lang=en`. For launch:
   ✅ `GEOCODER=google` (D6, `GOOGLE_MAPS_API_KEY`; the key's set-up in `backend/docs/GEOCODING.md`).
 - ✅ **B7.2** `POST /orders`: server prices it (3% buyer protection, min 1 JOD; 2 JOD delivery), checks the

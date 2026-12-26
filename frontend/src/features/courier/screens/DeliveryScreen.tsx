@@ -308,6 +308,11 @@ function Stop({
       {stop.notes && (
         <Text className="text-sm text-brand-warmgray">“{stop.notes}”</Text>
       )}
+      {stop.spot && (
+        <Text className="font-sans-medium text-xs text-brand-primary-text">
+          {t('courier.exactSpot')}
+        </Text>
+      )}
       {stop.phone.trim() !== '' && (
         <Ltr className="text-sm text-brand-warmgray">{stop.phone}</Ltr>
       )}

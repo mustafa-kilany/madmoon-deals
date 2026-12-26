@@ -12,6 +12,7 @@ import { forgetGoogleAccount, pickGoogleAccount } from '@/services/auth/google';
 import { paymentProvider } from '@/services/payments';
 import { stopPush } from '@/services/push';
 import { queryKeys } from '@/services/queryClient';
+import { forgetDelivery } from '@/features/checkout/savedDelivery';
 import { toast } from '@/store/toastStore';
 import { go, leaveAuth } from '../authFlow';
 import { useSessionStore, useUser } from '../sessionStore';
@@ -165,6 +166,8 @@ export function useDeleteAccount() {
   return useMutation({
     mutationFn: authService.deleteAccount,
     onSuccess: () => {
+      const userId = useSessionStore.getState().user?.id;
+      if (userId) forgetDelivery(userId);
       forgetGoogleAccount();
       signOut();
       go({ name: 'Tabs', params: { screen: 'Home' } });

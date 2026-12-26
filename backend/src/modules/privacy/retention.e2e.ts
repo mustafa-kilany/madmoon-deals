@@ -31,7 +31,7 @@ after(async () => {
 test('an ended order loses its phones and addresses after 90 days; a recent or open one keeps them', async () => {
   await newListing(seller.id, 'keep-old');
   const old = await paidOrder(api, buyer, 'keep-old');
-  await prisma.order.update({ where: { id: old.id }, data: { status: 'completed', deliveredAt: daysAgo(KEEP_DAYS.orderContact + 1) } });
+  await prisma.order.update({ where: { id: old.id }, data: { status: 'completed', deliveredAt: daysAgo(KEEP_DAYS.orderContact + 1), deliveryLat: 31.98765, deliveryLng: 35.84123 } });
   await newListing(seller.id, 'keep-new');
   const fresh = await paidOrder(api, buyer, 'keep-new');
   await prisma.order.update({ where: { id: fresh.id }, data: { status: 'completed', deliveredAt: daysAgo(KEEP_DAYS.orderContact - 1) } });
@@ -39,6 +39,7 @@ test('an ended order loses its phones and addresses after 90 days; a recent or o
   await runRetention();
   const wiped = await prisma.order.findUniqueOrThrow({ where: { id: old.id } });
   assert.deepEqual([wiped.deliveryPhone, wiped.deliveryAddress, wiped.deliveryNotes, wiped.pickupPhone, wiped.pickupAddress], ['', '', null, null, null]);
+  assert.deepEqual([wiped.deliveryLat, wiped.deliveryLng], [null, null], 'nor the exact place');
   assert.equal(wiped.deliveryName, DELIVERY.name, 'the name and amounts stay for the records');
   assert.ok(wiped.totalFils > 0);
   assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: fresh.id } })).deliveryPhone, DELIVERY.phone);

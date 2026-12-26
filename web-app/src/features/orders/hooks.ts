@@ -39,7 +39,8 @@ export function usePayOrder() {
 }
 
 /** The orders and one order, refreshed every 15 s as the app does, so courier steps show by themselves. */
-export const useMyOrders = () => useQuery({ queryKey: queryKeys.orders, queryFn: getMyOrders, refetchInterval: config.pollMs.orders });
+export const useMyOrders = (enabled = true) =>
+  useQuery({ queryKey: queryKeys.orders, queryFn: getMyOrders, refetchInterval: config.pollMs.orders, enabled });
 export const useOrder = (orderId: string) =>
   useQuery({ queryKey: orderKey(orderId), queryFn: () => getOrder(orderId), refetchInterval: config.pollMs.orders, enabled: !!orderId });
 

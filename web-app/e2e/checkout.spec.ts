@@ -7,6 +7,7 @@
 // * An accepted offer: its price is the one charged.
 // * The bank's card check: its page, Approve, and back on the order's page with "paid" once.
 // * The first time, the location fills the area (a faked position, the browser's question granted).
+// * A precise location goes with the order, and the next checkout has it without asking, even in another browser.
 import type { Page } from '@playwright/test';
 import { API_URL, expect, test } from './support/fixtures';
 import { ASKING_FILS, fitsScreen, listFixed, newSeller, sellerBrowser } from './support/offers';
@@ -176,4 +177,40 @@ test('the first time, the location fills the area', async ({ browser, request, b
   await expect(page.getByRole('button', { name: t('checkout.locationPrompt.use'), exact: true })).toHaveCount(0);
   await expect(page.locator('#checkout-cityId')).toContainText(area.name[lang as 'ar' | 'en']);
   await page.context().close();
+});
+
+test('a precise location is saved with the address and used again, even in another browser', async ({ browser, request, baseURL, lang, t }, testInfo) => {
+  test.setTimeout(120_000);
+  const seller = await newSeller(request, 'Omar Seller');
+  const first = await listFixed(request, seller.token, testInfo.project.name);
+  const second = await listFixed(request, seller.token, testInfo.project.name);
+  const buyer = await newSeller(request, 'Exact Buyer');
+  const page = await sellerBrowser(browser, testInfo, baseURL!, buyer.email);
+  await page.context().grantPermissions(['geolocation'], { origin: baseURL! });
+  await page.context().setGeolocation({ latitude: 32.0391234, longitude: 35.7271234, accuracy: 15 });
+
+  await openCheckout(page, lang, t, first, { skipPrompt: false });
+  await page.getByRole('button', { name: t('checkout.locationPrompt.use'), exact: true }).click();
+  await expect(page.getByTestId('delivery-spot')).toContainText(t('checkout.spotSaved'), { timeout: 15_000 });
+  await fillDelivery(page, t);
+  await page.getByRole('button', { name: t('location.useCurrent') }).click(); // the typed street stays or is filled again
+  await expect(page.getByTestId('delivery-spot')).toBeVisible({ timeout: 15_000 });
+  await fitsScreen(page);
+  await page.getByLabel(t('checkout.newCard')).fill('4242 4242 4242 4242');
+  await payButton(page, t).click();
+  await expect(page).toHaveURL(new RegExp(`/${lang}/orders/SA-\\d+$`), { timeout: 15_000 });
+  const headers = { Authorization: `Bearer ${buyer.token}` };
+  const sent = (await (await request.get(`${API_URL}/orders/${page.url().split('/').pop()}`, { headers })).json()) as { delivery: { spot?: object; address: string } };
+  expect(sent.delivery.spot).toEqual({ lat: 32.03912, lng: 35.72712 });
+  await page.context().close();
+
+  // Another browser has nothing saved: the last order's address and place, and no question.
+  const other = await sellerBrowser(browser, testInfo, baseURL!, buyer.email);
+  await openCheckout(other, lang, t, second, { skipPrompt: false });
+  await expect(other.getByTestId('delivery-spot')).toBeVisible({ timeout: 15_000 });
+  await expect(other.getByLabel(t('checkout.address'))).toHaveValue(sent.delivery.address);
+  await expect(other.getByRole('button', { name: t('checkout.locationPrompt.use'), exact: true })).toHaveCount(0);
+  await other.getByRole('button', { name: t('checkout.spotRemoveLabel') }).click();
+  await expect(other.getByTestId('delivery-spot')).toHaveCount(0);
+  await other.context().close();
 });

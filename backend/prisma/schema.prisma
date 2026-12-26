@@ -543,6 +543,9 @@ model Order {
   deliveryCityId  String
   deliveryAddress String
   deliveryNotes   String?
+  // The exact place, when the buyer shared it. For the assigned driver only.
+  deliveryLat     Float?
+  deliveryLng     Float?
 
   // Courier (B14): the seller's pickup address (given when paid), the assigned courier.
   pickupName    String?
