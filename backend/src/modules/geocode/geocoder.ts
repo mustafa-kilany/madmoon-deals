@@ -47,6 +47,8 @@ type GoogleResult = { address_components?: GoogleComponent[] };
 
 // Google's placeholder for a road with no name, in either language.
 const UNNAMED = /^(unnamed road|طريق بدون اسم|طريق غير مسمى)$/i;
+// A road's number ("35", "7009100") is no street name to a driver.
+const ONLY_NUMBERS = /^[\p{N}\p{P}\s]+$/u;
 
 /**
  * "street, neighbourhood" from Google's reverse-geocoding results (best match
@@ -60,7 +62,7 @@ export function streetFromGoogle(results: GoogleResult[], lang: Lang): string {
     components
       .filter(c => types.some(t => c.types.includes(t)))
       .map(c => clean(c.long_name))
-      .find(name => name && !UNNAMED.test(name));
+      .find(name => name && !UNNAMED.test(name) && !ONLY_NUMBERS.test(name));
   const parts = [named(['route']), named(['neighborhood', 'sublocality_level_1', 'sublocality'])];
   return [...new Set(parts.filter(Boolean))].join(lang === 'ar' ? '، ' : ', ');
 }

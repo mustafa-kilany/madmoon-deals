@@ -31,6 +31,11 @@ test('invisible direction marks Google adds to Arabic names are removed', () => 
   assert.equal(streetFromGoogle(results, 'ar'), 'شارع السلط، الجدعة');
 });
 
+test('a road that only has a number is skipped', () => {
+  const results = [{ address_components: [component('35', 'route')] }, { address_components: [component('شارع مكة', 'route'), component('٧٠٠٩', 'neighborhood')] }];
+  assert.equal(streetFromGoogle(results, 'ar'), 'شارع مكة');
+});
+
 test('the same name as road and neighbourhood appears once', () => {
   const results = [{ address_components: [component('Rainbow St', 'route'), component('Rainbow St', 'neighborhood')] }];
   assert.equal(streetFromGoogle(results, 'en'), 'Rainbow St');
