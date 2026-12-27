@@ -23,7 +23,7 @@ endpoint does), [`DATABASE.md`](DATABASE.md) the database design and [`backend/R
 
 | # | Question | Options | Needed by | Answer |
 |---|---|---|---|---|
-| D1 | Where photos are stored in production | Cloudflare R2 (cheap, no download fees) · AWS S3 · DigitalOcean Spaces | B3 | _R2 recommended_ |
+| D1 | Where photos are stored in production | Cloudflare R2 (cheap, no download fees) · AWS S3 · DigitalOcean Spaces | B3 | **Cloudflare R2** (2026-12-27, the owner left it to Claude: `backend/docs/STORAGE.md`) |
 | D2 | Payment provider (JOD, cards, 3-D Secure, holding money until delivery) | MEPS (Jordanian banks) · a bank's payment gateway · HyperPay · PayTabs · Checkout.com | B7 | |
 | D3 | Email service for codes | Amazon SES (cheapest) · Resend (easiest) · Postmark | B9 (sooner for real users) | **Postmark** (2026-11-02; needs Madmoon Deals' own domain) |
 | D4 | Hosting for the API + database | Railway / Render (easiest) · DigitalOcean App Platform + Managed Postgres · AWS | B12 | |

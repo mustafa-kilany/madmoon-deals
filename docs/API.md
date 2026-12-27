@@ -608,10 +608,12 @@ Publishing a listing is two steps: the app uploads each photo (up to 5, in paral
 the listing with the returned URLs.
 
 * **`POST /uploads/listing-photo` *(Authenticated)***
-  * **Request:** `multipart/form-data` with one field `photo` (JPEG/PNG/WebP, up to 10 MB).
-  * **Response (201):** `{ "url": "https://cdn.madmoondeals.com/listings/…jpg" }` — a public URL the app can show.
+  * **Request:** `multipart/form-data` with one field `photo` (JPEG/PNG/WebP, up to 10 MB). The website and the app
+    make it smaller first (1600 and 1200 px): a slow connection can't send five full phone photos in time.
+  * **Response (201):** `{ "url": "https://files.madmoondeals.com/listings/…jpg" }` — a public URL the app can show.
   * **Backend notes:** check the real file type from its bytes, not the name; strip EXIF (it can
-    contain the seller's GPS position); resize (e.g. 1600 px long side) and serve from a CDN.
+    contain the seller's GPS position); save a JPEG of at most 1600 px and a 400 × 400 one for lists, see-through
+    parts white, and serve them from a CDN (`backend/docs/STORAGE.md`).
     Uploads that no listing uses within ~24 h can be deleted.
 * **`POST /listings` *(Authenticated)***
   * **Request (JSON):** `category`, `titleAr`, `titleEn`, `priceFils`, `imageUrls` (1–5 URLs from the upload above, cover first), `condition`, `description` (required, see below), `brand?`, `model?`, `type`, `locationId` (area id), `saleType` (`fixed` or `auction`), `auctionEndsAt?` (ISO-8601), `incrementFils?`, `testCertificateId?` (required for types with `requiresTestCertificate`, see below), `pickup` (required, see below).
