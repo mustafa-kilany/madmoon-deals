@@ -7,6 +7,7 @@ import {
   deviceOnPaper,
   findSerials,
   findSpecs,
+  specsToShow,
   westernDigits,
   type ChosenDevice,
 } from './deviceProof';
@@ -153,7 +154,7 @@ export function checkCertificateText(
     device: found.same
       ? [device.brand, found.model].filter(Boolean).join(' ')
       : undefined,
-    specs,
+    specs: specsToShow(specs),
     serials: findSerials(text),
   };
 }

@@ -76,7 +76,7 @@ export function findSpecs(text: string): string[] {
     if (Number(health) <= 100) add(`Battery ${health}%`);
   }
   for (const m of t.matchAll(
-    /(\d{1,2}(?:\.\d)?)\s*(?:inch|inches|"|انش|إنش|بوصة)/gi,
+    /(?<![\d.,])(\d{1,2}(?:\.\d{1,2})?)\s*(?:inch|inches|"|انش|إنش|بوصة)/gi,
   ))
     add(`${m[1]}"`);
   for (const m of t.matchAll(
@@ -90,6 +90,29 @@ export function findSpecs(text: string): string[] {
     add(`i${m[1]}-${m[2]}`);
   return specs;
 }
+
+/** Sizes storage and memory are sold in, in GB. */
+const SOLD_GB = [
+  16, 18, 24, 32, 36, 48, 64, 96, 120, 128, 240, 250, 256, 480, 500, 512, 960,
+  1000, 1024, 2000, 2048, 4000, 4096,
+];
+
+/**
+ * The specs buyers are shown. A size nothing is sold in is a misread digit ("756GB") or the free
+ * space: it still counts as a spec on the photo, but isn't repeated to buyers as checked.
+ * Windows counts in other units: 512 GB shows as about 477.
+ */
+export const specsToShow = (specs: string[]) =>
+  specs.filter(spec => {
+    const gb = Number(/^(\d+)GB$/.exec(spec)?.[1] ?? NaN);
+    return (
+      Number.isNaN(gb) ||
+      SOLD_GB.some(
+        sold =>
+          gb === sold || (sold >= 120 && Math.abs(gb - sold / 1.0737) <= 3),
+      )
+    );
+  });
 
 // ── Serials (for step 7 and blurring) ───────────────────────────────────────
 
@@ -174,7 +197,7 @@ export function checkScreenshotText(
     device: matches
       ? [device.brand, device.model].filter(Boolean).join(' ')
       : undefined,
-    specs,
+    specs: specsToShow(specs),
     serials,
   };
 }

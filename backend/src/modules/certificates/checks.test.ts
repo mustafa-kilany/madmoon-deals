@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { brandOnPaper, checkScreenshotText, deviceInText, findSerials, findSpecs, modelOnPaper, westernDigits } from '@/lib/deviceProof';
+import { brandOnPaper, checkScreenshotText, deviceInText, findSerials, findSpecs, modelOnPaper, specsToShow, westernDigits } from '@/lib/deviceProof';
 import { bothReadings, checkCertificateText, findDates, findJordanPhone, recentTestDate } from '@/lib/shopReport';
 import type { OcrResult } from './ocr';
 
@@ -46,6 +46,21 @@ test('the longest model wins, so Pro Max is not accepted as Pro', () => {
   const device = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
   assert.equal(modelOnPaper('Apple iPhone 14 Pro Max 256GB', device), 'iPhone 14 Pro Max');
   assert.equal(modelOnPaper('apple iphone14pro', device), 'iPhone 14 Pro');
+});
+
+test('buyers never see a size nothing is sold in, but it still counts as a spec on the photo', () => {
+  assert.deepEqual(specsToShow(['756GB', '457GB', '266GB', '256GB', '477GB', '238GB', '931GB', '1TB', '18GB RAM', 'Battery 89%']), [
+    '256GB', '477GB', '238GB', '931GB', '1TB', '18GB RAM', 'Battery 89%',
+  ]);
+  const device = { brand: 'Apple', model: 'iPhone 14 Pro', knownModels: iphones };
+  const misread = checkScreenshotText('General About\nModel Name iPhone 14 Pro\nSoftware Version 17.4.1\nCapacity 756GB\nAvailable 154.22 GB\nSongs 0', device);
+  assert.deepEqual([misread.problems, misread.specs], [[], []]);
+});
+
+test('a screen size with two decimals is read whole', () => {
+  assert.deepEqual(findSpecs('2400*1080 6.67 inches'), ['6.67"']);
+  assert.deepEqual(findSpecs('Display 6.1" OLED'), ['6.1"']);
+  assert.deepEqual(findSpecs('شاشة 55 بوصة'), ['55"']);
 });
 
 test('specs: storage, RAM, battery', () => {
