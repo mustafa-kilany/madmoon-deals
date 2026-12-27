@@ -197,7 +197,7 @@ function PhotoTile({ photo, index, last, onRetry, onRemove, onMove, onDropFrom }
       </div>
       {photo.status === 'failed' && (
         <p role="alert" className="font-sans-bold text-[11px] text-brand-danger-text">
-          {t('web.sell.uploadFailed', { n })} {t(errorMessageKey(photo.error))}
+          {t('web.sell.uploadFailed', { n })} {t(photo.error?.status === 413 ? 'web.sell.photoTooBig' : errorMessageKey(photo.error))}
         </p>
       )}
       {!(index === 0 && last) && (

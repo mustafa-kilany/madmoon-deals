@@ -6,19 +6,21 @@ import type { CreateListingInput, ListingPatch } from '@app/services/catalog/typ
 import { toItem, type ItemDto } from '@app/services/catalog/dto';
 import type { Item } from '@app/lib/types';
 import { ApiError, api } from '~/api/client';
+import { photoToSend } from '~/lib/photoToSend';
 
 export type Upload = { done: Promise<string>; abort: () => void };
 
-/** POST /uploads/listing-photo: one photo; `onProgress` gets 0…1 as it's sent. Resolves to its URL. */
-export function uploadListingPhoto(file: File, onProgress: (sent: number) => void): Upload {
+/** POST /uploads/listing-photo: one photo, made smaller first; `onProgress` gets 0…1 as it's sent. Resolves to its URL. */
+export function uploadListingPhoto(photo: File, onProgress: (sent: number) => void): Upload {
   const stop = new AbortController();
-  const form = new FormData();
-  form.append('photo', file);
-  const done = api.upload<{ url?: string }>('/uploads/listing-photo', form, onProgress, stop.signal).then(data => {
+  const send = async () => {
+    const form = new FormData();
+    form.append('photo', await photoToSend(photo, stop.signal));
+    const data = await api.upload<{ url?: string }>('/uploads/listing-photo', form, onProgress, stop.signal);
     if (!data?.url) throw new ApiError('UNKNOWN');
     return data.url;
-  });
-  return { done, abort: () => stop.abort() };
+  };
+  return { done: send(), abort: () => stop.abort() };
 }
 
 /** POST /listings: the photos' URLs (cover first) and the rest of the form. */

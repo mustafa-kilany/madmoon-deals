@@ -1,18 +1,17 @@
 // The top of the app's ProfileScreen: the round picture with the green camera button, and the name under
-// it. On the web the camera button opens the browser's file chooser; the photo is checked for type and
-// size first (to help the person; the server checks the bytes, S4) and uploads as soon as it is chosen.
+// it. On the web the camera button opens the browser's file chooser; the photo's type is checked first
+// (to help the person; the server checks the bytes, S4) and it uploads as soon as it is chosen.
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@app/lib/types';
-import { errorMessageKey } from '~/api/client';
+import { ApiError, errorMessageKey } from '~/api/client';
 import { Icon } from '~/components/icons/Icon';
 import { Spinner } from '~/components/ui/Spinner';
 import { toast } from '~/stores/toast';
 import { useChangeAvatar } from '../hooks';
 
-/** docs/API.md POST /me/avatar: JPEG or PNG up to 10 MB. */
+/** docs/API.md POST /me/avatar: JPEG or PNG. */
 export const AVATAR_TYPES = ['image/jpeg', 'image/png'];
-export const AVATAR_MAX_BYTES = 10 * 1024 * 1024;
 
 export function ProfilePhoto({ user }: { user: User }) {
   const { t } = useTranslation();
@@ -25,11 +24,13 @@ export function ProfilePhoto({ user }: { user: User }) {
     const photo = event.target.files?.[0];
     event.target.value = ''; // the same file can be chosen again
     if (!photo) return;
-    if (!AVATAR_TYPES.includes(photo.type) || photo.size > AVATAR_MAX_BYTES) {
+    if (!AVATAR_TYPES.includes(photo.type)) {
       toast.info(t('web.account.photoTooBig'));
       return;
     }
-    changeAvatar.mutate(photo, { onError: error => toast.info(t(errorMessageKey(error))) });
+    changeAvatar.mutate(photo, {
+      onError: error => toast.info(t(error instanceof ApiError && error.status === 413 ? 'web.account.photoTooBig' : errorMessageKey(error))),
+    });
   };
 
   return (

@@ -205,7 +205,7 @@ A page's first render in the browser must match the server's HTML exactly, or Re
 * **Sending:** the button shows `loading` and can't be pressed twice; Enter sends; the first wrong field gets the focus.
 * **Fields:** the right `type`, `inputMode` (`decimal` for money, `numeric` for codes and PINs) and `autoComplete`; numbers are typed left to right (`dir="ltr"`).
 * **Work in progress** (the sell form) asks before leaving the page; a sent form doesn't.
-* **Files:** photos are checked for type and size before uploading (to help the person; the server decides) and upload one by one as soon as they're added, with progress and a retry.
+* **Files:** photos are checked for their type before uploading (to help the person; the server decides), made small on the device by `lib/photoToSend.ts` (any size is welcome), and uploaded as soon as they're added, with progress and a retry. A proof photo goes as it is, up to 10 MB: its small print is read.
 
 ---
 

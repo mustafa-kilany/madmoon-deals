@@ -53,21 +53,3 @@ export async function whoAmI(page: Page): Promise<{ name: string; cityId: string
   const answer = await page.request.get(`${API_URL}/me`);
   return answer.ok() ? ((await answer.json()) as { name: string; cityId: string; avatarUrl: string; card?: { last4: string } }) : null;
 }
-
-/** A real JPEG, drawn by the browser itself (no picture file kept in the repository). */
-export async function testJpeg(page: Page): Promise<Buffer> {
-  const dataUrl = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 400;
-    canvas.height = 400;
-    const context = canvas.getContext('2d')!;
-    // Squares in many shades: enough detail for a real-sized file (the API refuses one under 1 KB).
-    for (let x = 0; x < 400; x += 20)
-      for (let y = 0; y < 400; y += 20) {
-        context.fillStyle = `rgb(${x % 256}, ${y % 256}, ${(x + y) % 256})`;
-        context.fillRect(x, y, 20, 20);
-      }
-    return canvas.toDataURL('image/jpeg', 0.9);
-  });
-  return Buffer.from(dataUrl.split(',')[1]!, 'base64');
-}

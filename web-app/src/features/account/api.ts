@@ -4,13 +4,14 @@
 import type { BlockedUser, User } from '@app/lib/types';
 import type { ProfilePatch } from '@app/services/auth/types';
 import { api } from '~/api/client';
+import { photoToSend } from '~/lib/photoToSend';
 
 export const updateProfile = (patch: ProfilePatch) => api.patch<User>('/me', patch);
 
-/** The picture as the person chose it; the server checks the bytes and makes the JPEG. Uploaded as photos are (client.ts). */
-export function changeAvatar(photo: File): Promise<User> {
+/** The picture, made smaller first; the server checks the bytes and makes the JPEG. Uploaded as photos are (client.ts). */
+export async function changeAvatar(photo: File): Promise<User> {
   const form = new FormData();
-  form.append('avatar', photo, photo.name);
+  form.append('avatar', await photoToSend(photo));
   return api.upload<User>('/me/avatar', form);
 }
 

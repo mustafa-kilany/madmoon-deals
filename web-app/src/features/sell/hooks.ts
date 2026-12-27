@@ -7,7 +7,7 @@ import type { CreateListingInput } from '@app/services/catalog/types';
 import { ApiError } from '~/api/client';
 import { queryKeys } from '~/api/queryClient';
 import { createListing, updateListing, uploadListingPhoto, withdrawListing } from './api';
-import { MAX_PHOTOS, moveItem, photoFileProblem, type PhotoStatus } from './form';
+import { MAX_PHOTOS, PHOTO_TYPES, moveItem, type PhotoStatus } from './form';
 
 export const useCreateListing = () => {
   const client = useQueryClient();
@@ -34,7 +34,7 @@ export type Photo = {
   error?: ApiError;
 };
 
-export type Rejected = 'photoType' | 'photoTooBig' | 'photoLimit';
+export type Rejected = 'photoType' | 'photoLimit';
 
 let nextId = 1;
 
@@ -78,8 +78,7 @@ export function usePhotoUploads(initial: string[] = []) {
       const rejected: Rejected[] = [];
       const accepted: Photo[] = [];
       for (const file of files) {
-        const problem = photoFileProblem(file);
-        if (problem) rejected.push(problem);
+        if (!PHOTO_TYPES.includes(file.type)) rejected.push('photoType');
         else if (have + accepted.length >= MAX_PHOTOS) rejected.push('photoLimit');
         else {
           const preview = URL.createObjectURL(file);

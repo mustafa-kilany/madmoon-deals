@@ -65,7 +65,7 @@ export function TestCertificateField({ id, kind, onKind, type, readsHere, readin
   const say = (key: 'add' | 'checking' | 'passed' | 'failed' | 'stale') => t(screenshot ? `certificate.screenshot.${key}` : `certificate.${key}`);
   const take = (file: File | undefined) => {
     if (!file || !ready) return;
-    // The same checks as a listing photo (JPEG, PNG or WebP, up to 10 MB); the server reads the bytes.
+    // JPEG, PNG or WebP, up to 10 MB: sent as it is, for the small print; the server reads the bytes.
     const problem = photoFileProblem(file);
     if (problem) toast.error(t(`web.sell.${problem}`));
     else onPick(file);

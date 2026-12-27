@@ -8,12 +8,12 @@ import { ADDRESS_MAX, ADDRESS_MIN, normalizeJordanMobile } from '@app/lib/delive
 import { TITLE_MAX, descriptionValid, titleValid } from '@app/lib/listing';
 import { jod } from '@app/lib/money';
 import type { Condition, SaleType } from '@app/lib/types';
+import { PHOTO_MAX_BYTES } from '~/lib/photoToSend';
 import { PRIVATE_KEYS } from '~/stores/session';
 
 export const MAX_PHOTOS = 5;
-/** docs/API.md → POST /uploads/listing-photo: JPEG, PNG or WebP, up to 10 MB. */
+/** docs/API.md → POST /uploads/listing-photo: JPEG, PNG or WebP. */
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 /** The app's title rule (2 to 100 characters, @app/lib/listing). */
 export { TITLE_MAX };
 /** The API's smallest auction step (docs/API.md: incrementFils at least 100). */
@@ -252,7 +252,7 @@ export function serverProblems(message: string, saleType: SaleType): Problems {
   return problems;
 }
 
-/** Checked in the browser to help the seller; the server reads the bytes (S4). */
+/** A photo that goes as it is (the proof): checked in the browser to help the seller; the server reads the bytes (S4). */
 export function photoFileProblem(file: { type: string; size: number }): 'photoType' | 'photoTooBig' | undefined {
   if (!PHOTO_TYPES.includes(file.type)) return 'photoType';
   if (file.size > PHOTO_MAX_BYTES) return 'photoTooBig';

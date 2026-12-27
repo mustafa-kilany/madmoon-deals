@@ -2,6 +2,7 @@
 // the API (support/accounts.ts) and lists into Kids → Toys (support/sell.ts says why).
 import { signUpNewCustomer } from './support/accounts';
 import { API_URL, expect, test } from './support/fixtures';
+import { cutOut, phonePhoto, savingAtOnce, sentPhotos, watchPhotos } from './support/phonePhoto';
 import {
   ADDRESS,
   CATEGORY,
@@ -250,6 +251,48 @@ test('the photo box: progress, a refused file, a failed upload tried again, remo
   await page.getByRole('button', { name: t('addListing.removePhoto').replace('{{n}}', '1') }).click();
   await expect(page.getByTestId('sell-photo')).toHaveCount(4);
   await expect(page.getByRole('button', { name: t('addListing.addPhoto'), exact: true })).toBeVisible();
+});
+
+test('phone photos of any size go out small, upright and without where they were taken', async ({ page, lang, open, t, baseURL }, testInfo) => {
+  test.skip(!['phone-ar', 'computer-en'].includes(testInfo.project.name), 'a phone in Arabic and a computer in English');
+  await watchPhotos(page);
+  await signUpNewCustomer(page, baseURL!, 'Sell Phone Photos');
+  await open(`/${lang}/sell`);
+  const large = await phonePhoto(page, 0.99);
+  expect(large.length, 'larger than the server takes').toBeGreaterThan(10 * 1024 * 1024);
+  const jpeg = { mimeType: 'image/jpeg', buffer: large };
+  await addPhotos(page, [{ name: 'IMG_1.jpg', ...jpeg }, { name: 'IMG_2.jpg', ...jpeg }, { name: 'cut-out.png', mimeType: 'image/png', buffer: await cutOut(page) }]);
+  await photosUploaded(page, 3);
+  await expect(page.getByTestId('sell-photo').getByRole('alert')).toHaveCount(0);
+
+  const sent = await sentPhotos(page);
+  expect(sent).toMatchObject([
+    { type: 'image/jpeg', size: [1200, 1600], top: 'red', bottom: 'blue', notes: false },
+    { type: 'image/jpeg', size: [1200, 1600], top: 'red', bottom: 'blue', notes: false },
+    { type: 'image/jpeg', size: [1600, 941], top: 'white', bottom: 'white', notes: false },
+  ]);
+  for (const one of sent) expect(one.bytes).toBeLessThan(1024 * 1024);
+  // One at a time: five open together fill a phone's memory.
+  expect(await savingAtOnce(page)).toBe(1);
+
+  // One this browser can't make smaller, too large for the server: said so, not sent.
+  await addPhotos(page, { name: 'broken.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(10 * 1024 * 1024 + 1) });
+  await expect(page.getByTestId('sell-photo').nth(3).getByRole('alert')).toContainText(t('web.sell.photoTooBig'));
+  expect(await sentPhotos(page)).toHaveLength(3);
+});
+
+test('a private browser that gives back noise instead of the drawn photo sends the photo whole', async ({ page, lang, open, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name !== 'computer-en', 'the same in every view');
+  await watchPhotos(page);
+  await page.addInitScript(() => {
+    CanvasRenderingContext2D.prototype.getImageData = (_x, _y, width, height) => new ImageData(width, height);
+  });
+  await signUpNewCustomer(page, baseURL!, 'Sell Private');
+  await open(`/${lang}/sell`);
+  const whole = await phonePhoto(page);
+  await addPhotos(page, { name: 'IMG_1.jpg', mimeType: 'image/jpeg', buffer: whole });
+  await photosUploaded(page, 1);
+  expect(await sentPhotos(page)).toMatchObject([{ bytes: whole.length, size: [3000, 4000], notes: true }]);
 });
 
 test('leaving with unsaved work asks first', async ({ page, lang, open, t, baseURL }, testInfo) => {

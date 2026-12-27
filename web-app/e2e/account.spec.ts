@@ -5,8 +5,9 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { signUpNewCustomer } from './support/accounts';
-import { blockASeller, openAnOrder, testJpeg, whoAmI } from './support/account';
+import { blockASeller, openAnOrder, whoAmI } from './support/account';
 import { API_URL, expect, test } from './support/fixtures';
+import { phonePhoto, sentPhotos, watchPhotos } from './support/phonePhoto';
 
 type City = { id: string; name: { ar: string; en: string }; governorate?: { ar: string; en: string } };
 
@@ -101,16 +102,18 @@ test('a name too short shows the app’s message under the field and saves nothi
   expect((await whoAmI(page))?.name).toBe('Rania Test');
 });
 
-test('a picture uploads and shows', async ({ page, baseURL, lang, open, t }, testInfo) => {
+test('a picture from a phone goes out small and upright, and shows', async ({ page, baseURL, lang, open, t }, testInfo) => {
+  await watchPhotos(page);
   await signUpNewCustomer(page, baseURL!, 'Rania Test');
   await open(`/${lang}/account`);
   const before = (await whoAmI(page))!.avatarUrl;
 
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: t('profile.changePhoto') }).click();
-  await (await chooser).setFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: await testJpeg(page) });
+  await (await chooser).setFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: await phonePhoto(page) });
 
   await expect.poll(async () => (await whoAmI(page))?.avatarUrl, { message: 'the picture is saved' }).not.toBe(before);
+  expect(await sentPhotos(page)).toMatchObject([{ size: [1200, 1600], top: 'red', bottom: 'blue' }]);
   const after = (await whoAmI(page))!.avatarUrl;
   expect(after).toMatch(/\/files\/avatars\/.+\.jpg$/);
   const picture = page.getByRole('main').locator(`img[src="${after}"]`);

@@ -3,7 +3,7 @@
 // (that's W6.2), and no other spec counts that category (W3.3's browse spec counts mobiles live).
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect } from './fixtures';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -27,7 +27,7 @@ export const PHONE = '0791234567';
 export const uniqueTitle = (lang: string) => `Toy train ${lang} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /** Chooses files with the photo box's file field, as "Add Photo" does. */
-export async function addPhotos(page: Page, files: string[]) {
+export async function addPhotos(page: Page, files: Parameters<Locator['setInputFiles']>[0]) {
   await page.getByTestId('sell-photo-input').setInputFiles(files);
 }
 

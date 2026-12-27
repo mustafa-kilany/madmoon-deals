@@ -303,7 +303,7 @@ Each page copies the app's screen named here (and its screenshot in `docs/app-sc
 
 ### 6.15 Sell: `/ar/sell` (AddListingScreen, TestCertificateField, `18-add-listing`)
 
-* The app's sections, each a card: **photos** (a grid of four with an "add" tile; drop photos on it or choose them; the first is the cover, marked; drag or the arrow buttons to reorder; a × to remove; each uploads at once with its progress; a failed one says why and can be tried again), title, **category → type → brand → model** (searchable lists), condition (chips), description (the word count as you type; 10 or more), the **test report** when the type needs one (PLAN.md W6.2), **price or auction**, **pickup** (place, street, phone; remembered from the last listing), then Publish (`lg`).
+* The app's sections, each a card: **photos** (a grid of four with an "add" tile; drop photos on it or choose them; the first is the cover, marked; drag or the arrow buttons to reorder; a × to remove; each is made small on the device (`lib/photoToSend.ts`) and uploads at once with its progress; a failed one says why and can be tried again), title, **category → type → brand → model** (searchable lists), condition (chips), description (the word count as you type; 10 or more), the **test report** when the type needs one (PLAN.md W6.2), **price or auction**, **pickup** (place, street, phone; remembered from the last listing), then Publish (`lg`).
 * **Computer:** a centred column (`max-w-2xl`).
 * **States:** Publish stays off until the required parts are there; leaving with unsaved work asks first (the browser's own "leave page?").
 
