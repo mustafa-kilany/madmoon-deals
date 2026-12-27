@@ -5,6 +5,7 @@ import { ApiError } from '../../lib/errors';
 // the real file type is read from its bytes, not its name; it's turned upright
 // (camera orientation) and re-encoded, which drops every bit of EXIF data
 // (camera GPS position included); it's resized; thumbnails are cropped square.
+// A JPEG has no see-through parts: a cut-out's are white, not the black they'd turn into.
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp']);
 const MIN_BYTES = 1024;
@@ -40,6 +41,7 @@ export const fullSize = (data: Buffer, maxSide: number, jpeg: JpegOptions = { qu
     sharp(data)
       .rotate()
       .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#fff' })
       .jpeg({ ...jpeg, mozjpeg: true })
       .toBuffer(),
   );
@@ -50,6 +52,7 @@ export const square = (data: Buffer, side: number) =>
     sharp(data)
       .rotate()
       .resize(side, side, { fit: 'cover' })
+      .flatten({ background: '#fff' })
       .jpeg({ quality: 78, mozjpeg: true })
       .toBuffer(),
   );

@@ -105,6 +105,23 @@ test('a photo cut off on its way is refused, not a server error', async () => {
   }
 });
 
+test('the see-through part of a cut-out picture is saved white, not black', async () => {
+  const thing = await sharp({ create: { width: 800, height: 400, channels: 3, background: '#000', noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).png().toBuffer();
+  const cutOut = await sharp({ create: { width: 800, height: 800, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: thing, gravity: 'south' }])
+    .png()
+    .toBuffer();
+  const response = await upload('/uploads/listing-photo', 'photo', cutOut, tokens.customer);
+  assert.equal(response.status, 201);
+  const { url } = await response.json();
+  const both = [url, url.replace('.jpg', '_400.jpg')];
+  created.push(...both);
+  for (const address of both) {
+    const corner = [...(await sharp(await download(address)).raw().toBuffer()).subarray(0, 3)];
+    assert.ok(Math.min(...corner) > 240, `${address}: ${corner}`);
+  }
+});
+
 test('avatar: a 512 × 512 picture the profile points to', async () => {
   const response = await upload('/me/avatar', 'avatar', await photoWithGps(), tokens.customer);
   assert.equal(response.status, 200);
