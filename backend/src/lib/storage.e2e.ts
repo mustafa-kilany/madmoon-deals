@@ -35,7 +35,7 @@ function signatureValid(req: IncomingMessage, body: Buffer) {
   return hmac(key, toSign).toString('hex') === signature;
 }
 
-const objects = new Map<string, { body: Buffer; type?: string }>();
+const objects = new Map<string, { body: Buffer; type?: string; cache?: string }>();
 let badSignatures = 0;
 let checkedSignatures = 0;
 const s3 = createServer((req, res) => {
@@ -54,7 +54,7 @@ const s3 = createServer((req, res) => {
 function answer(req: IncomingMessage, body: Buffer, res: import('node:http').ServerResponse) {
   const key = decodeURIComponent(req.url ?? '');
   if (req.method === 'PUT') {
-    objects.set(key, { body, type: req.headers['content-type'] });
+    objects.set(key, { body, type: req.headers['content-type'], cache: req.headers['cache-control'] });
     res.writeHead(200).end();
   } else if (req.method === 'GET') {
     const object = objects.get(key);
@@ -116,7 +116,10 @@ test('a listing photo goes to the public bucket; its URL is the public address a
   assert.equal(photo.status, 201);
   assert.match(photo.body.url, /^https:\/\/files\.example\.com\/listings\/[\w-]+\.jpg$/);
   assert.equal(keys('/pub/listings/').length, 2, 'full size + thumbnail');
-  assert.equal(objects.get(keys('/pub/listings/')[0])?.type, 'image/jpeg');
+  const kept = objects.get(keys('/pub/listings/')[0]);
+  assert.equal(kept?.type, 'image/jpeg');
+  // Kept for 30 days by a visitor's browser, a day by the shared copies, so a deleted photo is soon gone for everybody.
+  assert.equal(kept?.cache, 'public, max-age=2592000, s-maxage=86400, immutable');
 
   // Stored independently of the address.
   const row = await prisma.upload.findFirstOrThrow({ where: { userId: seller.id } });
@@ -139,6 +142,7 @@ test('a certificate original goes to the private bucket only, and only an admin 
   const row = await prisma.testCertificate.findUniqueOrThrow({ where: { id: check.body.id } });
   assert.match(row.photoUrl, /^private:certificates\//);
   assert.equal(keys('/priv/certificates/').length, 1);
+  assert.equal(objects.get(keys('/priv/certificates/')[0])?.cache, 'private, no-store');
   assert.equal(keys('/pub/certificates/').filter(k => k.includes('_blurred')).length, 1);
   assert.ok(!keys('/pub/').some(k => k.endsWith(`${row.photoUrl.slice('private:'.length)}`)), 'the original isn’t in the public bucket');
 

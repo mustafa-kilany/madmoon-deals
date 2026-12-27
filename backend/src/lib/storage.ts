@@ -107,7 +107,9 @@ function s3Bucket(bucket: string, cacheControl: string) {
 }
 
 function s3Public(): Storage {
-  const bucket = s3Bucket(env.S3_PUBLIC_BUCKET!, 'public, max-age=2592000, immutable');
+  // A visitor's browser keeps a photo for 30 days. Cloudflare's copies (s-maxage) are asked for again every day:
+  // it goes on showing a photo that was deleted here until its copy runs out.
+  const bucket = s3Bucket(env.S3_PUBLIC_BUCKET!, 'public, max-age=2592000, s-maxage=86400, immutable');
   return {
     async put(key, data) {
       if (!safeKey(key)) throw new Error('Bad storage key');

@@ -35,7 +35,8 @@ check('a private file isn’t reachable from the public address', !viaCdn.ok, St
 
 await storage.remove(publicRef);
 await privateStorage.remove(privateRef);
-check('deleted files are gone', (await privateStorage.read(privateRef)) === undefined && !(await fetch(publicUrl, { cache: 'no-store' })).ok);
+// Asked under another address: Cloudflare answers the first one from its own copy for up to a day (lib/storage.ts).
+check('deleted files are gone', (await privateStorage.read(privateRef)) === undefined && !(await fetch(`${publicUrl}?deleted`)).ok);
 
 console.log(failed ? `${failed} problems.` : 'Storage is ready.');
 process.exit(failed ? 1 : 0);
