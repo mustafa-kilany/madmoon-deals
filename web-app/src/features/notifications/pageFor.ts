@@ -14,11 +14,12 @@ export function pageForNotification(lang: Lang, item: Pick<InboxItem, 'type' | '
       return id ? urls.chat(lang, id) : urls.chats(lang);
     case 'outbid':
     case 'auction_won':
+    case 'listing': // the seller's own: hidden, or back on sale
       return id ? urls.listing(lang, id) : null;
     case 'order':
       return id ? urls.order(lang, id) : urls.orders(lang);
     case 'sale':
-      return urls.sales(lang); // its id is an order, a listing or a person, so the list
+      return urls.sales(lang); // its id is an order, a listing taken down or a person, so the list
     case 'support':
       return urls.support(lang);
     default:

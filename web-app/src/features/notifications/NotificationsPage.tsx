@@ -22,6 +22,7 @@ const icons: Record<string, IconName> = {
   offer: 'Tag',
   outbid: 'Gavel',
   auction_won: 'Gavel',
+  listing: 'Tag',
   order: 'Box',
   sale: 'Tag',
   support: 'Mail',

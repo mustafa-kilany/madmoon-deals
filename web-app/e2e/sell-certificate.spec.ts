@@ -92,6 +92,25 @@ test('a passing report unlocks Publish, and the new listing carries it', async (
   expect(item.testCertificate?.specs).toEqual(check.specs);
 });
 
+test('a photo the busy server hasn’t read yet: received, not “it matches”, and it can be published', async ({ page, lang, open, t, shot, baseURL }) => {
+  await signUpNewCustomer(page, baseURL!, 'Report Unread');
+  await open(`/${lang}/sell`);
+  await chooseDevice(page, t, PASSING);
+  await chooseShopReport(page, t);
+  await fillTheRest(page, t, uniqueTitle(lang));
+  // The answer of a server with too many photos in line (docs/API.md: passed, pending, no device).
+  await page.route(`${API_URL}/test-certificates`, route =>
+    route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ id: 'unread-check', status: 'passed', pending: true, problems: [], specs: [] }) }),
+  );
+  await addReport(page, page.getByRole('button', { name: t('certificate.add') }));
+  const result = page.getByTestId('sell-certificate-result');
+  await expect(result.getByText(t('certificate.received'))).toBeVisible();
+  await expect(result.getByText(t('certificate.checkedLater'))).toBeVisible();
+  await expect(result.getByText(t('certificate.passed'))).toHaveCount(0);
+  await expect(page.getByRole('button', { name: t('addListing.submit') })).toBeEnabled();
+  await shot('W6.2-sell-certificate-unread');
+});
+
 test('a report for another model is refused with the server’s reason, and another photo can be used', async ({ page, lang, open, t, shot, baseURL }, testInfo) => {
   test.skip(!['phone-ar', 'computer-en'].includes(testInfo.project.name), 'a phone in Arabic and a computer in English');
   await signUpNewCustomer(page, baseURL!, 'Report Refused');

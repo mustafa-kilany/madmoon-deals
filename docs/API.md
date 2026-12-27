@@ -19,7 +19,7 @@ no `deviceProof` / `testCertificate`. If it disagrees, the listing is hidden unt
 
 **No seller is turned down because the server is busy** (the phone app too): with 4 photos in line, or when the reading
 fails, the answer is `status: "passed"`, `pending: true`, no `device` and empty `specs` (before: 503). The server reads the photo
-within 24 hours. If it doesn't pass, the listing is hidden and the seller gets a notification (`type: "sale"`, `id`: the listing)
+within 24 hours. If it doesn't pass, the listing is hidden and the seller gets a notification (`type: "listing"`, `id`: the listing)
 with the reason; another one when staff put it back.
 
 ## Changes on 2026-12-18 (Business RFPs, `web-app/PLAN.md` W10)
@@ -1374,6 +1374,7 @@ now; iPhones once an Apple push key is added to Firebase.
   | New offer, counter-offer, accepted, declined | the other side | `{ "type": "offer", "id": chatId }` |
   | Outbid | the bidder who was on top | `{ "type": "outbid", "id": listingId }` |
   | Auction won | the winner | `{ "type": "auction_won", "id": listingId }` |
+  | Hidden: the proof photo doesn't match; back on sale | the seller | `{ "type": "listing", "id": listingId }` |
   | Paid ("Sold!", B15.1) | the seller | `{ "type": "sale", "id": orderId }` |
   | Assigned to a driver (B15.5) | the driver | `{ "type": "delivery", "id": orderId }` |
   | Picked up, on the way (B15.5) | the buyer | `{ "type": "order", "id": orderId }` |

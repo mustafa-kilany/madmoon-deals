@@ -316,6 +316,22 @@ describe('Sell form: Publish waits for a complete form', () => {
     });
   });
 
+  it('a photo the busy server hasn’t read yet: received, and it can be published', async () => {
+    await fillSofa();
+    await fireEvent.press(screen.getByLabelText('Category'));
+    await fireEvent.press(screen.getByText('Mobiles'));
+    await fireEvent.changeText(screen.getByTestId('picker-Brand (optional)'), 'Samsung');
+    checkMutate.mockImplementation((_input: unknown, { onSuccess }: { onSuccess: (c: object) => void }) =>
+      onSuccess({ id: 'cert-2', status: 'passed', problems: [], specs: [], pending: true }),
+    );
+    await fireEvent.press(screen.getByText('Add the screenshot'));
+    expect(screen.getByText('Photo received')).toBeTruthy();
+    expect(screen.getByText(/We check the photo within 24 hours/)).toBeTruthy();
+    expect(screen.queryByText('The details match')).toBeNull(); // nobody has read it
+    await fireEvent.press(publish());
+    expect(createMutate.mock.calls[0][0]).toMatchObject({ testCertificateId: 'cert-2' });
+  });
+
   it('a screenshot is never enough for an auction', async () => {
     await fillSofa(['price']);
     await fireEvent.press(screen.getByLabelText('Category'));

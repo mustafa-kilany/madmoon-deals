@@ -52,7 +52,7 @@ const serverCant = (error: Error) => {
 const notice = async (who: string) => {
   await flushJobs();
   const n = await prisma.notification.findFirst({ where: { user: { email: mail(who) } }, orderBy: { createdAt: 'desc' } });
-  return n && [n.refId, n.bodyEn, n.bodyAr];
+  return n && [n.refId, n.bodyEn, n.bodyAr, n.type];
 };
 
 const call = async (method: string, path: string, who?: string, body?: object) => {
@@ -243,7 +243,7 @@ test('taken unread, and it doesn’t match: hidden, the seller is warned with th
   await checkNextProof();
   assert.equal(await forSale(item.id), false);
   const warned = await notice('phone');
-  assert.equal(warned?.[0], item.id);
+  assert.deepEqual([warned?.[0], warned?.[3]], [item.id, 'listing'], 'a tap opens the listing, where it can be removed');
   assert.match(warned![1]!, /^Warning: we hid your listing because the proof photo doesn’t show this device\./);
   assert.match(warned![2]!, /^تنبيه: أخفينا إعلانك لأن صورة الإثبات لا تُظهر هذا الجهاز/);
 

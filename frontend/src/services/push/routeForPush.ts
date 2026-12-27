@@ -18,6 +18,8 @@ export function routeForPush(
     case 'outbid':
     case 'auction_won':
       return id ? { name: 'AuctionBidding', params: { itemId: id } } : null;
+    case 'listing':
+      return id ? { name: 'Product', params: { itemId: id } } : null;
     case 'order':
       return { name: 'OrderTracking' };
     case 'delivery':

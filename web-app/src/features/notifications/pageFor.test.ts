@@ -12,6 +12,7 @@ describe('pageForNotification', () => {
     expect(open('offer')).toBe('/en/chats/x-1');
     expect(open('outbid')).toBe('/en/listing/x-1');
     expect(open('auction_won')).toBe('/en/listing/x-1');
+    expect(open('listing')).toBe('/en/listing/x-1');
     expect(open('order')).toBe('/en/orders/x-1');
     expect(open('sale')).toBe('/en/sales');
     expect(open('support')).toBe('/en/support');
@@ -30,7 +31,7 @@ describe('pageForNotification', () => {
 
   it('knows every kind the app knows, except the courier one', () => {
     const kinds = [...appRoutes.matchAll(/case '(\w+)':/g)].map(match => match[1] ?? '');
-    expect(kinds).toEqual(expect.arrayContaining(['chat', 'offer', 'outbid', 'auction_won', 'order', 'delivery', 'support', 'sale']));
+    expect(kinds).toEqual(expect.arrayContaining(['chat', 'offer', 'outbid', 'auction_won', 'listing', 'order', 'delivery', 'support', 'sale']));
     for (const type of kinds) if (type !== 'delivery') expect(open(type), type).not.toBeNull();
   });
 });

@@ -417,7 +417,7 @@ const pushProofRefusedJob = defineJob('pushProofRefused', async ({ listingId }: 
           ? `تنبيه: أخفينا إعلانك لأن ${ar}. سيراجعه فريقنا. إذا كانت الصورة خاطئة، احذف الإعلان وانشره من جديد بالصورة الصحيحة.`
           : `Warning: we hid your listing because ${en}. Our team will look at it. If it was the wrong photo, remove the listing and post it again with the right one.`,
     }),
-    { type: 'sale', id: listingId },
+    { type: 'listing', id: listingId }, // its own page: Edit and Remove are there
   );
 });
 
@@ -434,7 +434,7 @@ const pushProofAcceptedJob = defineJob('pushProofAccepted', async ({ listingId }
       title: titleOf(listing, lang),
       body: lang === 'ar' ? 'راجع فريقنا صورة الإثبات وهي صحيحة. إعلانك معروض للبيع من جديد.' : 'Our team checked your proof photo and it is fine. Your listing is on sale again.',
     }),
-    { type: 'sale', id: listingId },
+    { type: 'listing', id: listingId }, // its own page: Edit and Remove are there
   );
 });
 
