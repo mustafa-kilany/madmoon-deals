@@ -1,10 +1,9 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parentPort } from 'node:worker_threads';
-import { readPage, type OcrModels, type RunModel } from '@/lib/ocr/paddle';
+import { readPage, withoutInk, type OcrModels, type RunModel } from '@/lib/ocr/paddle';
 import * as ort from 'onnxruntime-node';
 import sharp from 'sharp';
-import { withoutInk } from './photo';
 
 // The reading itself, on a thread of its own (paddleOcr.ts starts it): a photo takes about a
 // second of solid work, and live bids and chat must not wait for it.

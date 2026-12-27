@@ -10,6 +10,13 @@ The app's HTTP service layer (`frontend/src/services/*/http.ts`) and API client 
   `[{ item: Item, myBidFils: number, leading: boolean }]`. `myBidFils` is their highest bid; `leading` is true
   while it is the auction's current bid. An auction leaves the list when it ends.
 
+## Changes on 2026-12-26 (proof photos read by the seller's computer)
+
+Nothing changes for the phone app. The website may send `reading` with `POST /test-certificates`: what the seller's own
+computer read off the photo. If that passes, the answer comes without waiting for the server's reading, with
+`pending: true`, and the listing can be published. The server reads the same photo afterwards; until it agrees, `Item` has
+no `deviceProof` / `testCertificate`. If it disagrees, the listing is hidden until staff decide.
+
 ## Changes on 2026-12-18 (Business RFPs, `web-app/PLAN.md` W10)
 
 Nothing changes for the phone app. New endpoints under `/business` for registered companies on the website: see **Business RFPs** below.
@@ -650,6 +657,8 @@ type, brand or model, the app asks them to check it again.
   * **Request:** `multipart/form-data` with `photo` (JPEG/PNG/WebP, up to 10 MB; the app sends up to
     2000 px, sharp enough to read) and the device the seller chose: `category`, `type`, `brand`,
     `model?` (no field when there is no model), and `kind?` (`shop_certificate` when left out).
+    `reading?` (website on a computer): JSON, `[{ text, confidence }]`, one or two pages of up to 3000 characters:
+    the photo as read there, and a shop's report again without its coloured ink. Anything else in it counts as not sent.
   * **Response (201):**
     ```ts
     type CertificateCheck = {
@@ -669,6 +678,7 @@ type, brand or model, the app asks them to check it again.
       testedAt?: string;       // ISO-8601, the date on the report
       device?: string;         // brand + model as written, e.g. "Apple iPhone 14 Pro"
       specs: string[];         // normalised, e.g. ["128GB", "8GB RAM", "Battery 89%"]
+      pending?: true;          // passed on the seller's computer's reading; the server hasn't read the photo yet
     };
     ```
   * A failed check is a normal **201** with `status: "failed"` (the app shows the problems). Errors are
@@ -697,6 +707,13 @@ type, brand or model, the app asks them to check it again.
      listing → `already_used`.
   8. `passed` only when there are no problems. Store the photo, the OCR text and the result so admins
      can review disputes; reports from shops that keep getting flagged can be blocked.
+* **When the seller's computer has read the photo** (`reading`): the server puts that text through the same rules. A pass
+  counts at once (`pending: true`); anything else is ignored and the server reads the photo while the seller waits.
+  The server then reads every pending photo itself (`backend/src/modules/certificates/serverCheck.ts`):
+  * it passes: buyers see the proof from then on;
+  * it doesn't, and it is on a listing: the listing is hidden (no orders, offers or bids) and staff decide under Test
+    certificates. Not on a listing yet: `status` becomes `failed`, so `POST /listings` refuses it;
+  * a seller whose computer was wrong once always waits for the server's reading, until staff approve that photo.
 * **What buyers see** (`Item.testCertificate`): the photo, shop, date and specs. Serve a copy of the
   photo with the IMEI / serial **blurred** (OCR gives its position) and never return the OCR text.
 * Refurbished imports (`POST /admin/refurbished/import`) don't need a certificate: the brand

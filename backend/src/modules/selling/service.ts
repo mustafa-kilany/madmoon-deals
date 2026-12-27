@@ -62,6 +62,12 @@ export async function createListing(seller: User, input: NewListing) {
   const testCertificateId = await certificateFor(seller.id, input);
   const auction = input.saleType === 'auction';
   return prisma.$transaction(async tx => {
+    if (testCertificateId) {
+      // The server may be reading this photo right now (certificates/serverCheck.ts): its answer comes before or after, never between.
+      const [cert] = await tx.$queryRaw<{ status: string }[]>`
+        SELECT "status"::text FROM "TestCertificate" WHERE "id" = ${testCertificateId} FOR UPDATE`;
+      if (cert?.status !== 'passed') throw invalid('testCertificateId: a passed test certificate for this device is required');
+    }
     const listing = await tx.listing.create({
       data: {
         category: input.category,

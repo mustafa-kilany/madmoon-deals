@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { brandOnPaper, checkScreenshotText, deviceInText, findSerials, findSpecs, modelOnPaper, westernDigits } from '@/lib/deviceProof';
-import { bothReadings, checkCertificateText, findDates, findJordanPhone, recentTestDate } from './checks';
+import { bothReadings, checkCertificateText, findDates, findJordanPhone, recentTestDate } from '@/lib/shopReport';
 import type { OcrResult } from './ocr';
 
 const ocr = (text: string, confidence = 0.95): OcrResult => ({

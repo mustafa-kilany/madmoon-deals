@@ -63,6 +63,9 @@ const MAX_WAITING = 8;
 
 export class OcrBusy extends Error {}
 
+/** A seller is waiting for a photo right now. */
+export const ocrIsBusy = () => waiting > 0;
+
 export const paddleOcr: OcrProvider = {
   name: 'paddleocr',
   async read(image, options = {}) {

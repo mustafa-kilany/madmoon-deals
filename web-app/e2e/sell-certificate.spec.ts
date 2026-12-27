@@ -24,6 +24,10 @@ async function fillTheRest(page: Page, t: (key: string) => string, title: string
 const checked = (page: Page) =>
   page.waitForResponse(response => response.request().method() === 'POST' && response.url() === `${API_URL}/test-certificates`);
 
+// On a computer each of these reads its photo in the page with the real reader (sell-read-here.spec.ts), which
+// takes a whole core and some 400 MB: one after another, not all at once.
+test.describe.configure({ mode: 'default', timeout: 90_000 });
+
 type Check = { id: string; status: string; problems: string[]; device?: string; specs: string[] };
 
 test('a passing report unlocks Publish, and the new listing carries it', async ({ page, lang, open, t, shot, baseURL }) => {

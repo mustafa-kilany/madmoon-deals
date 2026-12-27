@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { checkScreenshotText, type ProofKind } from '@/lib/deviceProof';
+import { checkScreenshotText, type ChosenDevice, type ProofKind } from '@/lib/deviceProof';
+import { bothReadings, checkCertificateText, type ReadText, type TextCheck } from '@/lib/shopReport';
+import type { CertificateProblem } from '@/lib/types';
 import { prisma } from '../../db';
 import { env } from '../../env';
 import { ApiError } from '../../lib/errors';
@@ -7,17 +9,20 @@ import { keyedHash } from '../../lib/hash';
 import { privateStorage, storage } from '../../lib/storage';
 import { findType } from '../../reference';
 import { fullSize } from '../uploads/images';
-import { bothReadings, checkCertificateText, type CertificateProblem, type TextCheck } from './checks';
 import { fakeOcr, type FakeDevice } from './fakeOcr';
-import type { OcrProvider, OcrResult, ReadOptions } from './ocr';
+import type { OcrProvider, OcrWord, ReadOptions } from './ocr';
 import { OcrBusy, paddleOcr } from './paddleOcr';
 import { blurWords, imageHash, serialWords } from './photo';
 import { noStampDetector } from './stamp';
 
 // POST /test-certificates (BACKEND_PLAN B4.3): docs/API.md → Shop test
-// certificates, steps 1–8. Answers in a few seconds: one OCR call, the rest local.
+// certificates, steps 1–8. The seller's computer may have read the photo already (the website);
+// then this answers at once and the server's own reading follows (serverCheck.ts).
 
 export type CertificateDevice = { kind: ProofKind; category: string; type: string; brand: string; model?: string };
+
+/** What the seller's computer read: the page, and a shop's report again without its coloured ink. */
+export type SellerReading = ReadText[];
 
 let ocrOverride: ((device: FakeDevice) => OcrProvider) | null = null;
 /** Tests only: read certificates with this instead (e.g. a scripted page of text). */
@@ -42,15 +47,24 @@ const CLEAR_SCREENSHOT = 0.85;
 /** Below this it is blurry: say so, rather than "a different device". */
 const MIN_SCREENSHOT_CONFIDENCE = 0.75;
 
-export async function checkCertificate(userId: string, photo: Buffer, device: CertificateDevice) {
-  const type = findType(device.category, device.type);
-  if (!type) throw new ApiError(422, 'VALIDATION', `No type ${device.type} in ${device.category}`);
-  if (!type.requiresTestCertificate)
-    throw new ApiError(422, 'VALIDATION', `${device.type} listings don't need a test certificate`);
+/** The rules on one page of text; the server and the seller's computer use the same ones. */
+function checkText(page: ReadText, kind: ProofKind, chosen: ChosenDevice): TextCheck {
+  return kind === 'device_screenshot'
+    ? checkScreenshotText(page.confidence < MIN_SCREENSHOT_CONFIDENCE ? '' : page.text, chosen)
+    : checkCertificateText(page, chosen, new Date());
+}
 
-  // Upright and without EXIF, so OCR word boxes match the copy we blur.
-  const image = await fullSize(photo, 2000);
-  const screenshot = device.kind === 'device_screenshot';
+type Page = ReadText & { words: OcrWord[] };
+type Reading = { provider: string; pages: Page[]; text: TextCheck };
+
+const chosenDevice = (device: CertificateDevice): ChosenDevice => ({
+  brand: device.brand,
+  model: device.model,
+  knownModels: findType(device.category, device.type)?.models?.[device.brand] ?? [],
+});
+
+/** The server reads the photo. */
+export async function readProof(image: Buffer, device: CertificateDevice): Promise<Reading> {
   const read = (options?: ReadOptions) =>
     ocrFor(device)
       .read(image, options)
@@ -58,72 +72,105 @@ export async function checkCertificate(userId: string, photo: Buffer, device: Ce
         if (error instanceof OcrBusy) throw new ApiError(503, 'INTERNAL', 'Many photos are being checked: try again in a minute');
         throw error;
       });
-  const [ocr, stamp, hash] = await Promise.all([
-    read(),
-    screenshot ? null : noStampDetector.detect(image),
-    imageHash(image),
-  ]);
-  const knownModels = type.models?.[device.brand] ?? [];
-  const chosen = { brand: device.brand, model: device.model, knownModels };
-  const check = (page: OcrResult): TextCheck =>
-    screenshot
-      ? checkScreenshotText(page.confidence < MIN_SCREENSHOT_CONFIDENCE ? '' : page.text, chosen)
-      : checkCertificateText(page, chosen, new Date());
-  let text = check(ocr);
-  const pages = [ocr];
-  if (!screenshot && text.problems.length) {
+  const chosen = chosenDevice(device);
+  const first = await read();
+  const pages = [first];
+  let text = checkText(first, device.kind, chosen);
+  if (device.kind === 'shop_certificate' && text.problems.length) {
     // The stamp may sit on the name or the date: look again without its ink.
     const again = await read({ withoutInk: true });
-    text = bothReadings(text, check(again));
+    text = bothReadings(text, checkText(again, device.kind, chosen));
     pages.push(again);
   }
-  const problems: CertificateProblem[] = [...text.problems];
-  if (stamp?.found === false) problems.push('no_stamp');
+  return { provider: first.provider, pages, text };
+}
 
-  // Step 7: the same photo, or the same IMEI / serial, on another listing, or
-  // on one an admin rejected (B8.3: a fake doesn't come back on a new listing).
-  const serialHashes = text.serials.map(serial => keyedHash('serial', serial));
+/**
+ * The seller's computer read it, and by our rules that passes: enough to publish with. Anyone can
+ * send any text, so it only counts until the server has read the photo too (serverCheck.ts), and
+ * not at all from a seller whose computer was wrong before.
+ */
+async function sellerReading(userId: string, device: CertificateDevice, sent: SellerReading): Promise<Reading | undefined> {
+  if (!sent.length) return undefined;
+  const chosen = chosenDevice(device);
+  const text = sent.map(page => checkText(page, device.kind, chosen)).reduce(bothReadings);
+  if (text.problems.length) return undefined; // the server's own reading decides
+  const wrongBefore = await prisma.testCertificate.findFirst({ where: { userId, serverCheck: 'disagreed' }, select: { id: true } });
+  return wrongBefore ? undefined : { provider: 'seller-computer', pages: sent.map(page => ({ ...page, words: [] })), text };
+}
+
+/** Step 7: the same photo, or the same IMEI / serial, on another listing, or on one an admin rejected (B8.3: a fake doesn't come back on a new listing). */
+async function alreadyUsed(hash: string, serialHashes: string[], except?: string) {
   const reused = await prisma.testCertificate.findFirst({
     where: {
+      ...(except && { id: { not: except } }),
       OR: [{ imageHash: hash }, ...(serialHashes.length ? [{ serialHashes: { hasSome: serialHashes } }] : [])],
       AND: [{ OR: [liveListing, { problems: { has: ADMIN_REJECTED } }] }],
     },
     select: { id: true },
   });
-  if (reused) problems.push('already_used');
+  return !!reused;
+}
 
-  const name = `certificates/${randomUUID()}`;
-  const [photoUrl, blurredUrl] = await Promise.all([
-    privateStorage.put(`${name}.jpg`, image), // the original: admins only
-    // Buyers never see a screenshot: settings can show a phone number, not only the IMEI.
-    screenshot
+/** Everything a reading says about the photo, as the certificate's row keeps it. `name`: where its files go. */
+export async function judge(image: Buffer, device: CertificateDevice, { provider, pages, text }: Reading, name: string, except?: string) {
+  const screenshot = device.kind === 'device_screenshot';
+  const byServer = provider !== 'seller-computer';
+  const [stamp, hash] = await Promise.all([screenshot ? null : noStampDetector.detect(image), imageHash(image)]);
+  const serialHashes = text.serials.map(serial => keyedHash('serial', serial));
+  const problems: CertificateProblem[] = [...text.problems];
+  if (stamp?.found === false) problems.push('no_stamp');
+  if (await alreadyUsed(hash, serialHashes, except)) problems.push('already_used');
+  // Buyers never see a screenshot: settings can show a phone number, not only the IMEI. And only the
+  // server knows where on the photo the IMEI is: no copy for buyers before it has read it.
+  const blurredUrl =
+    screenshot || !byServer
       ? null
-      : blurWords(image, serialWords(pages.flatMap(page => page.words), text.serials)).then(blurred => storage.put(`${name}_blurred.jpg`, blurred)),
-  ]);
+      : await storage.put(`${name}_blurred.jpg`, await blurWords(image, serialWords(pages.flatMap(page => page.words), text.serials)));
+  return {
+    problems,
+    shopName: text.shopName ?? null,
+    shopPhone: text.shopPhone ?? null,
+    testedAt: text.testedAt ?? null,
+    device: text.device ?? null,
+    specs: text.specs,
+    blurredUrl,
+    imageHash: hash,
+    // Only IMEIs the server saw: with made-up ones, a scammer could block somebody else's device.
+    serialHashes: byServer ? serialHashes : [],
+    ocrProvider: provider,
+    ocrText: pages.map(page => page.text).join('\n\n'), // for disputes; never returned to the app
+    // false = an admin looks at it (admin/queues.ts).
+    stampChecked: byServer && (stamp ? stamp.found !== null : pages[0].confidence >= CLEAR_SCREENSHOT && text.serials.length > 0),
+  };
+}
 
+export async function checkCertificate(userId: string, photo: Buffer, device: CertificateDevice, sent: SellerReading = []) {
+  const type = findType(device.category, device.type);
+  if (!type) throw new ApiError(422, 'VALIDATION', `No type ${device.type} in ${device.category}`);
+  if (!type.requiresTestCertificate)
+    throw new ApiError(422, 'VALIDATION', `${device.type} listings don't need a test certificate`);
+
+  // Upright and without EXIF, so OCR word boxes match the copy we blur.
+  const image = await fullSize(photo, 2000);
+  const fromSeller = await sellerReading(userId, device, sent);
+  const name = `certificates/${randomUUID()}`;
+  const judged = await judge(image, device, fromSeller ?? (await readProof(image, device)), name);
+  const photoUrl = await privateStorage.put(`${name}.jpg`, image); // the original: admins only
+  const status = judged.problems.length ? 'failed' : 'passed';
   return prisma.testCertificate.create({
     data: {
+      ...judged,
       userId,
       kind: device.kind,
-      status: problems.length ? 'failed' : 'passed',
-      problems,
+      status,
       category: device.category,
       type: device.type,
       brand: device.brand,
       model: device.model,
-      shopName: text.shopName,
-      shopPhone: text.shopPhone,
-      testedAt: text.testedAt,
-      device: text.device,
-      specs: text.specs,
       photoUrl,
-      blurredUrl,
-      imageHash: hash,
-      serialHashes,
-      ocrProvider: ocr.provider,
-      ocrText: pages.map(page => page.text).join('\n\n'), // for disputes; never returned to the app
-      // false = an admin looks at it (admin/queues.ts).
-      stampChecked: stamp ? stamp.found !== null : ocr.confidence >= CLEAR_SCREENSHOT && text.serials.length > 0,
+      // A failed one can't be published with: nothing to look at again.
+      ...(fromSeller && status === 'passed' && { serverCheck: 'pending' as const, serverCheckAt: new Date() }),
     },
   });
 }
@@ -138,4 +185,6 @@ export const toCertificateCheck = (c: Awaited<ReturnType<typeof checkCertificate
   ...(c.testedAt && { testedAt: c.testedAt.toISOString() }),
   ...(c.device && { device: c.device }),
   specs: c.specs,
+  // Read by the seller's computer: buyers see the proof once the server has read it too.
+  ...(c.serverCheck === 'pending' && { pending: true }),
 });

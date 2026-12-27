@@ -77,5 +77,7 @@ export async function addReport(page: Page, button: Locator, photo = reportPhoto
   const chooser = page.waitForEvent('filechooser');
   await button.click();
   await (await chooser).setFiles(photo);
+  // A computer reads the photo itself first (a few seconds, longer on a busy machine); phones send it at once.
+  await expect(page.getByTestId('sell-certificate-result')).toBeVisible({ timeout: 60_000 });
   return photo;
 }

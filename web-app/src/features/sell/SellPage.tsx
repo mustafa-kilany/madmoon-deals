@@ -31,8 +31,9 @@ import { useUser } from '~/stores/session';
 import { toast } from '~/stores/toast';
 import { PhotoBox } from './components/PhotoBox';
 import { deviceInText, type ProofKind } from '@app/lib/deviceProof';
+import type { ReadText } from '@app/lib/shopReport';
 import { TestCertificateField } from './TestCertificateField';
-import { canReadHere, readPhotoHere } from './readHere';
+import { canReadHere, readPhotoHere, readProofHere } from './readHere';
 import { certificateStatus, deviceKey, useTestCertificate, type CertificateDevice } from './certificate';
 import {
   CONDITIONS,
@@ -269,12 +270,17 @@ function SellForm() {
     readingFor.current = deviceNow;
   }, [deviceNow]);
 
-  /** Without a brand or model yet, this computer reads them off the photo first; the server checks it either way. */
+  /** This computer reads the photo first: it fills in a brand or model not chosen yet, and what it read goes with the photo. */
   const pickProof = async (file: File) => {
     let { brand: name, model: exact } = device;
-    if (readsHere && typeInfo && (!name || (!exact && typeInfo.models?.[name]))) {
+    let read: ReadText[] = [];
+    if (readsHere && typeInfo) {
+      certificate.clear(); // a photo being replaced: its result isn't this one's
       setReading(true);
-      const found = deviceInText(await readPhotoHere(file), typeInfo);
+      const page = await readPhotoHere(file);
+      const found = page && (!name || (!exact && typeInfo.models?.[name])) ? deviceInText(page.text, typeInfo) : undefined;
+      const seen = found && (!name || found.brand === name) ? { brand: found.brand, model: exact ?? found.model } : { brand: name, model: exact };
+      if (page && seen.brand) read = await readProofHere(page, file, proofKind, { brand: seen.brand, model: seen.model, knownModels: typeInfo.models?.[seen.brand] ?? [] });
       setReading(false);
       // The seller chose something else meanwhile: theirs wins, and they add the photo again.
       if (readingFor.current !== deviceNow) return;
@@ -285,7 +291,7 @@ function SellForm() {
         change({ brand: name, model: exact ?? '', title }, ['brand', 'model', 'certificate']);
       }
     }
-    if (name) certificate.pick(file, proofKind, { ...device, brand: name, model: exact });
+    if (name) certificate.pick(file, proofKind, { ...device, brand: name, model: exact }, read);
     else toast.error(t('web.sell.brandNotRead'));
   };
 

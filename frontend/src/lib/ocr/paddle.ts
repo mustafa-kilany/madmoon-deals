@@ -526,6 +526,21 @@ function turned(p: Pixels, quarters: number): Pixels {
   return out;
 }
 
+/**
+ * Takes coloured ink off a photo's pixels, in place: each dot gets its brightest colour, so a
+ * blue or red stamp turns pale and the black print under it stays.
+ */
+export function withoutInk(
+  pixels: Uint8Array | Uint8ClampedArray,
+  channels: number,
+) {
+  for (let i = 0; i < pixels.length; i += channels)
+    pixels[i] =
+      pixels[i + 1] =
+      pixels[i + 2] =
+        Math.max(pixels[i]!, pixels[i + 1]!, pixels[i + 2]!);
+}
+
 /** A point on the turned photo, back on the photo as it was sent (`height` before the turn). */
 function turnedBack(at: Point, p: Pixels, quarters: number): Point {
   let { x, y } = at;

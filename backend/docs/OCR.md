@@ -51,6 +51,23 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
 * Tests: `paddleOcr.test.ts` reads the pages in `samples/` with the real models. The end-to-end tests use
   `OCR_MODE=fake`, refused in production.
 
+## Read on the seller's computer first (the website, 2026-12-26)
+
+The owner's decision: on a computer, the seller's own machine does the reading and decides, so they publish without
+waiting for the server. Same models, same code (`web-app/src/features/sell/readHere.ts`, `reader.worker.ts`), same rules
+(`frontend/src/lib/shopReport.ts`, `deviceProof.ts`).
+
+A seller controls their own computer and can make it say anything, so that answer only opens Publish. **The server reads
+the same photo afterwards** (`src/modules/certificates/serverCheck.ts`), one at a time and only while no seller is
+waiting for the reader. Until then buyers see no "details checked". If the server disagrees, the listing is hidden, staff
+get it under Test certificates with the server's reasons, and that seller's computer isn't believed again until staff
+approve the photo. If the server can't read a photo five times over, the listing stays without the badge and staff look.
+
+Phones, weak computers and data saver: the server reads while the seller waits, as before. The same when the computer's
+own reading doesn't pass.
+
+The server still reads every photo once. What changes is when: nobody waits for it.
+
 ## The stamp, in three phases
 
 1. **Now (no detector):** text checks decide pass or fail. Every certificate is saved with

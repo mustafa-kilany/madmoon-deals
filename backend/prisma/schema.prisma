@@ -203,7 +203,8 @@ model Listing {
   auctionWinner   User?     @relation("auctionWinner", fields: [auctionWinnerId], references: [id], onDelete: SetNull)
   auctionClosedAt DateTime?
 
-  // Hidden from browsing after several people reported it, until an admin looks (B5.1).
+  // Hidden from browsing until staff look: several people reported it (B5.1), or the server read its
+  // proof photo differently from the seller's computer (certificates/serverCheck.ts).
   reportHidden Boolean @default(false)
 
   // Where the courier collects it (B14.5): given with the listing, copied onto each
@@ -351,6 +352,13 @@ enum CertificateKind {
   device_screenshot // the device's own "About" page in Settings
 }
 
+/// The server's own reading of a photo the seller's computer read and passed.
+enum CertificateServerCheck {
+  agreed // the server read it and it passes (or staff approved it): buyers see the proof
+  pending // only the seller's computer has read it so far
+  disagreed // the server read something else: off the shelves until staff look
+}
+
 model TestCertificate {
   id           String            @id @default(cuid())
   kind         CertificateKind   @default(shop_certificate)
@@ -378,9 +386,14 @@ model TestCertificate {
   stampChecked Boolean           @default(false) // false until a stamp detector runs: admin review
   createdAt    DateTime          @default(now())
 
+  serverCheck      CertificateServerCheck @default(agreed)
+  serverCheckAt    DateTime? // pending: the server reads it from this moment on; null = it gave up, staff look
+  serverCheckTries Int                    @default(0)
+
   listing Listing?
 
   @@index([userId])
+  @@index([serverCheck, serverCheckAt])
   @@index([imageHash])
   @@index([serialHashes], type: Gin)
 }

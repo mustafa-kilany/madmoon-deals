@@ -182,6 +182,8 @@ export type CertificateCheck = {
   /** Brand and model as written on the report. */
   device?: string;
   specs: string[];
+  /** The seller's computer read it (website): buyers see it once the server has read it too. */
+  pending?: boolean;
 };
 
 export type AuthMethod = 'email' | 'google' | 'apple';

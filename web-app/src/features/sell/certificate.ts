@@ -2,11 +2,13 @@
 // TestCertificateField do it: the seller photographs the stamped report after choosing the brand (and
 // model); the server reads it (POST /test-certificates) and says whether it passes for that device. The
 // result counts only for the device it was checked against: change the type, brand or model and it has
-// to be checked again. Publish waits for a pass. The server decides; the website only shows its answer.
+// to be checked again. Publish waits for a pass. On a computer the page has read the photo itself
+// (readHere.ts) and sends what it read: a pass then counts at once, and the server reads the photo afterwards.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toCertificateCheck, type CertificateCheckDto } from '@app/services/catalog/dto';
 import type { CertificateCheck, CategoryId } from '@app/lib/types';
 import type { ProofKind } from '@app/lib/deviceProof';
+import type { ReadText } from '@app/lib/shopReport';
 import { ApiError, api } from '~/api/client';
 
 /** What the check is made against (docs/API.md → POST /test-certificates). */
@@ -21,6 +23,7 @@ export async function checkTestCertificate(
   file: File,
   device: CertificateDevice & { brand: string },
   kind: ProofKind,
+  reading: ReadText[] = [],
   signal?: AbortSignal,
 ): Promise<CertificateCheck> {
   const form = new FormData();
@@ -30,6 +33,7 @@ export async function checkTestCertificate(
   form.append('brand', device.brand);
   // No field when there is no model (docs/API.md).
   if (device.model) form.append('model', device.model);
+  if (reading.length) form.append('reading', JSON.stringify(reading));
   form.append('photo', file);
   return toCertificateCheck(await api.upload<CertificateCheckDto>('/test-certificates', form, undefined, signal));
 }
@@ -38,6 +42,8 @@ export async function checkTestCertificate(
 export type Certificate = {
   file: File;
   kind: ProofKind;
+  /** What this computer read off it; none on phones. */
+  reading?: ReadText[];
   /** A blob: address of the photo, shown beside the result. */
   preview: string;
   /** deviceKey at the time of the check. */
@@ -67,12 +73,12 @@ export function useTestCertificate() {
   const running = useRef<AbortController | null>(null);
   const previews = useRef(new Set<string>());
 
-  const run = useCallback((file: File, kind: ProofKind, preview: string, device: CertificateDevice & { brand: string }) => {
+  const run = useCallback((file: File, kind: ProofKind, preview: string, device: CertificateDevice & { brand: string }, reading?: ReadText[]) => {
     running.current?.abort();
     const stop = new AbortController();
     running.current = stop;
-    setCertificate({ file, kind, preview, device: deviceKey(device), checking: true });
-    checkTestCertificate(file, device, kind, stop.signal).then(
+    setCertificate({ file, kind, reading, preview, device: deviceKey(device), checking: true });
+    checkTestCertificate(file, device, kind, reading, stop.signal).then(
       check => {
         if (running.current !== stop) return;
         running.current = null;
@@ -88,10 +94,10 @@ export function useTestCertificate() {
 
   /** A new photo: shown at once and checked against this device. */
   const pick = useCallback(
-    (file: File, kind: ProofKind, device: CertificateDevice & { brand: string }) => {
+    (file: File, kind: ProofKind, device: CertificateDevice & { brand: string }, reading?: ReadText[]) => {
       const preview = URL.createObjectURL(file);
       previews.current.add(preview);
-      run(file, kind, preview, device);
+      run(file, kind, preview, device, reading);
     },
     [run],
   );
@@ -99,7 +105,7 @@ export function useTestCertificate() {
   /** The same photo again, against the device chosen now. */
   const recheck = useCallback(
     (device: CertificateDevice & { brand: string }) => {
-      if (certificate) run(certificate.file, certificate.kind, certificate.preview, device);
+      if (certificate) run(certificate.file, certificate.kind, certificate.preview, device, certificate.reading);
     },
     [certificate, run],
   );

@@ -3,6 +3,7 @@ import type { CertificateCheck } from '@app/lib/types';
 import type * as client from '~/api/client';
 import { api } from '~/api/client';
 import { certificateStatus, checkTestCertificate, deviceKey, type Certificate } from './certificate';
+import { readProofHere } from './readHere';
 
 vi.mock('~/api/client', async original => {
   const real = await original<typeof client>();
@@ -49,5 +50,35 @@ describe('the shop’s test report', () => {
     vi.mocked(api.upload).mockResolvedValueOnce(passed);
     await checkTestCertificate(file, { ...IPHONE, model: undefined }, 'shop_certificate');
     expect(vi.mocked(api.upload).mock.calls[0]![1].has('model')).toBe(false);
+  });
+
+  it('sends what this computer read, and nothing when it read nothing (phones)', async () => {
+    vi.mocked(api.upload).mockResolvedValue({ ...passed, pending: true });
+    const page = { text: 'Model Name iPhone 15', confidence: 0.9 };
+    expect((await checkTestCertificate(file, IPHONE, 'device_screenshot', [page])).pending).toBe(true);
+    await checkTestCertificate(file, IPHONE, 'device_screenshot');
+    const [read, none] = vi.mocked(api.upload).mock.calls.map(call => call[1].get('reading'));
+    expect(JSON.parse(read as string)).toEqual([page]);
+    expect(none).toBeNull();
+  });
+});
+
+describe('reading on the seller’s computer', () => {
+  const chosen = { brand: 'Apple', model: 'iPhone 15', knownModels: ['iPhone 15'] };
+  const page = (date: string) => ({ text: `Al Noor Mobile Center\nTel 0795551234\nApple iPhone 15\n256GB\n${date}`, confidence: 0.9 });
+  const today = new Date().toLocaleDateString('en-GB', { timeZone: 'UTC' });
+
+  it('looks at a shop’s report again without its ink only when the first look doesn’t pass', async () => {
+    const again = vi.fn(() => Promise.resolve(page(today)));
+    expect(await readProofHere(page(today), file, 'shop_certificate', chosen, again)).toEqual([page(today)]);
+    expect(again).not.toHaveBeenCalled();
+    expect(await readProofHere(page('stamp here'), file, 'shop_certificate', chosen, again)).toEqual([page('stamp here'), page(today)]);
+    expect(again).toHaveBeenCalledWith(file, true);
+  });
+
+  it('a screenshot has no stamp: one look', async () => {
+    const again = vi.fn();
+    await readProofHere({ text: 'nothing', confidence: 0.9 }, file, 'device_screenshot', chosen, again);
+    expect(again).not.toHaveBeenCalled();
   });
 });

@@ -201,7 +201,9 @@ export type Behaviour = {
 export type CertificateToCheck = {
   id: string;
   kind: 'shop_certificate' | 'device_screenshot';
-  listing: { id: string; title: string; imageUrl: string; priceFils: number; status: string } | null;
+  listing: { id: string; title: string; imageUrl: string; priceFils: number; status: string; hidden: boolean } | null;
+  /** The seller's computer passed the photo and our server didn't: why not. */
+  serverProblems?: string[];
   seller: Person;
   /** What the seller chose when listing. */
   device: { category: string; type: string; brand: string; model: string | null };

@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import { checkScreenshotText, findSerials } from '@/lib/deviceProof';
 import { readingOrder } from '@/lib/ocr/paddle';
 import sharp from 'sharp';
-import { checkCertificateText } from './checks';
+import { checkCertificateText } from '@/lib/shopReport';
 import { OcrBusy, paddleOcr, stopOcr } from './paddleOcr';
 
 const sample = (name: string) => readFileSync(new URL(`./samples/${name}.jpg`, import.meta.url));

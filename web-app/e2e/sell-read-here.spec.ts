@@ -1,6 +1,6 @@
-// The settings screenshot on the sell form: a computer reads the brand and model off it by itself, with the
-// real reader in the page (no brand chosen first), and it is enough only under 300 JOD. The server's side
-// is the development reader; the real one is tested in backend/src/modules/certificates/paddleOcr.test.ts.
+// The settings screenshot on the sell form: a computer reads it by itself, with the real reader in the page (no
+// brand chosen first): it fills in the brand and model, and that is enough to publish with, under 300 JOD only.
+// Buyers see the proof after the server's own reading. The server's side is the development reader; the real one is tested in backend/src/modules/certificates/paddleOcr.test.ts.
 import path from 'node:path';
 import { signUpNewCustomer } from './support/accounts';
 import { API_URL, expect, test } from './support/fixtures';
@@ -24,9 +24,11 @@ test('a computer fills in the brand and model from the screenshot; it sells unde
   await (await chooser).setFiles(path.join(SAMPLES, file));
   await expect(page.getByText(t('web.sell.readingHere'))).toBeVisible();
 
-  // Read here, filled in, then checked by the server for that device.
+  // Read here and filled in; what this computer read goes with the photo and decides.
   const sent = (await answer).request().postDataBuffer()!.toString('latin1');
-  for (const value of ['device_screenshot', brand, model]) expect(sent).toContain(value);
+  for (const value of ['device_screenshot', brand, model, 'name="reading"', '"confidence"']) expect(sent).toContain(value);
+  expect(await (await answer).json()).toMatchObject({ status: 'passed', pending: true });
+  await expect(page.getByText(t('web.sell.serverChecksNext'))).toBeVisible();
   await expect(page.getByRole('button', { name: `${t('addListing.brand')}: ${brand}` })).toBeVisible();
   await expect(page.getByRole('button', { name: `${t('addListing.model')}: ${model}` })).toBeVisible();
   await expect(page.getByLabel(t('addListing.title'), { exact: true })).toHaveValue(`${brand} ${model}`);
@@ -47,7 +49,11 @@ test('a computer fills in the brand and model from the screenshot; it sells unde
   await expect(page.getByText(t('certificate.needsShop'))).toHaveCount(0);
   await publish.click();
   await expect(page).toHaveURL(new RegExp(`/${lang}/listing/[^/]+$`));
-  await expect(page.getByTestId('device-proof')).toContainText(`${brand} ${model}`);
+  // The server reads it within a few seconds; from then on the page says so.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByTestId('device-proof')).toContainText(`${brand} ${model}`, { timeout: 2000 });
+  }).toPass({ timeout: 40_000 });
   await shot('listing-device-proof');
 });
 

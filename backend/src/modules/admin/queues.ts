@@ -6,8 +6,10 @@ import { publicUrl } from '../../lib/publicUrl';
 import { privateStorage } from '../../lib/storage';
 import { currentUser } from '../auth/requireUser';
 import { coverUrl } from '../catalog/apiItem';
+import { forStaff } from '../certificates/serverCheck';
 import { ADMIN_REJECTED } from '../certificates/service';
 import { pushListingRemoved } from '../notifications/notify';
+import { HIDE_AFTER_REPORTS } from '../safety/routes';
 import { behaviourState } from '../risk/learner';
 import { adminDid } from './audit';
 import { can } from './permissions';
@@ -102,7 +104,10 @@ adminQueueRoutes.get('/admin/reports/listings', ...can('reports'), async (req, r
   );
 });
 
-/** "Nothing wrong": back on sale if it was hidden; its open reports are closed. */
+/**
+ * "Nothing wrong": back on sale if it was hidden; its open reports are closed. A listing whose proof photo the
+ * server read differently stays hidden until that is decided too (Test certificates).
+ */
 adminQueueRoutes.post('/admin/listings/:id/keep', ...can('reports'), async (req, res) => {
   const { reason: why } = reason.parse(req.body);
   const id = req.params.id as string;
@@ -110,7 +115,10 @@ adminQueueRoutes.post('/admin/listings/:id/keep', ...can('reports'), async (req,
   if (!listing) throw new ApiError(404, 'NOT_FOUND', `No listing ${id}`);
   const [{ count }] = await prisma.$transaction([
     resolveReports('listing', id, 'kept', currentUser(res.locals).id),
-    prisma.listing.update({ where: { id }, data: { reportHidden: false } }),
+    prisma.listing.updateMany({
+      where: { id, OR: [{ testCertificate: null }, { testCertificate: { serverCheck: { not: 'disagreed' } } }] },
+      data: { reportHidden: false },
+    }),
   ]);
   await adminDid(req, res, 'listing.keep', { type: 'listing', id }, { reason: why, reports: count, wasHidden: listing.reportHidden });
   res.status(204).end();
@@ -252,12 +260,15 @@ adminQueueRoutes.post('/admin/risk-flags/:id/review', ...can('risk'), async (req
 
 // ── Test certificates: the stamp check (B4.3) ─────────────────────────────────
 
-/** Passed on the text alone, on a listing that is on sale: the oldest first (it has been on sale longest). */
+/**
+ * Passed on the text alone, on a listing that is on sale: the oldest first (it has been on sale longest).
+ * Also the ones the seller's computer passed and the server didn't (`serverProblems`): those listings are hidden.
+ */
 adminQueueRoutes.get('/admin/certificates', ...can('certificates'), async (req, res) => {
   const certificates = await prisma.testCertificate.findMany({
-    where: { status: 'passed', stampChecked: false, listing: { status: { in: ['active', 'reserved'] } } },
+    where: forStaff,
     include: {
-      listing: { select: { id: true, titleEn: true, imageUrls: true, priceFils: true, status: true } },
+      listing: { select: { id: true, titleEn: true, imageUrls: true, priceFils: true, status: true, reportHidden: true } },
       user: { select: { id: true, name: true, email: true } },
     },
     orderBy: { createdAt: 'asc' },
@@ -273,7 +284,10 @@ adminQueueRoutes.get('/admin/certificates', ...can('certificates'), async (req, 
         imageUrl: coverUrl(c.listing.imageUrls, req),
         priceFils: c.listing.priceFils,
         status: c.listing.status,
+        hidden: c.listing.reportHidden,
       },
+      // The seller's computer passed it and the server didn't: why not.
+      ...(c.serverCheck === 'disagreed' && { serverProblems: c.problems }),
       seller: { ...c.user, email: c.user.email ?? '' },
       device: { category: c.category, type: c.type, brand: c.brand, model: c.model },
       read: { shopName: c.shopName, shopPhone: c.shopPhone, testedAt: iso(c.testedAt), device: c.device, specs: c.specs },
@@ -298,10 +312,30 @@ async function uncheckedCertificate(id: string) {
   return certificate;
 }
 
-/** The stamp is there and it looks genuine. */
+/** The stamp is there and it looks genuine, or the screenshot is fine: buyers see the proof, and a listing hidden for it is back. */
 adminQueueRoutes.post('/admin/certificates/:id/approve', ...can('certificates'), async (req, res) => {
   const certificate = await uncheckedCertificate(req.params.id as string);
-  await prisma.testCertificate.update({ where: { id: certificate.id }, data: { stampChecked: true } });
+  const listing = certificate.listing;
+  // Three people reported it as well: that is for the reports queue to decide.
+  const reporters = listing?.reportHidden
+    ? await prisma.report.groupBy({ by: ['reporterId'], where: { targetType: 'listing', targetId: listing.id, resolvedAt: null } })
+    : [];
+  const back = listing?.reportHidden && certificate.serverCheck === 'disagreed' && reporters.length < HIDE_AFTER_REPORTS;
+  await prisma.$transaction([
+    prisma.testCertificate.update({
+      where: { id: certificate.id },
+      data: {
+        stampChecked: true,
+        serverCheck: 'agreed',
+        serverCheckAt: null,
+        ...(certificate.serverCheck === 'disagreed' && {
+          problems: [],
+          device: certificate.device ?? [certificate.brand, certificate.model].filter(Boolean).join(' '),
+        }),
+      },
+    }),
+    ...(back ? [prisma.listing.update({ where: { id: listing.id }, data: { reportHidden: false } })] : []),
+  ]);
   await adminDid(req, res, 'certificate.approve', { type: 'certificate', id: certificate.id }, { listingId: certificate.listing?.id ?? null });
   res.status(204).end();
 });
