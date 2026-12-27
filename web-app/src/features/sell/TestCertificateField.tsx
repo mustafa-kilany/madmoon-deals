@@ -58,6 +58,8 @@ export function TestCertificateField({ id, kind, onKind, type, readsHere, readin
   const input = useRef<HTMLInputElement>(null);
   const check = certificate?.check;
   const screenshot = kind === 'device_screenshot';
+  /** The server was too busy to read it, and this computer didn't either. */
+  const unread = !!check?.pending && !check.device;
   const ready = (brandChosen || readsHere) && !reading;
   /** The same message, worded for this kind of proof. */
   const say = (key: 'add' | 'checking' | 'passed' | 'failed' | 'stale') => t(screenshot ? `certificate.screenshot.${key}` : `certificate.${key}`);
@@ -151,7 +153,7 @@ export function TestCertificateField({ id, kind, onKind, type, readsHere, readin
                   <>
                     <p className="flex items-center gap-1 font-sans-bold text-sm text-brand-primary-text">
                       <Icon name="Check" size={16} />
-                      {say('passed')}
+                      {unread ? t('certificate.received') : say('passed')}
                     </p>
                     <p className="font-sans-medium text-xs text-brand-espresso">
                       <Parts parts={[check.shopName, check.testedAt ? formatDate(check.testedAt, lang) : undefined]} />
@@ -159,7 +161,7 @@ export function TestCertificateField({ id, kind, onKind, type, readsHere, readin
                     <p className="font-sans-medium text-xs text-brand-warmgray">
                       <Parts parts={[check.device, ...check.specs]} />
                     </p>
-                    {check.pending && <p className="font-sans-medium text-xs text-brand-warmgray">{t('web.sell.serverChecksNext')}</p>}
+                    {check.pending && <p className="font-sans-medium text-xs text-brand-warmgray">{t(unread ? 'certificate.checkedLater' : 'web.sell.serverChecksNext')}</p>}
                   </>
                 )}
                 {status === 'failed' && check && (

@@ -18,7 +18,9 @@ export type OcrResult = {
 export type ReadOptions = {
   /** Without coloured ink: print under a blue or red stamp shows again. */
   withoutInk?: boolean;
-  /** Give up on the photo after this long. */
+  /** No seller waits for it: it may join a long line, and take longer. */
+  nobodyWaits?: boolean;
+  /** Tests: give up on the photo after this long. */
   tooLongMs?: number;
 };
 

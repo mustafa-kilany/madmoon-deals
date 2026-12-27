@@ -61,6 +61,7 @@ export function TestCertificateField({
   const { t } = useTranslation();
   const lang = useLang();
   const screenshot = kind === 'device_screenshot';
+  const unread = !!check?.pending && !check.device;
   /** The same message, worded for this kind of proof. */
   const say = (key: 'add' | 'checking' | 'passed' | 'failed' | 'stale') =>
     t(screenshot ? `certificate.screenshot.${key}` : `certificate.${key}`);
@@ -86,7 +87,9 @@ export function TestCertificateField({
   return (
     <View className="gap-2">
       <View className="flex-row items-center gap-2">
-        <Text className="font-sans-bold text-sm">{t('certificate.proofTitle')}</Text>
+        <Text className="font-sans-bold text-sm">
+          {t('certificate.proofTitle')}
+        </Text>
         <Badge label={t('certificate.required')} tone="warning" />
       </View>
       <Text className="font-sans-medium text-xs leading-relaxed text-brand-warmgray">
@@ -185,7 +188,7 @@ export function TestCertificateField({
                 <View className="flex-row items-center gap-1">
                   <Icon name="Check" size={16} color={colors.primaryText} />
                   <Text className="flex-1 font-sans-bold text-sm text-brand-primary-text">
-                    {say('passed')}
+                    {unread ? t('certificate.received') : say('passed')}
                   </Text>
                 </View>
                 <Text className="font-sans-medium text-xs">
@@ -197,7 +200,11 @@ export function TestCertificateField({
                     .join(' · ')}
                 </Text>
                 <Text className="font-sans-medium text-xs text-brand-warmgray">
-                  {[check.device, ...check.specs].filter(Boolean).join(' · ')}
+                  {unread
+                    ? t('certificate.checkedLater')
+                    : [check.device, ...check.specs]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </Text>
               </>
             )}

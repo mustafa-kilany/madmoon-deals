@@ -182,7 +182,10 @@ export type CertificateCheck = {
   /** Brand and model as written on the report. */
   device?: string;
   specs: string[];
-  /** The seller's computer read it (website): buyers see it once the server has read it too. */
+  /**
+   * The server hasn't read it yet: buyers see it once it has. The seller's computer did (website),
+   * or, without `device`, nobody did (the server was busy).
+   */
   pending?: boolean;
 };
 

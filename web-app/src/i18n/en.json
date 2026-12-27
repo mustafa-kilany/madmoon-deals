@@ -91,7 +91,7 @@
     "stillNeeded": "Still needed to publish: {{parts}}.",
     "screenshotMissing": "Add a screenshot of the settings that passes the check.",
     "readingHere": "Reading the photo on this computer…",
-    "serverChecksNext": "You can publish now. We check the photo once more, then buyers see that the details were checked.",
+    "serverChecksNext": "You can publish now. We check the photo once more within 24 hours: then buyers see that the details were checked. If it doesn't match, we hide the listing and tell you.",
     "photoFirst": "No brand yet? Add the photo and this computer reads the brand and model from it.",
     "brandNotRead": "We couldn't find the brand in the photo. Choose it, then add the photo again."
   },

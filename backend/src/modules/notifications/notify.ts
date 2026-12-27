@@ -389,6 +389,55 @@ const pushListingRemovedJob = defineJob('pushListingRemoved', async ({ listingId
   );
 });
 
+/** The server read the proof photo of a listing already up, and it doesn't pass (certificates/serverCheck.ts): hidden, until staff look. */
+export function pushProofRefused(listingId: string) {
+  pushProofRefusedJob.soon({ listingId }, `push:proof:${listingId}`);
+}
+/** What is wrong, the most telling first (CertificateProblem); anything else counts as the first. */
+const PROOF_REASONS: [problem: string, ar: string, en: string][] = [
+  ['device_mismatch', 'صورة الإثبات لا تُظهر هذا الجهاز', 'the proof photo doesn’t show this device'],
+  ['already_used', 'صورة الإثبات مستخدمة في إعلان آخر', 'the proof photo is already used on another listing'],
+  ['unreadable', 'صورة الإثبات غير واضحة ولا يمكن قراءتها', 'the proof photo is too blurry to read'],
+  ['too_old', 'مضى على شهادة المحل أكثر من 30 يوماً', 'the shop’s certificate is more than 30 days old'],
+  ['no_stamp', 'لا يظهر ختم المحل على الشهادة', 'the shop’s stamp isn’t on the certificate'],
+  ['no_shop', 'اسم المحل أو رقم هاتفه غير موجود على الشهادة', 'the shop’s name or phone number isn’t on the certificate'],
+  ['no_specs', 'صورة الإثبات لا تُظهر مواصفات الجهاز', 'the proof photo doesn’t show the device’s details, such as its storage'],
+];
+const pushProofRefusedJob = defineJob('pushProofRefused', async ({ listingId }: { listingId: string }) => {
+  const listing = await prisma.listing.findUnique({ where: { id: listingId }, include: { testCertificate: { select: { serverCheck: true, problems: true } } } });
+  const proof = listing?.testCertificate;
+  if (!listing?.reportHidden || proof?.serverCheck !== 'disagreed') return; // staff were quicker
+  const [, ar, en] = PROOF_REASONS.find(([problem]) => proof.problems.includes(problem)) ?? PROOF_REASONS[0];
+  await sendTo(
+    listing.sellerUserId,
+    lang => ({
+      title: titleOf(listing, lang),
+      body:
+        lang === 'ar'
+          ? `تنبيه: أخفينا إعلانك لأن ${ar}. سيراجعه فريقنا. إذا كانت الصورة خاطئة، احذف الإعلان وانشره من جديد بالصورة الصحيحة.`
+          : `Warning: we hid your listing because ${en}. Our team will look at it. If it was the wrong photo, remove the listing and post it again with the right one.`,
+    }),
+    { type: 'sale', id: listingId },
+  );
+});
+
+/** Staff looked at that photo and it is fine: the listing is back. */
+export function pushProofAccepted(listingId: string) {
+  pushProofAcceptedJob.soon({ listingId }, `push:proof-ok:${listingId}`);
+}
+const pushProofAcceptedJob = defineJob('pushProofAccepted', async ({ listingId }: { listingId: string }) => {
+  const listing = await prisma.listing.findUnique({ where: { id: listingId } });
+  if (!listing || listing.reportHidden || listing.status !== 'active') return;
+  await sendTo(
+    listing.sellerUserId,
+    lang => ({
+      title: titleOf(listing, lang),
+      body: lang === 'ar' ? 'راجع فريقنا صورة الإثبات وهي صحيحة. إعلانك معروض للبيع من جديد.' : 'Our team checked your proof photo and it is fine. Your listing is on sale again.',
+    }),
+    { type: 'sale', id: listingId },
+  );
+});
+
 /** S3.7: the bank account for the person's money was set or changed: if it wasn't them, they must act now. */
 export function pushPayoutAccountChanged(userId: string, last4: string) {
   pushPayoutAccountChangedJob.soon({ userId, last4 }, `push:payout-account:${userId}`);

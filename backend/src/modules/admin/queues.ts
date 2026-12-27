@@ -8,7 +8,7 @@ import { currentUser } from '../auth/requireUser';
 import { coverUrl } from '../catalog/apiItem';
 import { forStaff } from '../certificates/serverCheck';
 import { ADMIN_REJECTED } from '../certificates/service';
-import { pushListingRemoved } from '../notifications/notify';
+import { pushListingRemoved, pushProofAccepted } from '../notifications/notify';
 import { HIDE_AFTER_REPORTS } from '../safety/routes';
 import { behaviourState } from '../risk/learner';
 import { adminDid } from './audit';
@@ -336,6 +336,7 @@ adminQueueRoutes.post('/admin/certificates/:id/approve', ...can('certificates'),
     }),
     ...(back ? [prisma.listing.update({ where: { id: listing.id }, data: { reportHidden: false } })] : []),
   ]);
+  if (back) pushProofAccepted(listing.id);
   await adminDid(req, res, 'certificate.approve', { type: 'certificate', id: certificate.id }, { listingId: certificate.listing?.id ?? null });
   res.status(204).end();
 });

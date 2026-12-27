@@ -94,8 +94,16 @@ test('a photo that takes too long fails alone: the server lives, and the next on
   assert.match((await paddleOcr.read(sample('samsung-en'))).text, /Galaxy S23 Ultra/);
 });
 
-test('with 8 photos in line, the next seller is told to wait', async () => {
+test('behind a slow photo a seller waits no longer than that in all, and theirs isn’t read for nothing', async () => {
+  const slow = paddleOcr.read(await sharp(sample('report-ar')).rotate(90).jpeg().toBuffer(), { nobodyWaits: true });
+  const started = Date.now();
+  await assert.rejects(paddleOcr.read(sample('samsung-en'), { tooLongMs: 100 }), OcrBusy);
+  assert.ok(Date.now() - started < 400, `${Date.now() - started} ms`);
+  assert.match((await slow).text, /iPhone 14 Pro/);
+});
+
+test('with 4 photos in line, a fifth seller doesn’t wait; a photo nobody waits for joins the line', async () => {
   const photo = sample('samsung-en');
-  const all = await Promise.allSettled(Array.from({ length: 9 }, () => paddleOcr.read(photo)));
-  assert.deepEqual(all.map(r => r.status === 'rejected' && r.reason instanceof OcrBusy), [...Array(8).fill(false), true]);
+  const all = await Promise.allSettled([...Array.from({ length: 5 }, () => paddleOcr.read(photo)), paddleOcr.read(photo, { nobodyWaits: true })]);
+  assert.deepEqual(all.map(r => r.status === 'rejected' && r.reason instanceof OcrBusy), [false, false, false, false, true, false]);
 });

@@ -17,6 +17,11 @@ computer read off the photo. If that passes, the answer comes without waiting fo
 `pending: true`, and the listing can be published. The server reads the same photo afterwards; until it agrees, `Item` has
 no `deviceProof` / `testCertificate`. If it disagrees, the listing is hidden until staff decide.
 
+**No seller is turned down because the server is busy** (the phone app too): with 4 photos in line, or when the reading
+fails, the answer is `status: "passed"`, `pending: true`, no `device` and empty `specs` (before: 503). The server reads the photo
+within 24 hours. If it doesn't pass, the listing is hidden and the seller gets a notification (`type: "sale"`, `id`: the listing)
+with the reason; another one when staff put it back.
+
 ## Changes on 2026-12-18 (Business RFPs, `web-app/PLAN.md` W10)
 
 Nothing changes for the phone app. New endpoints under `/business` for registered companies on the website: see **Business RFPs** below.
@@ -709,10 +714,15 @@ type, brand or model, the app asks them to check it again.
      can review disputes; reports from shops that keep getting flagged can be blocked.
 * **When the seller's computer has read the photo** (`reading`): the server puts that text through the same rules. A pass
   counts at once (`pending: true`); anything else is ignored and the server reads the photo while the seller waits.
-  The server then reads every pending photo itself (`backend/src/modules/certificates/serverCheck.ts`):
+* **When the server can't read it now** (4 photos in line, over 20 seconds, or an error): the photo is taken unread,
+  `status: "passed"`, `pending: true`, without `device`. Only `already_used` by the photo's look is still refused at once.
+* **The server then reads every pending photo itself**, sellers who wait go first, within 24 hours
+  (`backend/src/modules/certificates/serverCheck.ts`):
   * it passes: buyers see the proof from then on;
-  * it doesn't, and it is on a listing: the listing is hidden (no orders, offers or bids) and staff decide under Test
-    certificates. Not on a listing yet: `status` becomes `failed`, so `POST /listings` refuses it;
+  * it doesn't, and it is on a listing: the listing is hidden (no orders, offers or bids), the seller is told why, and
+    staff decide under Test certificates. Not on a listing yet: `status` becomes `failed`, so `POST /listings` refuses it;
+  * it reads the same page as the seller's computer, only less clearly (most of the words, no other device): the
+    listing stays, without the proof, no warning, and staff look;
   * a seller whose computer was wrong once always waits for the server's reading, until staff approve that photo.
 * **What buyers see** (`Item.testCertificate`): the photo, shop, date and specs. Serve a copy of the
   photo with the IMEI / serial **blurred** (OCR gives its position) and never return the OCR text.

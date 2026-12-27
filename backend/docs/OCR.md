@@ -27,9 +27,12 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
 `a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d`, `read.onnx`
 `799113ebf267fbe742deb99eb36e8d42c9ddc5291ceacf92add41b4d52a59110`.
 
-* **On a thread of its own, one photo at a time** (`paddleOcr.ts`): bids and chat don't wait for it. With 8
-  photos in line the next seller gets 503 "try again in a minute". The thread ends after 5 minutes without photos.
-* **A photo that takes over 45 seconds is given up.** The thread stops by itself between two steps. It must never be
+* **On a thread of its own, one photo at a time** (`paddleOcr.ts`): bids and chat don't wait for it. The thread
+  ends after 5 minutes without photos.
+* **No seller is turned down because the server is busy** (the owner, 2026-12-26). With 4 photos in line, or a reading that
+  fails, the next photo is taken unread, the listing goes up without the proof, and the server reads it within 24 hours
+  (below).
+* **A photo that takes over 20 seconds is given up** (2 minutes when no seller waits). The thread stops by itself between two steps. It must never be
   ended from outside in the middle of one: that ended the whole server, every time (2026-12-26, found with a dense book page).
 * **Measured 2026-12-26 on the owner's PC:** 0.6–1.6 s a page (a sideways one about double); the whole API
   peaked at 351 MB while reading (164 MB before). Render's half processor will be slower: not measured yet.
@@ -53,22 +56,40 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
 * Tests: `paddleOcr.test.ts` reads the pages in `samples/` with the real models. The end-to-end tests use
   `OCR_MODE=fake`, refused in production.
 
-## Read on the seller's computer first (the website, 2026-12-26)
+## Published first, checked afterwards (2026-12-26)
 
 The owner's decision: on a computer, the seller's own machine does the reading and decides, so they publish without
 waiting for the server. Same models, same code (`web-app/src/features/sell/readHere.ts`, `reader.worker.ts`), same rules
 (`frontend/src/lib/shopReport.ts`, `deviceProof.ts`).
 
 A seller controls their own computer and can make it say anything, so that answer only opens Publish. **The server reads
-the same photo afterwards** (`src/modules/certificates/serverCheck.ts`), one at a time and only while no seller is
-waiting for the reader. Until then buyers see no "details checked". If the server disagrees, the listing is hidden, staff
-get it under Test certificates with the server's reasons, and that seller's computer isn't believed again until staff
-approve the photo. If the server can't read a photo five times over, the listing stays without the badge and staff look.
+the same photo afterwards** (`src/modules/certificates/serverCheck.ts`), and photos taken unread, one at a time. Sellers who wait go
+first, until a photo has waited 12 hours. Until then buyers see no "details checked". If the server disagrees, the listing
+is hidden, the seller gets a warning with the reason, staff get it under Test certificates, and that seller's computer
+isn't believed again until staff approve the photo (the seller hears that too).
 
-Phones, weak computers and data saver: the server reads while the seller waits, as before. The same when the computer's
+**Honest sellers and a poorer reading.** Of 49 good screenshots the seller's PC passed, the server refused 5: it had saved the
+photo smaller first, and small print blurred. Proof photos are now kept sharper (quality 95): 1 of 49. For that one, when
+the server reads the same page (60% of the words) and makes out no other device, the listing stays, without the badge and
+without a warning, and staff look. If the server can't read a photo five times over, the listing stays without the badge and staff look.
+
+Phones, weak computers and data saver: the server reads while the seller waits, unless it is busy. The same when the computer's
 own reading doesn't pass.
 
 The server still reads every photo once. What changes is when: nobody waits for it.
+
+**Sizes buyers see.** A misread digit ("756GB") or the free space still counts as a spec on the photo, but only sizes that
+are really sold are shown (`specsToShow` in `deviceProof.ts`).
+
+**Measured 2026-12-26 on the owner's PC** (239 photos from the web, 32 scanned book pages; real models both sides):
+
+* Settings screenshots: 73 show a device we list; the seller's PC passed 49, and the other 24 show no storage or serial.
+  The PC filled in brand and model for 48, the brand only for 25, never the wrong one.
+* Papers: 41 name a device we list; the PC found it on 32.
+* Scanned Arabic books, letters right: 81% (1948 print), 45% (1946), 12% (1869). It isn't made for books.
+* 20 sellers on computers at once: all accepted in 0.8 s; the server had read all 20 photos after about a minute.
+* 20 on phones at once: everyone answered within 3.6 s, 15 of them unread; those were read within 48 s. Other requests stayed
+  under 0.25 s and the server under 410 MB. Render's processor is slower and wasn't measured.
 
 ## The stamp, in three phases
 

@@ -11,7 +11,7 @@ import type { OcrProvider, ReadOptions } from './ocr';
  * A photo that takes longer than this has gone wrong. The thread gives up by itself, between two runs of a
  * model: ending a thread in the middle of a run ends the whole server (onnxruntime, seen 2026-12-26).
  */
-const TOO_LONG_MS = 45_000;
+const TOO_LONG_MS = { sellerWaits: 20_000, nobodyWaits: 120_000 };
 /** No answer even then: the photo fails, and the thread is left alone until it does answer. */
 const GRACE_MS = 15_000;
 /** With no photos for a while, the thread ends and its memory (about 200 MB) is free again. */
@@ -27,7 +27,7 @@ function stop() {
   return old?.terminate();
 }
 
-function readOne(image: Buffer, { withoutInk = false, tooLongMs = TOO_LONG_MS }: ReadOptions): Promise<PageText> {
+function readOne(image: Buffer, { withoutInk = false, nobodyWaits, tooLongMs = TOO_LONG_MS[nobodyWaits ? 'nobodyWaits' : 'sellerWaits'] }: ReadOptions): Promise<PageText> {
   clearTimeout(idle);
   // tsx runs this file; a new thread has to be told to as well.
   worker ??= new Worker(new URL('./paddleWorker.ts', import.meta.url), { execArgv: ['--import', 'tsx'] });
@@ -69,8 +69,8 @@ function readOne(image: Buffer, { withoutInk = false, tooLongMs = TOO_LONG_MS }:
 
 let queue: Promise<unknown> = Promise.resolve();
 let waiting = 0;
-/** Beyond this many photos in line, a seller would wait too long: better to say so. */
-const MAX_WAITING = 8;
+/** Beyond this many photos in line a seller would wait too long: theirs is taken as it is and read later (service.ts). */
+const MAX_WAITING = 4;
 
 export class OcrBusy extends Error {}
 
@@ -80,12 +80,27 @@ export const ocrIsBusy = () => waiting > 0;
 export const paddleOcr: OcrProvider = {
   name: 'paddleocr',
   async read(image, options = {}) {
-    if (waiting >= MAX_WAITING) throw new OcrBusy('Too many photos waiting to be read');
+    if (waiting >= MAX_WAITING && !options.nobodyWaits) throw new OcrBusy('Too many photos waiting to be read');
     waiting++;
+    let left = false;
     // One photo at a time, so many sellers at once can't use up the server's memory.
-    const mine = queue.then(() => readOne(image, options)).finally(() => waiting--);
+    const mine = queue
+      .then(() => {
+        if (left) throw new OcrBusy('Nobody waits for it any more');
+        return readOne(image, options);
+      })
+      .finally(() => waiting--);
     queue = mine.catch(() => {});
-    return { provider: 'paddleocr', ...(await mine) };
+    if (options.nobodyWaits) return { provider: 'paddleocr', ...(await mine) };
+    // A slow photo ahead counts as well: a seller waits this long in all.
+    let timer: NodeJS.Timeout | undefined;
+    const tooLong = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        left = true;
+        reject(new OcrBusy('The seller waited too long'));
+      }, options.tooLongMs ?? TOO_LONG_MS.sellerWaits);
+    });
+    return { provider: 'paddleocr', ...(await Promise.race([mine, tooLong]).finally(() => clearTimeout(timer))) };
   },
 };
 

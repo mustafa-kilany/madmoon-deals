@@ -1,5 +1,6 @@
 // The website's sellers read the proof photo on their own computer and publish with that
-// (service.ts); the server reads the same photo afterwards (serverCheck.ts). What a made-up reading
+// (service.ts), and when the server is too busy the photo is taken unread; the server reads it
+// afterwards (serverCheck.ts). What a made-up reading
 // can and can't do, what buyers and staff see, and that a listing never slips past the second reading.
 
 import assert from 'node:assert/strict';
@@ -8,8 +9,10 @@ import { after, before, beforeEach, test } from 'node:test';
 import sharp from 'sharp';
 import { app } from '../../app';
 import { prisma } from '../../db';
+import { flushJobs } from '../../lib/jobs';
 import { adminToken } from '../admin/testing';
 import type { OcrProvider } from './ocr';
+import { OcrBusy } from './paddleOcr';
 import { checkNextProof } from './serverCheck';
 import { useOcrForTests } from './service';
 
@@ -24,7 +27,7 @@ let seed = 0;
 /** A new picture each time: the same one twice is already_used. */
 const picture = () => {
   seed++;
-  const cells = Buffer.from(Array.from({ length: 9 * 8 }, (_, i) => (Math.imul(i + 1, seed * 7919 + 104_729) >>> 5) & 255));
+  const cells = Buffer.from(Array.from({ length: 9 * 8 }, (_, i) => (Math.imul(Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(seed, 0x85ebca6b), 0xc2b2ae35) >>> 13) & 255));
   return sharp(cells, { raw: { width: 9, height: 8, channels: 1 } }).resize(900, 800, { kernel: 'nearest' }).jpeg().toBuffer();
 };
 const about = (serial: string, model = 'iPhone 14 Pro') => `About\nModel Name ${model}\nSerial Number ${serial}\nCapacity 128 GB`;
@@ -39,6 +42,17 @@ const serverSees = (text: string, confidence = 0.97) => {
     read: async () => (looks++, { provider: 'scripted', text, words: [], confidence }),
   };
   useOcrForTests(() => reader);
+};
+
+/** The server can't read anything now. */
+const serverCant = (error: Error) => {
+  useOcrForTests(() => ({ name: 'scripted', read: () => Promise.reject(error) }));
+};
+/** The newest notice in a person's inbox, in English and Arabic. */
+const notice = async (who: string) => {
+  await flushJobs();
+  const n = await prisma.notification.findFirst({ where: { user: { email: mail(who) } }, orderBy: { createdAt: 'desc' } });
+  return n && [n.refId, n.bodyEn, n.bodyAr];
 };
 
 const call = async (method: string, path: string, who?: string, body?: object) => {
@@ -81,7 +95,7 @@ before(async () => {
   await new Promise(resolve => server.once('listening', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   await clean();
-  for (const who of ['seller', 'liar', 'late', 'staff', 'one', 'two', 'three', 'broken']) {
+  for (const who of ['seller', 'liar', 'late', 'staff', 'one', 'two', 'three', 'broken', 'phone', 'honest', 'waits']) {
     const r = await call('POST', '/auth/signup', undefined, { name: `Check ${who}`, email: mail(who), password: 'longenough', acceptTerms: true, code: '123456' });
     tokens[who] = r.body.token;
   }
@@ -203,6 +217,83 @@ test('a reading that doesn’t pass, or isn’t one, counts for nothing: the ser
     const r = await send('seller', sent);
     assert.deepEqual([r.status, r.body.status, r.body.pending, looks], [201, 'passed', undefined, 1], name);
   }
+});
+
+test('the server is too busy, or its reader fails: nobody is turned down; the proof shows once the server has read it', async () => {
+  const cases: [string, Error][] = [['F2LXK9QWK1', new OcrBusy('Too many photos waiting')], ['F2LXK9QWK2', new Error('OCR failed: it took too long')]];
+  for (const [serial, error] of cases) {
+    serverCant(error);
+    const check = await send('phone');
+    assert.deepEqual([check.status, check.body.status, check.body.pending, check.body.device, check.body.problems], [201, 'passed', true, undefined, []], error.message);
+    const { status, body: item } = await publish('phone', check.body.id);
+    assert.deepEqual([status, item.deviceProof, await forSale(item.id)], [201, undefined, true]);
+
+    serverSees(about(serial));
+    await checkNextProof();
+    assert.equal((await call('GET', `/listings/${item.id}`)).body.deviceProof.device, 'Apple iPhone 14 Pro');
+    assert.equal(await notice('phone'), null, 'nothing to warn about');
+  }
+});
+
+test('taken unread, and it doesn’t match: hidden, the seller is warned with the reason; staff find it fine: back, and told so', async () => {
+  serverCant(new OcrBusy('Too many photos waiting'));
+  const check = await send('phone');
+  const { body: item } = await publish('phone', check.body.id);
+  serverSees(about('F2LXK9QWK3', 'iPhone 11'));
+  await checkNextProof();
+  assert.equal(await forSale(item.id), false);
+  const warned = await notice('phone');
+  assert.equal(warned?.[0], item.id);
+  assert.match(warned![1]!, /^Warning: we hid your listing because the proof photo doesn’t show this device\./);
+  assert.match(warned![2]!, /^تنبيه: أخفينا إعلانك لأن صورة الإثبات لا تُظهر هذا الجهاز/);
+
+  assert.equal((await call('POST', `/admin/certificates/${check.body.id}/approve`, 'staff')).status, 204);
+  assert.equal(await forSale(item.id), true);
+  assert.match((await notice('phone'))![1]!, /on sale again/);
+});
+
+test('too busy to read it, but the same photo is on another listing: refused at once', async () => {
+  serverSees(about('F2LXK9QWK4'));
+  const photo = await picture();
+  assert.equal((await publish('one', (await send('one', undefined, photo)).body.id)).status, 201);
+  serverCant(new OcrBusy('Too many photos waiting'));
+  const again = await send('phone', undefined, photo);
+  assert.deepEqual([again.body.status, again.body.problems], ['failed', ['already_used']]);
+});
+
+test('the server only makes out less than the seller’s computer did: not hidden, no warning, staff look', async () => {
+  const page = (model: string, serial = 'F2LXK9QWK5') => `Settings\nGeneral\nAbout\nName My phone\nSoftware Version 17.4.1\nModel Name ${model}\nModel Number MQ0G3AA\nSerial Number ${serial}\nCapacity 128 GB\nSongs 0\nVideos 116\nPhotos 4791`;
+  const check = await send('honest', reading(page('iPhone 14 Pro')));
+  const { body: item } = await publish('honest', check.body.id);
+  serverSees(page('Pd ne l4 Pr'));
+  await checkNextProof();
+  const after = await row(check.body.id);
+  assert.deepEqual([after.serverCheck, after.serverCheckAt, after.status, after.listing?.reportHidden], ['pending', null, 'passed', false]);
+  assert.deepEqual([await forSale(item.id), await notice('honest')], [true, null]);
+  assert.equal((await call('GET', `/listings/${item.id}`)).body.deviceProof, undefined, 'no proof for buyers yet');
+  assert.equal((await call('GET', '/admin/certificates', 'staff')).body.some((c: { id: string }) => c.id === check.body.id), true);
+  assert.equal(await checkNextProof(), false, 'not again and again');
+  assert.equal((await send('honest', reading(about('F2LXK9QWK6')))).body.pending, true, 'their computer is still believed');
+
+  // The same words, but the server does make out another device: that is a trick, not a poor reading.
+  const trick = await send('honest', reading(page('iPhone 14 Pro', 'F2LXK9QWK8')));
+  const { status, body: other } = await publish('honest', trick.body.id);
+  assert.equal(status, 201);
+  await prisma.testCertificate.updateMany({ where: { serverCheck: 'pending', id: { not: trick.body.id } }, data: { serverCheckAt: null } });
+  serverSees(page('iPhone 11', 'F2LXK9QWK8'));
+  await checkNextProof();
+  assert.equal(await forSale(other.id), false);
+  assert.match((await notice('honest'))![1]!, /^Warning/);
+});
+
+test('sellers go first, but a photo that has waited 12 hours no longer lets them', async () => {
+  serverCant(new OcrBusy('Too many photos waiting'));
+  const { body } = await send('waits');
+  serverSees(about('F2LXK9QWK7'));
+  assert.equal(await checkNextProof({ sellersWait: true }), false);
+  await prisma.testCertificate.update({ where: { id: body.id }, data: { createdAt: new Date(Date.now() - 12.1 * 60 * 60_000) } });
+  assert.equal(await checkNextProof({ sellersWait: true }), true);
+  assert.equal((await row(body.id)).serverCheck, 'agreed');
 });
 
 test('somebody else’s IMEI in a made-up reading doesn’t block their device', async () => {

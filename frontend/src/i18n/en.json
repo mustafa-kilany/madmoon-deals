@@ -404,6 +404,8 @@
     "brandFirst": "Choose the brand (and model) first: we check the report against them.",
     "checking": "Checking the certificate…",
     "passed": "Certificate accepted",
+    "received": "Photo received",
+    "checkedLater": "You can publish now. We check the photo within 24 hours. If it doesn't match, we hide the listing and tell you.",
     "failed": "We couldn't accept this certificate:",
     "stale": "You changed the device details. Check the certificate again.",
     "checkAgain": "Check again",

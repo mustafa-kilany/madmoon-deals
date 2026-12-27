@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import sharp, { type JpegOptions } from 'sharp';
 import { ApiError } from '../../lib/errors';
 
 // Every uploaded photo goes through here (docs/API.md → POST /uploads/listing-photo):
@@ -29,11 +29,11 @@ export async function checkImage(data: Buffer, field: string) {
 }
 
 /** Upright JPEG, longest side at most `maxSide` px, no metadata. */
-export const fullSize = (data: Buffer, maxSide: number) =>
+export const fullSize = (data: Buffer, maxSide: number, jpeg: JpegOptions = { quality: 82 }) =>
   sharp(data)
     .rotate()
     .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 82, mozjpeg: true })
+    .jpeg({ ...jpeg, mozjpeg: true })
     .toBuffer();
 
 /** Upright square JPEG of `side` px, centre-cropped, no metadata. */

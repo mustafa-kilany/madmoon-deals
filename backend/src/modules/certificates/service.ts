@@ -4,6 +4,7 @@ import { bothReadings, checkCertificateText, type ReadText, type TextCheck } fro
 import type { CertificateProblem } from '@/lib/types';
 import { prisma } from '../../db';
 import { env } from '../../env';
+import { reportError } from '../../lib/errorReporter';
 import { ApiError } from '../../lib/errors';
 import { keyedHash } from '../../lib/hash';
 import { privateStorage, storage } from '../../lib/storage';
@@ -16,8 +17,9 @@ import { blurWords, imageHash, serialWords } from './photo';
 import { noStampDetector } from './stamp';
 
 // POST /test-certificates (BACKEND_PLAN B4.3): docs/API.md → Shop test
-// certificates, steps 1–8. The seller's computer may have read the photo already (the website);
-// then this answers at once and the server's own reading follows (serverCheck.ts).
+// certificates, steps 1–8. The seller's computer may have read the photo already (the website), or the
+// server may be too busy to: no seller is turned down for that. Then this answers at once and the
+// server's own reading follows (serverCheck.ts).
 
 export type CertificateDevice = { kind: ProofKind; category: string; type: string; brand: string; model?: string };
 
@@ -57,6 +59,10 @@ function checkText(page: ReadText, kind: ProofKind, chosen: ChosenDevice): TextC
 type Page = ReadText & { words: OcrWord[] };
 type Reading = { provider: string; pages: Page[]; text: TextCheck };
 
+/** `ocrProvider` of a photo the server hasn't read yet: read by the seller's computer, or by nobody. */
+export const SELLER_COMPUTER = 'seller-computer';
+const NOT_READ = 'not-read-yet';
+
 const chosenDevice = (device: CertificateDevice): ChosenDevice => ({
   brand: device.brand,
   model: device.model,
@@ -64,14 +70,8 @@ const chosenDevice = (device: CertificateDevice): ChosenDevice => ({
 });
 
 /** The server reads the photo. */
-export async function readProof(image: Buffer, device: CertificateDevice): Promise<Reading> {
-  const read = (options?: ReadOptions) =>
-    ocrFor(device)
-      .read(image, options)
-      .catch(error => {
-        if (error instanceof OcrBusy) throw new ApiError(503, 'INTERNAL', 'Many photos are being checked: try again in a minute');
-        throw error;
-      });
+export async function readProof(image: Buffer, device: CertificateDevice, { nobodyWaits = false } = {}): Promise<Reading> {
+  const read = (options?: ReadOptions) => ocrFor(device).read(image, { ...options, nobodyWaits });
   const chosen = chosenDevice(device);
   const first = await read();
   const pages = [first];
@@ -96,7 +96,13 @@ async function sellerReading(userId: string, device: CertificateDevice, sent: Se
   const text = sent.map(page => checkText(page, device.kind, chosen)).reduce(bothReadings);
   if (text.problems.length) return undefined; // the server's own reading decides
   const wrongBefore = await prisma.testCertificate.findFirst({ where: { userId, serverCheck: 'disagreed' }, select: { id: true } });
-  return wrongBefore ? undefined : { provider: 'seller-computer', pages: sent.map(page => ({ ...page, words: [] })), text };
+  return wrongBefore ? undefined : { provider: SELLER_COMPUTER, pages: sent.map(page => ({ ...page, words: [] })), text };
+}
+
+/** The server can't read it now (too many in line, too slow, broken): that is our problem, not the seller's. */
+function readLater(error: unknown): Reading {
+  if (!(error instanceof OcrBusy)) void reportError(error, 'reading a proof photo');
+  return { provider: NOT_READ, pages: [], text: { problems: [], specs: [], serials: [] } };
 }
 
 /** Step 7: the same photo, or the same IMEI / serial, on another listing, or on one an admin rejected (B8.3: a fake doesn't come back on a new listing). */
@@ -115,7 +121,7 @@ async function alreadyUsed(hash: string, serialHashes: string[], except?: string
 /** Everything a reading says about the photo, as the certificate's row keeps it. `name`: where its files go. */
 export async function judge(image: Buffer, device: CertificateDevice, { provider, pages, text }: Reading, name: string, except?: string) {
   const screenshot = device.kind === 'device_screenshot';
-  const byServer = provider !== 'seller-computer';
+  const byServer = provider !== SELLER_COMPUTER && provider !== NOT_READ;
   const [stamp, hash] = await Promise.all([screenshot ? null : noStampDetector.detect(image), imageHash(image)]);
   const serialHashes = text.serials.map(serial => keyedHash('serial', serial));
   const problems: CertificateProblem[] = [...text.problems];
@@ -151,11 +157,13 @@ export async function checkCertificate(userId: string, photo: Buffer, device: Ce
   if (!type.requiresTestCertificate)
     throw new ApiError(422, 'VALIDATION', `${device.type} listings don't need a test certificate`);
 
-  // Upright and without EXIF, so OCR word boxes match the copy we blur.
-  const image = await fullSize(photo, 2000);
-  const fromSeller = await sellerReading(userId, device, sent);
+  // Upright and without EXIF, so OCR word boxes match the copy we blur. Sharper than a listing's photos:
+  // with those settings small print blurred, and 5 of 49 good screenshots no longer passed (docs/OCR.md).
+  const image = await fullSize(photo, 2000, { quality: 95, chromaSubsampling: '4:4:4' });
+  const reading = (await sellerReading(userId, device, sent)) ?? (await readProof(image, device).catch(readLater));
+  const readYet = reading.provider !== SELLER_COMPUTER && reading.provider !== NOT_READ;
   const name = `certificates/${randomUUID()}`;
-  const judged = await judge(image, device, fromSeller ?? (await readProof(image, device)), name);
+  const judged = await judge(image, device, reading, name);
   const photoUrl = await privateStorage.put(`${name}.jpg`, image); // the original: admins only
   const status = judged.problems.length ? 'failed' : 'passed';
   return prisma.testCertificate.create({
@@ -170,7 +178,7 @@ export async function checkCertificate(userId: string, photo: Buffer, device: Ce
       model: device.model,
       photoUrl,
       // A failed one can't be published with: nothing to look at again.
-      ...(fromSeller && status === 'passed' && { serverCheck: 'pending' as const, serverCheckAt: new Date() }),
+      ...(!readYet && status === 'passed' && { serverCheck: 'pending' as const, serverCheckAt: new Date() }),
     },
   });
 }
@@ -185,6 +193,6 @@ export const toCertificateCheck = (c: Awaited<ReturnType<typeof checkCertificate
   ...(c.testedAt && { testedAt: c.testedAt.toISOString() }),
   ...(c.device && { device: c.device }),
   specs: c.specs,
-  // Read by the seller's computer: buyers see the proof once the server has read it too.
+  // Not read by the server yet: buyers see the proof once it has. Without `device`, nobody has read it.
   ...(c.serverCheck === 'pending' && { pending: true }),
 });
