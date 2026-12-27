@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { ApiError } from '../../lib/errors';
+import { ApiError, refuseNulBytes } from '../../lib/errors';
 import { currentUser, requireCustomer } from '../auth/requireUser';
 import { checkImage } from '../uploads/images';
 import { checkCertificate, toCertificateCheck, type SellerReading } from './service';
@@ -24,7 +24,7 @@ function sellerReading(sent: unknown): SellerReading {
   try {
     // Single spaces and line ends, as a reader writes them: long runs would keep the rules searching.
     return pages.parse(JSON.parse(sent)).map(({ text, confidence }) => ({
-      text: text.replace(/[^\S\n]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim(),
+      text: text.replaceAll('\u0000', '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n[ \n]*/g, '\n').trim(),
       confidence,
     }));
   } catch {
@@ -42,7 +42,7 @@ const device = z.object({
 });
 
 /** A shop's test report, or a screenshot of the device's settings: read, checked, saved. A failed check is still 201 (status "failed"). */
-certificateRoutes.post('/test-certificates', ...requireCustomer, ...LIMITS.certificate, photo, async (req, res) => {
+certificateRoutes.post('/test-certificates', ...requireCustomer, ...LIMITS.certificate, photo, refuseNulBytes, async (req, res) => {
   if (!req.file) throw new ApiError(422, 'VALIDATION', 'Missing file field "photo"');
   await checkImage(req.file.buffer, 'photo');
   const check = await checkCertificate(currentUser(res.locals).id, req.file.buffer, device.parse(req.body), sellerReading(req.body?.reading));

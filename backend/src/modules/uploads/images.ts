@@ -28,18 +28,28 @@ export async function checkImage(data: Buffer, field: string) {
   return meta;
 }
 
+/** A photo cut off on its way (a lost connection) has a good header, so only drawing it finds out. */
+const drawn = (image: Promise<Buffer>) =>
+  image.catch(() => {
+    throw unusable('photo', 'damaged or cut short');
+  });
+
 /** Upright JPEG, longest side at most `maxSide` px, no metadata. */
 export const fullSize = (data: Buffer, maxSide: number, jpeg: JpegOptions = { quality: 82 }) =>
-  sharp(data)
-    .rotate()
-    .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
-    .jpeg({ ...jpeg, mozjpeg: true })
-    .toBuffer();
+  drawn(
+    sharp(data)
+      .rotate()
+      .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ ...jpeg, mozjpeg: true })
+      .toBuffer(),
+  );
 
 /** Upright square JPEG of `side` px, centre-cropped, no metadata. */
 export const square = (data: Buffer, side: number) =>
-  sharp(data)
-    .rotate()
-    .resize(side, side, { fit: 'cover' })
-    .jpeg({ quality: 78, mozjpeg: true })
-    .toBuffer();
+  drawn(
+    sharp(data)
+      .rotate()
+      .resize(side, side, { fit: 'cover' })
+      .jpeg({ quality: 78, mozjpeg: true })
+      .toBuffer(),
+  );

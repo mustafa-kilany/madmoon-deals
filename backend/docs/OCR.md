@@ -89,7 +89,10 @@ are really sold are shown (`specsToShow` in `deviceProof.ts`).
 * Scanned Arabic books, letters right: 81% (1948 print), 45% (1946), 12% (1869). It isn't made for books.
 * 20 sellers on computers at once: all accepted in 0.8 s; the server had read all 20 photos after about a minute.
 * 20 on phones at once: everyone answered within 3.6 s, 15 of them unread; those were read within 48 s. Other requests stayed
-  under 0.25 s and the server under 410 MB. Render's processor is slower and wasn't measured.
+  under 0.25 s and the server under 410 MB.
+* The same 20 phones with the server held to half of one processor (Render's Starter plan): nobody turned down, the slowest
+  answer 21 s, other requests usually 0.2 s; about 3.5 s a photo afterwards (some 1,000 an hour), 423 MB at most of Starter's
+  512. Killed in the middle and started again: no photo lost, the one it was reading is taken up again within 10 minutes.
 
 ## The stamp, in three phases
 

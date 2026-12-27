@@ -226,6 +226,8 @@ test('bad requests are 422 VALIDATION', async () => {
   const bad: [string, Buffer | null, Record<string, string>][] = [
     ['no photo', null, IPHONE],
     ['not a photo', Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(4096, 1)]), IPHONE],
+    ['a photo cut in half', photo.subarray(0, photo.length >> 1), IPHONE],
+    ['a zero byte in the brand', photo, { ...IPHONE, brand: 'App\u0000le' }],
     ['a type without certificates', photo, { category: 'furniture', type: 'tables', brand: 'IKEA' }],
     ['unknown type', photo, { ...IPHONE, type: 'drones' }],
     ['no brand', photo, { category: 'mobiles', type: 'phones', brand: '' }],

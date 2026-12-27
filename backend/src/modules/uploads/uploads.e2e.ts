@@ -94,6 +94,17 @@ test('only real photos, only customers', async () => {
   assert.deepEqual([courier.status, (await courier.json()).error.code], [403, 'FORBIDDEN']);
 });
 
+test('a photo cut off on its way is refused, not a server error', async () => {
+  const whole = await sharp({ create: { width: 900, height: 900, channels: 3, background: '#a33', noise: { type: 'gaussian', mean: 120, sigma: 30 } } }).jpeg().toBuffer();
+  const half = whole.subarray(0, whole.length >> 1);
+  for (const [path, field] of [['/uploads/listing-photo', 'photo'], ['/me/avatar', 'avatar']] as const) {
+    const r = await upload(path, field, half, tokens.customer);
+    const { error } = await r.json();
+    assert.deepEqual([r.status, error?.code], [422, 'VALIDATION'], path);
+    assert.match(error.message, /cut short/);
+  }
+});
+
 test('avatar: a 512 × 512 picture the profile points to', async () => {
   const response = await upload('/me/avatar', 'avatar', await photoWithGps(), tokens.customer);
   assert.equal(response.status, 200);

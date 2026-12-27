@@ -296,6 +296,12 @@ test('sellers go first, but a photo that has waited 12 hours no longer lets them
   assert.equal((await row(body.id)).serverCheck, 'agreed');
 });
 
+test('zero bytes in a reading are dropped: the database can’t keep them', async () => {
+  const check = await send('honest', reading(about('F2LXK9QWK9').replace('Capacity', '\u0000Capacity\u0000')));
+  assert.equal(check.status, 201);
+  assert.equal((await row(check.body.id)).ocrText.includes('\u0000'), false);
+});
+
 test('somebody else’s IMEI in a made-up reading doesn’t block their device', async () => {
   const theirs = 'F2LXK9QWZZ';
   const fake = await send('one', reading(about(theirs)));
