@@ -10,6 +10,9 @@ import sharp from 'sharp';
 
 const MODELS = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../assets/ocr');
 
+/** When to give up on the photo being read. */
+let until = Infinity;
+
 async function open(file: string): Promise<RunModel> {
   const session = await ort.InferenceSession.create(path.join(MODELS, file), {
     // The API shares this processor: one core, and memory given back after each photo.
@@ -22,6 +25,7 @@ async function open(file: string): Promise<RunModel> {
   const [input] = session.inputNames;
   const [output] = session.outputNames;
   return async ({ data, dims }) => {
+    if (Date.now() > until) throw new Error('it took too long');
     const out = (await session.run({ [input]: new ort.Tensor('float32', data, dims) }))[output];
     return { data: out.data as Float32Array, dims: out.dims };
   };
@@ -30,8 +34,9 @@ async function open(file: string): Promise<RunModel> {
 const models: Promise<OcrModels> = Promise.all([open('detect.onnx'), open('read.onnx')]).then(([detect, read]) => ({ detect, read }));
 models.catch(() => {}); // each photo below reports it
 
-parentPort!.on('message', async (ask: { image: Uint8Array; withoutInk: boolean }) => {
+parentPort!.on('message', async (ask: { image: Uint8Array; withoutInk: boolean; until: number }) => {
   try {
+    until = ask.until;
     const { data, info } = await sharp(ask.image)
       .flatten({ background: '#fff' })
       .toColourspace('srgb')

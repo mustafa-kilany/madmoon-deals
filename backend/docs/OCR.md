@@ -29,6 +29,8 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
 
 * **On a thread of its own, one photo at a time** (`paddleOcr.ts`): bids and chat don't wait for it. With 8
   photos in line the next seller gets 503 "try again in a minute". The thread ends after 5 minutes without photos.
+* **A photo that takes over 45 seconds is given up.** The thread stops by itself between two steps. It must never be
+  ended from outside in the middle of one: that ended the whole server, every time (2026-12-26, found with a dense book page).
 * **Measured 2026-12-26 on the owner's PC:** 0.6–1.6 s a page (a sideways one about double); the whole API
   peaked at 351 MB while reading (164 MB before). Render's half processor will be slower: not measured yet.
 * **Accuracy, 2026-12-26:**

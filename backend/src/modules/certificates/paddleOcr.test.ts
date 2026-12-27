@@ -88,6 +88,12 @@ test('a photo that cannot be read fails alone; the next one is read', async () =
   assert.match((await paddleOcr.read(sample('samsung-en'))).text, /Galaxy S23 Ultra/);
 });
 
+test('a photo that takes too long fails alone: the server lives, and the next one is read', async () => {
+  await paddleOcr.read(sample('samsung-en')); // the models are open
+  for (const tooLongMs of [0, 150, 400]) await assert.rejects(paddleOcr.read(sample('report-ar'), { tooLongMs }), /too long/);
+  assert.match((await paddleOcr.read(sample('samsung-en'))).text, /Galaxy S23 Ultra/);
+});
+
 test('with 8 photos in line, the next seller is told to wait', async () => {
   const photo = sample('samsung-en');
   const all = await Promise.allSettled(Array.from({ length: 9 }, () => paddleOcr.read(photo)));
