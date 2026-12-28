@@ -29,6 +29,10 @@ const server = app.listen(env.PORT, () => {
   logger.info(`Madmoon Deals backend on http://localhost:${env.PORT}/v1`);
 });
 
+// A quiet connection stays open for 2 minutes, not Node's 5 seconds. Android checks a line only after 10 quiet
+// seconds, so a photo sent in between went down a dead one ("No connection"). Render advises the same for its proxy.
+server.keepAliveTimeout = 120_000;
+
 const live = attachLive(server, app);
 
 // B12.2: on a deploy the host sends SIGTERM. Requests in progress (a payment!) finish,
@@ -47,6 +51,7 @@ function shutdown(signal: string) {
     prisma.$disconnect().finally(() => process.exit(0));
   });
   server.closeIdleConnections();
+  server.keepAliveTimeout = 1; // a request finishing now doesn't keep its connection open
 }
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
