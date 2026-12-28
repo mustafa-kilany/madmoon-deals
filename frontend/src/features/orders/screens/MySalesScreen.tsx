@@ -4,9 +4,10 @@
 // cancelled, and the seller's money once delivered.
 
 import { useNavigation } from '@react-navigation/native';
-import { FlatList, Image, RefreshControl, View } from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { Price } from '@/components/Price';
 import { StatusView } from '@/components/StatusView';
 import {
@@ -137,10 +138,7 @@ function SaleCard({ order }: { order: Order }) {
   return (
     <Card testID={`sale-${order.id}`} className="gap-3 p-3">
       <View className="flex-row items-center gap-4">
-        <Image
-          source={{ uri: order.itemImageUrl }}
-          className="h-16 w-16 rounded-xl"
-        />
+        <ItemPhoto uri={order.itemImageUrl} className="h-16 w-16 rounded-xl" />
         <View className="flex-1 gap-1">
           <Heading className="text-base" numberOfLines={1}>
             {localized(order.itemTitle)}

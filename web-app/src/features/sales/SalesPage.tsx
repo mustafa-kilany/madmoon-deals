@@ -4,7 +4,6 @@
 // delivery failed or the buyer cancelled, and the money once delivered. Above them, the bank account:
 // asked for here, when it matters (SECURITY_PLAN S3.7). Refreshed while open, as in the app.
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { reasonLabel } from '@app/lib/deliveryProblems';
 import type { Order } from '@app/lib/types';
 import { EmptyState } from '~/components/EmptyState';
@@ -16,6 +15,7 @@ import { StatusView } from '~/components/StatusView';
 import { Badge, type BadgeTone } from '~/components/ui/Badge';
 import { Button } from '~/components/ui/Button';
 import { ltr } from '~/components/ui/Ltr';
+import { ListingLink } from '~/features/orders/ListingLink';
 import { useLocalized, useWordsLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
 import { useMySales, usePayoutAccount } from './hooks';
@@ -83,7 +83,6 @@ function BankAccountNote() {
 
 function SaleCard({ order }: { order: Order }) {
   const { t } = useTranslation();
-  const lang = useWordsLang();
   const localized = useLocalized();
   const state = saleState(order);
   const reason = (code: string) => localized(reasonLabel(code));
@@ -92,9 +91,9 @@ function SaleCard({ order }: { order: Order }) {
     <article className="flex flex-col gap-3 rounded-2xl border border-brand-border bg-brand-surface p-3 shadow-sm" data-testid={`sale-${order.id}`} data-state={state.key}>
       <div className="flex items-center gap-4">
         {/* The photo opens the listing; its name is the item's, so a screen reader says what it opens. */}
-        <Link to={urls.listing(lang, order.itemId)} aria-label={localized(order.itemTitle)} className="size-16 shrink-0 overflow-hidden rounded-xl">
+        <ListingLink order={order} aria-label={localized(order.itemTitle)}>
           <ListingPhoto src={order.itemImageUrl} width={64} height={64} />
-        </Link>
+        </ListingLink>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 dir="auto" className="truncate font-heading-black text-base text-brand-espresso">
             <bdi>{localized(order.itemTitle)}</bdi>

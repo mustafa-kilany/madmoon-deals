@@ -105,6 +105,7 @@ test('the open order follows the courier: picked up, then delivered with the PIN
   const { pin } = (await (await request.get(`${API_URL}/orders/${orderId}`, { headers })).json()) as { pin: string };
   expect((await request.post(`${API_URL}/courier/confirm-delivery`, { headers: courier.headers, data: { orderId, pin } })).ok()).toBe(true);
   await expect(card).toHaveAttribute('data-status', 'completed', { timeout: 30_000 });
+  await expect(card.locator('a[href*="/listing/"]')).toHaveCount(0); // sold: the listing is deleted, nothing to open
   await expect(card.locator('[data-done]')).toHaveCount(3);
   await expect(page.getByTestId('order-pin')).toHaveCount(0);
   expect(await samePage(page)).toBe(true);

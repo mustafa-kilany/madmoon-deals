@@ -10,6 +10,8 @@ type FavoritesState = {
   ids: string[];
   /** Returns true if the item is now saved. */
   toggle: (id: string) => boolean;
+  /** Listings that are gone (sold or taken down): they no longer count as saved. */
+  forget: (ids: string[]) => void;
   clear: () => void;
 };
 
@@ -22,6 +24,7 @@ export const useFavoritesStore = create<FavoritesState>()(
         set({ ids: saved ? get().ids.filter(x => x !== id) : [id, ...get().ids] });
         return !saved;
       },
+      forget: gone => set({ ids: get().ids.filter(id => !gone.includes(id)) }),
       clear: () => set({ ids: [] }),
     }),
     { name: 'favorites', storage: browserStorage, skipHydration: true },

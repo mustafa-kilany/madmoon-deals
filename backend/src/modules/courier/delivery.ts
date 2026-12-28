@@ -2,10 +2,12 @@ import { prisma } from '../../db';
 import { ApiError } from '../../lib/errors';
 import { pushDelivered } from '../notifications/notify';
 import { orderInclude } from '../orders/shapes';
+import { queueClearSold } from '../selling/listingEnd';
 
 // POST /courier/confirm-delivery (BACKEND_PLAN B7.6): the buyer tells the
 // courier the 4-digit PIN at the door. The right PIN completes the order, marks
-// the listing sold and releases the escrow to the seller (a Payout row).
+// the listing sold (it is deleted then: selling/listingEnd.ts) and releases the escrow
+// to the seller (a Payout row).
 
 /** Tries per order, wrong or right. Then it's locked until an admin unlocks it (B7.7). */
 export const PIN_TRIES = 5;
@@ -48,5 +50,6 @@ export async function confirmDelivery(courierId: string, orderId: string, pin: s
     return tx.order.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude });
   }, { maxWait: 10_000, timeout: 15_000 });
   pushDelivered(orderId);
+  queueClearSold(order.listingId);
   return delivered;
 }

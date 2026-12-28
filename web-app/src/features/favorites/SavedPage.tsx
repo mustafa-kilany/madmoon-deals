@@ -1,6 +1,6 @@
 // The app's frontend/src/features/favorites/screens/SavedScreen.tsx (PLAN.md W5.1, DESIGN.md §6.11): the
 // header with the count, the saved listings in the order saved (gap-4, the app's), or the app's empty
-// view with a button back to browsing. Reserved and sold ones show their state on the card. Saved ids
+// view with a button back to browsing. Reserved ones show their state on the card; sold ones are gone. Saved ids
 // are kept in this browser for now (PLAN.md W-D18). Signed in only: routes/account-only.tsx is around it.
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '~/components/EmptyState';

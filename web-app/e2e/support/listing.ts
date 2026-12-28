@@ -33,7 +33,9 @@ async function adminLogin(request: APIRequestContext) {
 }
 
 export async function listingStatus(request: APIRequestContext, id: string): Promise<Status> {
-  return ((await (await request.get(`${API_URL}/listings/${id}`)).json()) as { status: Status }).status;
+  const answer = await request.get(`${API_URL}/listings/${id}`);
+  if (answer.status() === 404) return 'sold'; // a sold listing is deleted
+  return ((await answer.json()) as { status: Status }).status;
 }
 
 /** The seeded seller's email (backend/scripts/seed-listings.ts: user-<name> → <name>@demo.madmoondeals.com). */
@@ -44,7 +46,8 @@ export async function sellerEmailOf(request: APIRequestContext, id: string): Pro
 
 /** Demo accounts that sell none of the given listings, each a different person (for buying them). */
 export async function demoAccounts(request: APIRequestContext, notSellersOf: string[]): Promise<string[]> {
-  const avoid = new Set(await Promise.all(notSellersOf.map(id => sellerEmailOf(request, id))));
+  // One that sold meanwhile is deleted, so it has no seller to read: nobody buys it again either.
+  const avoid = new Set(await Promise.all(notSellersOf.map(id => sellerEmailOf(request, id).catch(() => undefined))));
   const candidates = await Promise.all(['kids-0', 'fashion-0', 'furniture-0', 'appliances-0', 'electronics-0'].map(id => sellerEmailOf(request, id)));
   return [...new Set(candidates)].filter(email => !avoid.has(email));
 }

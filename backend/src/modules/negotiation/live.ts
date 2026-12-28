@@ -10,6 +10,7 @@ import { env } from '../../env';
 import { logger } from '../../lib/logger';
 import { sessionForToken } from '../auth/tokens';
 import { cookieToken } from '../auth/webSession';
+import { hasPage } from '../catalog/listingQuery';
 import type { Prisma } from '../../generated/prisma/client';
 import type { toApiBid } from './shapes';
 
@@ -276,7 +277,7 @@ export function attachLive(server: Server, app: Express, options: Partial<LiveOp
       } else {
         const listingId = auction![1];
         const listing = await prisma.listing.findUnique({ where: { id: listingId }, select: { saleType: true, status: true } });
-        if (!listing || listing.status === 'withdrawn' || listing.saleType !== 'auction') return refuse(socket, 404);
+        if (!hasPage(listing) || listing?.saleType !== 'auction') return refuse(socket, 404);
         room = { map: watchers, key: listingId };
       }
       if (stopped || !listening) return refuse(socket, 503);

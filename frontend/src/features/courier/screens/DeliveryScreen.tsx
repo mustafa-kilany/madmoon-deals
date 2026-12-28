@@ -8,7 +8,6 @@
 import { useSecureScreen } from '@/lib/secureScreen';
 import { useState } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Linking,
   ScrollView,
@@ -17,6 +16,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/icons';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { StatusView } from '@/components/StatusView';
 import {
   Button,
@@ -96,10 +96,7 @@ export function DeliveryScreen({
           keyboardShouldPersistTaps="handled"
         >
           <Card className="flex-row items-center gap-3 p-3">
-            <Image
-              source={{ uri: delivery.itemImageUrl }}
-              className="h-16 w-16 rounded-xl"
-            />
+            <ItemPhoto uri={delivery.itemImageUrl} className="h-16 w-16 rounded-xl" />
             <Text className="flex-1 font-sans-bold" numberOfLines={2}>
               {localized(delivery.itemTitle)}
             </Text>

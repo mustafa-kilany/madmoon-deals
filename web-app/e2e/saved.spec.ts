@@ -1,5 +1,5 @@
 // W5.1: saved items. The heart on the listing page and on cards, the Saved page newest first, gone at
-// log-out, and a sold one marked as sold. Each test signs up a customer of its own through the API
+// log-out, and a sold one gone from the list. Each test signs up a customer of its own through the API
 // (BOARD §4.7); saved ids are kept in this browser (PLAN.md W-D18).
 import type { Page } from '@playwright/test';
 import { signUpNewCustomer } from './support/accounts';
@@ -87,21 +87,20 @@ test('log out and the saved items are gone: the next person in this browser star
   await expect(page).toHaveURL(`/${lang}`);
 });
 
-test('a saved listing that has sold shows as sold', async ({ page, lang, t, shot, baseURL, request }, testInfo) => {
+test('a saved listing that has sold is gone from Saved', async ({ page, lang, t, shot, baseURL, request }, testInfo) => {
   // A phone in Arabic and a computer in English (PATTERNS.md §12): each sale signs the demo courier and
   // the admin in, and the test API allows 10 log-ins per email in 15 minutes.
   test.skip(!['phone-ar', 'computer-en'].includes(testInfo.project.name), 'two views are enough here');
   test.setTimeout(60_000);
-  const title = await listingTitle(request, 'kids-2');
   await signUpNewCustomer(page, baseURL!, 'Huda');
-  await saveOnListingPage(page, lang, 'kids-2', t);
+  // One each: a sold listing has no page any more, so the second view couldn't save the same one.
+  const id = testInfo.project.name === 'phone-ar' ? 'kids-2' : 'kids-1';
+  await saveOnListingPage(page, lang, id, t);
 
-  await sellToNewBuyer(request, 'kids-2');
+  await sellToNewBuyer(request, id);
 
   await page.goto(`/${lang}/saved`);
-  const card = page.getByRole('main').getByRole('article');
-  await expect(card).toHaveCount(1);
-  await expect(card.getByRole('link', { name: `${title[lang]}, ${t('listing.sold')}` })).toHaveAttribute('href', `/${lang}/listing/kids-2`);
-  await expect(card.getByText(t('listing.sold'), { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: t('saved.emptyTitle') })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('article')).toHaveCount(0);
   await shot('W5.1-saved-sold');
 });

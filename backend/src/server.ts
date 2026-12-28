@@ -10,6 +10,7 @@ import { attachLive } from './modules/negotiation/live';
 import { scheduleMoneyCheck } from './modules/orders/moneyCheck';
 import { scheduleRetention } from './modules/privacy/retention';
 import { scheduleNightlyRiskCheck } from './modules/risk/triggers';
+import { scheduleQuietListings } from './modules/selling/listingEnd';
 import { scheduleUploadCleanup } from './modules/uploads/cleanup';
 
 // Same port as the contract server, so the app's debug apiBaseUrl
@@ -20,6 +21,7 @@ scheduleAuctionClosing();
 scheduleNightlyRiskCheck();
 scheduleMoneyCheck();
 scheduleRetention();
+scheduleQuietListings();
 const stopJobs = startJobWorker(); // pushes, emails, risk checks waiting in the Job table
 const stopServerChecks = startServerChecks(); // proof photos only the seller's computer has read so far
 

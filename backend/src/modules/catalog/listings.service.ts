@@ -12,6 +12,7 @@ import {
   orderBy,
   refurbishedWhere,
   scopeWhere,
+  withPage,
   type ListingQuery,
 } from './listingQuery';
 
@@ -127,10 +128,10 @@ async function facetsFor(inFormat: object[]) {
   };
 }
 
-/** ids=: exactly these, in this order (Saved, recently viewed); reserved and sold included. */
+/** ids=: exactly these, in this order (Saved, recently viewed); reserved included, sold ones are gone. */
 async function listingsByIds(ids: string[], req: Request) {
   const rows = await prisma.listing.findMany({
-    where: { id: { in: ids }, status: { not: 'withdrawn' } },
+    where: { id: { in: ids }, ...withPage },
     include: itemInclude,
   });
   const byId = new Map(rows.map(row => [row.id, row]));

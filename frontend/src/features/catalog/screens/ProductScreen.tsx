@@ -6,7 +6,7 @@
 // Buying actions need an account: guests sign in first, then continue. Your
 // own listings and reserved / sold ones show a note instead of the buy bar.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -32,6 +32,7 @@ import { placeLabel } from '@/lib/places';
 import type { Item, DeviceProof, TestCertificate } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
 import { ApiError } from '@/services/api/errors';
+import { catalogService } from '@/services/catalog';
 import { colors } from '@/theme/colors';
 import { useItem } from '../hooks/useCatalog';
 import { useSimilarItems } from '../hooks/useSimilarItems';
@@ -83,6 +84,11 @@ function ProductDetail({ item }: { item: Item }) {
   const user = useUser();
   const isMine = !!user && user.id === item.sellerId;
   const forSale = item.status === 'active';
+  // Opening your own listing keeps it up: one nobody touches for two months is taken down. A tap on that
+  // warning lands here without useOpenItem, which counts the other visits (the server counts one a day).
+  useEffect(() => {
+    if (isMine) catalogService.recordView(item.id).catch(() => {});
+  }, [isMine, item.id]);
 
   const title = localized(item.title);
   // Every photo, full size (a list card only has the cover until the listing loads).

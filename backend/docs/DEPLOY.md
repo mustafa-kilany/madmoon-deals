@@ -66,7 +66,7 @@ If either is wrong nothing breaks: the server notices it can't hear itself (`Liv
 One server is enough to launch: it held 2 000 live connections in the two-server test (`npm run balancer-test`, `docs/INTERNAL_READINESS_PLAN.md`). Several work too, since 2026-11-10:
 
 * **Rate limits** are counted in the database (`RateLimit` table, `lib/rateLimit.ts`), so every server counts together. Only the flood fence (3 000 requests a minute per address) is counted per server.
-* **Daily jobs** (money check, retention, risk check) run on one server only: the first to claim the day in `JobRun` runs it.
+* **Daily jobs** (money check, retention, risk check, quiet listings) run on one server only: the first to claim the day in `JobRun` runs it.
 * **Live connection limits** (`LIVE_MAX_CONNECTIONS`, 1 000 per address, 600 new a minute per address) are per server: two servers let one address hold twice as many. That's fine: they guard each server's memory.
 * **Background jobs** (pushes, emails sent after the answer, risk checks) wait in the `Job` table: any server runs each once, a failure is tried again 5 times, and a deploy or crash loses nothing. One that failed every try keeps its reason (`lastError`) for 30 days: `SELECT name, "lastError", "failedAt" FROM "Job" WHERE "failedAt" IS NOT NULL;`
 * **Daily jobs** also catch up: a server starting after the hour runs that day's if nobody did.

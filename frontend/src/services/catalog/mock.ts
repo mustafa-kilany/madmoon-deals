@@ -42,6 +42,9 @@ const mockSpecs: Record<string, string> = {
   cameras: '24MP',
 };
 
+/** A sold listing is deleted: no page, not in Saved, not in My listings. */
+const hasPage = (item: Item) => item.status !== 'sold';
+
 /** What browsing shows: for sale, and not from someone the caller blocked. */
 const browsable = (item: Item) =>
   item.status === 'active' && !blocked.has(item.sellerId);
@@ -61,8 +64,8 @@ export const mockCatalogService: CatalogService = {
   },
   searchListings: async (query, cursor) => {
     await mockLatency();
-    // Saved and recently viewed (ids) still show sold items, with their status.
-    const pool = query.ids ? allItems() : allItems().filter(browsable);
+    // Saved and recently viewed (ids) still show reserved items, with their status.
+    const pool = allItems().filter(query.ids ? hasPage : browsable);
     const page = queryListings(
       pool,
       query,
@@ -74,7 +77,9 @@ export const mockCatalogService: CatalogService = {
   },
   getItem: async id => {
     await mockLatency();
-    return publicItem(findItem(id));
+    const item = findItem(id);
+    if (!hasPage(item)) throw new ApiError('NOT_FOUND', 'No such listing', 404);
+    return publicItem(item);
   },
   recordView: async id => {
     await mockLatency();
@@ -90,7 +95,7 @@ export const mockCatalogService: CatalogService = {
     // New objects each time, like a real response: Query compares by
     // reference, so returning the mutated originals never redraws the list.
     return userListings
-      .filter(item => item.sellerId === me().id)
+      .filter(item => item.sellerId === me().id && hasPage(item))
       .map(item => publicItem(item));
   },
   // The phone's own file stands in for the uploaded copy.

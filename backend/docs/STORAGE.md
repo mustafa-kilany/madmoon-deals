@@ -15,7 +15,8 @@ Production **refuses to start** without `STORAGE=s3`: on most hosts the disk is 
    in it, and saves two JPEGs: at most 1600 px for the listing's page, 400 × 400 for lists. About 100 KB together.
 3. **Cloudflare shows it.** A browser keeps it for 30 days, Cloudflare's own copies for a day, so a deleted photo is
    gone from its address within a day.
-4. **Clean-up:** photos no listing used go after a day, a removed listing's after 180 days (`modules/privacy/retention.ts`).
+4. **Clean-up:** a sold item's photos go as soon as it is delivered (`modules/selling/listingEnd.ts`), photos no listing
+   used after a day, and those of a listing removed or taken down after 180 days (`modules/privacy/retention.ts`).
 
 A proof photo (`POST /test-certificates`) is sent as it is, up to 10 MB: its small print has to be read.
 

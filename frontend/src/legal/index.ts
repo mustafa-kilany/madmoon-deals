@@ -10,7 +10,7 @@
 import type { Localized } from '@/lib/types';
 
 /** The version people accept at sign-up (stored with the account). */
-export const LEGAL_VERSION = '2026-12-26';
+export const LEGAL_VERSION = '2026-12-27';
 /** The Sanad consent people give before each ID check (stored with the check). */
 export const SANAD_CONSENT_VERSION = '2026-11-07';
 
@@ -59,8 +59,8 @@ export const privacyPolicy: LegalDoc = {
     s(
       'How long we keep it',
       'مدة الاحتفاظ',
-      'While your account is open, with these limits: phones, addresses, exact locations and notes on an order are removed 90 days after it ends (the item, names and amounts stay in your history), and a checkout nobody paid for after 30 days. The original photo of a test certificate is removed 180 days after its listing ends (30 days if no listing used it), and a withdrawn listing’s photos after 180 days. Chats are removed a year after the last message once the item is sold or withdrawn; support chats after two years. Listing photos no listing uses are deleted after 24 hours. Technical logs are kept for up to 90 days. When you delete your account, we delete your profile, bank account, listings, photos, chats, notification tokens and blocks, and keep only what the law requires (the amounts of completed payments and orders, with no name, phone or address) for as long as it requires.',
-      'طوال فترة فتح حسابك، مع هذه الحدود: تُحذف أرقام الهواتف والعناوين والمواقع الدقيقة والملاحظات في الطلب بعد 90 يوماً من انتهائه (يبقى المنتج والأسماء والمبالغ في سجلك)، والطلب الذي لم يُدفع بعد 30 يوماً. تُحذف الصورة الأصلية لشهادة الفحص بعد 180 يوماً من انتهاء إعلانها (30 يوماً إن لم يستخدمها إعلان)، وصور الإعلان المسحوب بعد 180 يوماً. تُحذف المحادثات بعد سنة من آخر رسالة إذا بيع المنتج أو سُحب، ومحادثات الدعم بعد سنتين. تُحذف صور الإعلانات غير المستخدمة بعد 24 ساعة. وتُحفظ السجلات التقنية حتى 90 يوماً. عند حذف حسابك نحذف ملفك وحسابك البنكي وإعلاناتك وصورك ومحادثاتك ورموز الإشعارات والحظر، ونحتفظ فقط بما يفرضه القانون (مبالغ المدفوعات والطلبات المكتملة، دون اسم أو هاتف أو عنوان) للمدة التي يفرضها.',
+      'While your account is open, with these limits: phones, addresses, exact locations and notes on an order are removed 90 days after it ends (the item, names and amounts stay in your history), and a checkout nobody paid for after 30 days. When an item is delivered, its listing is deleted: the page at once, the photos and description within a day (if someone reported it, once our team has looked). The original photo of a test certificate is removed 180 days after its listing ends (30 days if no listing used it), and the photos of a listing withdrawn or taken down after 180 days. Chats are removed a year after the last message once the item is sold or withdrawn; support chats after two years. Listing photos no listing uses are deleted after 24 hours. Technical logs are kept for up to 90 days. When you delete your account, we delete your profile, bank account, listings, photos, chats, notification tokens and blocks, and keep only what the law requires (the amounts of completed payments and orders, with no name, phone or address) for as long as it requires.',
+      'طوال فترة فتح حسابك، مع هذه الحدود: تُحذف أرقام الهواتف والعناوين والمواقع الدقيقة والملاحظات في الطلب بعد 90 يوماً من انتهائه (يبقى المنتج والأسماء والمبالغ في سجلك)، والطلب الذي لم يُدفع بعد 30 يوماً. عند تسليم المنتج يُحذف إعلانه: صفحته فوراً، وصوره ووصفه خلال يوم (وإن كان عليه بلاغ، بعد أن يراجعه فريقنا). تُحذف الصورة الأصلية لشهادة الفحص بعد 180 يوماً من انتهاء إعلانها (30 يوماً إن لم يستخدمها إعلان)، وصور الإعلان المسحوب أو المُزال بعد 180 يوماً. تُحذف المحادثات بعد سنة من آخر رسالة إذا بيع المنتج أو سُحب، ومحادثات الدعم بعد سنتين. تُحذف صور الإعلانات غير المستخدمة بعد 24 ساعة. وتُحفظ السجلات التقنية حتى 90 يوماً. عند حذف حسابك نحذف ملفك وحسابك البنكي وإعلاناتك وصورك ومحادثاتك ورموز الإشعارات والحظر، ونحتفظ فقط بما يفرضه القانون (مبالغ المدفوعات والطلبات المكتملة، دون اسم أو هاتف أو عنوان) للمدة التي يفرضها.',
     ),
     s(
       'Your rights',
@@ -95,8 +95,8 @@ export const termsOfUse: LegalDoc = {
     s(
       'Listing an item',
       'نشر إعلان',
-      'List only items you own and may sell, in Jordan, described honestly with real photos, at least ten words and the right condition. Phones and electronics need a recent test certificate from a shop. Illegal, stolen, counterfeit, dangerous or prohibited items are not allowed. Give a pickup phone and address where our driver can collect the item; buyers never see them. Brand-new stock is not sold on Madmoon Deals.',
-      'انشر فقط منتجات تملكها ويحق لك بيعها داخل الأردن، بوصف صادق وصور حقيقية وعشر كلمات على الأقل وحالة صحيحة. تحتاج الهواتف والإلكترونيات إلى شهادة فحص حديثة من محل. يُمنع نشر المنتجات غير القانونية أو المسروقة أو المقلّدة أو الخطرة أو المحظورة. أعطِ رقم هاتف وعنوان استلام يمكن لسائقنا الاستلام منه؛ لا يراهما المشترون أبداً. لا تُباع المنتجات الجديدة غير المستعملة على مضمون ديلز.',
+      'List only items you own and may sell, in Jordan, described honestly with real photos, at least ten words and the right condition. Phones and electronics need a recent test certificate from a shop. Illegal, stolen, counterfeit, dangerous or prohibited items are not allowed. Give a pickup phone and address where our driver can collect the item; buyers never see them. Brand-new stock is not sold on Madmoon Deals. A listing with no activity for 2 months is taken down: we tell you a week before, and opening it keeps it up.',
+      'انشر فقط منتجات تملكها ويحق لك بيعها داخل الأردن، بوصف صادق وصور حقيقية وعشر كلمات على الأقل وحالة صحيحة. تحتاج الهواتف والإلكترونيات إلى شهادة فحص حديثة من محل. يُمنع نشر المنتجات غير القانونية أو المسروقة أو المقلّدة أو الخطرة أو المحظورة. أعطِ رقم هاتف وعنوان استلام يمكن لسائقنا الاستلام منه؛ لا يراهما المشترون أبداً. لا تُباع المنتجات الجديدة غير المستعملة على مضمون ديلز. يُزال الإعلان الذي يبقى شهرين دون أي نشاط: نُعلمك قبل أسبوع، ويكفي أن تفتحه ليبقى معروضاً.',
     ),
     s(
       'Offers and auctions',

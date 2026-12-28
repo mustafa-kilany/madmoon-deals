@@ -15,7 +15,6 @@ import {
 import {
   Alert,
   AppState,
-  Image,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -31,6 +30,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/icons';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { Price } from '@/components/Price';
 import { ReconnectingBanner } from '@/components/ReconnectingBanner';
 import { StatusView } from '@/components/StatusView';
@@ -128,8 +128,8 @@ export function ChatsScreen() {
               accessibilityRole="button"
               className="flex-row items-center gap-4 rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm active:bg-brand-lightgray"
             >
-              <Image
-                source={{ uri: thread.itemImageUrl }}
+              <ItemPhoto
+                uri={thread.itemImageUrl}
                 className="h-14 w-14 rounded-xl"
               />
               <View className="flex-1">
@@ -287,9 +287,10 @@ function ActiveChatView({
       header={
         <>
           <BackButton onPress={onBack} />
-          <Image
-            source={{ uri: thread.itemImageUrl }}
+          <ItemPhoto
+            uri={thread.itemImageUrl}
             className="h-9 w-9 rounded-lg"
+            iconSize={18}
           />
           <View className="flex-1">
             <Heading className="text-base" numberOfLines={1}>

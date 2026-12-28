@@ -2,6 +2,7 @@
 // guest can't save: the app's "please log in" toast, and on the web the sign-in page, coming back to
 // the page they were on (the owner, 2026-12-16; W2.7 had the toast only). The Saved page's query (W5.1) is
 // the app's useItemsByIds (features/catalog/hooks/useCatalog.ts) for the saved ids, in the order saved.
+import { useEffect } from 'react';
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
@@ -45,8 +46,8 @@ export function useToggleFavorite(): (id: string) => void {
 export const IDS_PER_REQUEST = 100;
 
 /**
- * The saved listings, in the order of `ids` (newest saved first), reserved and sold ones with their
- * status; a withdrawn one doesn't come back. The app's key, so the cache is shared with it. A browser
+ * The saved listings, in the order of `ids` (newest saved first), reserved ones with their
+ * status; one that sold or was taken down doesn't come back. The app's key, so the cache is shared with it. A browser
  * that saved more than 100 asks in parts of 100, side by side.
  */
 export const savedItemsQuery = (ids: string[]) =>
@@ -64,11 +65,19 @@ export const savedItemsQuery = (ids: string[]) =>
 
 /**
  * The Saved page's list. Unsaving a card there takes it off at once: while the smaller list is asked
- * for, the last answer shows without the ids no longer saved.
+ * for, the last answer shows without the ids no longer saved. What the server left out (sold, taken down) is
+ * forgotten, so the heart in the top bar stops counting it too.
  */
 export function useSavedItems() {
   const ids = useFavoritesStore(s => s.ids);
   const result = useQuery({ ...savedItemsQuery(ids), placeholderData: keepPreviousData });
+  const { data, isPlaceholderData } = result;
+  const forget = useFavoritesStore(s => s.forget);
+  useEffect(() => {
+    if (!data || isPlaceholderData) return; // the answer to another list
+    const gone = ids.filter(id => !data.some(item => item.id === id));
+    if (gone.length) forget(gone);
+  }, [data, isPlaceholderData, ids, forget]);
   const saved = new Set(ids);
   return { ...result, items: (result.data ?? []).filter(item => saved.has(item.id)) };
 }

@@ -6,11 +6,12 @@
 // the item instead of giving the PIN; a failed delivery shows why (B15.3–B15.4).
 
 import { useSecureScreen } from '@/lib/secureScreen';
-import { FlatList, Image, Linking, RefreshControl, View } from 'react-native';
+import { FlatList, Linking, RefreshControl, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/icons';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { Price } from '@/components/Price';
 import { StatusView } from '@/components/StatusView';
 import { Button, Card, Heading, Ltr, Screen, Text } from '@/components/ui';
@@ -120,10 +121,7 @@ function OrderCard({ order }: { order: Order }) {
   return (
     <Card className="gap-3 p-3">
       <View className="flex-row items-center gap-4">
-        <Image
-          source={{ uri: order.itemImageUrl }}
-          className="h-16 w-16 rounded-xl"
-        />
+        <ItemPhoto uri={order.itemImageUrl} className="h-16 w-16 rounded-xl" />
         <View className="flex-1">
           <Heading className="text-base" numberOfLines={1}>
             {localized(order.itemTitle)}

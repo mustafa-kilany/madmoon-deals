@@ -250,7 +250,7 @@ Each page copies the app's screen named here (and its screenshot in `docs/app-sc
 * **Phone:** the app's screen. The photo full width (square, on espresso) with the floating back, share and save buttons; the thumbnails overlapping its bottom edge; status (reserved or sold), the title (`h1`), the price (`text-3xl text-brand-primary`); the condition and place cards; the brand's guarantee box (certified refurbished); the shop's test report card (opens the report in a `Sheet`); brand and model; buyer protection and delivery; the seller card with Chat; the description with Read more; Report; similar items. The buy bar fixed at the bottom: Make an offer (outlined) and Pay now.
 * **Computer:** two columns (§3.4). Start: the big photo (`rounded-2xl`) with the thumbnails in a row under it, then the description, then similar items. End, staying in view: status, title, price, share and save beside the title, the condition and place cards, the guarantee, the report card, brand, the trust cards, the seller card, then Make an offer and Pay now (full width of the column), then Report.
 * **Thumbnails:** pressing one shows it; the arrow keys move between them.
-* **States:** your own listing: Edit (on sale) or My sales (sold), instead of buying. Reserved or sold: "not available", no buy buttons, *noindex*. Withdrawn or unknown: the 404 page. A guest pressing Make an offer or Pay now signs in and comes back here; Save as a guest shows the app's toast.
+* **States:** your own listing: Edit (on sale) or My sales (reserved), instead of buying. Reserved: "not available", no buy buttons, *noindex*. Sold (deleted once delivered), withdrawn or unknown: the 404 page. A guest pressing Make an offer or Pay now signs in and comes back here; Save as a guest shows the app's toast.
 * **Share:** the browser's share sheet where there is one (phones), otherwise "copy link" with the app's toast. The text is the app's `product.shareText`.
 
 ### 6.7 A listing, auction: `/ar/listing/<id>` (AuctionBiddingScreen, `12-auction-bidding`)
@@ -279,7 +279,7 @@ Each page copies the app's screen named here (and its screenshot in `docs/app-sc
 
 ### 6.11 Saved: `/ar/saved` (SavedScreen, `13-saved`)
 
-* The header with the count, the grid (`gap-4`), or the empty view (the heart, the app's title and line, a button to browse). Reserved and sold items show their state on the card.
+* The header with the count, the grid (`gap-4`), or the empty view (the heart, the app's title and line, a button to browse). Reserved items show their state on the card; sold ones are gone, and no longer counted.
 
 ### 6.12 Chats: `/ar/chats`, `/ar/chats/<id>` (ChatsScreen, `20-chat`)
 

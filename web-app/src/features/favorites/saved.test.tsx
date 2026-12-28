@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Saved items (PLAN.md W5.1): the query in the order saved, in parts of 100; the page's states; and the
 // card's Reserved and Sold badge.
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Item, ListingPage, ListingQuery } from '@app/lib/types';
@@ -104,6 +104,18 @@ describe('SavedPage', () => {
     expect(useFavoritesStore.getState().ids).toEqual(['kids-1']);
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(screen.getByLabelText(ar('web.saved.count', { count: 1 })).textContent).toBe('1');
+  });
+
+  it('one that sold is gone from the server: off the page, and no longer counted as saved', async () => {
+    searchListings.mockImplementation(async query => ({
+      items: (query.ids ?? []).filter(id => id !== 'kids-1').map(id => item(id)),
+      total: 1,
+      nextCursor: null,
+    }) as unknown as ListingPage);
+    useFavoritesStore.setState({ ids: ['kids-2', 'kids-1'] });
+    renderIn('en', <SavedPage />, { path: '/en/saved', client: makeQueryClient() });
+    expect(await screen.findAllByRole('article')).toHaveLength(1);
+    await waitFor(() => expect(useFavoritesStore.getState().ids).toEqual(['kids-2']));
   });
 
   it('the API failing: the app’s message and Try again', async () => {

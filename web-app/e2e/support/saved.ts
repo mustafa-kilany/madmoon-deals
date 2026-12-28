@@ -19,7 +19,9 @@ type Status = 'active' | 'reserved' | 'sold';
 type Auth = { id: string; headers: { Authorization: string } };
 
 export async function listingStatus(request: APIRequestContext, id: string): Promise<Status> {
-  return ((await (await request.get(`${API_URL}/listings/${id}`)).json()) as { status: Status }).status;
+  const answer = await request.get(`${API_URL}/listings/${id}`);
+  if (answer.status() === 404) return 'sold'; // a sold listing is deleted
+  return ((await answer.json()) as { status: Status }).status;
 }
 
 /** A listing's title in both languages, as its card shows it. */

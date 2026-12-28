@@ -105,7 +105,8 @@ describe('courier service (mock)', () => {
 
     const done = await courier.confirmDelivery(orderId, pin);
     expect(done.status).toBe('completed');
-    expect((await catalog.getItem('kids-0')).status).toBe('sold');
+    // Sold: the listing is deleted.
+    await expect(catalog.getItem('kids-0')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     // Delivered today: still in the list, marked delivered.
     expect(
       (await courier.getDeliveries()).find(d => d.orderId === orderId)?.status,

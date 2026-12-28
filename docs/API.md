@@ -424,7 +424,7 @@ type Item = {
   seller: Localized;
   sellerId: string;  // the app hides Buy / Offer / Bid on the user's own listings
   description: string; // as the seller typed it (one language): at least 10 words, max 2000 chars
-  status: 'active' | 'reserved' | 'sold'; // reserved = paid, waiting for delivery
+  status: 'active' | 'reserved' | 'sold'; // reserved = paid, waiting for delivery; sold ones are deleted, so never sent
   brand?: string;
   model?: string;    // e.g. "iPhone 14 Pro", "Camry" (usually from types[].models)
   type: string;
@@ -457,6 +457,13 @@ import (`POST /admin/refurbished/import`); sellers can't publish one from the ap
 **Listing status:** `active` until an order for it is paid (`escrow_held`) → `reserved`; the courier
 confirms delivery → `sold`; a refund puts it back to `active`. Auctions stay `active` after they end
 until the winner pays.
+
+**A sold listing is deleted** (the owner, 2026-12-27): its page and bids answer `NOT_FOUND`, `ids` and `GET /me/listings`
+leave it out, and its photos and description are deleted a moment later (with an open report about it: once staff
+closed the report). Orders, sales, chats and offers keep `itemTitle` and the price; their `itemImageUrl` is then `""`.
+
+**A quiet listing is taken down after 60 days** without a change, a visit by its seller, a chat message, an offer, a bid
+or an order. The seller gets a push 7 days before (`type: "listing"`); opening the listing keeps it up. Not brand stores' stock.
 
 ### Endpoints Specification
 
@@ -544,7 +551,7 @@ sorting and counting all happen on the server.** The mock backend's reference im
 | `sort` | `recommended` | `recommended` (verified sellers first, then relevance), `price_asc`, `price_desc`, `ending_soon`, `most_bids`, `most_viewed`. |
 | `cursor` | `eyJvZmZzZXQiOjIwfQ` | Opaque value from the previous page's `nextCursor`. |
 | `limit` | `20` | Page size, default 20, max 50. |
-| `ids` | `mobiles-0,mobiles-1` | Fetch exactly these listings, in this order (Saved, recently viewed). Other params ignored; missing ids are skipped; reserved and sold listings **are** returned (with their `status`). |
+| `ids` | `mobiles-0,mobiles-1` | Fetch exactly these listings, in this order (Saved, recently viewed). Other params ignored; missing ids are skipped; reserved listings **are** returned (with their `status`), sold ones aren't. |
 
 Without `ids`, only `active` listings are returned, and never listings from users the caller blocked (or who blocked the caller).
 
@@ -582,7 +589,7 @@ Returns a single item's detailed view.
 
 #### 5b. `POST /listings/:id/views`
 Counts one view; the app calls it when someone opens the listing (not on the auction page's
-3-second refresh). No body, signed in or not. Counting each device once a day is up to the server.
+3-second refresh). No body, signed in or not. The seller's own visit also keeps a quiet listing up. Counting each device once a day is up to the server.
 * **Response (204)**
 * **Errors:** `NOT_FOUND` (404)
 
@@ -595,7 +602,7 @@ ended, not hidden by reports, seller not suspended), as light as possible, for t
 * **Errors:** `VALIDATION` (422) for a bad `limit`.
 
 #### 6. `GET /me/listings` *(Authenticated)*
-Returns all listings created by the signed-in user, every status, newest first.
+Returns the signed-in user's listings that are on sale or reserved, newest first. What sold is in `GET /me/sales`.
 * **Response (200):** `Item[]`
 
 ---
@@ -921,7 +928,7 @@ is wiped with the address, 90 days after the order ends or when the account is d
 * **`GET /offers/:id` *(Authenticated, buyer or seller)*** → `Offer` (Checkout loads the accepted offer to show its price)
 * **`POST /courier/confirm-delivery` *(Authenticated, `user.role === "courier"`)*** → Body: `{ "orderId": "SA-123456", "pin": "8492" }` → `Order` (`status: "completed"`, `deliveredAt` set; escrow funds released to the seller).
   * Errors: `INVALID_PIN` (422) wrong PIN, nothing released; `VALIDATION` (422) order not in `escrow_held`; `NOT_FOUND` (404); `FORBIDDEN` (403) not a courier.
-  * The listing becomes `sold`.
+  * The listing becomes `sold`, which deletes it (see Listing status).
   * The PIN check and release happen **only on the server**. Rate-limit attempts per order (e.g. lock after 5 wrong PINs) so a PIN can't be guessed.
   * **Server (B7.6):** 5 tries per order (counted before the PIN is compared, so guesses sent at once don't get
     more); then `RATE_LIMITED` (429) until Madmoon Deals support unlocks it, even for the right PIN. `orderId` is
@@ -1377,6 +1384,8 @@ now; iPhones once an Apple push key is added to Firebase.
   | Outbid | the bidder who was on top | `{ "type": "outbid", "id": listingId }` |
   | Auction won | the winner | `{ "type": "auction_won", "id": listingId }` |
   | Hidden: the proof photo doesn't match; back on sale | the seller | `{ "type": "listing", "id": listingId }` |
+  | Quiet for almost 2 months: a week left | the seller | `{ "type": "listing", "id": listingId }` |
+  | Taken down: quiet for 2 months, by staff | the seller | `{ "type": "sale", "id": listingId }` |
   | Paid ("Sold!", B15.1) | the seller | `{ "type": "sale", "id": orderId }` |
   | Assigned to a driver (B15.5) | the driver | `{ "type": "delivery", "id": orderId }` |
   | Picked up, on the way (B15.5) | the buyer | `{ "type": "order", "id": orderId }` |

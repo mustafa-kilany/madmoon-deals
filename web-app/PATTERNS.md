@@ -243,7 +243,7 @@ A page's first render in the browser must match the server's HTML exactly, or Re
   ```
 
   The price is fils turned into JOD as text with 3 decimals (never a float sum). Condition: new → `NewCondition`, refurbished grades → `RefurbishedCondition`, the rest → `UsedCondition`. Availability: active → `InStock`, reserved or sold → `SoldOut`. It goes in through one helper that escapes `<`, `>`, `&` and the two line-separator characters, so a title can't break out of the script tag.
-* ***noindex*:** signed-in pages, searches (`/search`), reserved and sold listings, "coming soon" pages.
+* ***noindex*:** signed-in pages, searches (`/search`), reserved listings, "coming soon" pages. (A sold listing is deleted: a 404.)
 * **`/sitemap.xml`:** the home, store, auctions and category pages, and every active listing (W1.6), each with its `ar` and `en` addresses linked; split into several files past 50,000 addresses.
 * **`/robots.txt`:** allow all; disallow the signed-in paths and `/search`; point at the sitemap.
 * **Status codes are real:** an unknown or withdrawn listing is a 404, an API outage a 503, `/` a redirect to `/ar`.

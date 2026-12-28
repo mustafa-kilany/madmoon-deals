@@ -169,6 +169,7 @@ test('my sales: a sale moves along as the courier’s steps are made', async ({ 
   expect((await request.post(`${API_URL}/courier/confirm-delivery`, { headers: courier.headers, data: { orderId, pin } })).ok()).toBe(true);
   await expect(sale).toHaveAttribute('data-state', 'delivered', { timeout: 30_000 });
   await expect(sale).toContainText(t('sales.payoutPending'));
+  await expect(sale.getByRole('link', { name: title, exact: true })).toHaveCount(0); // sold: the listing is deleted, nothing to open
   expect(await samePage(page)).toBe(true);
   await page.context().close();
 });

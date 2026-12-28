@@ -152,18 +152,15 @@ test('a reserved listing says it is not available, has no buy buttons and stays 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
 });
 
-test('a sold listing says it is not available, has no buy buttons and stays out of Google', async ({ page, request, lang, open, t, shot }) => {
+test('a sold listing is gone: a real 404 page', async ({ page, request, lang, t, shot, allowProblem }) => {
+  allowProblem(/status of 404/); // the page's own answer, which Chrome prints
   const buyer = await demoAccount(request, [RESERVED, SOLD], 'first');
   await sell(request, SOLD, buyer);
-  await open(`/${lang}/listing/${SOLD}`);
-  await expect(page.getByText(t('listing.sold'), { exact: true })).toBeVisible();
-  await expect(page.getByText(t('listing.unavailable')).filter({ visible: true })).toHaveCount(1);
+  const answer = await page.goto(`/${lang}/listing/${SOLD}`);
+  expect(answer?.status()).toBe(404);
+  await expect(page.getByText(t('web.notFound'))).toBeVisible();
   await expect(page.getByRole('link', { name: t('product.payNow') })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: t('product.makeOffer') })).toHaveCount(0);
-  // In the page: the computer's top bar has its own Chats link.
-  await expect(page.getByRole('main').getByRole('link', { name: t('product.chat') })).toHaveCount(0);
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  await pageShot(page, shot, 'W3.4-listing-sold');
+  await shot('W3.4-listing-sold');
 });
 
 test('your own listing: Edit instead of buying', async ({ page, request, lang, open, t, signIn }) => {

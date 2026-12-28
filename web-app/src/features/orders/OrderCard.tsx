@@ -16,6 +16,7 @@ import { Ltr, ltr } from '~/components/ui/Ltr';
 import { useCities } from '~/features/catalog/hooks';
 import { useLocalized, useWordsLang } from '~/hooks/useLang';
 import { urls } from '~/lib/urls';
+import { ListingLink } from './ListingLink';
 
 const STATUS_KEY = {
   awaiting_payment: 'orders.statusAwaiting_payment',
@@ -61,9 +62,9 @@ export function OrderCard({ order, linkToOrder = false }: { order: Order; linkTo
       data-courier={order.courierStatus}
     >
       <div className="flex items-center gap-4">
-        <Link to={urls.listing(lang, order.itemId)} className="size-16 shrink-0 overflow-hidden rounded-xl" tabIndex={-1} aria-hidden>
+        <ListingLink order={order} tabIndex={-1} aria-hidden>
           <ListingPhoto src={order.itemImageUrl} width={64} height={64} />
-        </Link>
+        </ListingLink>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           {linkToOrder ? (
             <Link to={urls.order(lang, order.id)} className="min-w-0 hover:underline">
