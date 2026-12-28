@@ -49,6 +49,26 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
     papers is Jordanian. The owner's PC keeps them in `Desktop\ocr-photos`; never in the repo.
   * Scanned Arabic books, letters right: 81% (1948 print), 45% (1946), 14% (1869). It is made for short lines
     on screens and shop papers, not for books or handwriting.
+* **Against known text, 2026-12-28** (the owner's idea: scanned books and other pictures whose exact words are known, so every
+  miss is counted). Share of the words read right, before and after each line is trimmed to its writing (below):
+
+  | Pictures | Before | After |
+  |---|---|---|
+  | Small Arabic print in 10 everyday fonts (Arial, Times, Calibri…), photographed at an angle, and a shop's report | 57% | 97% |
+  | 8 modern Arabic books and laws, scanned | 92% | 93% |
+  | 25 English book pages, 1609 to today | 98% | 98% |
+  | 50 real receipts photographed with phones (CORD, CC BY 4.0) | 91% | 91% |
+  | 25 Arabic book pages of every age, 1860s to today | 43% | 46% |
+
+  Still not for old lead type, handwriting, decorative fonts, or text with every vowel mark written.
+  50 drawn papers for 50 different phones and tablets, near and far, light and dark: 42 passed before, 49 now, and the IMEI
+  was read on all 50. On 78 real photos from the web 76 name the same device as before and 2 now name it where they didn't.
+  The pages and the scripts are not in the repo (Wikisource pages, picked at random).
+* **Each line is trimmed to its writing before it is read** (`trimmed` in `paddle.ts`, 2026-12-28). The model sees every line
+  48 px high. The box around small print was half empty, so the letters reached it tiny, and it skipped the thin ones. The
+  boxes reported, and blurred, are still the whole ones. Looking for lines on a larger copy (1536 px, not 960) helped less and
+  took 145 MB more, which Render's 512 MB doesn't have.
+* **An Arabic line prints the "+" of "Galaxy S25+" on its far side** ("+Samsung Galaxy S25"): `plainNames` puts it back.
 * **A paper that fails is read a second time without its coloured ink** (`withoutInk`), which shows print under
   a blue or red stamp. What either reading shows counts; IMEIs from both are blurred.
 * **A paper photographed from far away gets a closer look first** (`closeUp`, 2026-12-28): the part with the writing,
@@ -56,7 +76,8 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
   papers, over 35, 50 and 65% of the photo's width: 3 of 12 passed before, 11 of 12 now; no wrong model. On the 18 real
   stamped or signed papers nothing got worse. The words go back to their place on the whole photo, so an IMEI only
   the closer look saw is blurred too. The server's later check only has the smaller copy it kept (9 of 12).
-* **The app's crop step** gives the crop tool the largest photo it can use (`photoCapture.ts`), 2026-12-28.
+* **The app's crop step** gives the crop tool the largest photo it can use, and sends all of what is left
+  (`photoCapture.ts`), 2026-12-28: a seller may tap Done without cropping, and the closer look needs the detail.
 * **Finding the model** in the text is `frontend/src/lib/modelNames.ts`: misread letters, Arabic names, wrapped names.
 * An all-Arabic line with English in it is read in pieces: on its own the model skips the English part.
 * Tests: `paddleOcr.test.ts` reads the pages in `samples/` with the real models. The end-to-end tests use

@@ -60,6 +60,17 @@ test('a tilted, dark, noisy photo of an Arabic shop report passes, and turned an
   }
 });
 
+test('small Arabic print in Arial is read, thin letters and all', async () => {
+  const { text } = await paddleOcr.read(sample('small-print-ar'));
+  const written =
+    'محل السوسنة للخلويات والصيانة شارع الجامعة 0791234567 تقرير فحص جهاز مستعمل قبل البيع صدر بتاريخ 20/12/2026 بطلب من صاحب ' +
+    'تم الشاشة والبطارية والكاميرات والسماعات ومنفذ الشحن وتبين أنها تعمل الجهاز المذكور أدناه لم يسبق فتحه تبديل قطعة حسب ' +
+    'صحة البطارية 89 بالمئة ولا توجد خدوش عميقة على الزجاج الأمامي الخلفي صالح لمدة ثلاثين يوما تاريخ إصداره يعتبر كفالة';
+  const missed = written.split(' ').filter(word => !text.includes(word));
+  // 44 of these 58 words were missed while the letters filled only half the height the model sees.
+  assert.ok(missed.length <= 3, `missed ${missed.length}: ${missed.join(' ')}\n${text}`);
+});
+
 test('a long name that runs onto a second line stays one name', async () => {
   const { text } = await paddleOcr.read(sample('wrapped-name'));
   const knownModels = ['Redmi Note 10 Pro', 'Redmi Note 10 Pro Max'];

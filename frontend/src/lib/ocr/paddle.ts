@@ -285,27 +285,67 @@ function partOf(box: Box, from: number, to: number): Box {
   return { ...box, cx: x, cy: y, width: box.width * (to - from) };
 }
 
+/** Whether a point of a line is ink. */
+function inkOf({ data, dims }: Tensor): (x: number, y: number) => boolean {
+  const w = dims[3]!;
+  const size = LINE_HEIGHT * w;
+  // The paper's own shade is the middle one; ink is far from it, darker or lighter.
+  const green = Array.from(data.subarray(size, 2 * size)).sort((a, b) => a - b);
+  const paper = green[Math.floor(green.length / 2)]!;
+  const contrast = Math.max(
+    paper - green[Math.floor(green.length * 0.02)]!,
+    green[Math.floor(green.length * 0.98)]! - paper,
+  );
+  return (x, y) => Math.abs(data[size + y * w + x]! - paper) > contrast * 0.45;
+}
+
+/** Rows of paper left above and below the writing, of the 48. */
+const TRIM_ROOM = 4;
+
+/**
+ * The box without its empty rows above and below the writing. The model sees each line 48 px
+ * high: with half of that empty, small print reached it tiny and it skipped the thin letters
+ * (photographed Arabic: 57% of the words right, 97% trimmed; docs/OCR.md).
+ */
+function trimmed(box: Box, line: Tensor): Box {
+  const w = line.dims[3]!;
+  const isInk = inkOf(line);
+  // A speck is not writing.
+  const least = Math.max(2, w * 0.01);
+  let first = -1;
+  let last = -1;
+  for (let y = 0; y < LINE_HEIGHT; y++) {
+    let inked = 0;
+    for (let x = 0; x < w; x++) if (isInk(x, y)) inked++;
+    if (inked < least) continue;
+    if (first < 0) first = y;
+    last = y;
+  }
+  const from = Math.max(0, first - TRIM_ROOM);
+  const to = Math.min(LINE_HEIGHT, last + 1 + TRIM_ROOM);
+  // Nothing written, only a rule or a smudge, or hardly anything to gain.
+  if (first < 0 || to - from < 12 || to - from > 42) return box;
+  const { x, y } = onPhoto(box, 0.5, (from + to) / 2 / LINE_HEIGHT);
+  return {
+    ...box,
+    cx: x,
+    cy: y,
+    height: (box.height * (to - from)) / LINE_HEIGHT,
+  };
+}
+
 /** The gaps between words, as this share of the line's height or more. */
 const WORD_GAP = 0.2;
 
 /** Where each word of a line starts and ends (0–1): the stretches with ink in them. */
-function wordSpans({ data, dims }: Tensor): [number, number][] {
-  const w = dims[3];
-  const size = LINE_HEIGHT * w!;
-  // The paper's own shade is the middle one; ink is far from it, darker or lighter.
-  const green = Array.from(data.subarray(size, 2 * size)).sort((a, b) => a - b);
-  const paper = green[Math.floor(green.length / 2)];
-  const contrast = Math.max(
-    paper! - green[Math.floor(green.length * 0.02)]!,
-    green[Math.floor(green.length * 0.98)]! - paper!,
-  );
+function wordSpans(line: Tensor): [number, number][] {
+  const w = line.dims[3];
+  const isInk = inkOf(line);
   const spans: [number, number][] = [];
   let lastInk = -Infinity;
   for (let x = 0; x < w!; x++) {
     let inked = 0;
-    for (let y = 3; y < LINE_HEIGHT - 3; y++)
-      if (Math.abs(data[size + y * w! + x]! - paper!) > contrast * 0.45)
-        inked++;
+    for (let y = 3; y < LINE_HEIGHT - 3; y++) if (isInk(x, y)) inked++;
     if (inked < 1) continue;
     if (x - lastInk > LINE_HEIGHT * WORD_GAP) spans.push([x, x + 1]);
     else spans[spans.length - 1]![1] = x + 1;
@@ -613,7 +653,10 @@ async function readLines(
   };
   // One at a time: a phone photo has about 30 lines, and memory stays flat.
   for (const box of boxes) {
-    const input = lineInput(photo, box);
+    // Read from the trimmed box. What is reported (and blurred: an IMEI) stays the whole one.
+    const loose = lineInput(photo, box);
+    const tight = trimmed(box, loose);
+    const input = tight === box ? loose : lineInput(photo, tight);
     const seen = letters(await models.read(input));
     const parts = seen.some(isArabic) ? wordSpans(input) : [];
     if (parts.length < 2) {
@@ -625,7 +668,7 @@ async function readLines(
     const stretches: { arabic: boolean; from: number; to: number }[] = [];
     for (const [from, to] of parts) {
       const word = letters(
-        await models.read(lineInput(photo, partOf(box, from, to))),
+        await models.read(lineInput(photo, partOf(tight, from, to))),
       );
       const last = stretches[stretches.length - 1];
       const arabic = word.length ? word.some(isArabic) : !!last?.arabic;
@@ -637,8 +680,8 @@ async function readLines(
       continue;
     }
     for (const { from, to } of stretches) {
-      const part = partOf(box, from, to);
-      add(part, letters(await models.read(lineInput(photo, part))));
+      const part = lineInput(photo, partOf(tight, from, to));
+      add(partOf(box, from, to), letters(await models.read(part)));
     }
   }
   const rows = rowsOf(joinNames(lines));
