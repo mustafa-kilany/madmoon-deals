@@ -225,6 +225,24 @@ test('from real shop papers (2026-12-26): a model we do not list, a generation, 
   assert.equal(named('Apple Chadstone\nHOE 14 Space Black', 'iPhone 14', iphones), undefined);
 });
 
+test('an Arabic line prints the "+" of a name on its far side', () => {
+  const named = (text: string, brand: string, model: string, knownModels: string[]) => modelOnPaper(text, { brand, model, knownModels });
+  const galaxy = ['Galaxy S25', 'Galaxy S25+'];
+  assert.equal(named('نوع الجهاز +Samsung Galaxy S25', 'Samsung', 'Galaxy S25+', galaxy), 'Galaxy S25+');
+  assert.equal(named('نوع الجهاز +Samsung Galaxy S25', 'Samsung', 'Galaxy S25', galaxy), 'Galaxy S25+');
+  assert.equal(named('الجهاز: +Xiaomi Redmi Note 14 Pro مستعمل', 'Xiaomi', 'Redmi Note 14 Pro+', ['Redmi Note 14 Pro', 'Redmi Note 14 Pro+']), 'Redmi Note 14 Pro+');
+  // A phone number's "+" is not one.
+  assert.equal(named('هاتف +962791234567\nSamsung Galaxy S25', 'Samsung', 'Galaxy S25', galaxy), 'Galaxy S25');
+});
+
+test('"Pre Mas" is a blurred "Pro Max", not the plain model', () => {
+  const iphone = (text: string, model: string) => modelOnPaper(text, { brand: 'Apple', model, knownModels: ['iPhone 15', 'iPhone 15 Pro', 'iPhone 15 Pro Max'] });
+  const receipt = 'IPHONE 15 PRO MAX 512GB\niPhone 15 Pre Mas, Blue Titanium';
+  assert.equal(iphone(receipt, 'iPhone 15 Pro Max'), 'iPhone 15 Pro Max');
+  assert.equal(iphone(receipt, 'iPhone 15'), 'iPhone 15 Pro Max');
+  assert.equal(iphone('iPhone 15 pre-owned', 'iPhone 15'), 'iPhone 15');
+});
+
 test('names as real photos had them: misread, glued, in Arabic', () => {
   const cases: [text: string, brand: string, model: string, near: string[]][] = [
     ['Model Name iPhe XS Max', 'Apple', 'iPhone XS Max', ['iPhone XS']],

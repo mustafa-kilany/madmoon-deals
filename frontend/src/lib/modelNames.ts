@@ -122,9 +122,21 @@ const CODES: [RegExp, string][] = [
   [/\bpredator pt\d{3}(?![a-z0-9])/g, 'predator triton : pt'],
 ];
 
+/**
+ * A right-to-left line prints the "+" that ends a Latin name on the name's far side:
+ * "نوع الجهاز +Samsung Galaxy S25" is the S25+. A phone number's "+" stands before a digit.
+ */
+const plusAtTheEnd = (text: string) =>
+  text.replace(/^.*[\u0600-\u06ff].*$/gm, line =>
+    line.replace(
+      /(?<![\p{L}\d])\+(?=[a-z])([a-z0-9 \-()"]*[a-z0-9)"])/giu,
+      '$1+',
+    ),
+  );
+
 /** Lower case, 0-9, and device words in Latin letters, however they were written. */
 export function plainNames(text: string): string {
-  let out = westernDigits(text)
+  let out = plusAtTheEnd(westernDigits(text))
     .toLowerCase()
     .replace(/[\u064b-\u0652\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
@@ -250,6 +262,9 @@ function isVariant(rest: string): boolean {
   const word = /^[\p{Zs}\t\-_()]*([a-z0-9|+]+(?:\/[a-z]+)?)/u.exec(rest)?.[1];
   if (!word || word.includes('/')) return false;
   if (word.startsWith('+')) return true;
+  // "Pre" alone is a word ("pre-owned"); with a "Max" after it, it was "Pro".
+  const next = /^[\p{Zs}\t\-_()]*pre[\p{Zs}\t]+([a-z]+)/u.exec(rest)?.[1];
+  if (next && nearly(next, 'max')) return true;
   if (NOT_VARIANTS.has(word) || /^\d+$/.test(word)) return false;
   const letters = word.replace(/[01|58]/g, c => LOOK_ALIKES[c]!);
   // "ProMax" and "Pro+" too.
