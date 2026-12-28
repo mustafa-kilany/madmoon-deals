@@ -9,11 +9,10 @@ import { ApiError } from '../../lib/errors';
 import { keyedHash } from '../../lib/hash';
 import { privateStorage, storage } from '../../lib/storage';
 import { findType } from '../../reference';
-import { fullSize } from '../uploads/images';
 import { fakeOcr, type FakeDevice } from './fakeOcr';
 import type { OcrProvider, OcrWord, ReadOptions } from './ocr';
 import { OcrBusy, paddleOcr } from './paddleOcr';
-import { blurWords, imageHash, serialWords } from './photo';
+import { blurWords, closeUp, imageHash, readable, serialWords } from './photo';
 import { noStampDetector } from './stamp';
 
 // POST /test-certificates (BACKEND_PLAN B4.3): docs/API.md → Shop test
@@ -69,18 +68,23 @@ const chosenDevice = (device: CertificateDevice): ChosenDevice => ({
   knownModels: findType(device.category, device.type)?.models?.[device.brand] ?? [],
 });
 
-/** The server reads the photo. */
-export async function readProof(image: Buffer, device: CertificateDevice, { nobodyWaits = false } = {}): Promise<Reading> {
-  const read = (options?: ReadOptions) => ocrFor(device).read(image, { ...options, nobodyWaits });
+/** The server reads the photo. `photo`: as the seller sent it, when it is still here (only `image` is kept). */
+export async function readProof(image: Buffer, device: CertificateDevice, { nobodyWaits = false, photo = image } = {}): Promise<Reading> {
+  const read = (from: Buffer, options?: ReadOptions) => ocrFor(device).read(from, { ...options, nobodyWaits });
   const chosen = chosenDevice(device);
-  const first = await read();
+  const first = await read(image);
   const pages = [first];
   let text = checkText(first, device.kind, chosen);
   if (device.kind === 'shop_certificate' && text.problems.length) {
-    // The stamp may sit on the name or the date: look again without its ink.
-    const again = await read({ withoutInk: true });
-    text = bothReadings(text, checkText(again, device.kind, chosen));
-    pages.push(again);
+    // Photographed from far away: look closer first. And the stamp may sit on the name or the date: look without its ink.
+    const close = await closeUp(photo, image, first.words);
+    for (const withoutInk of close ? [false, true] : [true]) {
+      const seen = await read(close?.image ?? image, { withoutInk });
+      const again = close ? { ...seen, words: close.onPhoto(seen.words) } : seen;
+      text = bothReadings(text, checkText(again, device.kind, chosen));
+      pages.push(again);
+      if (!text.problems.length) break;
+    }
   }
   return { provider: first.provider, pages, text };
 }
@@ -157,10 +161,8 @@ export async function checkCertificate(userId: string, photo: Buffer, device: Ce
   if (!type.requiresTestCertificate)
     throw new ApiError(422, 'VALIDATION', `${device.type} listings don't need a test certificate`);
 
-  // Upright and without EXIF, so OCR word boxes match the copy we blur. Sharper than a listing's photos:
-  // with those settings small print blurred, and 5 of 49 good screenshots no longer passed (docs/OCR.md).
-  const image = await fullSize(photo, 2000, { quality: 95, chromaSubsampling: '4:4:4' });
-  const reading = (await sellerReading(userId, device, sent)) ?? (await readProof(image, device).catch(readLater));
+  const image = await readable(photo);
+  const reading = (await sellerReading(userId, device, sent)) ?? (await readProof(image, device, { photo }).catch(readLater));
   const readYet = reading.provider !== SELLER_COMPUTER && reading.provider !== NOT_READ;
   const name = `certificates/${randomUUID()}`;
   const judged = await judge(image, device, reading, name);

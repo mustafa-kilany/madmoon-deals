@@ -51,6 +51,12 @@ The models are the official files from huggingface.co/PaddlePaddle. SHA-256: `de
     on screens and shop papers, not for books or handwriting.
 * **A paper that fails is read a second time without its coloured ink** (`withoutInk`), which shows print under
   a blue or red stamp. What either reading shows counts; IMEIs from both are blurred.
+* **A paper photographed from far away gets a closer look first** (`closeUp`, 2026-12-28): the part with the writing,
+  cut from the photo as it was sent. A phone's browser has no crop step, so it sends table and all. Four drawn
+  papers, over 35, 50 and 65% of the photo's width: 3 of 12 passed before, 11 of 12 now; no wrong model. On the 18 real
+  stamped or signed papers nothing got worse. The words go back to their place on the whole photo, so an IMEI only
+  the closer look saw is blurred too. The server's later check only has the smaller copy it kept (9 of 12).
+* **The app's crop step** gives the crop tool the largest photo it can use (`photoCapture.ts`), 2026-12-28.
 * **Finding the model** in the text is `frontend/src/lib/modelNames.ts`: misread letters, Arabic names, wrapped names.
 * An all-Arabic line with English in it is read in pieces: on its own the model skips the English part.
 * Tests: `paddleOcr.test.ts` reads the pages in `samples/` with the real models. The end-to-end tests use

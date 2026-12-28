@@ -126,6 +126,8 @@ test('each problem the reader can find', async () => {
 test('a stamp over the date: read again without its ink, and the IMEI only the first reading saw is still blurred', async () => {
   const imei = '356789012345678';
   const box = [{ x: 200, y: 200 }, { x: 600, y: 200 }, { x: 600, y: 260 }, { x: 200, y: 260 }];
+  // The page fills the photo: nothing to look at closer.
+  const edges = [{ x: 20, y: 20 }, { x: 1380, y: 20 }, { x: 1380, y: 980 }, { x: 20, y: 980 }].map(at => ({ text: '-', confidence: 0.95, box: [at] }));
   const looks: boolean[] = [];
   const reader: OcrProvider = {
     name: 'scripted',
@@ -133,7 +135,7 @@ test('a stamp over the date: read again without its ink, and the IMEI only the f
       looks.push(withoutInk);
       return withoutInk
         ? { provider: 'scripted', text: report(), words: [], confidence: 0.95 }
-        : { provider: 'scripted', text: `${report({ date: '' })}\nIMEI ${imei}`, words: [{ text: imei, confidence: 0.95, box }], confidence: 0.95 };
+        : { provider: 'scripted', text: `${report({ date: '' })}\nIMEI ${imei}`, words: [...edges, { text: imei, confidence: 0.95, box }], confidence: 0.95 };
     },
   };
   useOcrForTests(() => reader);
@@ -153,6 +155,39 @@ test('a stamp over the date: read again without its ink, and the IMEI only the f
   useOcrForTests(() => ({ ...reader, read: async () => (looks.push(false), { provider: 'scripted', text: report(), words: [], confidence: 0.95 }) }));
   assert.equal((await check(await paper(26))).body.status, 'passed');
   assert.deepEqual(looks, [false]);
+});
+
+test('a paper photographed from far away: read again closer, from the photo as it was sent; the IMEI only that reading saw is blurred', async () => {
+  const imei = '356789012345679';
+  const word = (text: string, left: number, top: number, right: number, bottom: number) => ({
+    text, confidence: 0.95, box: [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }],
+  });
+  const looks: { width: number; withoutInk: boolean }[] = [];
+  useOcrForTests(() => ({
+    name: 'scripted',
+    read: async (image, { withoutInk = false } = {}) => {
+      const { width } = await sharp(image).metadata();
+      looks.push({ width, withoutInk });
+      // The whole photo, 2000 px wide: the paper is its middle, 800 to 1200 across and 600 to 900 down.
+      if (width === 2000) return { provider: 'scripted', text: report({ device: '' }), words: [word('a', 800, 600, 900, 620), word('b', 1100, 880, 1200, 900)], confidence: 0.95 };
+      return { provider: 'scripted', text: `${report()}\nIMEI ${imei}`, words: [word(imei, 0.4 * width, 0.45 * width, 0.6 * width, 0.5 * width)], confidence: 0.95 };
+    },
+  }));
+  const photo = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: '#fff', noise: { type: 'gaussian', mean: 128, sigma: 50 } } }).jpeg().toBuffer();
+  const r = await check(photo);
+  assert.deepEqual([r.body.status, r.body.problems], ['passed', []]);
+  assert.deepEqual(looks.map(l => l.withoutInk), [false, false], 'the closer look was enough');
+  // 400 px of the small copy, with room around it, are over 1000 px of the photo as sent.
+  assert.ok(looks[1].width > 1000 && looks[1].width < 1400, `the closer look was ${looks[1].width} px wide`);
+
+  const row = await prisma.testCertificate.findUniqueOrThrow({ where: { id: r.body.id } });
+  const copy = path.join(uploadDir, 'certificates', path.basename(row.blurredUrl!));
+  const spread = async (left: number, top: number) => {
+    const piece = await sharp(copy).extract({ left, top, width: 60, height: 14 }).toBuffer();
+    return (await sharp(piece).stats()).channels[0].stdev;
+  };
+  // The closer look is 1200 × 900 px of the photo, from 700 across and 525 down on the small copy: the IMEI is at 940 to 1060, 795 to 825 there.
+  assert.ok((await spread(970, 803)) < (await spread(970, 900)) / 2, 'the IMEI is blurred where it is on the whole photo');
 });
 
 test('already_used: the same photo or IMEI on another listing', async () => {

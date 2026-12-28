@@ -1,4 +1,4 @@
-import sharp, { type JpegOptions } from 'sharp';
+import sharp, { type JpegOptions, type Region } from 'sharp';
 import { ApiError } from '../../lib/errors';
 
 // Every uploaded photo goes through here (docs/API.md → POST /uploads/listing-photo):
@@ -35,11 +35,10 @@ const drawn = (image: Promise<Buffer>) =>
     throw unusable('photo', 'damaged or cut short');
   });
 
-/** Upright JPEG, longest side at most `maxSide` px, no metadata. */
-export const fullSize = (data: Buffer, maxSide: number, jpeg: JpegOptions = { quality: 82 }) =>
+/** Upright JPEG, longest side at most `maxSide` px, no metadata. `part`: only this much of the upright photo. */
+export const fullSize = (data: Buffer, maxSide: number, jpeg: JpegOptions = { quality: 82 }, part?: Region) =>
   drawn(
-    sharp(data)
-      .rotate()
+    (part ? sharp(data).rotate().extract(part) : sharp(data).rotate())
       .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
       .flatten({ background: '#fff' })
       .jpeg({ ...jpeg, mozjpeg: true })
