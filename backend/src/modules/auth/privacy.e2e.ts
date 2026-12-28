@@ -174,6 +174,7 @@ test('S1.9 a deleted account leaves no personal data in any table or on disk', a
   await prisma.testCertificate.create({ data: { userId: gone.id, status: 'passed', category: 'mobiles', type: 'phones', brand: 'Apple', photoUrl: original, ocrProvider: 'fake', ocrText: 'IMEI 356938035643809', specs: [] } });
 
   await newListing(other.id, 'priv-bought');
+  assert.equal((await call('POST', '/listings/priv-bought/views', gone)).status, 204); // what they looked at
   const bought = await call('POST', '/orders', gone, { listingId: 'priv-bought', delivery: { ...DELIVERY, name: MARKS.name, phone: MARKS.phone, address: MARKS.address, notes: MARKS.note, spot: { lat: 31.98765, lng: 35.84123 } } });
   const paid = await call('POST', `/orders/${bought.body.id}/pay`, gone, { cardToken: 'saved' });
   await prisma.order.update({ where: { id: paid.body.id }, data: { courierId: rider.id, courierStatus: 'picked_up' } });

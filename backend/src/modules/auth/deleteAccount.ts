@@ -66,7 +66,7 @@ export async function deleteAccount(user: User) {
     await tx.report.deleteMany({
       where: { OR: [{ targetType: 'user', targetId: userId }, { targetType: 'listing', targetId: { in: listingIds } }] },
     });
-    await tx.listingView.deleteMany({ where: { viewerKey: userId } });
+    await tx.listingView.deleteMany({ where: { viewerKey: `user:${userId}` } });
     // Background jobs about them (a push, a risk check, an email): nobody is left to tell, and they hold the id.
     await tx.$executeRaw`DELETE FROM "Job" WHERE "args"::text LIKE ${`%"${userId}"%`} OR "key" LIKE ${`%${userId}%`}`;
     if (user.email) await tx.$executeRaw`DELETE FROM "Job" WHERE "args"::text LIKE ${`%"${user.email}"%`} OR "key" LIKE ${`%${user.email}%`}`;
