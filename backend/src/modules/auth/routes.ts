@@ -18,7 +18,7 @@ import { currentUser, requireUser } from './requireUser';
 import { accountFor, verifyIdToken } from './social';
 import { issueToken } from './tokens';
 import { clearSessionCookie, fromWebsite, setSessionCookie } from './webSession';
-import { LEGAL_VERSION } from '@/legal';
+import { LEGAL_VERSION, LEGAL_VERSIONS } from '@/legal';
 import { isCommonPassword } from '@/lib/commonPasswords';
 
 // docs/API.md → Accounts & Authentication (email). Google / Apple sign-in,
@@ -199,13 +199,15 @@ authRoutes.get('/me', requireUser, (req, res) => {
 });
 
 // B15.8: an existing account accepts the current terms (after they changed, or made before consent existed).
+// An app installed before they changed accepts the version it shows; what an account accepted never goes back.
 authRoutes.post('/me/terms', requireUser, async (req, res) => {
-  const { version } = z.object({ version: z.literal(LEGAL_VERSION, { error: `version: the current one is ${LEGAL_VERSION}` }) }).parse(req.body);
-  const user = await prisma.user.update({
-    where: { id: currentUser(res.locals).id },
+  const { version } = z.object({ version: z.enum(LEGAL_VERSIONS, { error: `version: the current one is ${LEGAL_VERSION}` }) }).parse(req.body);
+  const { id } = currentUser(res.locals);
+  await prisma.user.updateMany({
+    where: { id, OR: [{ termsVersion: null }, { termsVersion: { lt: version } }] },
     data: { termsVersion: version, termsAcceptedAt: new Date() },
   });
-  res.json(toApiUser(user, req));
+  res.json(toApiUser(await prisma.user.findUniqueOrThrow({ where: { id } }), req));
 });
 
 authRoutes.patch('/me', requireUser, async (req, res) => {

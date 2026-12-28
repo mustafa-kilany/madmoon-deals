@@ -11,7 +11,12 @@ import { Button, Heading, Text } from '@/components/ui';
 import { useLogOut } from '@/features/auth/hooks/useAccount';
 import { useSessionStore, useUser } from '@/features/auth/sessionStore';
 import { useLocalized } from '@/i18n';
-import { LEGAL_VERSION, legalDocs, type LegalDocId } from '@/legal';
+import {
+  LEGAL_VERSION,
+  legalDocs,
+  termsOutdated,
+  type LegalDocId,
+} from '@/legal';
 import { authService } from '@/services/auth';
 import { errorMessageKey } from '@/services/api/errors';
 import { toast } from '@/store/toastStore';
@@ -28,7 +33,7 @@ export function TermsUpdatePrompt() {
     onError: error => toast.error(t(errorMessageKey(error))),
   });
   const show =
-    !!user && user.role !== 'courier' && user.termsVersion !== LEGAL_VERSION;
+    !!user && user.role !== 'courier' && termsOutdated(user.termsVersion);
   if (!show) return null;
   const doc = reading && legalDocs[reading];
 

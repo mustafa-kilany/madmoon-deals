@@ -123,6 +123,8 @@ const MUTATIONS: Mutation[] = [
   { name: 'proof: a reading that doesn’t pass counts', file: 'src/modules/certificates/service.ts', find: `  if (text.problems.length) return undefined; // the server's own reading decides\n`, replace: ``, test: 'serverCheck' },
   { name: 'proof: Publish slips past the server’s reading', file: 'src/modules/selling/service.ts', find: `if (cert?.status !== 'passed') throw invalid(`, replace: `if (false) throw invalid(`, test: 'serverCheck' },
   { name: 'proof: closing reports puts a refused photo back on sale', file: 'src/modules/admin/queues.ts', find: `where: { id, OR: [{ testCertificate: null }, { testCertificate: { serverCheck: { not: 'disagreed' } } }] },`, replace: `where: { id },`, test: 'serverCheck' },
+  { name: 'terms: accepting an old version forgets the newer one', file: 'src/modules/auth/routes.ts', find: `where: { id, OR: [{ termsVersion: null }, { termsVersion: { lt: version } }] },`, replace: `where: { id },`, test: 'legal' },
+  { name: 'terms: an older app can’t accept its own', file: 'src/modules/auth/routes.ts', find: `version: z.enum(LEGAL_VERSIONS, `, replace: `version: z.literal(LEGAL_VERSION, `, test: 'legal' },
   { name: 'sold: its page stays', file: 'src/modules/catalog/listingQuery.ts', find: `listing?.status === 'active' || listing?.status === 'reserved'`, replace: `listing?.status !== 'withdrawn'`, test: 'listingEnd' },
   { name: 'sold: nothing is deleted', file: 'src/modules/courier/delivery.ts', find: `  queueClearSold(order.listingId);\n`, replace: ``, test: 'listingEnd' },
   { name: 'sold: deleted before staff judged a report', file: 'src/modules/selling/listingEnd.ts', find: `targetId: id, resolvedAt: null }`, replace: `targetId: '', resolvedAt: null }`, test: 'listingEnd' },

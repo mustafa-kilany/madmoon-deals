@@ -38,6 +38,10 @@ describe('who is asked', () => {
     expect(needsNewTerms(null)).toBe(false);
   });
 
+  it('never someone who accepted newer terms than this page knows: they could not get past it', () => {
+    expect(needsNewTerms({ ...rania, termsVersion: '2999-01-01' })).toBe(false);
+  });
+
   it('draws nothing for a guest, while unknown, for a courier or on the current terms', () => {
     for (const state of [
       { status: 'guest' as const, user: null },

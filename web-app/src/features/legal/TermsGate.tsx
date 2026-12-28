@@ -1,5 +1,5 @@
 // The new-terms prompt (PLAN.md W4.5), the app's frontend/src/features/legal/TermsUpdatePrompt.tsx: a
-// signed-in customer whose termsVersion isn't LEGAL_VERSION (an older one, or none) gets a window that
+// signed-in customer whose termsVersion is older than LEGAL_VERSION (or none) gets a window that
 // blocks the site until they accept (POST /me/terms) or log out. The terms and the privacy policy open
 // inside it. Couriers aren't asked, nor guests. Mounted once by routes/lang.tsx, after the side menu.
 //
@@ -11,7 +11,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@app/lib/types';
-import { LEGAL_VERSION, legalDocs, type LegalDocId } from '@app/legal';
+import { LEGAL_VERSION, legalDocs, termsOutdated, type LegalDocId } from '@app/legal';
 import { errorMessageKey } from '~/api/client';
 import { queryKeys } from '~/api/queryClient';
 import { Button } from '~/components/ui/Button';
@@ -21,9 +21,9 @@ import { useLogOut } from '~/hooks/useLogOut';
 import { useSessionStore } from '~/stores/session';
 import { acceptTerms } from './api';
 
-/** Whether this person must accept the current terms first: a signed-in customer on another version. */
+/** Whether this person must accept the current terms first: a signed-in customer on an older version, or none. */
 export const needsNewTerms = (user: User | null): user is User =>
-  !!user && user.role !== 'courier' && user.termsVersion !== LEGAL_VERSION;
+  !!user && user.role !== 'courier' && termsOutdated(user.termsVersion);
 
 export function TermsGate() {
   const asked = useSessionStore(s => s.status === 'signedIn' && needsNewTerms(s.user));

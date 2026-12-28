@@ -9,8 +9,22 @@
 
 import type { Localized } from '@/lib/types';
 
+/** Every version people could accept, oldest first. A new one goes at the end; none is ever removed. */
+export const LEGAL_VERSIONS = [
+  '2026-11-07',
+  '2026-11-09',
+  '2026-12-26',
+  '2026-12-27',
+] as const;
 /** The version people accept at sign-up (stored with the account). */
-export const LEGAL_VERSION = '2026-12-27';
+export const LEGAL_VERSION = '2026-12-27' satisfies (typeof LEGAL_VERSIONS)[number];
+
+/**
+ * Whether someone must accept this version first: they accepted an older one, or none. Not when they accepted
+ * a newer one than this app knows: an installed app can be older than the server, and could never let them through.
+ */
+export const termsOutdated = (accepted: string | null | undefined) =>
+  !accepted || accepted < LEGAL_VERSION;
 /** The Sanad consent people give before each ID check (stored with the check). */
 export const SANAD_CONSENT_VERSION = '2026-11-07';
 

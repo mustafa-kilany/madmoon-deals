@@ -340,9 +340,10 @@ Updates user profile settings (name or city).
 * **Response (200):** `User`
 
 #### 10b. `POST /me/terms` *(Authenticated)*
-Accepts the current Terms and Privacy Policy (B15.8), e.g. after they changed. The app shows a prompt when
-`User.termsVersion` differs from its own `LEGAL_VERSION` (customers only).
-* **Request Body:** `{ "version": "2026-11-07" }` (must be the current one, else `VALIDATION`)
+Accepts the Terms and Privacy Policy (B15.8), e.g. after they changed. The app shows a prompt when
+`User.termsVersion` is older than its own `LEGAL_VERSION`, or missing (customers only).
+* **Request Body:** `{ "version": "2026-12-27" }` (one of `LEGAL_VERSIONS`, else `VALIDATION`). An app installed before
+  they changed sends the older version it shows. An account never goes back to an older version than it accepted.
 * **Response (200):** `User`
 
 **Legal pages (public):** `GET /legal` → `{ version, sanadConsentVersion, supportEmail }`; `GET /legal/privacy` and
