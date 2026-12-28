@@ -75,6 +75,21 @@ test('specs: storage, RAM, battery', () => {
   ]);
 });
 
+test('the storage on one line and RAM on the next are two specs', () => {
+  assert.deepEqual(findSpecs('Storage: 64GB\nRAM: 4GB'), ['4GB RAM', '64GB']);
+  assert.deepEqual(findSpecs('السعة: 64GB\nالرام: 4GB'), ['4GB RAM', '64GB']);
+  assert.deepEqual(findSpecs('Stora12GB\nRAM: 4GB'), ['4GB RAM']); // "512GB", cut short
+  assert.deepEqual(findSpecs('8GB RAM\n64GB'), ['8GB RAM', '64GB']);
+  assert.deepEqual(findSpecs('RAM\n8 GB'), ['8GB RAM']); // a settings page: the name, its value under it
+});
+
+test('two readings: the specs come from the one that read more of them', () => {
+  const read = (specs: string[]) => ({ problems: [], specs, serials: [] });
+  assert.deepEqual(bothReadings(read(['4GB RAM']), read(['4GB RAM', '512GB', 'Battery 81%'])).specs, ['4GB RAM', '512GB', 'Battery 81%']);
+  assert.deepEqual(bothReadings(read(['4GB RAM', '512GB']), read(['12GB RAM'])).specs, ['4GB RAM', '512GB']);
+  assert.deepEqual(bothReadings(read(['256GB']), read(['128GB'])).specs, ['256GB'], 'as many: the first, with its ink');
+});
+
 test('dates: dd/mm/yyyy and yyyy-mm-dd, impossible dates ignored', () => {
   assert.deepEqual(
     findDates('25/10/2026 and 2026-10-01 and 31/02/2026').map(d => d.toISOString().slice(0, 10)),

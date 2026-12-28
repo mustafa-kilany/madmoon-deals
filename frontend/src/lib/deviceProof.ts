@@ -54,7 +54,8 @@ export function findSpecs(text: string): string[] {
   const ramGb = new Set<string>();
   for (const m of t.matchAll(
     // Windows in Arabic: "ذاكرة الوصول العشوائي المثبتة 16.0 GB".
-    /(?:(?:ram|memory|رام|الرام|ذاكرة عشوائية)\s*[:-]?|ذاكرة الوصول[^\d\n]{0,30})\s*(\d{1,2})\s*(?:gb|g|جيجا|غيغا)|(?<!\d)(\d{1,2})\s*(?:gb|g)\s*(?:ram|رام|memory|ذاكرة)/gi,
+    // "8GB RAM" only on one line: "Storage: 64GB", then "RAM: 4GB" under it, isn't 64GB of RAM.
+    /(?:(?:ram|memory|رام|الرام|ذاكرة عشوائية)\s*[:-]?|ذاكرة الوصول[^\d\n]{0,30})\s*(\d{1,2})\s*(?:gb|g|جيجا|غيغا)|(?<!\d)(\d{1,2})[^\S\n]*(?:gb|g)[^\S\n]*(?:ram|رام|memory|ذاكرة)/gi,
   )) {
     const gb = m[1] ?? m[2];
     ramGb.add(gb!);

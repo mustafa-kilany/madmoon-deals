@@ -113,7 +113,7 @@ export function bothReadings(first: TextCheck, second: TextCheck): TextCheck {
     shopPhone: shop.shopPhone,
     testedAt: first.testedAt ?? second.testedAt,
     device: first.device ?? second.device,
-    specs: first.specs.length ? first.specs : second.specs,
+    specs: second.specs.length > first.specs.length ? second.specs : first.specs,
     serials: [...new Set([...first.serials, ...second.serials])],
   };
 }
