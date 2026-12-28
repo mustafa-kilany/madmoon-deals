@@ -31,7 +31,7 @@ A proof photo (`POST /test-certificates`) is sent as it is, up to 10 MB: its sma
 | Cloudinary, Bunny, Cloudflare Images | A monthly bill for what steps 1 and 2 already do |
 
 **Room and price:** 10 GB are free, about 30,000 to 100,000 photos. After that $0.015 per GB a month ($0.0185 for
-accounts opened from January 2027), downloads free: 1 million photos of 300 KB come to about $5.50 a month.
+everyone from 15 March 2027), downloads free: 1 million photos of 300 KB come to about $5.40 a month.
 
 ## What goes where
 
