@@ -48,14 +48,16 @@ async function cropped(
   photo: LocalPhoto,
   labels: { title: string; done: string; cancel: string },
 ): Promise<LocalPhoto | null> {
+  const longest = longestSide();
   try {
     const cut = await openCropper({
       path: photo.uri,
       mediaType: 'photo',
       freeStyleCropEnabled: true,
       enableRotationGesture: true,
-      compressImageMaxWidth: 1600,
-      compressImageMaxHeight: 2000,
+      // All of it: the server looks closer at a paper that was sent without cropping.
+      compressImageMaxWidth: longest,
+      compressImageMaxHeight: longest,
       compressImageQuality: 0.85,
       cropperToolbarTitle: labels.title,
       cropperChooseText: labels.done,

@@ -19,7 +19,7 @@ beforeEach(() => {
   });
 });
 
-test('sends the cropped photo, small enough for a slow phone and still readable', async () => {
+test('sends the cropped photo', async () => {
   crop.mockResolvedValue({ path: '/cache/cut.jpg', mime: 'image/jpeg' } as never);
   expect(await pickCertificatePhoto(labels)).toEqual({
     uri: 'file:///cache/cut.jpg',
@@ -29,7 +29,6 @@ test('sends the cropped photo, small enough for a slow phone and still readable'
   expect(crop.mock.calls[0][0]).toMatchObject({
     path: 'file:///whole.png',
     freeStyleCropEnabled: true,
-    compressImageMaxWidth: 1600,
   });
 });
 
@@ -46,6 +45,8 @@ test.each([
   crop.mockResolvedValue({ path: '/cache/cut.jpg', mime: 'image/jpeg' } as never);
   await pickCertificatePhoto(labels);
   expect(jest.mocked(launchImageLibrary).mock.lastCall?.[0]).toMatchObject({ maxWidth: longest, maxHeight: longest });
+  // Nor made smaller after it: a paper sent without cropping is looked at closer by the server.
+  expect(crop.mock.lastCall?.[0]).toMatchObject({ compressImageMaxWidth: longest, compressImageMaxHeight: longest });
   jest.restoreAllMocks();
 });
 
