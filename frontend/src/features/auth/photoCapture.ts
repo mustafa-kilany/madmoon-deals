@@ -2,6 +2,7 @@
 // Uses the phone's own photo picker, so the app needs no
 // camera permission. Returns null if the user cancels.
 
+import { Dimensions, Platform } from 'react-native';
 import {
   launchImageLibrary,
   type ImagePickerResponse,
@@ -69,19 +70,31 @@ async function cropped(
   }
 }
 
+/**
+ * The longest side the crop tool can use, in pixels: what is shrunk before the crop is lost to the
+ * reading. Android's tool halves a photo until it fits the screen's diagonal (uCrop's maxBitmapSize), so
+ * 2000 became 1000 on a 720p phone. 4096 is a whole 12-megapixel photo.
+ */
+function longestSide() {
+  if (Platform.OS !== 'android') return 4096;
+  const { width, height, scale } = Dimensions.get('window');
+  return Math.min(4096, Math.floor(Math.hypot(width, height) * scale));
+}
+
 // A shop's test report or a screenshot of the settings: sharp enough to read (OCR).
 export const pickCertificatePhoto = async (labels: {
   title: string;
   done: string;
   cancel: string;
 }): Promise<LocalPhoto | null> => {
+  const longest = longestSide();
   const photo = toPhoto(
     await launchImageLibrary({
       mediaType: 'photo',
       selectionLimit: 1,
       quality: 0.9,
-      maxWidth: 2000,
-      maxHeight: 2000,
+      maxWidth: longest,
+      maxHeight: longest,
     }),
     'test-certificate.jpg',
   );

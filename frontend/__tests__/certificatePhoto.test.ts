@@ -1,6 +1,7 @@
 // Picking a proof photo: the seller crops it, backing out sends nothing, and a phone that
 // can't open the crop tool sends the whole photo.
 
+import { Dimensions, Platform } from 'react-native';
 import { openCropper } from 'react-native-image-crop-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { pickCertificatePhoto } from '@/features/auth/photoCapture';
@@ -30,6 +31,22 @@ test('sends the cropped photo, small enough for a slow phone and still readable'
     freeStyleCropEnabled: true,
     compressImageMaxWidth: 1600,
   });
+});
+
+// Shrinking first and cropping after left a paper across half the photo too blurred to read.
+test.each([
+  ['ios', 390, 844, 3, 4096],
+  // Android's crop tool halves whatever is longer than the screen's diagonal: never more than that.
+  ['android', 360, 800, 2, 1754],
+  ['android', 412, 915, 2.625, 2634],
+  ['android', 1000, 2000, 3, 4096],
+] as const)('the crop tool gets as much of the photo as it can use: %s, %i x %i', async (os, width, height, scale, longest) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width, height, scale, fontScale: 1 });
+  crop.mockResolvedValue({ path: '/cache/cut.jpg', mime: 'image/jpeg' } as never);
+  await pickCertificatePhoto(labels);
+  expect(jest.mocked(launchImageLibrary).mock.lastCall?.[0]).toMatchObject({ maxWidth: longest, maxHeight: longest });
+  jest.restoreAllMocks();
 });
 
 test('backing out of the crop sends nothing', async () => {
