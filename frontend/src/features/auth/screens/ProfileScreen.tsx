@@ -138,6 +138,7 @@ function SignedInProfile({ user }: { user: User }) {
       <ScrollView
         contentContainerClassName="gap-6 p-5"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <WonAuctions />
         <View className="items-center gap-3">

@@ -219,6 +219,7 @@ function SheetContent({
           className="flex-1"
           contentContainerClassName="gap-6 p-5"
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
         >
           <View>
             <Heading className="mb-3 text-sm">{priceTitle}</Heading>

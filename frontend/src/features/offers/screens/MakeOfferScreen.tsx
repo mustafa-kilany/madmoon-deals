@@ -84,6 +84,7 @@ export function MakeOfferScreen({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {/* Item summary card */}
         <Card className="flex-row items-center gap-4 p-3">

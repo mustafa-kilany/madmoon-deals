@@ -212,6 +212,7 @@ function EditForm({
     <ScrollView
       contentContainerClassName="gap-5 p-5"
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
     >
       {locked ? (
         <Text className="rounded-xl bg-brand-warning-soft p-3 text-sm text-brand-warning-text">

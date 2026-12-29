@@ -164,6 +164,7 @@ export function AuctionBiddingScreen({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {/* Item Image with Timer */}
         <View className="relative aspect-square w-full overflow-hidden rounded-2xl bg-brand-surface shadow-sm">

@@ -120,6 +120,7 @@ export function OrderProblemScreen({
       <ScrollView
         contentContainerClassName="gap-5 p-5"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <Text className="text-xs text-brand-warmgray">{params.orderId}</Text>
         <Text className="font-sans-bold text-sm">{t(copy.why)}</Text>
