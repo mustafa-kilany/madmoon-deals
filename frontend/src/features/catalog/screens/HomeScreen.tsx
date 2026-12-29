@@ -26,6 +26,7 @@ import {
   useCatalogMeta,
   useItemsByIds,
   useListings,
+  usePreloadRefurbished,
   useRefurbishedSummary,
 } from '../hooks/useCatalog';
 import { useOpenItem } from '../hooks/useOpenItem';
@@ -173,6 +174,7 @@ function RefurbishedBanner() {
   const lang = useLang();
   const { total, fromFils, brands, maxWarrantyMonths } =
     useRefurbishedSummary();
+  usePreloadRefurbished(total > 0);
   if (!total || fromFils === undefined) return null;
   const price = formatJOD(fromFils, lang);
 
