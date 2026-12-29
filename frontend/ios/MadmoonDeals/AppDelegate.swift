@@ -1,4 +1,5 @@
 import FirebaseCore
+import React
 import UIKit
 
 @main
@@ -13,6 +14,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
   ) -> Bool {
     // Reads GoogleService-Info.plist (from the Firebase console, iOS app com.madmoondeals).
     FirebaseApp.configure()
+    // The app starts in Arabic (src/store/settingsStore.ts). Without this the first start loads left to right
+    // and restarts itself while still loading, which an iPhone doesn't always survive (src/i18n applyDirection).
+    if UserDefaults.standard.object(forKey: "RCTI18nUtil_forceRTL") == nil {
+      RCTI18nUtil.sharedInstance().allowRTL(true)
+      RCTI18nUtil.sharedInstance().forceRTL(true)
+    }
     return true
   }
 }
