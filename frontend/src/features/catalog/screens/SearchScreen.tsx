@@ -132,7 +132,8 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
         onFocus={() => {
           typing.current = true;
         }}
-        onSubmitEditing={() => search(query)}
+        // The text that comes with Enter: after fast typing, `query` can still be the text before it.
+        onSubmitEditing={e => search(e.nativeEvent.text)}
         autoFocus
         returnKeyType="search"
         accessibilityLabel={t('search.label')}
