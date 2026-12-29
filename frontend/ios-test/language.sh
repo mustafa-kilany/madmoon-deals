@@ -11,6 +11,7 @@ film() { # name, steps
   xcrun simctl io "$UDID" recordVideo --codec h264 --force "$1.mov" > "rec-$1.log" 2>&1 & local R=$!
   sleep 3; steps "$2" "$1" || bad=1; sleep 3; kill -INT $R; wait $R
   ffmpeg -v error -y -i "$1.mov" -vf "fps=30,scale=90:194,format=gray" -f rawvideo "$1.gray" && node frontend/ios-test/frames.cjs "$1" 90 194 || { bad=1; return; }
+  [ -e lost-tap.png ] && { echo "      $1: the first tap was lost"; mv lost-tap.png "lost-tap-$1.png"; }
   . "./$1.found"; total=$((total + EMPTY))
   ffmpeg -v error -y -ss "$FROM" -t 3 -i "$1.mov" -vf "fps=10,scale=170:-1,tile=10x3" -frames:v 1 "film-$1.png"
 }

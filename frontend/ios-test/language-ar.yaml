@@ -3,6 +3,16 @@ appId: com.madmoondeals
 - tapOn: "Switch to Arabic"
 - extendedWaitUntil:
     visible: "ابحث عن أي شيء.*"
+    timeout: 20000
+    optional: true
+- runFlow: # the simulator lost the tap: the page is still the same
+    when:
+      visible: "Switch to Arabic"
+    commands:
+      - takeScreenshot: lost-tap
+      - tapOn: "Switch to Arabic"
+- extendedWaitUntil:
+    visible: "ابحث عن أي شيء.*"
     timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
