@@ -219,6 +219,7 @@ function CheckoutForm({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <Card className="flex-row items-center gap-4 p-3">
           <Image

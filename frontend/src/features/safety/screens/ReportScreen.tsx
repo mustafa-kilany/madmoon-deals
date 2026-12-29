@@ -69,6 +69,7 @@ export function ReportScreen({ route, navigation }: RootScreenProps<'Report'>) {
       <ScrollView
         contentContainerClassName="gap-5 p-5"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         <Text className="font-sans-bold text-sm">{t('report.why')}</Text>
         <View className="gap-2">

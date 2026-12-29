@@ -84,7 +84,11 @@ export function PayoutAccountScreen() {
       ) : isError || !data ? (
         <StatusView status="error" onRetry={refetch} />
       ) : (
-        <ScrollView contentContainerClassName="gap-5 p-5" keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerClassName="gap-5 p-5"
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
           <Text className="text-sm text-brand-warmgray">{t('payout.why')}</Text>
 
           {data.account && (

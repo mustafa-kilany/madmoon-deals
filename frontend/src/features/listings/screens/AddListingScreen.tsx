@@ -344,6 +344,7 @@ export function AddListingScreen({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {/* Photos section */}
         <View className="gap-2">
