@@ -50,6 +50,22 @@ test.each([
   jest.restoreAllMocks();
 });
 
+// Found on the first iPhone test: every shop paper reached the server as a 200 x 200 square, too small to read.
+test('an iPhone keeps the size and shape of the photo; Android has no such setting', async () => {
+  jest.mocked(launchImageLibrary).mockResolvedValue({
+    assets: [{ uri: 'file:///whole.jpg', type: 'image/jpeg', width: 3024, height: 4032 }],
+  });
+  crop.mockResolvedValue({ path: '/cache/cut.jpg', mime: 'image/jpeg' } as never);
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  await pickCertificatePhoto(labels);
+  expect(crop.mock.lastCall?.[0]).toMatchObject({ width: 3024, height: 4032 });
+  // Android would lock the crop to that shape's size.
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await pickCertificatePhoto(labels);
+  expect(crop.mock.lastCall?.[0]).not.toHaveProperty('width');
+  jest.restoreAllMocks();
+});
+
 test('backing out of the crop sends nothing', async () => {
   crop.mockRejectedValue({ code: 'E_PICKER_CANCELLED' });
   expect(await pickCertificatePhoto(labels)).toBeNull();
