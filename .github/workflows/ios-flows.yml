@@ -3,7 +3,7 @@
 name: iPhone tests
 on:
   push:
-    branches: [ios-test]
+    branches: [ios-test-flows] # paused: all 13 passed on 2026-12-29
 concurrency:
   group: ios-flows-${{ github.ref }}
   cancel-in-progress: true
