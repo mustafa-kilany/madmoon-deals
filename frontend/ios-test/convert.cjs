@@ -19,6 +19,11 @@ const PICK = `appId: com.madmoondeals
           text: "${TODAY}"
           index: 0
       - evalScript: \${output.picked = "yes"}
+      - runFlow: # several photos can be chosen: the picker waits for Add
+          when:
+            visible: "(Add|Done)"
+          commands:
+            - tapOn: "(Add|Done)"
       - extendedWaitUntil:
           notVisible: "${TODAY}"
           timeout: 20000
@@ -28,6 +33,11 @@ const PICK = `appId: com.madmoondeals
     commands:
       - tapOn:
           point: "16%,31%"
+      - runFlow: # several photos can be chosen: the picker waits for Add
+          when:
+            visible: "(Add|Done)"
+          commands:
+            - tapOn: "(Add|Done)"
 `;
 const files = [...fs.readdirSync(to), ...fs.readdirSync(to + '/subflows').map(f => 'subflows/' + f)].filter(f => /^(\d\d-|subflows\/).*yaml$/.test(f));
 for (const f of files) {

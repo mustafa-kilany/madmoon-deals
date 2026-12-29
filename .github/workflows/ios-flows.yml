@@ -3,7 +3,7 @@
 name: iPhone tests
 on:
   push:
-    branches: [ios-test-flows] # paused: all 13 passed on 2026-12-29
+    branches: [ios-test]
 concurrency:
   group: ios-flows-${{ github.ref }}
   cancel-in-progress: true
@@ -59,8 +59,16 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        cover: ['', '-without']
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # The same app without the cover over a change of language, to see that the film notices.
+      - if: matrix.cover == '-without'
+        run: git show 2b1c675:frontend/ios/MadmoonDeals/SceneDelegate.swift > frontend/ios/MadmoonDeals/SceneDelegate.swift
       - id: app
         uses: actions/cache@v4
         with:
@@ -108,7 +116,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ${{ env.APP_NAME }}
+          name: ${{ env.APP_NAME }}${{ matrix.cover }}
           path: |
             frontend/ios/app.tgz
             frontend/ios/build.log
@@ -124,9 +132,10 @@ jobs:
       matrix:
         include:
           # This round: only the tests that are still open (all of them ran in the rounds before, on the same app).
-          - { name: browse-sell-account, flows: '03-sell-an-item 08-bank-account-and-data' }
-          - { name: buy-deliver, flows: '02-buy-and-deliver' }
-          - { name: buy-deliver-again, flows: '02-buy-and-deliver' }
+          - { name: browse-sell-account, flows: '01-browse-as-guest 03-sell-an-item 05-offer-counter-chat' }
+          - { name: look, flows: '' }
+          - { name: language, flows: '' }
+          - { name: language-without, flows: '', app: '-without' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -137,7 +146,7 @@ jobs:
             backend/package-lock.json
       - uses: actions/download-artifact@v4
         with:
-          name: ${{ env.APP_NAME }}
+          name: ${{ env.APP_NAME }}${{ matrix.app }}
           path: app
       - uses: actions/download-artifact@v4
         with: { name: app-js, path: app-js }
@@ -162,11 +171,12 @@ jobs:
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
       # The first photo added to a new simulator can hang: open Photos once, then add it with a time limit.
       - name: Photo library
-        if: contains('browse-sell-account photo-reading', matrix.name)
+        if: contains(fromJSON('["browse-sell-account", "photo-reading", "look"]'), matrix.name)
         run: |
           xcrun simctl launch "$UDID" com.apple.mobileslideshow || true
           sleep 15; xcrun simctl io "$UDID" screenshot photos-app.png || true; xcrun simctl terminate "$UDID" com.apple.mobileslideshow || true
           bash frontend/ios-test/add-photo.sh frontend/.maestro/media/listing-photo.jpg
+          if [ "${{ matrix.name }}" = look ]; then bash frontend/ios-test/add-photo.sh frontend/ios-test/iphone-14.jpg; fi
       - name: Settings for this machine
         run: |
           PG=$(brew --prefix postgresql@18)/bin; $PG/psql -d postgres -c "create role postgres superuser login password 'postgres'" -c "create database madmoon_e2e_test owner postgres"
@@ -181,6 +191,16 @@ jobs:
         if: matrix.name == 'photo-reading'
         env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
         run: bash frontend/ios-test/proofs.sh
+      - name: The owner's list
+        if: matrix.name == 'look'
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+        run: |
+          bash frontend/ios-test/server.sh; bad=0
+          for f in look search-arabic; do maestro --device "$UDID" test frontend/ios-test/$f.yaml > $f.log 2>&1 && echo "PASS  $f" || { echo "FAIL  $f"; grep -E "FAILED|Assertion|Error" $f.log | head -5; bad=1; }; done; exit $bad
+      - name: The language change, filmed
+        if: startsWith(matrix.name, 'language')
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+        run: bash frontend/ios-test/language.sh ${{ matrix.app && 'without' || 'with' }}
       - name: What the phone showed
         if: always()
         run: xcrun simctl io "$UDID" screenshot last-screen.png || true
@@ -193,4 +213,5 @@ jobs:
             *.log
             *.png
             frontend/*.png
+            *.mov
           retention-days: 3

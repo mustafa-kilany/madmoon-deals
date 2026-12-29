@@ -1,0 +1,8 @@
+appId: com.madmoondeals
+---
+- tapOn: "Switch to Arabic"
+- extendedWaitUntil:
+    visible: "ابحث عن أي شيء.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000

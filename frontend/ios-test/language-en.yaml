@@ -1,0 +1,8 @@
+appId: com.madmoondeals
+---
+- tapOn: "التبديل إلى الإنجليزية"
+- extendedWaitUntil:
+    visible: "Search for anything..."
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000

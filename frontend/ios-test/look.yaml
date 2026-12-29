@@ -1,0 +1,67 @@
+# The owner's list from their own iPhone (2026-12-29), each with a picture.
+appId: com.madmoondeals
+name: The owner's list
+---
+- runFlow: ../.maestro-ios/subflows/launch.yaml
+# Chats without an account
+- tapOn: "Chats"
+- assertVisible: "Sign in to chat with buyers and sellers"
+- takeScreenshot: look-1-chats-guest
+- tapOn: "Sign Up / Log In"
+- tapOn: "Continue with Email"
+- tapOn: "Email Address"
+- inputText: "ahmad@madmoondeals.com"
+- tapOn: "Password"
+- inputText: "madmoon1234"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "(Save Password.*|Messages & Offers|I accept)"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Save Password.*"
+    timeout: 25000
+    optional: true
+- tapOn:
+    text: "Not Now"
+    optional: true
+- runFlow: ../.maestro-ios/subflows/accept-terms.yaml
+- extendedWaitUntil: # back on the chats, not on Home
+    visible: "Messages & Offers"
+    timeout: 20000
+- takeScreenshot: look-2-chats-signed-in
+# The search page's boxes
+- tapOn: "Home"
+- tapOn: "Search for anything..."
+- assertVisible: "Mobiles & Tablets"
+- takeScreenshot: look-3-search-english
+- tapOn: "Back"
+# Refurbished: a picture straight after the tap
+- scrollUntilVisible:
+    element: "Certified Refurbished:.*"
+    centerElement: true
+- tapOn:
+    text: "Certified Refurbished:.*"
+    waitToSettleTimeoutMs: 50
+- takeScreenshot: look-4-refurbished
+- tapOn: "Back"
+# Two photos at once
+- tapOn: "Sell"
+- tapOn: "Add Photo"
+- extendedWaitUntil:
+    visible: "Photo, .*"
+    timeout: 20000
+    optional: true
+- takeScreenshot: look-5-picker
+- tapOn:
+    point: "16%,31%"
+- tapOn:
+    point: "50%,31%"
+- takeScreenshot: look-6-picked
+- tapOn: "(Add|Done)"
+- extendedWaitUntil:
+    visible: "Remove photo 2"
+    timeout: 20000
+- takeScreenshot: look-7-photos
+- tapOn: "Remove photo 1"
+- assertNotVisible: "Remove photo 2"
+- assertVisible: "Remove photo 1"

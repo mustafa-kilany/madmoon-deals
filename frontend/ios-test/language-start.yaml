@@ -1,0 +1,10 @@
+appId: com.madmoondeals
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible: "ابحث عن أي شيء.*"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 8000

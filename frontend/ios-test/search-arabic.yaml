@@ -1,0 +1,6 @@
+appId: com.madmoondeals
+---
+- runFlow: language-start.yaml
+- tapOn: "ابحث عن أي شيء.*"
+- assertVisible: "موبايلات وتابلت"
+- takeScreenshot: look-8-search-arabic
