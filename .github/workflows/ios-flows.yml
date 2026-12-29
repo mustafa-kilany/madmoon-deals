@@ -141,7 +141,7 @@ jobs:
         run: |
           sed -i '' 's#http://10.0.2.2:4000/v1#http://localhost:4000/v1#' frontend/src/config.ts
           PG=$(brew --prefix postgresql@18)/bin; $PG/psql -d postgres -c "create role postgres superuser login password 'postgres'" -c "create database madmoon_e2e_test owner postgres"
-          printf 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/madmoon_e2e_test"\nJWT_SECRET=ci-only-secret-not-used-anywhere-else-0123456789\nPUSH_MODE=off\nMAIL_MODE=console\n' > backend/.env
+          printf 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/madmoon_e2e_test"\nJWT_SECRET=%s\nPUSH_MODE=off\nMAIL_MODE=console\n' "$(openssl rand -hex 32)" > backend/.env
           node frontend/ios-test/convert.cjs
       - name: App code server
         working-directory: frontend
