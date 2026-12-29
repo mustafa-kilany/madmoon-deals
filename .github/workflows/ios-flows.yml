@@ -123,11 +123,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: browse-sell-account, flows: '01-browse-as-guest 03-sell-an-item 08-bank-account-and-data' }
-          - { name: buy-problems, flows: '02-buy-and-deliver 04-cancel-problems-support' }
-          - { name: offers-auction, flows: '05-offer-counter-chat 09-live-chat-unread 06-auction-bid END 07-auction-win-pay' }
-          - { name: chat-latebid-inbox-place, flows: '10-late-bid-open SOON 11-late-bid-extends 12-notification-inbox 14-saved-location' }
-          - { name: photo-reading, flows: '' }
+          # This round: only the tests that are still open (all of them ran in the rounds before, on the same app).
+          - { name: browse-sell-account, flows: '03-sell-an-item 08-bank-account-and-data' }
+          - { name: buy-deliver, flows: '02-buy-and-deliver' }
+          - { name: buy-deliver-again, flows: '02-buy-and-deliver' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

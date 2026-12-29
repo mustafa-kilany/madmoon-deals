@@ -82,7 +82,7 @@ for (const f of files) {
   // And after the password for a bank account.
   s = s.replace(/^(- extendedWaitUntil:\n    visible:\n      id: "payout-(?:current|held)")/gm, '- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 15000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true\n$1');
   // Apple's share window has no Back: a tap beside it closes it.
-  if (f.startsWith('08-')) s = s.replace(/- tapOn: "Back"\n- assertVisible: "Profile & Settings"\s*$/, '- tapOn:\n    point: "50%,20%"\n- extendedWaitUntil:\n    visible:\n      id: "profile-export"\n    timeout: 10000\n- assertVisible: "Profile & Settings"\n');
+  if (f.startsWith('08-')) s = s.replace(/- tapOn: "Back"\n- assertVisible: "Profile & Settings"\s*$/, '- tapOn:\n    point: "50%,10%"\n- extendedWaitUntil:\n    visible:\n      id: "profile-export"\n    timeout: 10000\n- assertVisible: "Profile & Settings"\n');
   // The test tool needs a minute or two to start on GitHub's Macs: the auction ends later (SOON_SECONDS), so wait longer.
   if (f.startsWith('11-')) s = s.replace('timeout: 30000', 'timeout: 170000');
   // Return logs in, as it does for a person: the button is under the keyboard.
@@ -92,6 +92,9 @@ for (const f of files) {
   s = s.replace(/^(- inputText: "The door hinge is broken"\n)- hideKeyboard(?:|:\n    optional: true)\n/m, '$1- assertVisible:\n    text: "The item has a defect"\n    selected: true\n');
   // The page moves back as the keyboard closes, and the first tap can miss.
   s = s.replace(/^- tapOn: "\+25 JOD"$/gm, '- tapOn: "+25 JOD"\n- runFlow:\n    when:\n      notVisible: "(235|325)"\n    commands:\n      - tapOn: "+25 JOD"');
+  // A tap while the phone is frozen gets lost: once more, if the page is still the same.
+  s = s.replace(/^- tapOn: "Profile"\n- tapOn: "Sign In"$/m, '- tapOn: "Profile"\n- runFlow:\n    when:\n      notVisible: "Sign In"\n    commands:\n      - tapOn: "Profile"\n- tapOn: "Sign In"');
+  s = s.replace(/^- tapOn: "Galaxy S24 Ultra"$/m, '- tapOn: "Galaxy S24 Ultra"\n- runFlow:\n    when:\n      visible: "Use .s24 ultra."\n    commands:\n      - tapOn: "Galaxy S24 Ultra"');
   if (f.endsWith('pick-first-photo.yaml')) s = PICK;
   fs.writeFileSync(`${to}/${f}`, s);
 }
