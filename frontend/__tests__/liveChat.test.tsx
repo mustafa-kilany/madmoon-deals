@@ -391,6 +391,38 @@ describe('unread numbers', () => {
     await view.unmount();
   });
 
+  // A busy phone hands over the typing and Enter together, before the page is drawn again with the text.
+  test('Enter right after fast typing sends the whole message', async () => {
+    service.getChatThreads.mockResolvedValue([thread(0)]);
+    service.getChatMessages.mockResolvedValue([message('m1')]);
+    service.sendMessage.mockResolvedValue(undefined as never);
+    const view = await chats();
+    await openChat();
+    const field = () => screen.getByPlaceholderText('Type a message...');
+    await fireEvent.changeText(field(), 'Is it still');
+    const { onChangeText, onSubmitEditing } = field().props;
+    await act(async () => {
+      onChangeText('Is it still for sale?');
+      onSubmitEditing({ nativeEvent: { text: 'Is it still for sale?' } });
+    });
+    await waitFor(() =>
+      expect(service.sendMessage).toHaveBeenCalledWith({
+        chatId: 'c1',
+        text: 'Is it still for sale?',
+      }),
+    );
+    // The button sends what is in the box.
+    await fireEvent.changeText(field(), 'Hello');
+    await fireEvent.press(screen.getByText('Send'));
+    await waitFor(() =>
+      expect(service.sendMessage).toHaveBeenLastCalledWith({
+        chatId: 'c1',
+        text: 'Hello',
+      }),
+    );
+    await view.unmount();
+  });
+
   test('a new message while it’s open is read too', async () => {
     service.getChatThreads.mockResolvedValue([thread(1)]);
     service.getChatMessages.mockResolvedValue([message('m1')]);
