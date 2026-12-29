@@ -36,6 +36,8 @@ for (const f of files) {
   s = s.replace(/^( *)- back$/gm, '$1- tapOn: "Back"');
   // The iPhone's screen is shorter: bring things to its middle, above the keyboard.
   s = s.replace(/^( *)- scrollUntilVisible:.*\n(?:\1  +.*\n)+/gm, (block, pad) => /centerElement|direction: UP/.test(block) ? block : block.replace(/\n/, '\n' + pad + '    centerElement: true\n'));
+  // Buttons at the end of a page can't come to its middle: scroll once more instead, past the tab bar.
+  s = s.replace(/^( *)(- scrollUntilVisible:.*\n(?:\1  +.*\n)+)/gm, (block, pad) => /Log Out|Pay \\d|edit-withdraw|edit-save|Publish Listing|profile-export|delivery-mark-failed/.test(block) ? block.replace(/^ *centerElement: true\n/m, '') + pad + '- scroll\n' : block);
   // A field's title has the same words as the field: the field is the one below it.
   for (const field of ['Your Offer (JOD)', 'Your Bid (JOD)', 'Details (optional)', 'Price (JOD)', 'Phone for the courier', 'Street and building', 'Delivery PIN', 'Brand (optional)', 'Model (optional)'])
     s = s.replace(`- tapOn: "${field}"\n`, `- scrollUntilVisible:\n    element: "${field}"\n    centerElement: true\n- tapOn:\n    text: "${field}"\n    below: "${field}"\n`);
@@ -65,6 +67,8 @@ for (const f of files) {
   s = s.replace(/^- extendedWaitUntil:\n    visible:\n      id: ".*menu_crop"\n    timeout: 10000\n- tapOn:\n    id: ".*menu_crop"$/m, '- extendedWaitUntil:\n    visible: "Use this"\n    timeout: 15000\n- tapOn: "Use this"');
   // Apple offers to save the password after a log-in, over the app.
   s = s.replace(/^- tapOn: "LOG IN"$/m, '- tapOn: "LOG IN"\n- extendedWaitUntil:\n    visible: "(Save Password.*|Profile & Settings|I accept|My Deliveries)"\n    timeout: 60000\n- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 25000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true');
+  // And after the password for a bank account.
+  s = s.replace(/^(- extendedWaitUntil:\n    visible:\n      id: "payout-(?:current|held)")/gm, '- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 15000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true\n$1');
   if (f.endsWith('pick-first-photo.yaml')) s = PICK;
   fs.writeFileSync(`${to}/${f}`, s);
 }
