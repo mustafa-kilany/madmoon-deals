@@ -6,15 +6,28 @@ fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(from, to, { recursive
 const TODAY = 'Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.[AP]M';
 const PICK = `appId: com.madmoondeals
 ---
+- evalScript: \${output.picked = "no"}
 - extendedWaitUntil:
     visible: "${TODAY}"
     timeout: 20000
-- tapOn:
-    text: "${TODAY}"
-    index: 0
-- extendedWaitUntil:
-    notVisible: "${TODAY}"
-    timeout: 20000
+    optional: true
+- runFlow:
+    when:
+      visible: "${TODAY}"
+    commands:
+      - tapOn:
+          text: "${TODAY}"
+          index: 0
+      - evalScript: \${output.picked = "yes"}
+      - extendedWaitUntil:
+          notVisible: "${TODAY}"
+          timeout: 20000
+- runFlow: # Apple's photo window sometimes tells the test nothing about its photos: the newest is at the top left
+    when:
+      true: \${output.picked != "yes"}
+    commands:
+      - tapOn:
+          point: "16%,31%"
 `;
 const files = [...fs.readdirSync(to), ...fs.readdirSync(to + '/subflows').map(f => 'subflows/' + f)].filter(f => /^(\d\d-|subflows\/).*yaml$/.test(f));
 for (const f of files) {
@@ -34,6 +47,8 @@ for (const f of files) {
   s = s.replace(/^- tapOn: "Your bid was placed successfully!"$/gm, '- extendedWaitUntil:\n    notVisible: "Your bid was placed successfully!"\n    timeout: 15000');
   // Place Bid is further down on the iPhone, and scrolling to it hides the clock that 11 watches.
   s = s.replace('- assertVisible: "Place Bid"', '- assertVisible: "Your Bid (JOD)"');
+  // The slower iPhone sees the clock later: with 2 seconds left, 45 more is 47 seconds, not a minute.
+  s = s.replace("'.*1m [0-9]+s left.*'", "'.*(1m [0-9]+|0m [3-5][0-9])s left.*'");
   // Buttons under the keyboard.
   s = s.replace(/^- tapOn:\n    id: "(payout-save|problem-submit)"$/gm, '- scrollUntilVisible:\n    element:\n      id: "$1"\n    centerElement: true\n- tapOn:\n    id: "$1"');
   // The simulated iPhone freezes for a moment now and then, and loses what was typed then.
@@ -49,7 +64,7 @@ for (const f of files) {
   // The crop tool's own button (its text comes from the app).
   s = s.replace(/^- extendedWaitUntil:\n    visible:\n      id: ".*menu_crop"\n    timeout: 10000\n- tapOn:\n    id: ".*menu_crop"$/m, '- extendedWaitUntil:\n    visible: "Use this"\n    timeout: 15000\n- tapOn: "Use this"');
   // Apple offers to save the password after a log-in, over the app.
-  s = s.replace(/^- tapOn: "LOG IN"$/m, '- tapOn: "LOG IN"\n- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 15000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true');
+  s = s.replace(/^- tapOn: "LOG IN"$/m, '- tapOn: "LOG IN"\n- extendedWaitUntil:\n    visible: "(Save Password.*|Profile & Settings|I accept|My Deliveries)"\n    timeout: 60000\n- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 25000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true');
   if (f.endsWith('pick-first-photo.yaml')) s = PICK;
   fs.writeFileSync(`${to}/${f}`, s);
 }

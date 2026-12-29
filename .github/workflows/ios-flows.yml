@@ -99,7 +99,7 @@ jobs:
       matrix:
         include:
           - { name: browse-sell-account, flows: '01-browse-as-guest 03-sell-an-item 08-bank-account-and-data' }
-          - { name: buy-problems, flows: '02-buy-and-deliver 04-cancel-problems-support' }
+          - { name: buy-problems, flows: '02-buy-and-deliver 04-cancel-problems-support 08-bank-account-and-data' }
           - { name: offers-auction, flows: '05-offer-counter-chat 09-live-chat-unread 06-auction-bid END 07-auction-win-pay' }
           - { name: chat-latebid-inbox-place, flows: '10-late-bid-open SOON 11-late-bid-extends 12-notification-inbox 14-saved-location' }
           - { name: photo-reading, flows: '' }
@@ -153,7 +153,7 @@ jobs:
       - name: App tests
         if: matrix.flows != ''
         working-directory: frontend
-        env: { MAESTRO_DIR: .maestro-ios, MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+        env: { MAESTRO_DIR: .maestro-ios, SERVER_LOG: ../server.log, MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
         run: node .maestro/run-all.cjs ${{ matrix.flows }}
       - name: Photo reading, with the real reader
         if: matrix.name == 'photo-reading'

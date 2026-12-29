@@ -17,6 +17,6 @@ P=frontend/ios-test
 paper iphone-14-pro-max "$P/iphone-14-pro-max.jpg" heic app Apple "14 pro max" "iPhone 14 Pro Max" "Certificate accepted"
 paper galaxy-s25-plus-ar "$P/galaxy-s25-plus-ar.jpg" heic sams Samsung "s25+" "Galaxy S25\\+" "Certificate accepted"
 paper galaxy-a06-ar "$P/galaxy-a06-ar.jpg" jpg sams Samsung "a06" "Galaxy A06" "Certificate accepted"
-paper wrong-model "$P/iphone-14.jpg" heic app Apple "15 pro" "iPhone 15 Pro" "We couldn.t accept.*"
+paper wrong-model "$P/iphone-14.jpg" heic app Apple "15 pro" "iPhone 15 Pro" ".*The brand or model on it doesn.t match this listing.*"
 grep test-certificates server.log | grep -o '"statusCode":[0-9]*\|"status":[0-9]*\|"responseTime":[0-9]*' | paste - - 
 exit $bad

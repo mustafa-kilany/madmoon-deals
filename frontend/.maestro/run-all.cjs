@@ -30,14 +30,15 @@ const env = {
   MAIL_MODE: 'console',
   DEV_EMAIL_CODE: '123456',
   GOOGLE_CLIENT_IDS: '',
-  LOG_LEVEL: 'warn',
+  LOG_LEVEL: process.env.SERVER_LOG ? 'info' : 'warn',
 };
 const inBackend = args => execFileSync('npx', args, { cwd: backend, env, shell: true, stdio: ['ignore', 'pipe', 'inherit'] }).toString();
 inBackend(['prisma', 'migrate', 'deploy']);
 inBackend(['tsx', 'scripts/empty-db.ts']);
 inBackend(['tsx', 'scripts/seed.ts']);
 
-let server = spawn('npx', ['tsx', 'src/server.ts'], { cwd: backend, env, shell: true, stdio: 'ignore' });
+const serverLog = process.env.SERVER_LOG ? fs.openSync(process.env.SERVER_LOG, 'a') : 'ignore';
+let server = spawn('npx', ['tsx', 'src/server.ts'], { cwd: backend, env, shell: true, stdio: ['ignore', serverLog, serverLog] });
 const stop = () => {
   try {
     if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
@@ -80,7 +81,13 @@ const healthy = async () => {
       continue;
     }
     const started = Date.now();
-    const r = spawnSync('maestro', ['test', '-e', `API=http://localhost:${PORT}`, `${process.env.MAESTRO_DIR ?? ".maestro"}/${flow}.yaml`], { cwd: front, shell: true, encoding: 'utf8', env: { ...process.env, PATH: maestroPath }, maxBuffer: 64 * 1024 * 1024 });
+    const run = () => spawnSync('maestro', ['test', '-e', `API=http://localhost:${PORT}`, `${process.env.MAESTRO_DIR ?? ".maestro"}/${flow}.yaml`], { cwd: front, shell: true, encoding: 'utf8', env: { ...process.env, PATH: maestroPath }, maxBuffer: 64 * 1024 * 1024 });
+    let r = run();
+    // The test tool itself can die on GitHub's Mac, without a failed step. Only then: once more, and it says so.
+    if (process.env.SERVER_LOG && r.status !== 0 && !/FAILED|Assertion is/.test(r.stdout + r.stderr)) {
+      console.log(`the test tool stopped during ${flow}, once more: ${(r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | ').slice(0, 300)}`);
+      r = run();
+    }
     results.push(r.status === 0);
     console.log(`${r.status === 0 ? 'PASS' : 'FAIL'}  ${flow}  ${Math.round((Date.now() - started) / 1000)} s`);
     if (r.status !== 0) console.log((r.stdout + r.stderr).split('\n').filter(line => /FAILED|Assertion is|Error:|\.maestro.tests/.test(line)).slice(0, 8).join('\n'));
