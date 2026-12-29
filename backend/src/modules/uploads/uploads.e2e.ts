@@ -49,10 +49,10 @@ before(async () => {
   tokens.customer = (
     await json('/auth/signup', { name: 'Photo Tester', email: 'photos@example.com', password: 'longenough', acceptTerms: true, code: '123456' })
   ).token;
-  await createCourier({ name: 'E2E Photo Courier', email: 'e2e.photo.courier@sahla.jo' });
-  const admin = await createAdmin({ name: 'E2E Photo Admin', email: 'e2e.photo.admin@sahla.jo' }, 'owner');
+  await createCourier({ name: 'E2E Photo Courier', email: 'e2e.photo.courier@madmoondeals.com' });
+  const admin = await createAdmin({ name: 'E2E Photo Admin', email: 'e2e.photo.admin@madmoondeals.com' }, 'owner');
   tokens.courier = (
-    await json('/auth/reset-password', { email: 'e2e.photo.courier@sahla.jo', code: '123456', password: 'staffpass1' })
+    await json('/auth/reset-password', { email: 'e2e.photo.courier@madmoondeals.com', code: '123456', password: 'staffpass1' })
   ).token;
   tokens.admin = await adminToken(admin.id);
 });
@@ -62,7 +62,7 @@ after(async () => {
   for (const url of created) await storage.remove(url.replace(origin, ''));
   await prisma.category.deleteMany();
   await prisma.upload.deleteMany();
-  await prisma.user.deleteMany({ where: { email: { in: ['photos@example.com', 'e2e.photo.courier@sahla.jo', 'e2e.photo.admin@sahla.jo'] } } });
+  await prisma.user.deleteMany({ where: { email: { in: ['photos@example.com', 'e2e.photo.courier@madmoondeals.com', 'e2e.photo.admin@madmoondeals.com'] } } });
   await prisma.$disconnect();
 });
 
@@ -92,6 +92,34 @@ test('only real photos, only customers', async () => {
   assert.equal((await upload('/uploads/listing-photo', 'photo', await photoWithGps())).status, 401);
   const courier = await upload('/uploads/listing-photo', 'photo', await photoWithGps(), tokens.courier);
   assert.deepEqual([courier.status, (await courier.json()).error.code], [403, 'FORBIDDEN']);
+});
+
+test('a photo cut off on its way is refused, not a server error', async () => {
+  const whole = await sharp({ create: { width: 900, height: 900, channels: 3, background: '#a33', noise: { type: 'gaussian', mean: 120, sigma: 30 } } }).jpeg().toBuffer();
+  const half = whole.subarray(0, whole.length >> 1);
+  for (const [path, field] of [['/uploads/listing-photo', 'photo'], ['/me/avatar', 'avatar']] as const) {
+    const r = await upload(path, field, half, tokens.customer);
+    const { error } = await r.json();
+    assert.deepEqual([r.status, error?.code], [422, 'VALIDATION'], path);
+    assert.match(error.message, /cut short/);
+  }
+});
+
+test('the see-through part of a cut-out picture is saved white, not black', async () => {
+  const thing = await sharp({ create: { width: 800, height: 400, channels: 3, background: '#000', noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).png().toBuffer();
+  const cutOut = await sharp({ create: { width: 800, height: 800, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: thing, gravity: 'south' }])
+    .png()
+    .toBuffer();
+  const response = await upload('/uploads/listing-photo', 'photo', cutOut, tokens.customer);
+  assert.equal(response.status, 201);
+  const { url } = await response.json();
+  const both = [url, url.replace('.jpg', '_400.jpg')];
+  created.push(...both);
+  for (const address of both) {
+    const corner = [...(await sharp(await download(address)).raw().toBuffer()).subarray(0, 3)];
+    assert.ok(Math.min(...corner) > 240, `${address}: ${corner}`);
+  }
 });
 
 test('avatar: a 512 × 512 picture the profile points to', async () => {

@@ -3,6 +3,7 @@
 // points only put the account in the admin queue (RiskFlag).
 
 import { prisma } from '../../db';
+import type { Behaviour } from './behaviour';
 import { DISPOSABLE_DOMAINS } from './disposableDomains';
 
 export type Signal = { kind: string; points: number; details: Record<string, unknown> };
@@ -22,6 +23,23 @@ export function emailSignals(email: string | null): Signal[] {
   // e.g. "k8x2q9z7w1@gmail.com": machine-made addresses.
   if (/^[a-z0-9]{10,}$/i.test(local) && (local.match(/\d/g)?.length ?? 0) >= 5)
     signals.push({ kind: 'random_email', points: 10, details: { local } });
+  return signals;
+}
+
+/** What the last 30 days show (behaviour.ts). These work from the first day; the model (model.ts) needs hundreds of accounts. */
+export function behaviourSignals(b: Behaviour): Signal[] {
+  const signals: Signal[] = [];
+  // Bait: a phone at half the usual price of its model.
+  if (b.priceBelow >= 0.5) signals.push({ kind: 'price_too_low', points: 20, details: { percentBelow: Math.round(b.priceBelow * 100) } });
+  // A device another account already showed us, and didn't sell here.
+  if (b.sharedSerials > 0) signals.push({ kind: 'shared_serial', points: 25, details: { devices: b.sharedSerials } });
+  if (b.proofsRefused >= 3) signals.push({ kind: 'proofs_refused', points: 15, details: { refused: b.proofsRefused } });
+  if (b.salesFailed >= 2 && b.salesFailed / b.salesPaid >= 0.3)
+    signals.push({ kind: 'sales_fell_through', points: 20, details: { failed: b.salesFailed, paid: b.salesPaid } });
+  if (b.newPeopleDay >= 30) signals.push({ kind: 'message_burst', points: 20, details: { sellersInADay: b.newPeopleDay } });
+  if (b.unpaidWins >= 2) signals.push({ kind: 'unpaid_wins', points: 15, details: { auctions: b.unpaidWins } });
+  // Trying cards that aren't theirs.
+  if (b.cardsRefused >= 5) signals.push({ kind: 'cards_refused', points: 20, details: { refusedInADay: b.cardsRefused } });
   return signals;
 }
 

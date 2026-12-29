@@ -362,30 +362,104 @@ const pushProblemResolvedJob = defineJob('pushProblemResolved', async ({ orderId
 });
 
 /**
- * An admin took the seller's listing off sale (B8.3: reports, a rejected test
- * certificate). The reason itself stays in the audit log; the push says what
- * happened and where to ask.
+ * The seller's listing was taken off sale: by an admin (B8.3: reports, a rejected test
+ * certificate; the reason itself stays in the audit log, the push says what happened and
+ * where to ask), or because it was quiet for two months (selling/listingEnd.ts).
  */
-export function pushListingRemoved(listingId: string, why: 'reports' | 'certificate') {
+export function pushListingRemoved(listingId: string, why: RemovedWhy) {
   pushListingRemovedJob.soon({ listingId, why }, `push:removed:${listingId}`);
 }
-const pushListingRemovedJob = defineJob('pushListingRemoved', async ({ listingId, why }: { listingId: string; why: 'reports' | 'certificate' }) => {
+type RemovedWhy = 'reports' | 'certificate' | 'quiet';
+const REMOVED: Record<RemovedWhy, Record<Lang, string>> = {
+  certificate: {
+    ar: 'أزلنا إعلانك لأن شهادة الفحص لم تجتز المراجعة. يمكنك نشره من جديد بشهادة من محل فحص.',
+    en: 'We took your listing down: its test certificate didn’t pass our review. You can list it again with a certificate from a testing shop.',
+  },
+  reports: {
+    ar: 'أزلنا إعلانك بعد بلاغات من المستخدمين لأنه يخالف قواعد مضمون ديلز. تواصل مع الدعم إن كان هناك خطأ.',
+    en: 'We took your listing down after reports from other users: it breaks Madmoon Deals’ rules. Contact support if you think this is a mistake.',
+  },
+  quiet: {
+    ar: 'أزلنا إعلانك لأنه بقي شهرين دون أي نشاط. ما زلت تريد البيع؟ يمكنك نشره من جديد.',
+    en: 'We took your listing down because it was quiet for 2 months. Still want to sell it? You can list it again.',
+  },
+};
+const pushListingRemovedJob = defineJob('pushListingRemoved', async ({ listingId, why }: { listingId: string; why: RemovedWhy }) => {
   const listing = await prisma.listing.findUnique({ where: { id: listingId } });
   if (!listing || listing.status !== 'withdrawn') return;
+  await sendTo(
+    listing.sellerUserId,
+    lang => ({ title: titleOf(listing, lang), body: REMOVED[why][lang] }),
+    { type: 'sale', id: listingId },
+  );
+});
+
+/** Quiet for almost two months: a week left (selling/listingEnd.ts). Opening it, which a tap does, keeps it up. */
+export function pushListingQuiet(listingId: string) {
+  pushListingQuietJob.soon({ listingId }, `push:quiet:${listingId}`);
+}
+const pushListingQuietJob = defineJob('pushListingQuiet', async ({ listingId }: { listingId: string }) => {
+  const listing = await prisma.listing.findUnique({ where: { id: listingId } });
+  if (!listing || listing.status !== 'active') return;
+  const body: Record<Lang, string> =
+    listing.saleType === 'auction' // it ended: there is nothing to keep up
+      ? {
+          ar: 'انتهى مزادك منذ شهرين تقريباً، لذلك سنزيله بعد 7 أيام. ما زلت تريد البيع؟ انشره من جديد.',
+          en: 'Your auction ended almost 2 months ago, so we’ll remove it in 7 days. Still want to sell it? List it again.',
+        }
+      : {
+          ar: 'لم يحدث أي نشاط على إعلانك منذ شهرين تقريباً، لذلك سنزيله بعد 7 أيام. ما زلت تريد البيع؟ اضغط هنا ليبقى معروضاً.',
+          en: 'Your listing has been quiet for almost 2 months, so we’ll take it down in 7 days. Still selling it? Tap here to keep it up.',
+        };
+  await sendTo(listing.sellerUserId, lang => ({ title: titleOf(listing, lang), body: body[lang] }), { type: 'listing', id: listingId });
+});
+
+/** The server read the proof photo of a listing already up, and it doesn't pass (certificates/serverCheck.ts): hidden, until staff look. */
+export function pushProofRefused(listingId: string) {
+  pushProofRefusedJob.soon({ listingId }, `push:proof:${listingId}`);
+}
+/** What is wrong, the most telling first (CertificateProblem); anything else counts as the first. */
+const PROOF_REASONS: [problem: string, ar: string, en: string][] = [
+  ['device_mismatch', 'صورة الإثبات لا تُظهر هذا الجهاز', 'the proof photo doesn’t show this device'],
+  ['already_used', 'صورة الإثبات مستخدمة في إعلان آخر', 'the proof photo is already used on another listing'],
+  ['unreadable', 'صورة الإثبات غير واضحة ولا يمكن قراءتها', 'the proof photo is too blurry to read'],
+  ['too_old', 'مضى على شهادة المحل أكثر من 30 يوماً', 'the shop’s certificate is more than 30 days old'],
+  ['no_stamp', 'لا يظهر ختم المحل على الشهادة', 'the shop’s stamp isn’t on the certificate'],
+  ['no_shop', 'اسم المحل أو رقم هاتفه غير موجود على الشهادة', 'the shop’s name or phone number isn’t on the certificate'],
+  ['no_specs', 'صورة الإثبات لا تُظهر مواصفات الجهاز', 'the proof photo doesn’t show the device’s details, such as its storage'],
+];
+const pushProofRefusedJob = defineJob('pushProofRefused', async ({ listingId }: { listingId: string }) => {
+  const listing = await prisma.listing.findUnique({ where: { id: listingId }, include: { testCertificate: { select: { serverCheck: true, problems: true } } } });
+  const proof = listing?.testCertificate;
+  if (!listing?.reportHidden || proof?.serverCheck !== 'disagreed') return; // staff were quicker
+  const [, ar, en] = PROOF_REASONS.find(([problem]) => proof.problems.includes(problem)) ?? PROOF_REASONS[0];
   await sendTo(
     listing.sellerUserId,
     lang => ({
       title: titleOf(listing, lang),
       body:
-        why === 'certificate'
-          ? lang === 'ar'
-            ? 'أزلنا إعلانك لأن شهادة الفحص لم تجتز المراجعة. يمكنك نشره من جديد بشهادة من محل فحص.'
-            : 'We took your listing down: its test certificate didn’t pass our review. You can list it again with a certificate from a testing shop.'
-          : lang === 'ar'
-            ? 'أزلنا إعلانك بعد بلاغات من المستخدمين لأنه يخالف قواعد مضمون ديلز. تواصل مع الدعم إن كان هناك خطأ.'
-            : 'We took your listing down after reports from other users: it breaks Madmoon Deals’ rules. Contact support if you think this is a mistake.',
+        lang === 'ar'
+          ? `تنبيه: أخفينا إعلانك لأن ${ar}. سيراجعه فريقنا. إذا كانت الصورة خاطئة، احذف الإعلان وانشره من جديد بالصورة الصحيحة.`
+          : `Warning: we hid your listing because ${en}. Our team will look at it. If it was the wrong photo, remove the listing and post it again with the right one.`,
     }),
-    { type: 'sale', id: listingId },
+    { type: 'listing', id: listingId }, // its own page: Edit and Remove are there
+  );
+});
+
+/** Staff looked at that photo and it is fine: the listing is back. */
+export function pushProofAccepted(listingId: string) {
+  pushProofAcceptedJob.soon({ listingId }, `push:proof-ok:${listingId}`);
+}
+const pushProofAcceptedJob = defineJob('pushProofAccepted', async ({ listingId }: { listingId: string }) => {
+  const listing = await prisma.listing.findUnique({ where: { id: listingId } });
+  if (!listing || listing.reportHidden || listing.status !== 'active') return;
+  await sendTo(
+    listing.sellerUserId,
+    lang => ({
+      title: titleOf(listing, lang),
+      body: lang === 'ar' ? 'راجع فريقنا صورة الإثبات وهي صحيحة. إعلانك معروض للبيع من جديد.' : 'Our team checked your proof photo and it is fine. Your listing is on sale again.',
+    }),
+    { type: 'listing', id: listingId }, // its own page: Edit and Remove are there
   );
 });
 

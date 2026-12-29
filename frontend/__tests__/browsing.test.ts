@@ -27,7 +27,7 @@ describe('filterItems', () => {
     const later = start + 46 * 60 * 1000; // mobiles auction ran 45 minutes
     const live = filterItems(items, emptyFilters(), 'auction', later);
     expect(ids(live)).not.toContain('auction-mobiles');
-    expect(live).toHaveLength(7);
+    expect(live).toHaveLength(20);
   });
 
   test('price range compares whole dinars against fils', () => {

@@ -14,7 +14,7 @@ import { adminToken } from './testing';
 
 let base = '';
 const server = app.listen(0);
-const EMAILS = ['support.seller@example.com', 'support.buyer@example.com', 'e2e.support.admin@sahla.jo', 'e2e.support.rider@sahla.jo'];
+const EMAILS = ['support.seller@example.com', 'support.buyer@example.com', 'e2e.support.admin@madmoondeals.com', 'e2e.support.rider@madmoondeals.com'];
 const people: { id: string; token: string }[] = [];
 const [seller, buyer, admin, courier] = [0, 1, 2, 3].map(i => () => people[i]);
 const LISTINGS = ['support-desk', 'support-shelf'];
@@ -43,7 +43,7 @@ before(async () => {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   const passwordHash = await hashPassword('longenough');
   for (const email of EMAILS) {
-    const role = email.includes('admin') ? 'admin' : email.endsWith('@sahla.jo') ? 'courier' : undefined;
+    const role = email.includes('admin') ? 'admin' : email.endsWith('@madmoondeals.com') ? 'courier' : undefined;
     const user = await prisma.user.create({ data: { name: email.split('@')[0], email, passwordHash, ...(role && { role }), ...(role === 'admin' && { adminRole: 'owner' as const }) } });
     people.push({ id: user.id, token: role === 'admin' ? await adminToken(user.id) : (await logIn(email)).body.token });
   }

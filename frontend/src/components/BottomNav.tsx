@@ -63,7 +63,7 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
           <Icon
             name={icon}
             size={iconSize.nav}
-            color={active ? colors.primary : colors.warmgray}
+            color={active ? colors.primaryText : colors.warmgray}
           />
           {route === 'Chats' && (
             <View className="absolute -end-3 -top-1">
@@ -73,7 +73,7 @@ export function BottomNav({ state, navigation }: BottomTabBarProps) {
         </View>
         <Text
           className={`font-sans-bold text-xs ${
-            active ? 'text-brand-primary' : 'text-brand-warmgray'
+            active ? 'text-brand-primary-text' : 'text-brand-warmgray'
           }`}
         >
           {t(label)}

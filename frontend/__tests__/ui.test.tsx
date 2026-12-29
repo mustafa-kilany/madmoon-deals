@@ -4,6 +4,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { changeLanguage } from '@/i18n';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { Price } from '@/components/Price';
 import { ReadMoreText } from '@/components/ReadMoreText';
 import { StatusView } from '@/components/StatusView';
@@ -38,6 +39,18 @@ describe('Button', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
     expect(onPress).not.toHaveBeenCalled();
   });
+});
+
+test('ItemPhoto: the photo, or a box icon when it is gone (a sold item) or fails to load', async () => {
+  const view = await render(<ItemPhoto uri="https://x.test/a.jpg" className="h-16 w-16" />);
+  expect(screen.queryByTestId('no-photo')).toBeNull();
+  await fireEvent(screen.getByTestId('item-photo'), 'error');
+  expect(screen.getByTestId('no-photo')).toBeTruthy();
+  // Another item in the same card: its photo is tried.
+  await view.rerender(<ItemPhoto uri="https://x.test/b.jpg" className="h-16 w-16" />);
+  expect(screen.getByTestId('item-photo')).toBeTruthy();
+  await view.rerender(<ItemPhoto uri="" className="h-16 w-16" />);
+  expect(screen.getByTestId('no-photo')).toBeTruthy();
 });
 
 test('Chip reports whether it is selected', async () => {

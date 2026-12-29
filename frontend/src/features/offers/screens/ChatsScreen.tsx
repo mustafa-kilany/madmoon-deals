@@ -15,7 +15,6 @@ import {
 import {
   Alert,
   AppState,
-  Image,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -31,6 +30,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/icons';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { Price } from '@/components/Price';
 import { ReconnectingBanner } from '@/components/ReconnectingBanner';
 import { StatusView } from '@/components/StatusView';
@@ -128,8 +128,8 @@ export function ChatsScreen() {
               accessibilityRole="button"
               className="flex-row items-center gap-4 rounded-2xl border border-brand-border bg-brand-surface p-4 shadow-sm active:bg-brand-lightgray"
             >
-              <Image
-                source={{ uri: thread.itemImageUrl }}
+              <ItemPhoto
+                uri={thread.itemImageUrl}
                 className="h-14 w-14 rounded-xl"
               />
               <View className="flex-1">
@@ -287,9 +287,10 @@ function ActiveChatView({
       header={
         <>
           <BackButton onPress={onBack} />
-          <Image
-            source={{ uri: thread.itemImageUrl }}
+          <ItemPhoto
+            uri={thread.itemImageUrl}
             className="h-9 w-9 rounded-lg"
+            iconSize={18}
           />
           <View className="flex-1">
             <Heading className="text-base" numberOfLines={1}>
@@ -373,7 +374,7 @@ function MessageItem({
       <View
         className={`max-w-[80%] rounded-2xl p-4 shadow-sm ${
           isMe
-            ? 'bg-brand-primary'
+            ? 'bg-brand-primary-text'
             : 'border border-brand-border bg-brand-surface'
         }`}
       >
@@ -448,7 +449,7 @@ function OfferCard({
       <Text className="font-sans-bold text-xs text-brand-warmgray">
         {t('offers.title')}
       </Text>
-      <Price fils={shownFils} className="text-xl text-brand-primary" />
+      <Price fils={shownFils} className="text-xl text-brand-primary-text" />
 
       {offer.status === 'pending' && (
         <Text className="font-sans-bold text-xs text-brand-warmgray">
@@ -456,7 +457,7 @@ function OfferCard({
         </Text>
       )}
       {offer.status === 'countered' && (
-        <Text className="font-sans-bold text-xs text-brand-primary">
+        <Text className="font-sans-bold text-xs text-brand-primary-text">
           {isSeller
             ? t('offers.waitingBuyer')
             : t('offers.statusCountered', {
@@ -465,12 +466,12 @@ function OfferCard({
         </Text>
       )}
       {offer.status === 'accepted' && (
-        <Text className="font-sans-bold text-xs text-brand-success">
+        <Text className="font-sans-bold text-xs text-brand-primary-text">
           {t('offers.statusAccepted')}
         </Text>
       )}
       {offer.status === 'rejected' && (
-        <Text className="font-sans-bold text-xs text-brand-danger">
+        <Text className="font-sans-bold text-xs text-brand-danger-text">
           {t('offers.statusRejected')}
         </Text>
       )}

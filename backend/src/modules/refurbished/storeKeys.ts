@@ -3,10 +3,10 @@ import type { RequestHandler } from 'express';
 import { prisma } from '../../db';
 import { ApiError } from '../../lib/errors';
 
-// A brand's system calls the import with `Authorization: Bearer sahla_sk_…`.
+// A brand's system calls the import with `Authorization: Bearer madmoon_sk_…`.
 // Keys are long random strings, so a plain SHA-256 is enough to store them.
 
-const PREFIX = 'sahla_sk_';
+const PREFIX = 'madmoon_sk_';
 
 export const hashKey = (key: string) =>
   createHash('sha256').update(key).digest('hex');

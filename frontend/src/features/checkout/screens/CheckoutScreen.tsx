@@ -35,9 +35,14 @@ import {
 import { useUser } from '@/features/auth/sessionStore';
 import { useItem } from '@/features/catalog/hooks/useCatalog';
 import { useLang, useLocalized } from '@/i18n';
-import { deliveryProblems } from '@/lib/delivery';
+import {
+  deliveryProblems,
+  lastOrderDelivery,
+  spotFor,
+  type DeliveryProblem,
+  type SharedSpot,
+} from '@/lib/delivery';
 import { calculateCheckoutBreakdown, formatJOD } from '@/lib/money';
-import { storage } from '@/lib/storage';
 import type { DeliveryDetails } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
 import { errorMessageKey } from '@/services/api/errors';
@@ -47,28 +52,32 @@ import { colors } from '@/theme/colors';
 import { locateErrorKey } from '@/features/location/useLocate';
 import { useOffer } from '@/features/offers/hooks/useNegotiation';
 import { useDeliveryLocation } from '../hooks/useDeliveryLocation';
-import { useCreateOrder, usePayOrder } from '../hooks/useOrders';
+import { useCreateOrder, useMyOrders, usePayOrder } from '../hooks/useOrders';
 import { LocationPrompt } from '../LocationPrompt';
+import { loadDelivery, saveDelivery } from '../savedDelivery';
 
 /** Token that tells the server to charge the account's saved card. */
 const SAVED_CARD = 'saved';
 
-const LAST_DELIVERY = 'checkout.lastDelivery';
-
-function lastDelivery(): Partial<DeliveryDetails> {
-  try {
-    return JSON.parse(storage.getString(LAST_DELIVERY) ?? '{}');
-  } catch {
-    return {};
-  }
+/** The details from last time: on this phone, or else from the last order. */
+export function CheckoutScreen(props: RootScreenProps<'Checkout'>) {
+  useSecureScreen();
+  const userId = useUser()?.id ?? '';
+  const [onPhone] = useState(() => loadDelivery(userId));
+  const orders = useMyOrders(!onPhone.address);
+  if (onPhone.address) return <CheckoutForm {...props} saved={onPhone} />;
+  // One try: without an answer the buyer types it, as the first time.
+  if (orders.isLoading && orders.failureCount === 0)
+    return <StatusView status="loading" />;
+  return <CheckoutForm {...props} saved={lastOrderDelivery(orders.data)} />;
 }
 
-export function CheckoutScreen({
+function CheckoutForm({
   route,
   navigation,
-}: RootScreenProps<'Checkout'>) {
+  saved,
+}: RootScreenProps<'Checkout'> & { saved: Partial<DeliveryDetails> }) {
   const { t } = useTranslation();
-  useSecureScreen();
   const lang = useLang();
   const localized = useLocalized();
   const user = useUser();
@@ -80,7 +89,6 @@ export function CheckoutScreen({
   const payOrder = usePayOrder();
   const [cardNumber, setCardNumber] = useState('');
   const [tokenizing, setTokenizing] = useState(false);
-  const [saved] = useState(lastDelivery);
   const [delivery, setDelivery] = useState<DeliveryDetails>(() => ({
     name: user?.name ?? '',
     phone: '',
@@ -90,22 +98,32 @@ export function CheckoutScreen({
   }));
   // Field errors show after the first Pay attempt, not while typing.
   const [showErrors, setShowErrors] = useState(false);
-  const setField = (field: keyof DeliveryDetails) => (value: string) =>
+  const setField = (field: DeliveryProblem) => (value: string) =>
     setDelivery(d => ({ ...d, [field]: value }));
 
   // No address from last time: offer to fill it from the buyer's location.
   const [promptOpen, setPromptOpen] = useState(!saved.address);
   const locateAddress = useDeliveryLocation();
+  /** The exact place, for the driver: shared now, or with the last order. */
+  const [shared, setShared] = useState<SharedSpot | undefined>(() =>
+    saved.spot && {
+      spot: saved.spot,
+      cityId: delivery.cityId,
+      address: delivery.address,
+    },
+  );
+  const spot = spotFor(shared, delivery);
   /** What the location filled in, for the "check it" note. */
   const [located, setLocated] = useState<'street' | 'area'>();
   const fillFromLocation = () =>
     locateAddress.mutate(undefined, {
-      onSuccess: ({ cityId, address }) => {
+      onSuccess: ({ cityId, address, spot: found }) => {
         if (!cityId) {
           toast.info(t('checkout.locationOutside'));
           return;
         }
         setDelivery(d => ({ ...d, cityId, address: address || d.address }));
+        setShared(found && { spot: found, cityId, address });
         setLocated(address ? 'street' : 'area');
       },
       onError: error => toast.error(t(locateErrorKey(error))),
@@ -146,7 +164,7 @@ export function CheckoutScreen({
   const cardReady = !!savedCard || cardDigits.length >= 12;
   const busy = tokenizing || createOrder.isPending || payOrder.isPending;
   const problems = deliveryProblems(delivery);
-  const fieldError = (field: keyof DeliveryDetails, message: string) =>
+  const fieldError = (field: DeliveryProblem, message: string) =>
     showErrors && problems.includes(field) ? message : undefined;
 
   const pay = async () => {
@@ -160,12 +178,13 @@ export function CheckoutScreen({
         ? SAVED_CARD
         : await paymentProvider.tokenizeCard(cardNumber);
       setTokenizing(false);
+      const details = { ...delivery, spot };
       const order = await createOrder.mutateAsync({
         listingId: item.id,
         offerId,
-        delivery,
+        delivery: details,
       });
-      storage.set(LAST_DELIVERY, JSON.stringify(delivery));
+      if (user) saveDelivery(user.id, details);
       const paid = await payOrder.mutateAsync({ orderId: order.id, cardToken });
       if (paid.status === 'awaiting_payment' && paid.paymentUrl) {
         // The bank's card check; the order screen shows when it's done.
@@ -231,7 +250,7 @@ export function CheckoutScreen({
             </Text>
             <Price
               fils={breakdown.totalFils}
-              className="text-xl text-brand-primary"
+              className="text-xl text-brand-primary-text"
             />
           </View>
         </Card>
@@ -251,16 +270,16 @@ export function CheckoutScreen({
               {locateAddress.isPending ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <Icon name="MapPin" size={16} color={colors.primary} />
+                <Icon name="MapPin" size={16} color={colors.primaryText} />
               )}
-              <Text className="font-sans-bold text-xs text-brand-primary">
+              <Text className="font-sans-bold text-xs text-brand-primary-text">
                 {t('location.useCurrent')}
               </Text>
             </Pressable>
           </View>
           {located && (
             <View className="flex-row items-start gap-2 rounded-xl bg-brand-success-soft p-3">
-              <Icon name="MapPin" size={16} color={colors.primary} />
+              <Icon name="MapPin" size={16} color={colors.primaryText} />
               <Text className="flex-1 font-sans-medium text-xs leading-relaxed">
                 {t(
                   located === 'street'
@@ -268,6 +287,28 @@ export function CheckoutScreen({
                     : 'checkout.locatedArea',
                 )}
               </Text>
+            </View>
+          )}
+          {spot && (
+            <View
+              testID="delivery-spot"
+              className="flex-row items-center gap-2 rounded-xl border border-brand-border p-3"
+            >
+              <Icon name="Check" size={16} color={colors.primaryText} />
+              <Text className="flex-1 font-sans-medium text-xs leading-relaxed">
+                {t('checkout.spotSaved')}
+              </Text>
+              <Pressable
+                onPress={() => setShared(undefined)}
+                accessibilityRole="button"
+                accessibilityLabel={t('checkout.spotRemoveLabel')}
+                hitSlop={8}
+                className="min-h-11 justify-center active:opacity-70"
+              >
+                <Text className="font-sans-bold text-xs text-brand-primary-text">
+                  {t('checkout.spotRemove')}
+                </Text>
+              </Pressable>
             </View>
           )}
           <TextField
@@ -353,7 +394,7 @@ export function CheckoutScreen({
         </View>
 
         <View className="flex-row items-start gap-2 rounded-xl border border-brand-secondary bg-brand-secondary/15 p-3">
-          <Icon name="Lock" size={18} color={colors.primary} />
+          <Icon name="Lock" size={18} color={colors.primaryText} />
           <Text className="flex-1 font-sans-medium text-xs leading-relaxed">
             {t('checkout.escrowNote')}
           </Text>

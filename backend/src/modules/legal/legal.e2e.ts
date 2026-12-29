@@ -2,7 +2,7 @@
 // app's own text; sign-up records the accepted version; an existing account
 // accepts a new version; no Sanad check without consent.
 
-import { LEGAL_VERSION, SANAD_CONSENT_VERSION } from '@/legal';
+import { LEGAL_VERSION, LEGAL_VERSIONS, SANAD_CONSENT_VERSION } from '@/legal';
 import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
@@ -64,6 +64,16 @@ test('an older account accepts the current version; no Sanad check without conse
   assert.equal((await post('/me/terms', { version: '2020-01-01' }, body.token)).status, 422);
   const accepted = await post('/me/terms', { version: LEGAL_VERSION }, body.token);
   assert.equal(accepted.body.termsVersion, LEGAL_VERSION);
+
+  // An app installed before the terms last changed only knows its own version. It can still accept that one, and
+  // what the account accepted never goes back to an older text.
+  const older = LEGAL_VERSIONS.at(-2)!;
+  const kept = await post('/me/terms', { version: older }, body.token);
+  assert.deepEqual([kept.status, kept.body.termsVersion], [200, LEGAL_VERSION]);
+  await prisma.user.update({ where: { id: body.user.id }, data: { termsVersion: null, termsAcceptedAt: null } });
+  const fromOldApp = await post('/me/terms', { version: older }, body.token);
+  assert.deepEqual([fromOldApp.status, fromOldApp.body.termsVersion], [200, older]);
+  assert.ok((await prisma.user.findUniqueOrThrow({ where: { id: body.user.id } })).termsAcceptedAt);
 
   // Without consent: refused before Sanad is even asked (SANAD_MODE is fake in tests).
   assert.equal((await post('/me/id-verification/sanad', {}, body.token)).status, 422);

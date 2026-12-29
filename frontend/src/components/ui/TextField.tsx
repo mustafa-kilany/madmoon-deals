@@ -101,7 +101,7 @@ export function TextField({
           <Text
             className={`flex-1 text-xs ${
               error
-                ? 'font-sans-bold text-brand-danger'
+                ? 'font-sans-bold text-brand-danger-text'
                 : 'font-sans-medium text-brand-warmgray'
             }`}
           >

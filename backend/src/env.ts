@@ -10,7 +10,7 @@ const optional = z
 
 /** Long, varied, and not a placeholder someone forgot to replace. */
 const strongSecret = (value: string) =>
-  value.length >= 32 && new Set(value).size >= 16 && !/secret|change|example|password|sahla|test/i.test(value);
+  value.length >= 32 && new Set(value).size >= 16 && !/secret|change|example|password|madmoon|sahla|test/i.test(value);
 
 /** A URL setting: a blank line in the host's settings means "not set", not "invalid". */
 const optionalUrl = optional.pipe(z.url().optional());
@@ -30,11 +30,14 @@ const schema = z
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
     // fatal, error, warn, info, debug. Default: info (silent in tests).
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).optional(),
-    // Production: the public address, e.g. https://api.sahla.jo (for file URLs).
+    // Production: the public address, e.g. https://api.madmoondeals.com (for file URLs).
     PUBLIC_URL: optional,
-    // S0.8: the dashboard's address in production (e.g. https://admin.sahla.jo): the only website allowed
+    // S0.8: the dashboard's address in production (e.g. https://admin.madmoondeals.com): the only website allowed
     // to call /v1/admin/* from a browser (CORS). Development uses Vite's proxy and needs none.
     ADMIN_ORIGIN: optionalUrl,
+    // The customer website (web-app/PLAN.md W1.1), e.g. https://madmoondeals.com: the only origin a
+    // browser may call the customer API from, with the session cookie. Required (https) in production.
+    WEB_ORIGIN: optionalUrl.transform(url => url?.replace(/\/$/, '')),
     // Signs the log-in tokens (JWT). Long and random; changing it signs everyone out.
     JWT_SECRET: z.string().min(32, 'at least 32 characters (npm run secret makes one)'),
     // How long a log-in lasts. docs/API.md: 30–90 days, no refresh tokens.
@@ -47,7 +50,7 @@ const schema = z
     MAIL_MODE: z.enum(['console', 'postmark']).default('console'),
     POSTMARK_SERVER_TOKEN: optional,
     // The sender: an address at a domain verified in Postmark.
-    MAIL_FROM: z.string().min(3).default('Madmoon Deals <no-reply@sahla.jo>'),
+    MAIL_FROM: z.string().min(3).default('Madmoon Deals <no-reply@madmoondeals.com>'),
     // Uploaded files (SECURITY_PLAN S0.5, backend/docs/STORAGE.md). local = backend/uploads, development only;
     // s3 = any S3-compatible service (Cloudflare R2, AWS S3, MinIO).
     STORAGE: z.enum(['local', 's3']).default('local'),
@@ -57,7 +60,7 @@ const schema = z
     S3_SECRET_ACCESS_KEY: optional,
     S3_PUBLIC_BUCKET: optional,
     S3_PRIVATE_BUCKET: optional,
-    // The public bucket's web address, no trailing slash (e.g. https://files.sahla.jo).
+    // The public bucket's web address, no trailing slash (e.g. https://files.madmoondeals.com).
     FILES_PUBLIC_URL: optionalUrl.transform(url => url?.replace(/\/$/, '')),
     // Error reports (SECURITY_PLAN S0.10). Blank = off. Reports are scrubbed: lib/errorReporter.ts.
     SENTRY_DSN: optionalUrl,
@@ -67,7 +70,7 @@ const schema = z
     // Tests only: multiplies the per-user rate limits (src/lib/rateLimit.ts). Always 1 in production.
     RATE_LIMIT_MULTIPLIER: z.coerce.number().int().min(1).max(1000).default(1),
     // B15.6: where people can write to Madmoon Deals' support team (shown in the app next to the support chat).
-    SUPPORT_EMAIL: z.email().default('support@sahla.jo'),
+    SUPPORT_EMAIL: z.email().default('support@madmoondeals.com'),
     // The dashboard's second log-in step, the authenticator app code (BACKEND_PLAN B8.1).
     // off = email + password only: local development until the dashboard is hosted (B8.6).
     // Never off in production (the server refuses to start).
@@ -75,8 +78,8 @@ const schema = z
     // Staff (couriers, admins) have emails at this domain; public sign-up refuses it.
     STAFF_EMAIL_DOMAIN: z
       .string()
-      .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, 'a domain like sahla.jo')
-      .default('sahla.jo'),
+      .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, 'a domain like madmoondeals.com')
+      .default('madmoondeals.com'),
     // Google / Apple sign-in (BACKEND_PLAN B10): the app's client ids, comma-separated.
     // Google: the OAuth client ids (Android, iOS, web) from Google Cloud Console.
     // Apple: the app's bundle id (and a Services ID if there's a web sign-in).
@@ -89,6 +92,9 @@ const schema = z
     // ID verification with Sanad (backend/docs/ID-VERIFICATION.md). off = 503 SANAD_UNAVAILABLE
     // until MoDEE gives Madmoon Deals access; fake = a pretend Sanad for development and tests.
     SANAD_MODE: z.enum(['off', 'fake']).default('off'),
+    // Business RFPs (web-app/PLAN.md W10): how far ahead an RFP's deadline must be when it's posted, in
+    // seconds. A day; the website's browser tests use a few seconds so they can see the bids opened.
+    RFP_MIN_NOTICE_SECONDS: z.coerce.number().int().min(0).default(86_400),
     // Key for hashing national ID numbers (one ID, one verified account). Set it before
     // Sanad goes live and never change it; until then the JWT secret is used.
     ID_HASH_SECRET: z.string().min(32).optional(),
@@ -108,8 +114,9 @@ const schema = z
     // The Firebase service account key: a file path (e.g. ./firebase-service-account.json) or
     // the JSON itself (hosting with no files). A secret: never commit it.
     FIREBASE_SERVICE_ACCOUNT: optional,
+    // Certificate photos and settings screenshots (backend/docs/OCR.md): our own reader, or fake for tests.
+    OCR_MODE: z.enum(['paddle', 'fake']).default('paddle'),
     // Optional until those features are switched on (backend/docs/); blank = off.
-    GOOGLE_VISION_API_KEY: optional, // certificate OCR
     ANTHROPIC_API_KEY: optional, // AI reviewer for the risk queue
   })
   // S1.1: a secret an attacker could guess signs anyone's log-in. npm run secret makes good ones.
@@ -145,9 +152,18 @@ const schema = z
     message: 'PUBLIC_URL (https://…) is required in production',
     path: ['PUBLIC_URL'],
   })
+  // W1.1: the website and the app launch together; an http origin would let the cookie travel unencrypted.
+  .refine(e => !(e.NODE_ENV === 'production' && !e.WEB_ORIGIN?.startsWith('https://')), {
+    message: 'WEB_ORIGIN (https://…, the customer website) is required in production',
+    path: ['WEB_ORIGIN'],
+  })
   .refine(e => !(e.NODE_ENV === 'production' && e.DEV_EMAIL_CODE), {
     message: 'DEV_EMAIL_CODE must not be set in production',
     path: ['DEV_EMAIL_CODE'],
+  })
+  .refine(e => !(e.NODE_ENV === 'production' && e.OCR_MODE === 'fake'), {
+    message: 'OCR_MODE=fake accepts every certificate: tests only',
+    path: ['OCR_MODE'],
   })
   .refine(e => !(e.NODE_ENV === 'production' && e.ADMIN_2FA === 'off'), {
     message: 'ADMIN_2FA=off must not be used in production: admins need the authenticator code',
@@ -156,6 +172,10 @@ const schema = z
   .refine(e => !(e.NODE_ENV === 'production' && e.RATE_LIMIT_MULTIPLIER !== 1), {
     message: 'RATE_LIMIT_MULTIPLIER is for tests only',
     path: ['RATE_LIMIT_MULTIPLIER'],
+  })
+  .refine(e => !(e.NODE_ENV === 'production' && e.RFP_MIN_NOTICE_SECONDS < 3600), {
+    message: 'RFP_MIN_NOTICE_SECONDS is for tests below an hour',
+    path: ['RFP_MIN_NOTICE_SECONDS'],
   })
   .refine(e => !(e.NODE_ENV === 'production' && e.SANAD_MODE === 'fake'), {
     message: 'SANAD_MODE=fake must not be used in production',

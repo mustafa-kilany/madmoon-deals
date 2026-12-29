@@ -15,8 +15,8 @@ import { adminToken } from './testing';
 let base = '';
 const server = app.listen(0);
 const STORE = 'store-e2e-dashboard';
-const ADMIN_EMAIL = 'e2e.stores.admin@sahla.jo';
-const COURIER_EMAIL = 'e2e.stores.rider@sahla.jo';
+const ADMIN_EMAIL = 'e2e.stores.admin@madmoondeals.com';
+const COURIER_EMAIL = 'e2e.stores.rider@madmoondeals.com';
 const BUYER_EMAIL = 'stores.buyer@example.com';
 let admin = { id: '', token: '' };
 // The template sheet: two good rows (an iPhone and a PS5).
@@ -102,7 +102,7 @@ test('the sheet: not CSV, the wrong columns, or empty → a clear error', async 
 test('keys: shown once, work for the brand’s system, and stop when revoked', async () => {
   const made = await call('POST', `/admin/refurbished/stores/${STORE}/keys`, admin.token, { label: 'Stock system' });
   assert.equal(made.status, 201);
-  assert.match(made.body.key, /^sahla_sk_/);
+  assert.match(made.body.key, /^madmoon_sk_/);
   const stores = (await call('GET', '/admin/refurbished/stores', admin.token)).body;
   const listed = stores.find((s: { id: string }) => s.id === STORE).keys[0];
   assert.equal(listed.label, 'Stock system');

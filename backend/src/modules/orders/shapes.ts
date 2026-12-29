@@ -1,6 +1,7 @@
 import type { Request } from 'express';
 import type { Prisma } from '../../generated/prisma/client';
 import { coverUrl } from '../catalog/apiItem';
+import { spotOf } from './delivery';
 
 // Order rows → docs/API.md → Phase 6 `Order`.
 
@@ -62,6 +63,7 @@ export const toApiOrder = (order: OrderRow, req: Request) => {
       cityId: order.deliveryCityId,
       address: order.deliveryAddress,
       ...(order.deliveryNotes && { notes: order.deliveryNotes }),
+      ...spotOf(order),
     },
     ...(paymentUrl && { paymentUrl }),
   };

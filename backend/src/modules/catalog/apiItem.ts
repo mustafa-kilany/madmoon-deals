@@ -10,7 +10,7 @@ export const itemInclude = {
   sellerUser: { select: { name: true } },
   store: { select: { nameEn: true, nameAr: true } },
   testCertificate: {
-    select: { blurredUrl: true, shopName: true, testedAt: true, specs: true },
+    select: { kind: true, blurredUrl: true, shopName: true, testedAt: true, specs: true, device: true, createdAt: true, serverCheck: true },
   },
 } satisfies Prisma.ListingInclude;
 
@@ -29,7 +29,8 @@ export function coverUrl(imageUrls: string[], req: Request) {
 export function toApiItem(listing: ListingRow, req: Request) {
   const place = cityById.get(listing.locationId);
   const images = listing.imageUrls.map(url => absolute(req, url));
-  const cert = listing.testCertificate;
+  // Buyers see a proof only once the server (or staff) has checked the photo, never on the seller's computer's word.
+  const cert = listing.testCertificate?.serverCheck === 'agreed' ? listing.testCertificate : null;
   return {
     id: listing.id,
     category: listing.category,
@@ -64,6 +65,10 @@ export function toApiItem(listing: ListingRow, req: Request) {
       }),
     views: listing.views,
     ...(listing.storeId && { refurbished: { warrantyMonths: listing.warrantyMonths ?? 0 } }),
+    // A screenshot of the settings: what it said, never the picture (it can show a phone number).
+    ...(cert?.kind === 'device_screenshot' && {
+      deviceProof: { device: cert.device ?? '', specs: cert.specs, checkedAt: cert.createdAt.toISOString() },
+    }),
     // Buyers only ever get the blurred copy; the original (IMEI visible) is private.
     ...(cert &&
       cert.testedAt &&

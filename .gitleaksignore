@@ -1,0 +1,6 @@
+# Findings the secret scan (.github/workflows/ci.yml, "security") may pass over. One line = one key, in one commit,
+# on one line of one file: a new key anywhere, this file included, still turns the check red.
+#
+# Firebase's Android key. It ships inside every copy of the app, so it is not a secret; Google refuses it for
+# anything but Firebase (checked 2026-12-26: Maps, Places, Directions and Gemini all denied). docs/SECURITY_PLAN.md S0.7.
+c9cb7f619171453b80e45ebc79e56040ec67b12c:frontend/android/app/google-services.json:gcp-api-key:31

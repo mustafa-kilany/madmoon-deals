@@ -6,7 +6,7 @@
 // Buying actions need an account: guests sign in first, then continue. Your
 // own listings and reserved / sold ones show a note instead of the buy bar.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -29,9 +29,10 @@ import { useLang, useLocalized } from '@/i18n';
 import { formatDate } from '@/lib/dates';
 import { formatJOD, jod } from '@/lib/money';
 import { placeLabel } from '@/lib/places';
-import type { Item, TestCertificate } from '@/lib/types';
+import type { Item, DeviceProof, TestCertificate } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
 import { ApiError } from '@/services/api/errors';
+import { catalogService } from '@/services/catalog';
 import { colors } from '@/theme/colors';
 import { useItem } from '../hooks/useCatalog';
 import { useSimilarItems } from '../hooks/useSimilarItems';
@@ -83,6 +84,11 @@ function ProductDetail({ item }: { item: Item }) {
   const user = useUser();
   const isMine = !!user && user.id === item.sellerId;
   const forSale = item.status === 'active';
+  // Opening your own listing keeps it up: one nobody touches for two months is taken down. A tap on that
+  // warning lands here without useOpenItem, which counts the other visits (the server counts one a day).
+  useEffect(() => {
+    if (isMine) catalogService.recordView(item.id).catch(() => {});
+  }, [isMine, item.id]);
 
   const title = localized(item.title);
   // Every photo, full size (a list card only has the cover until the listing loads).
@@ -149,7 +155,7 @@ function ProductDetail({ item }: { item: Item }) {
             <Heading className="text-2xl leading-tight">{title}</Heading>
             <Price
               fils={item.priceFils}
-              className="mt-2 text-3xl text-brand-primary"
+              className="mt-2 text-3xl text-brand-primary-text"
               unitClassName="text-lg"
             />
           </View>
@@ -168,7 +174,7 @@ function ProductDetail({ item }: { item: Item }) {
                 {t('product.location')}
               </Text>
               <View className="mt-0.5 flex-row items-center gap-1">
-                <Icon name="MapPin" size={14} color={colors.primary} />
+                <Icon name="MapPin" size={14} color={colors.primaryText} />
                 <Text className="font-sans-bold text-sm">
                   {placeLabel(item.location, localized)}
                 </Text>
@@ -186,6 +192,7 @@ function ProductDetail({ item }: { item: Item }) {
           {item.testCertificate && (
             <ShopTested certificate={item.testCertificate} />
           )}
+          {item.deviceProof && <DetailsChecked proof={item.deviceProof} />}
 
           {item.brand && (
             <Card className="p-3">
@@ -200,13 +207,13 @@ function ProductDetail({ item }: { item: Item }) {
 
           <View className="flex-row gap-2">
             <Card className="flex-1 flex-row items-center gap-2 p-3">
-              <Icon name="Shield" size={20} color={colors.success} />
+              <Icon name="Shield" size={20} color={colors.primaryText} />
               <Text className="flex-1 font-sans-bold text-[11px] leading-tight">
                 {t('product.buyerProtection')}
               </Text>
             </Card>
             <Card className="flex-1 flex-row items-center gap-2 p-3">
-              <Icon name="Truck" size={20} color={colors.primary} />
+              <Icon name="Truck" size={20} color={colors.primaryText} />
               <Text className="flex-1 font-sans-bold text-[11px] leading-tight">
                 {t('product.delivery48h')}
               </Text>
@@ -226,7 +233,7 @@ function ProductDetail({ item }: { item: Item }) {
                   {localized(item.seller)}
                 </Text>
                 {item.verified && (
-                  <Icon name="BadgeCheck" size={16} color={colors.success} />
+                  <Icon name="BadgeCheck" size={16} color={colors.primaryText} />
                 )}
               </View>
               <View className="mt-0.5 flex-row flex-wrap items-center gap-1">
@@ -243,7 +250,7 @@ function ProductDetail({ item }: { item: Item }) {
                 accessibilityRole="button"
                 className="rounded-xl bg-brand-primary/10 px-3 py-2"
               >
-                <Text className="font-sans-bold text-xs text-brand-primary">
+                <Text className="font-sans-bold text-xs text-brand-primary-text">
                   {t('product.chat')}
                 </Text>
               </Pressable>
@@ -354,7 +361,7 @@ function ProductDetail({ item }: { item: Item }) {
               accessibilityRole="button"
               className="flex-1 items-center rounded-xl border-2 border-brand-primary bg-brand-surface py-4 active:scale-[0.98]"
             >
-              <Text className="font-sans-bold text-base text-brand-primary">
+              <Text className="font-sans-bold text-base text-brand-primary-text">
                 {t('product.makeOffer')}
               </Text>
             </Pressable>
@@ -371,6 +378,27 @@ function ProductDetail({ item }: { item: Item }) {
 }
 
 /** The shop's test report on a phone or electronics listing; tap to see it. */
+/** The seller's settings screenshot matched the listing. Weaker than a shop's test, and it says so. */
+function DetailsChecked({ proof }: { proof: DeviceProof }) {
+  const { t } = useTranslation();
+  return (
+    <Card className="flex-row items-center gap-3 p-3">
+      <Icon name="ClipboardCheck" size={20} color={colors.primaryText} />
+      <View className="flex-1">
+        <Text className="font-sans-bold text-sm">
+          {t('certificate.detailsChecked')}
+        </Text>
+        <Text className="mt-0.5 font-sans-medium text-xs">
+          {[proof.device, ...proof.specs].filter(Boolean).join(' · ')}
+        </Text>
+        <Text className="mt-0.5 font-sans-medium text-xs text-brand-warmgray">
+          {t('certificate.detailsCheckedHint')}
+        </Text>
+      </View>
+    </Card>
+  );
+}
+
 function ShopTested({ certificate }: { certificate: TestCertificate }) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -390,8 +418,8 @@ function ShopTested({ certificate }: { certificate: TestCertificate }) {
         />
         <View className="flex-1">
           <View className="flex-row items-center gap-1">
-            <Icon name="ClipboardCheck" size={16} color={colors.success} />
-            <Text className="flex-1 font-sans-bold text-sm text-brand-success">
+            <Icon name="ClipboardCheck" size={16} color={colors.primaryText} />
+            <Text className="flex-1 font-sans-bold text-sm text-brand-primary-text">
               {t('certificate.testedBy', { shop: certificate.shopName })}
             </Text>
           </View>
@@ -401,7 +429,7 @@ function ShopTested({ certificate }: { certificate: TestCertificate }) {
               ...certificate.specs,
             ].join(' · ')}
           </Text>
-          <Text className="mt-0.5 font-sans-bold text-xs text-brand-primary">
+          <Text className="mt-0.5 font-sans-bold text-xs text-brand-primary-text">
             {t('certificate.view')}
           </Text>
         </View>
@@ -471,7 +499,7 @@ function RefurbishedGuarantee({
             key={icon}
             className="flex-1 gap-1.5 rounded-xl bg-brand-surface/10 p-2.5"
           >
-            <Icon name={icon} size={16} color={colors.primary} />
+            <Icon name={icon} size={16} color={colors.primaryText} />
             <Text className="font-sans-bold text-xs leading-tight text-brand-on-primary">
               {label}
             </Text>

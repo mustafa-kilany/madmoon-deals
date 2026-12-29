@@ -4,6 +4,37 @@ This document defines the REST API contract expected by the **Madmoon Deals** mo
 
 The app's HTTP service layer (`frontend/src/services/*/http.ts`) and API client (`frontend/src/services/api/client.ts`) are fully implemented and integrated. Connecting to a real API server requires only a configuration update in `frontend/src/config.ts`. The API itself is in `backend/`.
 
+## Changes on 2026-12-16 (the website's "My activity" menu)
+
+* **`GET /me/bids`** (customers): the live auctions this person has bid on, ending soonest first, at most 50:
+  `[{ item: Item, myBidFils: number, leading: boolean }]`. `myBidFils` is their highest bid; `leading` is true
+  while it is the auction's current bid. An auction leaves the list when it ends.
+
+## Changes on 2026-12-26 (proof photos read by the seller's computer)
+
+Nothing changes for the phone app. The website may send `reading` with `POST /test-certificates`: what the seller's own
+computer read off the photo. If that passes, the answer comes without waiting for the server's reading, with
+`pending: true`, and the listing can be published. The server reads the same photo afterwards; until it agrees, `Item` has
+no `deviceProof` / `testCertificate`. If it disagrees, the listing is hidden until staff decide.
+
+**No seller is turned down because the server is busy** (the phone app too): with 4 photos in line, or when the reading
+fails, the answer is `status: "passed"`, `pending: true`, no `device` and empty `specs` (before: 503). The server reads the photo
+within 24 hours. If it doesn't pass, the listing is hidden and the seller gets a notification (`type: "listing"`, `id`: the listing)
+with the reason; another one when staff put it back.
+
+## Changes on 2026-12-18 (Business RFPs, `web-app/PLAN.md` W10)
+
+Nothing changes for the phone app. New endpoints under `/business` for registered companies on the website: see **Business RFPs** below.
+
+## Changes on 2026-11-28 (the customer website, `web-app/PLAN.md` W1)
+
+Nothing changes for the phone app. For requests from the customer website (`Origin` = the server's `WEB_ORIGIN`):
+
+* **CORS with credentials** on every customer endpoint, never on `/v1/admin`. Allowed request headers: `Content-Type`, `X-Device-Id`, `X-Requested-With`.
+* **The session is a cookie, `__Host-madmoon_session`** (HttpOnly, Secure, SameSite=Lax, Path=/, 60 days), set by `POST /auth/signup`, `/auth/login`, `/auth/google`, `/auth/apple` and `/auth/reset-password`. Their answer is then `{ "user": … }` **with no `token`**. Every signed-in endpoint accepts the cookie as it accepts `Authorization: Bearer` (the header wins if both are sent); `/v1/admin` never does. `POST /auth/logout` and `DELETE /me` clear it; a request whose cookie session has ended gets 401 and the cookie cleared.
+* The website sends `X-Requested-With: madmoon-web` on every change and no `X-App-Build`. **A change signed in by the cookie without that header, or from any other `Origin`, is `403 FORBIDDEN`** (forged requests from other sites). Reads need neither.
+* **Live connections:** the website may open `GET /v1/listings/:id/live`, and `GET /v1/me/live` with its cookie (a browser can't send `Authorization` on a socket). The cookie counts only when the connection's `Origin` is `WEB_ORIGIN`.
+
 ## Changes on 2026-11-10 (minimum app build, BACKEND_REVIEW M3)
 
 * **`X-App-Build: <Android versionCode>` on every request** (`config.appBuild` in the app, the same number as `versionCode` in `android/app/build.gradle`).
@@ -74,8 +105,8 @@ refuses staff-domain emails; customer endpoints answer `FORBIDDEN` for couriers.
   shop, the device, the specs and the date (see [Shop test certificates](#shop-test-certificates-phones--electronics)).
 * `Item.testCertificate`: the passed report on the listing (photo, shop, date, specs). Buyers see it.
 * `GET /geocode/reverse`: the street at the buyer's GPS position, so checkout can fill in the delivery
-  address (see [Phase 6](#phase-6-checkout-orders--escrow)). Coordinates are only sent for this lookup;
-  orders still carry only the typed `DeliveryDetails`.
+  address (see [Phase 6](#phase-6-checkout-orders--escrow)). The coordinates of
+  this lookup aren't kept. (Since 2026-12-26 a precise position also goes with the order: `DeliveryDetails.spot`.)
 
 ## Changes on 2026-10-26 (backend: please read)
 
@@ -126,12 +157,12 @@ the All / Buy now / Auctions tabs.
 
 ### 1. Update `src/config.ts`
 
-Open [`src/config.ts`](file:///C:/Users/mustafa/Desktop/Sahla/Sahla/src/config.ts) and set `apiBaseUrl` and toggles for `mock`:
+Open [`src/config.ts`](../frontend/src/config.ts) and set `apiBaseUrl` and toggles for `mock`:
 
 ```ts
 export const config = {
   /** Debug builds → local server; release builds → the production API. */
-  apiBaseUrl: __DEV__ ? 'http://10.0.2.2:4000/v1' : 'https://api.sahla.jo/v1',
+  apiBaseUrl: __DEV__ ? 'http://10.0.2.2:4000/v1' : 'https://api.madmoondeals.com/v1',
 
   /** true = in-app mock data; false = the real HTTP endpoints below. */
   mock: {
@@ -166,7 +197,7 @@ export const config = {
   * Standard JSON endpoints automatically include `Accept: application/json` and `Content-Type: application/json`.
   * Upload endpoints (e.g. `idPhoto`, `avatar`) use `FormData` (`multipart/form-data`). The client automatically lets the platform set the correct boundary header.
 * **Authentication Tokens:**
-  * When signed in, the app keeps the bearer token in the device keychain (iOS Keychain / Android Keystore) via [`tokenStorage`](file:///C:/Users/mustafa/Desktop/Sahla/Sahla/src/services/api/tokenStorage.ts). Tokens should be long-lived (e.g. 30–90 days) and revoked by `POST /auth/logout`; the app has no refresh-token flow, so an expired token simply signs the user out.
+  * When signed in, the app keeps the bearer token in the device keychain (iOS Keychain / Android Keystore) via [`tokenStorage`](../frontend/src/services/api/tokenStorage.ts). Tokens should be long-lived (e.g. 30–90 days) and revoked by `POST /auth/logout`; the app has no refresh-token flow, so an expired token simply signs the user out.
   * Every outgoing HTTP request automatically appends the header:
     `Authorization: Bearer <token>`
 * **Automatic Sign-Out on Expired/Invalid Tokens (401):**
@@ -242,7 +273,7 @@ type User = {
 
 #### 1. `POST /auth/signup`
 Creates a new account. The app first calls `POST /auth/send-otp`; the user types the emailed code here, which proves they own the address.
-* **Request Body:** `{ "name": "Ahmad", "email": "ahmad@sahla.jo", "password": "password123", "code": "482913", "acceptTerms": true }`
+* **Request Body:** `{ "name": "Ahmad", "email": "ahmad@madmoondeals.com", "password": "password123", "code": "482913", "acceptTerms": true }`
 * **Rules:** `acceptTerms: true` is required (B15.8: the screen shows the Terms and Privacy Policy with the button;
   the server stores the current version and time). Name ≥ 2 characters, password ≥ 8 characters, email stored lower-cased. `VALIDATION` first, then the code, then `EMAIL_TAKEN` (so nobody can test which emails have accounts).
 * **Response (200 or 201):** `Session`
@@ -250,7 +281,7 @@ Creates a new account. The app first calls `POST /auth/send-otp`; the user types
 
 #### 2. `POST /auth/login`
 Authenticates an existing user.
-* **Request Body:** `{ "email": "ahmad@sahla.jo", "password": "password123" }`
+* **Request Body:** `{ "email": "ahmad@madmoondeals.com", "password": "password123" }`
 * **Response (200):** `Session`
 * **Errors:** `INVALID_CREDENTIALS` (401), `VALIDATION` (400/422)
 
@@ -277,19 +308,19 @@ The same with Apple's identity token (Apple's public keys, audience = the app's 
 
 #### 5. `POST /auth/send-otp`
 Emails a 6-digit code to a **new** address, before sign-up.
-* **Request Body:** `{ "email": "user@sahla.jo" }`
+* **Request Body:** `{ "email": "user@madmoondeals.com" }`
 * **Response:** 204 No Content
 * **Errors:** `EMAIL_TAKEN` (409), `VALIDATION` (422)
 * **Codes (also for password reset):** random 6 digits, valid ~10 minutes, ~5 wrong tries then a new code is needed, resend at most once a minute per email.
 
 #### 6. `POST /auth/forgot-password`
 Emails a 6-digit reset code if the address has an account.
-* **Request Body:** `{ "email": "user@sahla.jo" }`
+* **Request Body:** `{ "email": "user@madmoondeals.com" }`
 * **Response:** 204 No Content, **whether or not the account exists** (so it can't be used to find out who uses Madmoon Deals).
 
 #### 7. `POST /auth/reset-password`
 Sets a new password with the emailed code and signs in.
-* **Request Body:** `{ "email": "user@sahla.jo", "code": "482913", "password": "newpassword" }`
+* **Request Body:** `{ "email": "user@madmoondeals.com", "code": "482913", "password": "newpassword" }`
 * **Response (200):** `Session`. Revoke the account's other sessions (the old password may have leaked).
 * **Errors:** `INVALID_CODE` (422, also when there is no such account), `VALIDATION` (422)
 
@@ -309,9 +340,10 @@ Updates user profile settings (name or city).
 * **Response (200):** `User`
 
 #### 10b. `POST /me/terms` *(Authenticated)*
-Accepts the current Terms and Privacy Policy (B15.8), e.g. after they changed. The app shows a prompt when
-`User.termsVersion` differs from its own `LEGAL_VERSION` (customers only).
-* **Request Body:** `{ "version": "2026-11-07" }` (must be the current one, else `VALIDATION`)
+Accepts the Terms and Privacy Policy (B15.8), e.g. after they changed. The app shows a prompt when
+`User.termsVersion` is older than its own `LEGAL_VERSION`, or missing (customers only).
+* **Request Body:** `{ "version": "2026-12-27" }` (one of `LEGAL_VERSIONS`, else `VALIDATION`). An app installed before
+  they changed sends the older version it shows. An account never goes back to an older version than it accepted.
 * **Response (200):** `User`
 
 **Legal pages (public):** `GET /legal` → `{ version, sanadConsentVersion, supportEmail }`; `GET /legal/privacy` and
@@ -333,6 +365,11 @@ stores the national number (only a keyed hash: one ID verifies one account).
 * Sanad then sends the user to the server (`GET /v1/id-verification/sanad/callback?code&state`, the redirect URI
   registered with MoDEE), which checks the answer with Sanad and shows a short "go back to the app" page.
   Back in the app, `GET /me` shows `verified: true` (the badge also shows on the user's listings).
+* **From the website (W1.5):** the body may also carry `"lang": "ar" | "en"` (default `ar`). When the call comes
+  from the website (its cookie and `WEB_ORIGIN`), the callback doesn't show the "go back to the app" page: it
+  answers **303** to `${WEB_ORIGIN}/<lang>/account/id?sanad=<outcome>` (`verified`, `cancelled`, `expired`,
+  `id_used`, `failed`). The way back is fixed by the server and sealed inside Sanad's `state`; no
+  address a visitor sends is ever followed.
 * The link works once and for 15 minutes. Cancelled in Sanad, or an ID that already verifies another account:
   not verified (the page says why).
 * **Errors:** `SANAD_UNAVAILABLE` (503) until Madmoon Deals has Sanad access; `VALIDATION` (422) already verified;
@@ -388,7 +425,7 @@ type Item = {
   seller: Localized;
   sellerId: string;  // the app hides Buy / Offer / Bid on the user's own listings
   description: string; // as the seller typed it (one language): at least 10 words, max 2000 chars
-  status: 'active' | 'reserved' | 'sold'; // reserved = paid, waiting for delivery
+  status: 'active' | 'reserved' | 'sold'; // reserved = paid, waiting for delivery; sold ones are deleted, so never sent
   brand?: string;
   model?: string;    // e.g. "iPhone 14 Pro", "Camry" (usually from types[].models)
   type: string;
@@ -421,6 +458,13 @@ import (`POST /admin/refurbished/import`); sellers can't publish one from the ap
 **Listing status:** `active` until an order for it is paid (`escrow_held`) → `reserved`; the courier
 confirms delivery → `sold`; a refund puts it back to `active`. Auctions stay `active` after they end
 until the winner pays.
+
+**A sold listing is deleted** (the owner, 2026-12-27): its page and bids answer `NOT_FOUND`, `ids` and `GET /me/listings`
+leave it out, and its photos and description are deleted a moment later (with an open report about it: once staff
+closed the report). Orders, sales, chats and offers keep `itemTitle` and the price; their `itemImageUrl` is then `""`.
+
+**A quiet listing is taken down after 60 days** without a change, a visit by its seller, a chat message, an offer, a bid
+or an order. The seller gets a push 7 days before (`type: "listing"`); opening the listing keeps it up. Not brand stores' stock.
 
 ### Endpoints Specification
 
@@ -478,7 +522,8 @@ an id (listings and accounts store them).
   GPS → nearest area(s) using these centres. Listings, accounts and filters only ever send **area
   ids** (`cityId`, `locationId`, `cities=` filter), never coordinates, so the backend doesn't need to
   store locations. The one exception is checkout: when the buyer taps "Use my location", the app sends
-  the position once to `GET /geocode/reverse` to name the street; don't store or log it.
+  the position once to `GET /geocode/reverse` to name the street (don't store or log it), and, when the fix
+  is precise, with the order as `delivery.spot` for the driver.
 * `Item.location` is a `Place` with `governorate` (no `lat`/`lng`): `{ id, name, governorate }`.
 
 #### 4. `GET /listings` — search, filter, sort, paginate
@@ -487,7 +532,7 @@ Home's featured auction, Product's similar items, Saved) asks for **one page** a
 for the next page when the user scrolls near the end (infinite scroll). **Searching, filtering,
 sorting and counting all happen on the server.** The mock backend's reference implementation is
 `queryListings()` in `src/lib/browsing.ts`; the app builds the query string in
-`listingParams()` (`src/services/catalog/http.ts`).
+`listingParams()` (`src/services/catalog/dto.ts`, shared with the website).
 
 **Query parameters** (all optional; lists are comma-separated):
 
@@ -507,7 +552,7 @@ sorting and counting all happen on the server.** The mock backend's reference im
 | `sort` | `recommended` | `recommended` (verified sellers first, then relevance), `price_asc`, `price_desc`, `ending_soon`, `most_bids`, `most_viewed`. |
 | `cursor` | `eyJvZmZzZXQiOjIwfQ` | Opaque value from the previous page's `nextCursor`. |
 | `limit` | `20` | Page size, default 20, max 50. |
-| `ids` | `mobiles-0,mobiles-1` | Fetch exactly these listings, in this order (Saved, recently viewed). Other params ignored; missing ids are skipped; reserved and sold listings **are** returned (with their `status`). |
+| `ids` | `mobiles-0,mobiles-1` | Fetch exactly these listings, in this order (Saved, recently viewed). Other params ignored; missing ids are skipped; reserved listings **are** returned (with their `status`), sold ones aren't. |
 
 Without `ids`, only `active` listings are returned, and never listings from users the caller blocked (or who blocked the caller).
 
@@ -545,12 +590,20 @@ Returns a single item's detailed view.
 
 #### 5b. `POST /listings/:id/views`
 Counts one view; the app calls it when someone opens the listing (not on the auction page's
-3-second refresh). No body, signed in or not. Counting each device once a day is up to the server.
+3-second refresh). No body, signed in or not. The seller's own visit also keeps a quiet listing up. Counting each device once a day is up to the server.
 * **Response (204)**
 * **Errors:** `NOT_FOUND` (404)
 
+#### 5c. `GET /sitemap/listings` *(public; the website's sitemap)*
+Every listing a signed-out visitor can browse (the same rule as `GET /listings`: on sale, auctions not yet
+ended, not hidden by reports, seller not suspended), as light as possible, for the website's `sitemap.xml`.
+* **Query:** `cursor` (from the last page), `limit` (1–5000, default 5000).
+* **Response (200):** `{ "items": [{ "id": "…", "updatedAt": "2026-11-30T10:00:00.000Z" }], "nextCursor": "…" | null }`,
+  by `id`; `nextCursor` is `null` on the last page. `Cache-Control: public, max-age=600`.
+* **Errors:** `VALIDATION` (422) for a bad `limit`.
+
 #### 6. `GET /me/listings` *(Authenticated)*
-Returns all listings created by the signed-in user, every status, newest first.
+Returns the signed-in user's listings that are on sale or reserved, newest first. What sold is in `GET /me/sales`.
 * **Response (200):** `Item[]`
 
 ---
@@ -563,10 +616,12 @@ Publishing a listing is two steps: the app uploads each photo (up to 5, in paral
 the listing with the returned URLs.
 
 * **`POST /uploads/listing-photo` *(Authenticated)***
-  * **Request:** `multipart/form-data` with one field `photo` (JPEG/PNG/WebP, up to 10 MB).
-  * **Response (201):** `{ "url": "https://cdn.sahla.jo/listings/…jpg" }` — a public URL the app can show.
+  * **Request:** `multipart/form-data` with one field `photo` (JPEG/PNG/WebP, up to 10 MB). The website and the app
+    make it smaller first (1600 and 1200 px): a slow connection can't send five full phone photos in time.
+  * **Response (201):** `{ "url": "https://files.madmoondeals.com/listings/…jpg" }` — a public URL the app can show.
   * **Backend notes:** check the real file type from its bytes, not the name; strip EXIF (it can
-    contain the seller's GPS position); resize (e.g. 1600 px long side) and serve from a CDN.
+    contain the seller's GPS position); save a JPEG of at most 1600 px and a 400 × 400 one for lists, see-through
+    parts white, and serve them from a CDN (`backend/docs/STORAGE.md`).
     Uploads that no listing uses within ~24 h can be deleted.
 * **`POST /listings` *(Authenticated)***
   * **Request (JSON):** `category`, `titleAr`, `titleEn`, `priceFils`, `imageUrls` (1–5 URLs from the upload above, cover first), `condition`, `description` (required, see below), `brand?`, `model?`, `type`, `locationId` (area id), `saleType` (`fixed` or `auction`), `auctionEndsAt?` (ISO-8601), `incrementFils?`, `testCertificateId?` (required for types with `requiresTestCertificate`, see below), `pickup` (required, see below).
@@ -593,7 +648,19 @@ the listing with the returned URLs.
     other types. The listing gets `testCertificate` and the certificate is used up.
   * **Response (201):** `Item`
 
-#### Shop test certificates (phones & electronics)
+#### Proof of the device: shop test certificates and settings screenshots (phones & electronics)
+
+Two kinds of proof go through the same endpoint (`kind`):
+
+| `kind` | What | Enough for | Buyers see |
+|---|---|---|---|
+| `shop_certificate` (default) | A shop's stamped test report | Everything | `Item.testCertificate`: the photo with IMEI / serial blurred, shop, date, specs |
+| `device_screenshot` | A screenshot (or photo) of the device's own "About" page | A **fixed price under 300 JOD** (`screenshotEnough()` in `frontend/src/lib/deviceProof.ts`), since a screenshot can be edited | `Item.deviceProof`: `{ device, specs, checkedAt }`, never the picture |
+
+With a screenshot, `POST /listings` for an auction or from 300 JOD, and `PATCH` raising the price to 300 JOD or
+more, are `VALIDATION` (422). Its possible `problems`: `unreadable`, `device_mismatch`, `no_specs`,
+`already_used`. Staff look at the ones that aren't clear or show no serial number.
+
 
 Sellers of phones, laptops, consoles and other electronics a shop can test must show a **test report
 from a phone or electronics shop**: a paper with the shop's stamp that names the device (brand, model)
@@ -604,11 +671,14 @@ type, brand or model, the app asks them to check it again.
 * **`POST /test-certificates` *(Authenticated)***
   * **Request:** `multipart/form-data` with `photo` (JPEG/PNG/WebP, up to 10 MB; the app sends up to
     2000 px, sharp enough to read) and the device the seller chose: `category`, `type`, `brand`,
-    `model?` (no field when there is no model).
+    `model?` (no field when there is no model), and `kind?` (`shop_certificate` when left out).
+    `reading?` (website on a computer): JSON, `[{ text, confidence }]`, one or two pages of up to 3000 characters:
+    the photo as read there, and a shop's report again without its coloured ink. Anything else in it counts as not sent.
   * **Response (201):**
     ```ts
     type CertificateCheck = {
       id: string;              // the app sends it as testCertificateId with POST /listings
+      kind: 'shop_certificate' | 'device_screenshot';
       status: 'passed' | 'failed';
       problems: (              // empty when passed; the app shows a message for each
         | 'unreadable'         // too blurry / dark / cut off to read
@@ -623,6 +693,7 @@ type, brand or model, the app asks them to check it again.
       testedAt?: string;       // ISO-8601, the date on the report
       device?: string;         // brand + model as written, e.g. "Apple iPhone 14 Pro"
       specs: string[];         // normalised, e.g. ["128GB", "8GB RAM", "Battery 89%"]
+      pending?: true;          // passed on the seller's computer's reading; the server hasn't read the photo yet
     };
     ```
   * A failed check is a normal **201** with `status: "failed"` (the app shows the problems). Errors are
@@ -630,9 +701,7 @@ type, brand or model, the app asks them to check it again.
     `requiresTestCertificate` → `VALIDATION` (422).
   * Answer within ~10 s (the app's upload timeout is 60 s, but the seller is waiting).
 * **How the server checks the photo (OCR + stamp detection)**
-  1. **Read the text** with an OCR service that reads Arabic and English, e.g. Google Cloud Vision
-     (`DOCUMENT_TEXT_DETECTION`) or Azure AI Vision (Read); not AWS Textract, which has no Arabic
-     (comparison: `backend/docs/OCR.md`). Keep the text and the per-word confidence. Too little text or low confidence → `unreadable` (stop here).
+  1. **Read the text** with our own OCR, Arabic and English, on the server (`backend/docs/OCR.md`). Keep the text and the per-word confidence. Too little text or low confidence → `unreadable` (stop here).
   2. **Shop:** a shop name (letterhead or stamp text) and a Jordanian phone number (mobile
      `07[789]XXXXXXX` or landline `0[2356]XXXXXXX`, with or without spaces, Arabic digits too) →
      `shopName`; missing → `no_shop`.
@@ -653,6 +722,18 @@ type, brand or model, the app asks them to check it again.
      listing → `already_used`.
   8. `passed` only when there are no problems. Store the photo, the OCR text and the result so admins
      can review disputes; reports from shops that keep getting flagged can be blocked.
+* **When the seller's computer has read the photo** (`reading`): the server puts that text through the same rules. A pass
+  counts at once (`pending: true`); anything else is ignored and the server reads the photo while the seller waits.
+* **When the server can't read it now** (4 photos in line, over 20 seconds, or an error): the photo is taken unread,
+  `status: "passed"`, `pending: true`, without `device`. Only `already_used` by the photo's look is still refused at once.
+* **The server then reads every pending photo itself**, sellers who wait go first, within 24 hours
+  (`backend/src/modules/certificates/serverCheck.ts`):
+  * it passes: buyers see the proof from then on;
+  * it doesn't, and it is on a listing: the listing is hidden (no orders, offers or bids), the seller is told why, and
+    staff decide under Test certificates. Not on a listing yet: `status` becomes `failed`, so `POST /listings` refuses it;
+  * it reads the same page as the seller's computer, only less clearly (most of the words, no other device): the
+    listing stays, without the proof, no warning, and staff look;
+  * a seller whose computer was wrong once always waits for the server's reading, until staff approve that photo.
 * **What buyers see** (`Item.testCertificate`): the photo, shop, date and specs. Serve a copy of the
   photo with the IMEI / serial **blurred** (OCR gives its position) and never return the OCR text.
 * Refurbished imports (`POST /admin/refurbished/import`) don't need a certificate: the brand
@@ -788,8 +869,15 @@ The app remembers the last delivery details on the phone and fills them in next 
 app asks the buyer whether to use their location (there is also a "Use my current location" button
 above the fields). It takes one precise GPS fix, picks the area itself (nearest area centre from
 `GET /cities`), and asks the server for the street; the buyer then checks the fields, adds the
-building and floor, and can change anything. The order is unchanged: it carries only the
-`DeliveryDetails` as finally typed, no coordinates.
+building and floor, and can change anything. The order carries the `DeliveryDetails` as finally typed.
+
+**The exact place (2026-12-26).** A fix within 100 m is kept as `DeliveryDetails.spot`
+(`{ "lat": 31.98765, "lng": 35.84123 }`, 5 decimals, in Jordan or `VALIDATION`). The app and the website say
+so, and let the buyer remove it. It is saved with the address, so the next order has both without asking
+(on the device, else from the last order). It isn't sent once the buyer changes the area or types another
+street (`spotFor` in `frontend/src/lib/delivery.ts`). Only the buyer (`Order.delivery`) and the assigned
+driver (`dropoff`, until the job is done) get it: never the seller, and it isn't in the staff dashboard. It
+is wiped with the address, 90 days after the order ends or when the account is deleted.
 
 * **`GET /geocode/reverse?lat=31.95395&lng=35.91063&lang=ar` *(Authenticated)*** → `{ "address": "شارع مكة، تلاع العلي" }`
   * `lat` / `lng`: WGS-84 degrees, 5 decimals. `lang`: `ar` or `en` (the app's language).
@@ -822,6 +910,12 @@ building and floor, and can change anything. The order is unchanged: it carries 
   * **Server (B7.4):** a payment that succeeds after the listing was bought (a slow card check) is refunded at
     once and the bank's page says so. The bank sends the browser to `GET /v1/payments/callback?ref=…`; the
     server asks the provider for the result (never trusting the URL), so a repeated callback changes nothing.
+  * **From the website (W1.5):** the body may also carry `"lang": "ar" | "en"` (default `ar`). Paid from the
+    website (its cookie and `WEB_ORIGIN`), the bank sends the browser to **`GET /v1/payments/callback/web-ar`**
+    (or `web-en`) instead, which does the same check and answers **303** to
+    `${WEB_ORIGIN}/<lang>/orders/<order id>?payment=<outcome>` (`paid`, `already_paid`, `sold`, `failed`, `pending`, `unknown`;
+    an unknown `ref` goes to `/<lang>/orders?payment=unknown`). Any other `:site` is 404. The page is built by
+    the server from its own ids; no address a visitor sends is ever followed.
   * Errors: `PAYMENT_DECLINED` (402) card declined; `VALIDATION` (422) unknown `cardToken` or the order isn't
     `awaiting_payment`; `NOT_FOUND` (404) not the buyer's order; `ITEM_UNAVAILABLE` (409); `INTERNAL` (503)
     card payments not switched on on the server (`PAYMENT_MODE`, `backend/docs/PAYMENTS.md`).
@@ -835,7 +929,7 @@ building and floor, and can change anything. The order is unchanged: it carries 
 * **`GET /offers/:id` *(Authenticated, buyer or seller)*** → `Offer` (Checkout loads the accepted offer to show its price)
 * **`POST /courier/confirm-delivery` *(Authenticated, `user.role === "courier"`)*** → Body: `{ "orderId": "SA-123456", "pin": "8492" }` → `Order` (`status: "completed"`, `deliveredAt` set; escrow funds released to the seller).
   * Errors: `INVALID_PIN` (422) wrong PIN, nothing released; `VALIDATION` (422) order not in `escrow_held`; `NOT_FOUND` (404); `FORBIDDEN` (403) not a courier.
-  * The listing becomes `sold`.
+  * The listing becomes `sold`, which deletes it (see Listing status).
   * The PIN check and release happen **only on the server**. Rate-limit attempts per order (e.g. lock after 5 wrong PINs) so a PIN can't be guessed.
   * **Server (B7.6):** 5 tries per order (counted before the PIN is compared, so guesses sent at once don't get
     more); then `RATE_LIMITED` (429) until Madmoon Deals support unlocks it, even for the right PIN. `orderId` is
@@ -871,7 +965,7 @@ Where a seller's money goes after delivery (an admin sends a bank transfer, `POS
 ### Couriers (drivers) *(backend: BACKEND_PLAN B14.3–B14.6; the app's courier mode: B14.7)*
 
 Couriers are Madmoon Deals staff. **Nobody signs up as a courier:** an admin creates the account with a company
-email (the staff domain, e.g. `@sahla.jo`) and an invite code is emailed; the courier sets a password with
+email (the staff domain, e.g. `@madmoondeals.com`) and an invite code is emailed; the courier sets a password with
 `POST /auth/reset-password` (the app's normal "forgot password" screens) and then logs in with
 `POST /auth/login`. `POST /auth/send-otp` and `POST /auth/signup` refuse staff-domain emails (`VALIDATION`).
 With `role: "courier"` the app shows only these screens; every customer endpoint (listings, offers, chats,
@@ -1059,7 +1153,7 @@ An endpoint the type doesn't open is `FORBIDDEN` (403); an admin without a type 
   is emailed (they set a password, then the authenticator on the first log-in). Already an admin: `EMAIL_TAKEN`.
 * **`POST /admin/admins/:id/role`** `{ adminRole }`, **`/disable`** (signs them out at once), **`/enable`** *(owner)*.
   Not on yourself (`VALIDATION`); the last active owner can't lose the type. All in the audit log.
-  From the terminal: `npm run staff -- admin "Name" name@sahla.jo [owner|operations|support|finance]` (default owner).
+  From the terminal: `npm run staff -- admin "Name" name@madmoondeals.com [owner|operations|support|finance]` (default owner).
 
 **Overview.** **`GET /admin/stats`** *(admin)* → business numbers for the dashboard's first page (technical
 health is in the error tracker and the host's metrics, not here):
@@ -1159,7 +1253,11 @@ the audit log) unless said otherwise. Queues return at most 100 entries.
   | `actioned` (the latest review first). `{ id, user: Person & { suspended, createdAt }, score, signals: { kind,
   points, details }[], aiSummary, status, reviewedBy: { id, name } | null, reviewNote, createdAt, reviewedAt }[]`.
 * **`POST /admin/risk-flags/:id/review`** *(admin)* → Body: `{ "status": "dismissed" | "actioned", "note": "..." }`
-  → 204. Once only (`VALIDATION` after). The checker can flag the account again later if its score is still high.
+  → 204. Once only (`VALIDATION` after). The checker flags the account again only for something new, or 10 more points.
+* **`GET /admin/behaviour`** *(admin, permission `risk`)* → what the behaviour checker is doing: `{ state: "learning" |
+  "watching" | "on", accounts, accountsNeeded, trainedAt, countsFrom, top: { user: Person & { createdAt }, score (0–100),
+  reasons: { kind, value, oneIn }[], updatedAt }[] }` (the 10 most unusual accounts, suspended ones left out). See
+  `backend/docs/ACCOUNT-RISK.md`.
 * **`GET /admin/certificates`** *(admin)* → test certificates that passed on the text but whose stamp nobody has
   checked, on a listing that is on sale or paid for, the oldest first: `{ id, listing: { id, title, imageUrl,
   priceFils, status } | null, seller: Person, device: { category, type, brand, model }, read: { shopName,
@@ -1181,7 +1279,7 @@ the audit log) unless said otherwise. Queues return at most 100 entries.
   normalized. Where couriers collect this store's orders: copied onto each new order (orders already placed
   keep theirs). `GET /admin/refurbished/stores` returns it as `pickup` (`null` until set).
 * **`POST /admin/refurbished/stores/:id/keys`** *(admin)* → Body: `{ "label": "Apple stock system" }` → 201,
-  `StoreKey & { key }`: the only time `key` (`sahla_sk_…`) is shown; only its hash is kept.
+  `StoreKey & { key }`: the only time `key` (`madmoon_sk_…`) is shown; only its hash is kept.
 * **`POST /admin/refurbished/stores/:id/keys/:keyId/revoke`** *(admin)* → the key, revoked (it gets 401 at once).
 * **`GET /admin/refurbished/stores/:id/imports`** *(admin)* → the latest 50 imports: `{ id, source ("Admin: Sara",
   "Key: Apple stock system", "Command line"), mode, created, updated, withdrawn, errors, createdAt }[]`. Previews
@@ -1286,6 +1384,9 @@ now; iPhones once an Apple push key is added to Firebase.
   | New offer, counter-offer, accepted, declined | the other side | `{ "type": "offer", "id": chatId }` |
   | Outbid | the bidder who was on top | `{ "type": "outbid", "id": listingId }` |
   | Auction won | the winner | `{ "type": "auction_won", "id": listingId }` |
+  | Hidden: the proof photo doesn't match; back on sale | the seller | `{ "type": "listing", "id": listingId }` |
+  | Quiet for almost 2 months: a week left | the seller | `{ "type": "listing", "id": listingId }` |
+  | Taken down: quiet for 2 months, by staff | the seller | `{ "type": "sale", "id": listingId }` |
   | Paid ("Sold!", B15.1) | the seller | `{ "type": "sale", "id": orderId }` |
   | Assigned to a driver (B15.5) | the driver | `{ "type": "delivery", "id": orderId }` |
   | Picked up, on the way (B15.5) | the buyer | `{ "type": "order", "id": orderId }` |
@@ -1312,7 +1413,7 @@ type SupportMessage = {
 };
 ```
 
-* **`GET /support`** *(Authenticated, customers and couriers)* → `{ "email": "support@sahla.jo", "messages": SupportMessage[] }`
+* **`GET /support`** *(Authenticated, customers and couriers)* → `{ "email": "support@madmoondeals.com", "messages": SupportMessage[] }`
   (oldest first, the latest 200). Opening it marks support's answers read. `email` is the server's `SUPPORT_EMAIL`.
 * **`POST /support/messages`** *(Authenticated)* → Body: `{ "text": "...", "orderId"?: "SA-123456" }` → 201 `SupportMessage`.
   `orderId` must be one of the person's orders (as buyer, seller or driver), else `VALIDATION`. Writing reopens a
@@ -1323,6 +1424,83 @@ type SupportMessage = {
   `GET /admin/support/:userId` → `{ user, open, messages }` (messages carry `senderName` for admins);
   `POST /admin/support/:userId/messages` `{ text }`; `POST /admin/support/:userId/close` → 204 (logged).
   The overview counts conversations waiting for an answer (`queues.supportWaiting`).
+
+### Business RFPs (2026-12-18, `web-app/PLAN.md` W10)
+
+Requests for proposals between **registered Jordanian companies**, on the website only (on a computer; the phone app
+never calls these). A customer account verifies its company with **Sanad for Business**; the company then posts RFPs,
+sends sealed bids on others' RFPs, awards one bid after the deadline, and signs the contract. Couriers get `403`;
+an account without a verified company gets `403 FORBIDDEN` on everything but `GET /business/me` and
+`POST /business/verify`. Money is in fils, at most 2,000,000 JOD. Nothing is ever deleted: every bid (a change makes a
+new one and keeps the old), the award decision and every contract version stay on record.
+
+**Who sees what.** An RFP is seen by its company, by every verified company when `openToAll`, by the companies it
+invited (by 9-digit national number), and by any company that bid on it; anyone else gets `404`. **Bids are sealed:**
+before `closesAt` nobody but the bidder sees a bid, the requester included (only `bidCount`). After it the requester
+sees every bid; a bidder only ever its own. Once awarded, only the two parties see who won, for how much and why.
+
+```ts
+type BusinessCompany = { id: string; registrationNo: string; legalName: string; activity: string; registeredYear: number | null;
+  signatoryName: string; signatoryTitle: string; city: string; verifiedAt: string };
+type BusinessFile = { id: string; name: string; sizeBytes: number; kind: 'pdf' | 'word' | 'excel' | 'powerpoint'; version?: number };
+type RfpSummary = { id: string; code: string /* RFP-2027-0142 */; title: string;
+  category: 'it' | 'construction' | 'office' | 'logistics' | 'marketing' | 'other'; summary: string;
+  company: { name: string; city: string }; budgetMinFils: number | null; budgetMaxFils: number | null; deliveryPlace: string;
+  closesAt: string; openToAll: boolean; phase: 'open' | 'closed' | 'awarded' | 'cancelled'; // closed = past the deadline, not awarded yet
+  bidCount: number; mine: boolean; bidding: boolean /* this company has a bid in */; createdAt: string };
+type Rfp = RfpSummary & { details: string; invites?: string[] /* its own company only */; files: BusinessFile[];
+  questions: { id: string; question: string; answer: string | null; askedAt: string; answeredAt: string | null; mine: boolean }[];
+  myBid: RfpBid | null; award: null | { youWon: boolean; decidedAt: string; companyName?: string; priceFils?: number;
+    deliveryDays?: number; reason?: string; decidedBy?: string } /* the details for the two parties only */ };
+type RfpBid = { id: string; priceFils: number; deliveryDays: number; validUntil: string; note: string; files: BusinessFile[]; submittedAt: string };
+type RfpBidForRequester = RfpBid & { company: { name: string; registrationNo: string; city: string; verifiedAt: string; contractsDone: number };
+  shortlisted: boolean; awarded: boolean };
+type RfpContract = { rfpId: string; code: string; title: string; you: 'requester' | 'vendor'; version: number; complete: boolean; sentAt: string;
+  award: { priceFils: number; deliveryDays: number; reason: string | null; decidedBy: string | null; decidedAt: string | null };
+  requester: { name: string; signatory: string; signedAt: string | null; signedBy: string | null };
+  vendor: { name: string; signatory: string; signedAt: string | null; signedBy: string | null };
+  changes: { by: 'requester' | 'vendor'; note: string; at: string } | null; files: BusinessFile[] /* every version, newest first */ };
+```
+
+* **`GET /business/me`** *(Authenticated, customers)* → `{ "company": BusinessCompany | null, "sanadAvailable": boolean }`.
+* **`POST /business/verify`** *(Authenticated, customers)* → Body `{ "consent": true, "lang"?: "ar" | "en" }` → `{ "redirectUrl" }`:
+  Sanad for Business, where an authorized signatory approves. `503 SANAD_UNAVAILABLE` until MoDEE gives access
+  (`SANAD_MODE=fake` in development and tests). Sanad comes back to **`GET /business/sanad/callback`** *(public; it checks
+  its own one-time state, 15 minutes)*, which answers `303` to `/<lang>/business/verify?sanad=<outcome>` on the website:
+  `verified`, `cancelled`, `expired`, `company_used` (verified on another account), `other_company` (this account acts for
+  another), `inactive` (suspended or struck off), `failed`. One company, one account. A new check brings its details up to date.
+* **`DELETE /business/me`** → 204: this account stops acting for its company (the company's records stay).
+* **`POST /business/files`** *(multipart, field `file`, up to 25 MB)* → 201 `BusinessFile`. PDF, Word, Excel or PowerPoint,
+  judged by the bytes and the name together; anything else `VALIDATION`. Uploaded first, attached when the RFP, bid or
+  contract version is sent (each file once). 60 an hour.
+* **`GET /business/files/:id`** → the file (`Content-Disposition: attachment`, `Cache-Control: private, no-store`) for whoever
+  may read it: an RFP's to whoever sees the RFP; a bid's to its company, and to the requester after the deadline; a
+  contract's to the two parties; not sent yet, to its company. Anyone else `404`.
+* **`GET /business/rfps?view=open|mine|bids`** → `{ "rfps": RfpSummary[] }`, newest first, at most 100. `open`: every RFP this
+  company sees; `mine`: its own; `bids`: the ones it bid on.
+* **`POST /business/rfps`** → Body `{ title (3–120), category, summary (3–300), details? (≤5000), budgetMinFils?, budgetMaxFils?,
+  deliveryPlace (3–200), closesAt (ISO, at least a day ahead, at most 180 days), openToAll, invites?: string[] (9-digit numbers,
+  needed when not openToAll), fileIds: string[] (1–10: PDF, Word or Excel) }` → 201 `Rfp`. 20 a day.
+* **`GET /business/rfps/:id`** → `Rfp`.
+* **`POST /business/rfps/:id/questions`** → Body `{ "question" }` → 201 `Rfp`. Not on your own RFP; only while it's open.
+  Answers are shared with everyone who sees the RFP, never who asked; an unanswered question only with the requester and the asker.
+* **`POST /business/rfps/:id/questions/:questionId/answer`** *(the requester)* → Body `{ "answer" }` → `Rfp`.
+* **`PUT /business/rfps/:id/bid`** → Body `{ priceFils, deliveryDays (1–730), validUntil (after closesAt, within a year of it),
+  note? (≤2000), fileIds (1–5; new uploads, or files of the bid being changed) }` → `Rfp & { bidId }`. Sends or changes this
+  company's bid until the deadline; `403` on your own RFP; `VALIDATION` once bidding has closed.
+* **`DELETE /business/rfps/:id/bid`** → `Rfp`: withdraws it, until the deadline.
+* **`GET /business/rfps/:id/bids`** → `{ "bids": RfpBidForRequester[] }`, cheapest first. The requester: `403` until the
+  deadline ("Bids stay sealed until the deadline"), then every live bid. A bidder: its own.
+* **`POST /business/rfps/:id/bids/:bidId/shortlist`** *(the requester, after the deadline)* → Body `{ "shortlisted": boolean }` → 204.
+* **`POST /business/rfps/:id/award`** *(the requester, after the deadline)* → Body `{ bidId, reason (3–500), contractFileId (a PDF) }`
+  → `RfpContract` (version 1). Once only.
+* **`GET /business/rfps/:id/contract`** *(the two parties)* → `RfpContract`.
+* **`POST /business/rfps/:id/contract/version`** → Body `{ "fileId" }` (a PDF) → `RfpContract`: a new version; both
+  signatures and any change request are cleared. Not once both have signed.
+* **`POST /business/rfps/:id/contract/changes`** → Body `{ "note" }` → `RfpContract`.
+* **`POST /business/rfps/:id/contract/sign`** → Body `{ "consent": true, "lang"? }` → `{ "redirectUrl" }`: the company's signatory
+  signs this version with Sanad for Business; back at `/<lang>/business/rfps/<id>/contract?sanad=<outcome>` (`signed`,
+  `wrong_company` when the signatory isn't this company's, or the outcomes above). A version sent meanwhile isn't signed.
 
 ---
 
@@ -1336,7 +1514,7 @@ npm run contract-server
 ```
 
 To run the mobile app against it:
-1. In [`src/config.ts`](file:///C:/Users/mustafa/Desktop/Sahla/Sahla/src/config.ts), set:
+1. In [`src/config.ts`](../frontend/src/config.ts), set:
    ```ts
    apiBaseUrl: 'http://10.0.2.2:4000/v1',
    mock: { catalog: true, auth: false, negotiation: true, orders: true }

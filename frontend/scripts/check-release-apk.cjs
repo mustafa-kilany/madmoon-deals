@@ -47,20 +47,20 @@ try {
   console.log(`JS bundle: ${(bundle.length / 1024 / 1024).toFixed(1)} MB`);
   const has = needle => text.includes(needle);
 
-  check(has('https://api.sahla.jo/v1'), 'the real API address is there');
+  check(has('https://api.madmoondeals.com/v1'), 'the real API address is there');
   check(!has('10.0.2.2'), 'no emulator address (10.0.2.2)');
   check(!/localhost:\d/.test(text), 'no localhost address');
   check(!/http:\/\/(?!www\.w3\.org|schemas\.|ns\.)[a-z0-9.-]+\.(?:jo|com)\//i.test(text), 'no plain-http address to a server');
 
-  const keys = { 'Google API key': /AIza[0-9A-Za-z_-]{35}/g, 'Anthropic key': /sk-ant-[0-9A-Za-z_-]{20,}/g, 'store key': /sahla_sk_[0-9A-Za-z_-]{20,}/g, 'private key': /-----BEGIN [A-Z ]*PRIVATE KEY/g, 'AWS key': /AKIA[0-9A-Z]{16}/g };
+  const keys = { 'Google API key': /AIza[0-9A-Za-z_-]{35}/g, 'Anthropic key': /sk-ant-[0-9A-Za-z_-]{20,}/g, 'store key': /(?:madmoon|sahla)_sk_[0-9A-Za-z_-]{20,}/g, 'private key': /-----BEGIN [A-Z ]*PRIVATE KEY/g, 'AWS key': /AKIA[0-9A-Z]{16}/g };
   for (const [kind, pattern] of Object.entries(keys)) check(!pattern.test(text), `no ${kind} in the bundle`);
   // The one key the app legitimately holds: Firebase's client key, not in the JS but in resources.
   const resources = fs.readFileSync(path.join(dir, 'x/resources.arsc')).toString('latin1');
   const firebase = resources.match(/AIza[0-9A-Za-z_-]{35}/g) ?? [];
   console.log(`INFO  ${new Set(firebase).size} Firebase client key in the resources (public by design; S0.7: the owner restricts it)`);
 
-  // What the in-app demo would leave behind. (sahla1234 itself is fine: it's on the refused-passwords list.)
-  for (const [needle, what] of [['ahmad@sahla.jo', 'a demo account'], ['courier@sahla.jo', 'the demo driver'], ['Demo account', 'the demo log-in hint'], ['mock_', 'mock card tokens'], ['readMockTable', 'the mock services'], ['@demo.sahla.jo', 'demo sellers']])
+  // What the in-app demo would leave behind. (madmoon1234 itself is fine: it's on the refused-passwords list.)
+  for (const [needle, what] of [['ahmad@madmoondeals.com', 'a demo account'], ['courier@madmoondeals.com', 'the demo driver'], ['Demo account', 'the demo log-in hint'], ['mock_', 'mock card tokens'], ['readMockTable', 'the mock services'], ['@demo.madmoondeals.com', 'demo sellers']])
     check(!has(needle), `no ${what} ("${needle}")`);
 
   // console.* calls left in our code: a marker only we use.

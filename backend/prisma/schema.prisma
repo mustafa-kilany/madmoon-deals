@@ -76,6 +76,7 @@ model User {
   accountSignals   AccountSignal[]
   riskFlags        RiskFlag[]        @relation("flagged")
   riskFlagsHandled RiskFlag[]        @relation("reviewer")
+  behaviourScore   BehaviourScore?
   uploads          Upload[]
   chatsAsBuyer     Chat[]
   messages         Message[]
@@ -91,6 +92,8 @@ model User {
   adminActions     AdminAction[]
   supportThread    SupportThread?
   supportMessages  SupportMessage[]
+  company          Company?
+  businessChecks   BusinessCheck[]
 }
 
 enum SessionScope {
@@ -200,7 +203,8 @@ model Listing {
   auctionWinner   User?     @relation("auctionWinner", fields: [auctionWinnerId], references: [id], onDelete: SetNull)
   auctionClosedAt DateTime?
 
-  // Hidden from browsing after several people reported it, until an admin looks (B5.1).
+  // Hidden from browsing until staff look: several people reported it (B5.1), or the server read its
+  // proof photo differently from the seller's computer (certificates/serverCheck.ts).
   reportHidden Boolean @default(false)
 
   // Where the courier collects it (B14.5): given with the listing, copied onto each
@@ -238,6 +242,7 @@ model Listing {
   @@index([status, sellerVerified, createdAt])
   @@index([status, priceFils])
   @@index([locationId])
+  @@index([auctionWinnerId])
 }
 
 // One viewer per listing per day (POST /listings/:id/views); Listing.views is the
@@ -340,8 +345,23 @@ enum CertificateStatus {
 }
 
 // POST /test-certificates: one checked photo of a shop's stamped test report.
+// What the photo shows. A screenshot proves less than a shop's stamp: only for a fixed price under
+// SCREENSHOT_LIMIT_FILS (frontend/src/lib/deviceProof.ts).
+enum CertificateKind {
+  shop_certificate // a shop's stamped test report
+  device_screenshot // the device's own "About" page in Settings
+}
+
+/// The server's own reading of a photo the seller's computer read and passed.
+enum CertificateServerCheck {
+  agreed // the server read it and it passes (or staff approved it): buyers see the proof
+  pending // only the seller's computer has read it so far
+  disagreed // the server read something else: off the shelves until staff look
+}
+
 model TestCertificate {
   id           String            @id @default(cuid())
+  kind         CertificateKind   @default(shop_certificate)
   userId       String
   user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   status       CertificateStatus
@@ -366,10 +386,16 @@ model TestCertificate {
   stampChecked Boolean           @default(false) // false until a stamp detector runs: admin review
   createdAt    DateTime          @default(now())
 
+  serverCheck      CertificateServerCheck @default(agreed)
+  serverCheckAt    DateTime? // pending: the server reads it from this moment on; null = it gave up, staff look
+  serverCheckTries Int                    @default(0)
+
   listing Listing?
 
   @@index([userId])
+  @@index([serverCheck, serverCheckAt])
   @@index([imageHash])
+  @@index([serialHashes], type: Gin)
 }
 
 // ─── ID verification (Sanad, or a manual photo review until Sanad is live) ──
@@ -533,6 +559,9 @@ model Order {
   deliveryCityId  String
   deliveryAddress String
   deliveryNotes   String?
+  // The exact place, when the buyer shared it. For the assigned driver only.
+  deliveryLat     Float?
+  deliveryLng     Float?
 
   // Courier (B14): the seller's pickup address (given when paid), the assigned courier.
   pickupName    String?
@@ -687,6 +716,8 @@ model RiskFlag {
   signals      Json // the signals behind it
   aiSummary    String? // a short explanation for the admin, when the AI reviewer is on
   aiModel      String?
+  // The behaviour checker that day: { score, reasons, counts }. With the decision below, what a better model can learn from.
+  behaviour    Json?
   status       RiskFlagStatus @default(open)
   reviewedById String?
   reviewedBy   User?          @relation("reviewer", fields: [reviewedById], references: [id])
@@ -696,6 +727,26 @@ model RiskFlag {
 
   @@index([status, createdAt])
   @@index([userId])
+}
+
+// The behaviour checker (docs/ACCOUNT-RISK.md): one row, learned again every night. Totals only, nobody's data.
+model BehaviourModel {
+  id         String    @id // "current"
+  data       Json // src/modules/risk/model.ts Model
+  accounts   Int // how many it learned from
+  trainedAt  DateTime
+  readySince DateTime? // the first night in a row with enough accounts; its points count two weeks later
+}
+
+// How unusual an account's last 30 days are, with the top reasons. No row = nothing unusual.
+model BehaviourScore {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score     Int // 0–100
+  reasons   Json
+  updatedAt DateTime
+
+  @@index([score])
 }
 
 // ─── Push notifications (B9) ───────────────────────────────────────────────
@@ -825,4 +876,195 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// ---- Business RFPs (web-app/PLAN.md W10, docs/API.md → Business RFPs): requests for proposals between
+// registered Jordanian companies, on the website only, on a computer. A company is verified with Sanad
+// for Business (the company record from the Companies Control Department); it then posts RFPs, sends
+// sealed bids on others' RFPs, awards one bid and signs the contract. Nothing here is ever deleted:
+// every bid, the award decision and every contract version stay on record.
+
+// A verified company. One company, one Madmoon Deals account (the one that verified it).
+model Company {
+  id             String   @id @default(cuid())
+  registrationNo String   @unique // the Companies Control Department's national number
+  legalName      String
+  activity       String
+  registeredYear Int?
+  signatoryName  String
+  signatoryTitle String
+  city           String   @default("Amman")
+  providerRef    String // Sanad's reference for the last check, for audits
+  verifiedAt     DateTime @default(now())
+  // The account acting for the company; null once that account was deleted (the records stay).
+  userId         String?  @unique
+  user           User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  rfps      Rfp[]
+  bids      RfpBid[]
+  files     BusinessFile[]
+  questions RfpQuestion[]
+}
+
+enum BusinessCheckPurpose {
+  verify // verify the company
+  sign // the company's signatory signs a contract
+}
+
+// One trip to Sanad for Business, like IdVerification: its one-time state is hashed; it expires.
+model BusinessCheck {
+  id        String               @id @default(cuid())
+  userId    String
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   BusinessCheckPurpose
+  rfpId     String? // sign: the contract of this RFP
+  version   Int? // sign: the contract version on the table when the trip started
+  stateHash String?              @unique
+  consentAt DateTime
+  outcome   String? // verified, signed, cancelled, failed, …
+  createdAt DateTime             @default(now())
+  decidedAt DateTime?
+
+  @@index([userId])
+}
+
+enum RfpCategory {
+  it
+  construction
+  office
+  logistics
+  marketing
+  other
+}
+
+enum RfpStatus {
+  open // taking bids until closesAt; after it, waiting for the award
+  awarded
+  cancelled
+}
+
+model Rfp {
+  id            String      @id @default(cuid())
+  number        Int         @unique @default(autoincrement()) // shown as RFP-<year>-<number>
+  companyId     String
+  company       Company     @relation(fields: [companyId], references: [id])
+  title         String
+  category      RfpCategory
+  summary       String // shown on the board
+  details       String      @default("")
+  budgetMinFils Int?
+  budgetMaxFils Int?
+  deliveryPlace String
+  closesAt      DateTime
+  openToAll     Boolean     @default(true)
+  status        RfpStatus   @default(open)
+  awardedBidId  String?     @unique
+  awardedBid    RfpBid?     @relation("award", fields: [awardedBidId], references: [id])
+  awardReason   String?
+  awardedAt     DateTime?
+  awardedByName String? // the signatory who decided, kept with the decision
+  createdAt     DateTime    @default(now())
+
+  invites   RfpInvite[]
+  bids      RfpBid[]
+  questions RfpQuestion[]
+  files     BusinessFile[]
+  contract  RfpContract?
+
+  @@index([status, closesAt])
+  @@index([companyId])
+}
+
+// "Only companies I invite": by registration number, so a company not on Madmoon Deals yet can be invited.
+model RfpInvite {
+  rfpId          String
+  rfp            Rfp    @relation(fields: [rfpId], references: [id], onDelete: Cascade)
+  registrationNo String
+
+  @@id([rfpId, registrationNo])
+  @@index([registrationNo])
+}
+
+// Questions from bidders; the answer is shown to everyone who can see the RFP (never who asked).
+model RfpQuestion {
+  id         String    @id @default(cuid())
+  rfpId      String
+  rfp        Rfp       @relation(fields: [rfpId], references: [id])
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id])
+  question   String
+  answer     String?
+  answeredAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([rfpId])
+}
+
+// A sealed bid. Never changed: a change makes a new row and marks this one replaced; a withdrawal is
+// marked too. The live bid of a company on an RFP is the one with neither mark.
+model RfpBid {
+  id           String    @id @default(cuid())
+  rfpId        String
+  rfp          Rfp       @relation(fields: [rfpId], references: [id])
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id])
+  priceFils    Int
+  deliveryDays Int
+  validUntil   DateTime
+  note         String    @default("")
+  shortlisted  Boolean   @default(false) // the requester's mark, after the deadline
+  replacedAt   DateTime?
+  withdrawnAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  files   BusinessFile[]
+  awardOf Rfp?           @relation("award")
+
+  @@index([rfpId, companyId])
+}
+
+// The contract of an awarded RFP. A new version (a new file) clears both signatures.
+model RfpContract {
+  id                 String    @id @default(cuid())
+  rfpId              String    @unique
+  rfp                Rfp       @relation(fields: [rfpId], references: [id])
+  version            Int       @default(1)
+  vendorSignedAt     DateTime?
+  vendorSignedBy     String?
+  requesterSignedAt  DateTime?
+  requesterSignedBy  String?
+  changesRequestedAt DateTime?
+  changesRequestedBy String? // "requester" or "vendor"
+  changesNote        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  files BusinessFile[]
+}
+
+// A document: an RFP's (the RFP and its annexes), a bid's (the proposal) or a contract version. Uploaded
+// first (unattached), then attached when the RFP, the bid or the contract is sent. Kept in private storage
+// and only ever read through GET /business/files/:id, which checks who may see it.
+model BusinessFile {
+  id         String       @id @default(cuid())
+  companyId  String
+  company    Company      @relation(fields: [companyId], references: [id])
+  name       String
+  sizeBytes  Int
+  kind       String // pdf, word, excel, powerpoint
+  ref        String // private:business/…
+  rfpId      String?
+  rfp        Rfp?         @relation(fields: [rfpId], references: [id])
+  bidId      String?
+  bid        RfpBid?      @relation(fields: [bidId], references: [id])
+  contractId String?
+  contract   RfpContract? @relation(fields: [contractId], references: [id])
+  version    Int? // a contract's version
+  createdAt  DateTime     @default(now())
+
+  @@index([rfpId])
+  @@index([bidId])
+  @@index([contractId])
 }

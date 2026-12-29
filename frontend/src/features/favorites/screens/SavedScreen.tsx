@@ -1,6 +1,7 @@
 // Saved items (prototype SavedItems): grid of favourited listings, or an
 // empty state that sends the user back to browsing.
 
+import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
@@ -17,7 +18,13 @@ export function SavedScreen({ navigation }: RootScreenProps<'Saved'>) {
   const { t } = useTranslation();
   const ids = useFavoritesStore(s => s.ids);
   // Only the saved listings are fetched, in the order they were saved.
-  const { items: saved, isPending, isError, refetch } = useItemsByIds(ids);
+  const { items: saved, data, isPending, isError, refetch } = useItemsByIds(ids);
+  // The server leaves out what sold or was taken down: Home's heart stops counting it too.
+  const forget = useFavoritesStore(s => s.forget);
+  useEffect(() => {
+    const gone = data && ids.filter(id => !data.some(item => item.id === id));
+    if (gone?.length) forget(gone);
+  }, [data, ids, forget]);
 
   return (
     <Screen
@@ -41,7 +48,7 @@ export function SavedScreen({ navigation }: RootScreenProps<'Saved'>) {
       ) : saved.length === 0 ? (
         <View className="flex-1 items-center justify-center gap-4 p-5">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-brand-secondary/20">
-            <Icon name="Heart" size={32} color={colors.primary} />
+            <Icon name="Heart" size={32} color={colors.primaryText} />
           </View>
           <View className="items-center">
             <Heading className="text-lg">{t('saved.emptyTitle')}</Heading>

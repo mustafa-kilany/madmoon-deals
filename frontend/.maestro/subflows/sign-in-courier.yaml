@@ -1,5 +1,5 @@
 # A driver logs in (Profile → email); the app then shows only "My Deliveries". Params: EMAIL, PASSWORD.
-appId: com.sahla
+appId: com.madmoondeals
 ---
 - tapOn: "Profile"
 - tapOn: "Sign In"

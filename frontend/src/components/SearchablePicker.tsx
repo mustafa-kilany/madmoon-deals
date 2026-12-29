@@ -60,12 +60,12 @@ export function SearchablePicker({
     >
       <Text
         className={`flex-1 text-sm ${
-          active ? 'font-sans-bold text-brand-primary' : 'font-sans-medium'
+          active ? 'font-sans-bold text-brand-primary-text' : 'font-sans-medium'
         }`}
       >
         {text}
       </Text>
-      {active && <Icon name="Check" size={18} color={colors.primary} />}
+      {active && <Icon name="Check" size={18} color={colors.primaryText} />}
     </Pressable>
   );
 

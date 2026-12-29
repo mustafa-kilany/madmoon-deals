@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../../db';
 
+import { forStaff } from '../certificates/serverCheck';
 import { problemWhere } from '../orders/problems';
 import { can } from './permissions';
 
@@ -55,7 +56,7 @@ statsRoutes.get('/admin/stats', ...can('orders'), async (_req, res) => {
     prisma.riskFlag.count({ where: { status: 'open' } }),
     // Passed on the text alone (no stamp detector yet) and on sale: an admin should look.
     prisma.testCertificate.count({
-      where: { status: 'passed', stampChecked: false, listing: { status: { in: ['active', 'reserved'] } } },
+      where: forStaff,
     }),
     prisma.user.count({ where: { role: 'courier', suspended: false } }),
     // Open reports (B8.3): listings and accounts someone reported that no admin handled yet.

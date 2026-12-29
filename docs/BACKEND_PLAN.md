@@ -23,14 +23,14 @@ endpoint does), [`DATABASE.md`](DATABASE.md) the database design and [`backend/R
 
 | # | Question | Options | Needed by | Answer |
 |---|---|---|---|---|
-| D1 | Where photos are stored in production | Cloudflare R2 (cheap, no download fees) · AWS S3 · DigitalOcean Spaces | B3 | _R2 recommended_ |
+| D1 | Where photos are stored in production | Cloudflare R2 (cheap, no download fees) · AWS S3 · DigitalOcean Spaces | B3 | **Cloudflare R2** (2026-12-27, the owner left it to Claude: `backend/docs/STORAGE.md`) |
 | D2 | Payment provider (JOD, cards, 3-D Secure, holding money until delivery) | MEPS (Jordanian banks) · a bank's payment gateway · HyperPay · PayTabs · Checkout.com | B7 | |
 | D3 | Email service for codes | Amazon SES (cheapest) · Resend (easiest) · Postmark | B9 (sooner for real users) | **Postmark** (2026-11-02; needs Madmoon Deals' own domain) |
 | D4 | Hosting for the API + database | Railway / Render (easiest) · DigitalOcean App Platform + Managed Postgres · AWS | B12 | |
 | D5 | Admin dashboard | Own web app in this repo (`admin/`, React + Vite) calling the same API · AdminJS (generated, less flexible) | B8 | _Own web app on the same API recommended (see B8)_ |
 | D6 | Reverse geocoding (street from GPS) | Google Geocoding · HERE · Mapbox · self-hosted Nominatim (free) | B7 | **Google** (2026-11-02) |
 | D7 | Search engine | Postgres only (enough to launch) · Meilisearch later for typo tolerance | B2 | _Postgres first_ |
-| D9 | Staff email domain (couriers, admins) | e.g. `@sahla.jo` (the domain Madmoon Deals owns) | B14 | |
+| D9 | Staff email domain (couriers, admins) | e.g. `@madmoondeals.com` (the domain Madmoon Deals owns) | B14 | |
 | D8 | Where refurbished stock comes from (`REFURBISHED_SOURCING.md`) | 1 Jordanian vendors · 2 Madmoon Deals imports graded stock (EU / US / UAE) and sells it · 3 order on demand | B13 | _1 now, 2 next; 3 later_ |
 
 ---
@@ -91,7 +91,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
 - ✅ **B3.8** `PUT /admin/categories/:id/image` (admin only, same image pipeline, logged); the dashboard button
   comes in B8.
 
-## B4 — Selling + test certificates 🟡 (branch `feat/backend-b4-selling`) (needs a Google Vision key for real OCR)
+## B4 — Selling + test certificates 🟡 (branch `feat/backend-b4-selling`) (OCR: our own since 2026-12-26, `backend/docs/OCR.md`)
 - ✅ **B4.1** `POST /listings`: every rule in `API.md` (description ≥ 10 words with the app's own rule,
   seller grades only, the caller's own unused uploads only, auctions 1 h – 14 days, area, brand/model);
   the photos are marked used so the clean-up keeps them.
@@ -104,7 +104,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
   the shop's phone and the date stay readable.
 - ✅ **B4.5** `POST /listings` requires a passed, unused certificate for `requiresTestCertificate` types
   (the seller's, same type, brand, model); `Item.testCertificate` in listing responses, always the blurred copy.
-- ✅ **B4.6** Fake reader for development without a Google Vision key (a passing report for the chosen
+- ✅ **B4.6** Fake reader for tests (`OCR_MODE=fake`) (a passing report for the chosen
   device, today's date, an IMEI from the photo); tests script any page of text. Production without a key: 503.
 
 ## B5 — Safety 🟡 (B5.1–B5.2 built with B6: the app's negotiation service includes them)
@@ -112,6 +112,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
   (`Listing.reportHidden`) until an admin looks (B8).
 - ✅ **B5.2** `POST/GET/DELETE /me/blocked`; blocked users vanish from each other's `GET /listings` (both
   ways); chats, offers and bids in B6.
+- ✅ **B5.4** (2026-12-26) Behaviour checker: a small model of our own learns nightly what's normal and scores accounts (`backend/docs/ACCOUNT-RISK.md`); seven more rules; silent until 200 accounts + 14 days; never flags alone
 - ✅ **B5.3** Risk checker runs after sign-up and log-in, new listing, report and block, plus nightly at 03:00
   (Jordan). Jobs run inside the server (`src/lib/jobs.ts`): nothing must survive a restart, the nightly run
   catches a lost check. With several servers (B12), move them to `pg-boss` on the same PostgreSQL.
@@ -131,7 +132,7 @@ Two kinds (decided 2026-10-30): **users' listing photos** and **admins changing 
 - **Switch the app:** after B7, with `mock.catalog` and `mock.orders` (see B2).
 
 ## B7 — Orders, payments, escrow, delivery 🔨 (branch `feat/backend-b7-orders`; needs D2 and a merchant account, fake provider until then)
-- ✅ **B7.1** `GET /geocode/reverse` (D6), no coordinates stored or logged, 20/hour per user. `GEOCODER=nominatim`
+- ✅ **B7.1** `GET /geocode/reverse` (D6), the lookup's coordinates aren't stored or logged, 20/hour per user. A precise place is kept with the order for the driver (`delivery.spot`, 2026-12-26). `GEOCODER=nominatim`
   (OpenStreetMap, free) for development; streets are often Arabic-only there even for `lang=en`. For launch:
   ✅ `GEOCODER=google` (D6, `GOOGLE_MAPS_API_KEY`; the key's set-up in `backend/docs/GEOCODING.md`).
 - ✅ **B7.2** `POST /orders`: server prices it (3% buyer protection, min 1 JOD; 2 JOD delivery), checks the
@@ -158,7 +159,7 @@ website that calls this same API**. It has no database access and no business ru
 Mobile app ──┐
              ├──► backend/ (Express) ──► PostgreSQL
 Dashboard  ──┘    /v1/*        app endpoints
-(admin.sahla.jo)  /v1/admin/*  admin-only endpoints (role: admin)
+(admin.madmoondeals.com)  /v1/admin/*  admin-only endpoints (role: admin)
 ```
 
 - Every rule (refunds, suspending, approving a certificate) is written **once**, in the backend, and is
@@ -181,7 +182,7 @@ Tasks:
 - ✅ **B8.2** The dashboard web app (`admin/`, React + Vite + TypeScript, shares the app's `src/lib`):
   two-step log-in with the QR code set-up, layout, overview page from `GET /v1/admin/stats` (needs
   attention, money, marketplace; refreshed every minute). `npm run dev` → http://localhost:5174 (5173 is the
-  Figma prototype); `/v1` is proxied to the backend. Demo admin in the seed: `admin@sahla.jo`. CI builds it.
+  Figma prototype); `/v1` is proxied to the backend. Demo admin in the seed: `admin@madmoondeals.com`. CI builds it.
 - ✅ **B8.3** Review queues: **reports** (listings: keep = back on sale, remove = withdrawn + push to the seller;
   accounts: dismiss, or suspend from the user page), **suspicious accounts** (risk flags: dismissed / actioned with
   a note), **test certificates** (the stamp check: the original photo for admins only, approve, or reject = the
@@ -203,7 +204,7 @@ Tasks:
 - ⬜ **B8.7** Vendor connectors for refurbished stock: read a vendor's own online shop with a read-only key they
   give us (WooCommerce, Shopify) or their product feed file (Google Merchant XML/CSV), map it to the import
   rows and run the same import on a schedule. Vendors without a shop keep using the Excel sheet.
-- ⬜ **B8.6** Deploy the dashboard at `admin.sahla.jo` (static hosting); the API allows that origin (CORS).
+- ⬜ **B8.6** Deploy the dashboard at `admin.madmoondeals.com` (static hosting); the API allows that origin (CORS).
   **Turn the authenticator code back on:** remove `ADMIN_2FA=off` from `.env` (it is off in local development
   since 2026-11-01, at the owner's request; production refuses to start with it off), then each admin scans
   their QR code on the next log-in.
@@ -242,12 +243,12 @@ Tasks:
 - ✅ **B12.1** Production settings: `TRUST_PROXY`, security headers (`helmet`), request size limits,
   structured logs (`pino`: method, path, status, time; never query strings, headers or bodies, so no
   tokens, passwords or coordinates; errors scrubbed); error reports (`lib/errorReporter.ts`, on with a `SENTRY_DSN`).
-- 🔨 **B12.2** Deploy: API + managed PostgreSQL, `prisma migrate deploy` on release, `api.sahla.jo` over HTTPS. ✅ `backend/Dockerfile`, `docs/DEPLOY.md`, clean shutdown, health check. ⏸ the host (D4).
+- 🔨 **B12.2** Deploy: API + managed PostgreSQL, `prisma migrate deploy` on release, `api.madmoondeals.com` over HTTPS. ✅ `backend/Dockerfile`, `docs/DEPLOY.md`, clean shutdown, health check. ⏸ the host (D4).
 - 🔨 **B12.3** Daily database backups + a tested restore. ✅ `npm run db:backup`, `db:restore`, `db:restore-test`, `docs/BACKUPS.md`; the drill passed. ⏸ the host's daily schedule.
 - ⬜ **B12.4** Monitoring: uptime check on `/v1/health`, alerts on errors and slow requests.
 - ✅ **B12.5** Load test: `npm run load-test` (60 people, 2 000 listings, browse + search + auctions + bids): 393 requests a second, every p95 under 500 ms. It found the pool deadlock in bidding, now fixed.
 - ✅ **B12.6** Privacy policy + data deletion rules: `privacy/retention.ts`, `auth/deleteAccount.ts`, `GET /me/export`.
-- ⬜ **B12.7** App release builds use `https://api.sahla.jo/v1`; contract server kept for app tests only.
+- ⬜ **B12.7** App release builds use `https://api.madmoondeals.com/v1`; contract server kept for app tests only.
 
 ## B13 — Imported refurbished stock (Madmoon Deals as the seller) ⬜ (D8; see `REFURBISHED_SOURCING.md`)
 - ⬜ **B13.1** Madmoon Deals' own store account (`store-madmoon`) and its terms (grading, warranty, returns).
@@ -263,12 +264,12 @@ Tasks:
 ## B14 — Courier (driver) app 🔨 (orders from B7)
 
 Couriers are **staff**, not customers: nobody can sign up as one. An admin creates the account with a
-**company email** (`@sahla.jo`, D9); the courier sets a password with the emailed code (the normal reset
+**company email** (`@madmoondeals.com`, D9); the courier sets a password with the emailed code (the normal reset
 screen) and then logs in like anyone else, but sees **only the driver screens**: no browsing, selling,
 buying, chats or offers.
 
-- 🔨 **B14.1** Staff accounts: ✅ `npm run staff -- courier "Name" name@sahla.jo` (and `disable`, `list`),
-  ✅ sign-up refuses the staff domain (`STAFF_EMAIL_DOMAIN`, default `sahla.jo`); ✅ `POST /admin/couriers` (+ list,
+- 🔨 **B14.1** Staff accounts: ✅ `npm run staff -- courier "Name" name@madmoondeals.com` (and `disable`, `list`),
+  ✅ sign-up refuses the staff domain (`STAFF_EMAIL_DOMAIN`, default `madmoondeals.com`); ✅ `POST /admin/couriers` (+ list,
   disable, enable) and ✅ the dashboard's Couriers page (B8.4); only the staff domain; an invite code is emailed. Public sign-up refuses the staff
   domain, so nobody can make a look-alike account.
 - ✅ **B14.2** Couriers can only call courier endpoints: everything for customers (listing, offers, chats,

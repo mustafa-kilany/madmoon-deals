@@ -4,6 +4,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import { ApiError } from '../../lib/errors';
 import { coverUrl } from '../catalog/apiItem';
 import { pushPickedUp } from '../notifications/notify';
+import { spotOf } from '../orders/delivery';
 
 // The courier app's list (BACKEND_PLAN B14.3, B14.4), docs/API.md → Couriers.
 // Pickup and drop-off are shown only to the courier the order is assigned to.
@@ -82,6 +83,7 @@ export const toApiDelivery = (order: DeliveryRow, req: Request) => {
     cityId: order.deliveryCityId,
     address: working ? order.deliveryAddress : '',
     ...(working && order.deliveryNotes && { notes: order.deliveryNotes }),
+    ...(working && spotOf(order)),
   },
   assignedAt: (order.assignedAt ?? order.paidAt ?? order.createdAt).toISOString(),
   ...(order.pickedUpAt && { pickedUpAt: order.pickedUpAt.toISOString() }),

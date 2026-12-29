@@ -39,7 +39,7 @@ Read from this file, `BACKEND_REVIEW.md`, git and `gh` on 2026-11-11. Nothing wa
 
 **The owner, alongside, starting now** 👤
 
-* B1 to B4, slowest first: the payment provider (with the seven questions in Part E), the MoDEE packet, `sahla.jo`, the Google Play account. None is started and everything after Part A waits for them.
+* B1 to B4, slowest first: the payment provider (with the seven questions in Part E), the MoDEE packet, `madmoondeals.com`, the Google Play account. None is started and everything after Part A waits for them.
 * A5.2 the upload key and its two copies; A5.5 a copy of `backend/.env` off this PC.
 * Three decisions: A5.1 (the toast over the Quick Add row), A6.5 (M5, a `shared/` folder), and the ones under Part E (the hold after delivery, who pays the delivery fee on a cancel, who holds the money).
 
@@ -111,10 +111,13 @@ The emulator has no real radio, camera, GPS or notification tray. Nothing has ev
 |---|---|---|---|
 | A5.1 | Decide: the error toast on the auction screen covers the Quick Add row until it goes. Move the toast above the row, or leave it. | 👤 decides, 🤖 builds | ⬜ |
 | A5.2 | Create the upload key by `RELEASE_SIGNING.md`. Copy the key file and its passwords to two places that aren't this PC (a USB stick and a password manager). Losing it means never updating the app on Google Play. | 👤 | ⬜ |
-| A5.3 | The real support email (now the default `support@sahla.jo`) and the staff email domain (D9). Both wait for the domain, B3. | 👤 | ⬜ |
+| A5.3 | The real support email (now the default `support@madmoondeals.com`) and the staff email domain (D9). Both wait for the domain, B3. | 👤 | ⬜ |
 | A5.4 | `LAUNCH_READINESS.md` §4: its boxes still say ⬜ for work finished since. Bring it up to date or point it here. | 🤖 | ✅ 2026-11-10 |
 | A5.5 | A copy of `backend/.env` somewhere safe that isn't this PC: it isn't in git, and `ID_HASH_SECRET` can never change once real IDs are stored. | 👤 | ⬜ |
 | A5.6 | Rerun Maestro 01 to 11 once on the merged `main` (02 to 05, 08 and 09 last ran before the auction extension). | 🤖 | ⬜ |
+| A5.7 | The app's Sell form: Publish stays greyed out until every part passes the rules, with a line under it saying what's still needed, as the website does (the owner's decision of 2026-12-06, `web-app/PLAN.md` W6.1). A Maestro check. | 🤖 | ⬜ |
+| A5.8 | The app's Make Offer: Send Offer stays off until the amount is a positive number (today "abc" is sent and the answer is "Enter a valid card number"), and a refusal shows the server's reason instead of always "Something went wrong", as the website does (`web-app/PLAN.md` W5.2). | 🤖 | ⬜ |
+| A5.9 | The app's offer card in a chat: on a phone, Accept and Reject squeeze their words letter by letter (`docs/app-screens` `20-chat`). Let them wrap onto their own lines, as the website does (`web-app/PLAN.md` W5.2). | 🤖 | ⬜ |
 
 ### A6. From the backend review, no account needed
 
@@ -138,14 +141,14 @@ Start B1 to B4 this week: they take days or weeks and nothing in Part A waits fo
 |---|---|---|---|---|
 | B1 | **Payment provider** (D2) 👤 | 1. Ask two or three (a Jordanian bank's gateway, HyperPay, PayTabs) for: JOD, cards with 3-D Secure, **holding money until delivery then paying the seller**, fees, the papers they need. Also the questions in Part E, above all whether **they** hold the money and pay sellers (a "marketplace" or "split payment" product). 2. Choose (D2). 3. Company papers, contract. 4. Test keys → 🤖 builds B7.9 against their test mode. 5. Live keys. | Real money | Longest |
 | B2 | **MoDEE / Sanad** 👤 | Send the packet written 2026-11-04. Then 🤖 builds B11 against their test system. | Identity verification | Long |
-| B3 | **`sahla.jo`** 👤 | Register at dns.jo (available on 2026-11-04; the report has the papers and prices). Then 🤖 lists the DNS records as each service needs them. | Email, staff domain, final addresses | Days |
+| B3 | **`madmoondeals.com`** 👤 | Chosen 2026-11-27, after the rename. Check it is free, then buy it (about $11 a year; a `.com` needs no company papers). `madmoondeals.jo` at dns.jo (50 JOD a year, the company registration certificate) is the alternative. Then 🤖 lists the DNS records as each service needs them. | Email, staff domain, final addresses | Days |
 | B4 | **Google Play Console** 👤 | Account, the one-time fee, identity check. Then: app entry, Play App Signing, its SHA-1 into Firebase (Google sign-in breaks in release without it), store text and screenshots in Arabic and English, data-safety form, privacy policy address. | Releasing | Days |
 | B5 | **Host + database** (D4) 👥 | 1. Check on the pricing page: price, PostgreSQL 18, WebSockets, a region near Jordan, the database's connection limit. 2. One small server, one small database, **test copy**. 3. Settings by `DEPLOY.md`. 4. `/v1/health` answers. | Part C | 2–4 hours |
-| B6 | **Cloudflare R2** (D1) 👥 | Public and private buckets, keys, `npm run check:storage`. | Photos in production | 20 min |
+| B6 | ✅ **Cloudflare R2** (D1, decided 2026-12-27) 👥 | Done 2026-12-28 by `backend/docs/STORAGE.md`: the two buckets, `files.madmoondeals.com`, the keys in Render (environment group `madmoon-photo-storage`), and a test photo that survived a restart. Cloudflare emails the owner at 80% of each free limit. | Photos in production | 20 min |
 | B7 | **Postmark** 👥 | After B3. Account, the domain's DNS records, approval, `MAIL_MODE=postmark`, a real code to a real inbox. | Real email | 1–2 days |
 | B8 | **Sentry** 👥 | Project, `SENTRY_DSN`, throw a test error, see it arrive with no personal data in it. Then the app and dashboard sides (S0.10). | Seeing production errors | 15 min + 🤖 half a day |
 | B9 | **Keys** 👤 | Make a new Maps key and delete the old one (it was pasted into a chat on 2026-11-02). Restrict it to the app's package and SHA-1. Restrict the Firebase key the same way (S0.6, S0.7). | A safe release | 20 min |
-| B10 | **Google Vision** 👥 | Key restricted to the Vision API, `GOOGLE_VISION_API_KEY`, one real certificate photo read. | Real OCR | 15 min |
+| B10 | ✅ **OCR** 🤖 | Google Vision dropped (the owner, 2026-12-26): the server reads photos itself with PaddleOCR (`backend/docs/OCR.md`). Left 👥: try about 20 real certificates and screenshots. | Real OCR | 15 min |
 | B11 | **Apple Developer + a Mac** 👤 | Yearly fee. iOS build, Apple sign-in on both platforms, iPhone push key. Not possible from this PC. | iPhone, and the Apple button on Android | Account: days |
 | B12 | **Lawyer** 👤 | Reads the privacy policy and terms in the app. Answers: may customer data be stored outside Jordan (decides the region in B5), is the escrow model allowed without a licence, what the consumer law requires for returns. | Launch | Their time |
 
@@ -161,7 +164,7 @@ Start B1 to B4 this week: they take days or weeks and nothing in Part A waits fo
 | C6 | An uptime monitor on `/v1/health` (a free one is enough) that emails the owner. | 👥 | ⬜ |
 | C7 | The dashboard deployed with `VITE_API_URL`, `ADMIN_ORIGIN` set to its address; sign in with the authenticator code. | 👥 | ⬜ |
 | C8 | `check:attack` against the test copy from outside. | 🤖 | ⬜ |
-| C9 | When B3, B7, B1 are in: `api.sahla.jo` and `admin.sahla.jo`, real email, one real payment in the provider's test mode from pay to payout. | 👥 | ⬜ |
+| C9 | When B3, B7, B1 are in: `api.madmoondeals.com` and `admin.madmoondeals.com`, real email, one real payment in the provider's test mode from pay to payout. | 👥 | ⬜ |
 
 ## Part E: real payments (B7.9), designed from the review
 

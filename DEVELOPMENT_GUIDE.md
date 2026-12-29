@@ -190,7 +190,7 @@ Porting classes: prototype `font-heading font-black` → `font-heading-black`; p
 5. Switching language calls `changeLanguage()` (`src/i18n`): it saves the choice, calls
    `I18nManager.allowRTL()` + `forceRTL()` and **restarts the app** (`react-native-restart`); React
    Native only applies direction changes on reload. `index.js` also re-applies the saved direction at
-   startup, so an Arabic-language phone still opens in English LTR on first launch.
+   startup, so an English-language phone still opens in Arabic RTL on first launch.
 6. Test every screen in **both** Arabic and English before it is marked done.
 
 ### 3.2 Money and payments
@@ -332,11 +332,12 @@ frontend/                       # the app (the repo root also has backend/ and d
 │   ├── config.ts               # apiBaseUrl, per-service mock switches (§4.4)
 │   ├── services/               # Data access, one folder per domain (§4.4)
 │   │   ├── api/                # HTTP client, ApiError, tokenStorage
-│   │   ├── catalog/            # types.ts (interface) · mock.ts · http.ts · index.ts (picks one)
+│   │   ├── catalog/            # types.ts (interface) · mock.ts · http.ts · dto.ts · index.ts (picks one)
 │   │   ├── auth/               # same shape
 │   │   ├── payments/           # card tokenization (provider SDK later)
 │   │   ├── mock/               # mock backend: seed data, demo account, latency, storage
-│   │   └── queryClient.ts      # TanStack Query client + all query keys
+│   │   ├── queryClient.ts      # TanStack Query client (re-exports the keys)
+│   │   └── queryKeys.ts        # all query keys (shared with the website)
 │   ├── store/                  # Global client state (Zustand)
 │   ├── lib/                    # formatJOD, itemKey, validators, types.ts
 │   └── hooks/                  # Cross-feature hooks
@@ -400,10 +401,12 @@ screen → hook (features/*/hooks, TanStack Query) → service interface (servic
 - The mock behaves like a server: simulated latency, accounts and sessions stored on the device,
   the token read like an `Authorization` header, and the contract's error codes
   (`EMAIL_TAKEN`, `INVALID_CREDENTIALS`, …). Loading and error states are therefore real today.
-  Demo account: `ahmad@sahla.jo` / `sahla1234`.
-- `http.ts` files are written to the contract and map wire format to app types (e.g. ISO dates →
-  timestamps, `imageUrl` → image source). `__tests__/apiClient.test.ts` checks them with a fake
-  `fetch`.
+  Demo account: `ahmad@madmoondeals.com` / `madmoon1234`.
+- `http.ts` files are written to the contract. The wire types and their converters to app types
+  (e.g. ISO dates → timestamps, `imageUrl` → image source) are in the area's `dto.ts`, which
+  imports no client and no React Native, so the customer website (`web-app/`) uses the same ones
+  (`web-app/src/shared.test.ts` fails on any React Native reaching them). `__tests__/apiClient.test.ts`
+  checks the mapping with a fake `fetch`.
 - Errors are `ApiError` with a `code`; screens show `t(errorMessageKey(error))`. A 401 signs out.
 - The session token lives in `services/api/tokenStorage.ts` (MMKV). **Before release** move it
   to the keychain (`react-native-keychain`) — only that file changes.
@@ -411,8 +414,8 @@ screen → hook (features/*/hooks, TanStack Query) → service interface (servic
   later) and the API stores the token.
 
 **Adding an endpoint:** (1) describe it in `docs/API.md`, (2) add the method to the service's
-`types.ts`, (3) implement it in `mock.ts` and `http.ts`, (4) expose it through a hook, (5) test
-the mock (and the mapping, if any).
+`types.ts`, (3) implement it in `mock.ts` and `http.ts` (a new answer shape's converter in `dto.ts`),
+(4) expose it through a hook, (5) test the mock (and the mapping, if any).
 
 ---
 
@@ -484,7 +487,7 @@ Each phase ends with a working build on an Android emulator (and iOS, see §6.3)
 - Order tracking (`features/orders`): order number, escrow timeline, delivery PIN, pull to refresh.
 - Courier: same app, `user.role === 'courier'` (decision §8 #7). "Confirm a Delivery" in the
   menu → order number + PIN → server validates → escrow released. Demo courier:
-  `courier@sahla.jo` / `sahla1234` (mock backend).
+  `courier@madmoondeals.com` / `madmoon1234` (mock backend).
 - **Still open:** the real payment provider SDK and its card field replace the typed card number
   once the provider is chosen (§8 #4); won-auction checkout waits for auction closing on the
   server (Phase 7); the contract server has no `/orders` routes yet.
@@ -668,7 +671,7 @@ Added in Phase 3:
 | `@babel/plugin-transform-export-namespace-from` (dev) | 7.29 | Zod 4 uses `export * as`, which the RN Babel preset doesn't compile. After changing `babel.config.js`, restart Metro with `--reset-cache` |
 
 Not installed (changed from the original plan):
-- `react-native-localize`: not needed, since the app always opens in English (§8 decision 2).
+- `react-native-localize`: not needed, since the app always opens in Arabic (§8 decision 2).
 - `@gorhom/bottom-sheet`: not needed; the Phase 2 sheets use `Modal` + Reanimated.
 
 On macOS / cloud iOS builds: `cd ios && pod install`.
@@ -705,7 +708,7 @@ On macOS / cloud iOS builds: `cd ios && pod install`.
 | # | Question | Needed by |
 |---|---|---|
 | ~~1~~ | ~~Palette~~ → **Decided:** sage green / brick red / warm cream (§2.1) | ✅ |
-| ~~2~~ | ~~Default language~~ → **Decided:** English on first launch; user can switch to Arabic in Profile / sidebar, and the choice is saved | ✅ |
+| ~~2~~ | ~~Default language~~ → **Decided:** Arabic on first launch (2026-12-26; English before); user can switch to English on Home, in Profile or the sidebar, and the choice is saved | ✅ |
 | 3 | Backend: custom API (Node/NestJS, Laravel, …) or BaaS (Firebase, Supabase)? | Phase 3 |
 | 4 | Payment provider with Jordan / JOD support and escrow-style holds | Phase 6 |
 | 5 | ID verification: manual review or a KYC provider? | Phase 3 |

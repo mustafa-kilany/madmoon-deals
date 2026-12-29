@@ -1,4 +1,4 @@
-// Home tab (prototype HomeDashboard): header with menu, greeting, saved and
+// Home tab (prototype HomeDashboard): header with menu, the app's name, saved and
 // language switch; search shortcut, category grid, the Certified Refurbished
 // banner, recently viewed rail, and the featured live auction.
 
@@ -19,7 +19,6 @@ import { emptyFilters } from '@/lib/browsing';
 import { formatJOD } from '@/lib/money';
 import type { Item } from '@/lib/types';
 import { useUiStore } from '@/store/uiStore';
-import { useUser } from '@/features/auth/sessionStore';
 import { colors } from '@/theme/colors';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { iconSize } from '@/theme/spacing';
@@ -45,7 +44,6 @@ export function HomeScreen() {
   const lang = useLang();
   const localized = useLocalized();
   const openSidebar = useUiStore(s => s.openSidebar);
-  const user = useUser();
   const savedCount = useFavoritesStore(s => s.ids.length);
   const recentIds = useHistoryStore(s => s.recentItemIds);
   const { categories, isLoading, isError, refetch } = useCatalogMeta();
@@ -67,10 +65,9 @@ export function HomeScreen() {
           <Icon name="Menu" size={iconSize.nav} />
         </Pressable>
         <MadmoonMark size={36} />
-        <Heading className="flex-1 text-xl" numberOfLines={1}>
-          {user
-            ? t('home.welcomeUser', { name: user.name })
-            : t('home.welcome')}
+        {/* The name, never cut off: on a narrow phone it takes two lines beside the logo. */}
+        <Heading className="flex-1 text-lg leading-6" numberOfLines={2}>
+          {t('common.appName')}
         </Heading>
       </View>
       <View className="flex-row items-center gap-1">
@@ -83,7 +80,7 @@ export function HomeScreen() {
         >
           <Icon name="Heart" size={iconSize.nav} />
           {savedCount > 0 && (
-            <View className="absolute -end-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-brand-surface bg-brand-primary px-1">
+            <View className="absolute -end-0.5 -top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-brand-surface bg-brand-primary-text px-1">
               <Text className="font-heading-black text-[10px] leading-3 text-brand-on-primary">
                 {savedCount}
               </Text>
@@ -116,12 +113,15 @@ export function HomeScreen() {
           <Pressable
             onPress={() => navigation.navigate('Search')}
             accessibilityRole="search"
-            className="flex-row items-center gap-3 rounded-full border border-brand-border bg-brand-surface px-4 py-4 shadow-sm"
+            className="flex-row items-center gap-3 rounded-full border-2 border-brand-primary-text bg-brand-surface py-2 pe-2 ps-5 shadow-md active:scale-[0.98]"
           >
-            <Icon name="Search" size={20} color={colors.warmgray} />
-            <Text className="font-sans-bold text-brand-warmgray">
+            {/* leading-7: the dots under Arabic letters need the room. */}
+            <Text className="flex-1 font-sans-bold text-base leading-7" numberOfLines={1}>
               {t('home.searchPlaceholder')}
             </Text>
+            <View className="h-11 w-11 items-center justify-center rounded-full bg-brand-primary-text">
+              <Icon name="Search" size={iconSize.nav} color={colors.onPrimary} />
+            </View>
           </Pressable>
 
           <View className="-mx-1.5 flex-row flex-wrap gap-y-4">
@@ -204,13 +204,13 @@ function RefurbishedBanner() {
           {brands.slice(0, 4).join(' · ')}
         </Text>
         <View className="mt-auto flex-row items-center gap-1 pt-3">
-          <Text className="font-sans-bold text-sm text-brand-primary">
+          <Text className="font-sans-bold text-sm text-brand-primary-text">
             {t('refurbished.shop')}
           </Text>
           <Icon
             name={I18nManager.isRTL ? 'ChevronLeft' : 'ChevronRight'}
             size={16}
-            color={colors.primary}
+            color={colors.primaryText}
           />
         </View>
       </View>
@@ -243,7 +243,7 @@ function FeaturedAuction({ item }: { item: Item }) {
           accessibilityRole="button"
           className="py-2"
         >
-          <Text className="font-sans-bold text-sm text-brand-primary">
+          <Text className="font-sans-bold text-sm text-brand-primary-text">
             {t('home.seeAll')}
           </Text>
         </Pressable>
@@ -257,7 +257,7 @@ function FeaturedAuction({ item }: { item: Item }) {
             resizeMode="cover"
             accessibilityIgnoresInvertColors
           />
-          <View className="absolute start-3 top-3 rounded-full bg-brand-primary px-3 py-1 shadow-md">
+          <View className="absolute start-3 top-3 rounded-full bg-brand-primary-text px-3 py-1 shadow-md">
             <Text className="font-sans-bold text-xs text-brand-on-primary">
               {t('home.hotBid')}
             </Text>
@@ -289,7 +289,7 @@ function FeaturedAuction({ item }: { item: Item }) {
             onPress={() => openItem(item)}
             accessibilityRole="button"
             accessibilityLabel={`${t('card.bidNow')}: ${title}`}
-            className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary py-3 active:scale-[0.98]"
+            className="mt-3 flex-row items-center justify-center gap-2 rounded-xl bg-brand-primary-text py-3 active:scale-[0.98]"
           >
             <Icon name="Gavel" size={20} color={colors.onPrimary} />
             <Text className="font-sans-bold text-base text-brand-on-primary">

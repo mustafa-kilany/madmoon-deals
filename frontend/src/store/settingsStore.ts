@@ -1,4 +1,4 @@
-// User settings that survive restarts. The app opens in English on first
+// User settings that survive restarts. The app opens in Arabic on first
 // launch; switching language goes through `changeLanguage` (src/i18n), which
 // also flips the layout direction and restarts the app.
 
@@ -15,7 +15,7 @@ type SettingsState = {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     set => ({
-      lang: 'en',
+      lang: 'ar',
       setLang: lang => set({ lang }),
     }),
     { name: 'settings', storage: zustandStorage },

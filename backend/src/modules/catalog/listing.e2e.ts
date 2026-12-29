@@ -31,15 +31,15 @@ before(async () => {
   await new Promise(resolve => server.once('listening', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
   await prisma.user.create({
-    data: { id: sellerId, name: 'Rana', email: 'rana.e2e@sahla.jo', passwordHash: await hashPassword('sahla1234') },
+    data: { id: sellerId, name: 'Rana', email: 'rana.e2e@madmoondeals.com', passwordHash: await hashPassword('madmoon1234') },
   });
   await prisma.listing.createMany({
-    data: [listing('e2e-old', 'sold', 30), listing('e2e-new', 'active', 5), listing('e2e-gone', 'withdrawn', 1)],
+    data: [listing('e2e-first', 'active', 60), listing('e2e-old', 'sold', 30), listing('e2e-new', 'active', 5), listing('e2e-gone', 'withdrawn', 1)],
   });
   const login = await fetch(`${base}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: 'rana.e2e@sahla.jo', password: 'sahla1234' }),
+    body: JSON.stringify({ email: 'rana.e2e@madmoondeals.com', password: 'madmoon1234' }),
   });
   token = (await login.json()).token;
 });
@@ -51,13 +51,12 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-test('GET /listings/:id: active and sold listings open; deleted and unknown are 404', async () => {
+test('GET /listings/:id: active listings open; sold, deleted and unknown are 404', async () => {
   const item = await (await fetch(`${base}/listings/e2e-new`)).json();
   assert.equal(item.id, 'e2e-new');
   assert.deepEqual(item.seller, { ar: 'Rana', en: 'Rana' });
   assert.equal(item.sellerId, sellerId);
-  assert.equal((await (await fetch(`${base}/listings/e2e-old`)).json()).status, 'sold');
-  for (const id of ['e2e-gone', 'nope']) {
+  for (const id of ['e2e-old', 'e2e-gone', 'nope']) {
     const r = await fetch(`${base}/listings/${id}`);
     assert.equal(r.status, 404);
     assert.equal((await r.json()).error.code, 'NOT_FOUND');
@@ -80,11 +79,11 @@ test('POST /listings/:id/views counts each viewer once a day', async () => {
   assert.equal((await fetch(`${base}/listings/nope/views`, { method: 'POST' })).status, 404);
 });
 
-test('GET /me/listings: the seller’s listings, newest first, without deleted ones', async () => {
+test('GET /me/listings: the seller’s listings, newest first, without sold or deleted ones', async () => {
   const r = await fetch(`${base}/me/listings`, { headers: { Authorization: `Bearer ${token}` } });
   assert.deepEqual(
     (await r.json()).map((i: { id: string }) => i.id),
-    ['e2e-new', 'e2e-old'],
+    ['e2e-new', 'e2e-first'],
   );
   assert.equal((await fetch(`${base}/me/listings`)).status, 401);
 });

@@ -54,7 +54,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
             accessibilityIgnoresInvertColors
           />
           {item.verified && (
-            <View className="absolute start-2 top-2 flex-row items-center gap-1 rounded-full bg-brand-success px-2 py-1 shadow-sm">
+            <View className="absolute start-2 top-2 flex-row items-center gap-1 rounded-full bg-brand-primary-text px-2 py-1 shadow-sm">
               <Icon name="BadgeCheck" size={12} color={colors.onPrimary} />
               <Text className="font-sans-bold text-xs text-brand-on-primary">
                 {t('card.verified')}
@@ -107,9 +107,9 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
           <Price fils={item.priceFils} className="text-lg" />
           {item.refurbished && !auction ? (
             <View className="mt-1 flex-row items-center gap-1">
-              <Icon name="Shield" size={14} color={colors.primary} />
+              <Icon name="Shield" size={14} color={colors.primaryText} />
               <Text
-                className="flex-1 font-sans-bold text-xs text-brand-primary"
+                className="flex-1 font-sans-bold text-xs text-brand-primary-text"
                 numberOfLines={1}
               >
                 {item.refurbished.warrantyMonths
@@ -139,7 +139,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
             disabled={ended}
             accessibilityRole="button"
             accessibilityState={{ disabled: ended }}
-            className={`min-h-11 flex-row items-center justify-center gap-1.5 rounded-xl bg-brand-primary py-2.5 active:scale-[0.98] ${
+            className={`min-h-11 flex-row items-center justify-center gap-1.5 rounded-xl bg-brand-primary-text py-2.5 active:scale-[0.98] ${
               ended ? 'opacity-40' : ''
             }`}
           >

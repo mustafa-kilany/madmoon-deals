@@ -37,7 +37,7 @@ export function LocationPrompt({
           className="w-full max-w-sm gap-4 rounded-3xl bg-brand-surface p-6"
         >
           <View className="h-14 w-14 items-center justify-center self-center rounded-full bg-brand-success-soft">
-            <Icon name="MapPin" size={28} color={colors.primary} />
+            <Icon name="MapPin" size={28} color={colors.primaryText} />
           </View>
           <Heading className="text-center text-xl">
             {t('checkout.locationPrompt.title')}

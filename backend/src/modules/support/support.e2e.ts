@@ -14,7 +14,7 @@ import { fakePushes } from '../notifications/push';
 
 let base = '';
 const server = app.listen(0);
-const EMAILS = ['help.buyer@example.com', 'e2e.help.rider@sahla.jo', 'e2e.help.support@sahla.jo', 'e2e.help.finance@sahla.jo'];
+const EMAILS = ['help.buyer@example.com', 'e2e.help.rider@madmoondeals.com', 'e2e.help.support@madmoondeals.com', 'e2e.help.finance@madmoondeals.com'];
 const people: { id: string; token: string }[] = [];
 const [buyer, rider, support, finance] = [0, 1, 2, 3].map(i => () => people[i]);
 const PHONE = 'fcm-help-buyer-0123456789abcdefghij';

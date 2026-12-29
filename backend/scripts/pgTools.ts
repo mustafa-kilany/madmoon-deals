@@ -38,6 +38,7 @@ export function run(tool: string, args: string[], env: NodeJS.ProcessEnv) {
   return r.stdout;
 }
 
+// Keeps the app's old name on purpose: every backup made so far starts with it.
 const MAGIC = Buffer.from('SAHLABK1');
 const keyFrom = (secret: string) => createHash('sha256').update(secret).digest();
 

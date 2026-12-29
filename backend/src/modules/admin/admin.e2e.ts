@@ -12,7 +12,7 @@ import { currentStep, totpCode } from './totp';
 
 let base = '';
 const server = app.listen(0);
-const ADMIN = 'e2e.dash.admin@sahla.jo';
+const ADMIN = 'e2e.dash.admin@madmoondeals.com';
 const CUSTOMER = 'dash.customer@example.com';
 const PASSWORD = 'adminpass1';
 
@@ -47,14 +47,14 @@ after(async () => {
 
 test('only admins with the right password get a ticket; the first one sets up the app', async () => {
   assert.deepEqual([(await login(ADMIN, 'wrongpass1')).status, (await login(ADMIN, 'wrongpass1')).body.error.code], [401, 'INVALID_CREDENTIALS']);
-  assert.equal((await login('nobody@sahla.jo')).status, 401);
+  assert.equal((await login('nobody@madmoondeals.com')).status, 401);
   assert.deepEqual([(await login(CUSTOMER)).status, (await login(CUSTOMER)).body.error.code], [403, 'FORBIDDEN']);
 
   const first = await login();
   assert.equal(first.status, 200);
   assert.ok(first.body.challenge);
   assert.match(first.body.setup.secret, /^[A-Z2-7]{32}$/);
-  assert.match(first.body.setup.otpauthUrl, /^otpauth:\/\/totp\/Madmoon%20Deals%20Admin%3Ae2e\.dash\.admin%40sahla.jo\?secret=/);
+  assert.match(first.body.setup.otpauthUrl, /^otpauth:\/\/totp\/Madmoon%20Deals%20Admin%3Ae2e\.dash\.admin%40madmoondeals.com\?secret=/);
   secret = first.body.setup.secret;
   // Until a code is accepted, every try shows the same secret (the app already scanned it).
   assert.equal((await login()).body.setup.secret, secret);
@@ -134,12 +134,12 @@ test('the audit log lists log-ins and changes, newest first; log-out ends the to
   const mine = actions.body.filter((a: { admin: { email: string } | null }) => a.admin?.email === ADMIN);
   assert.deepEqual(mine.map((a: { action: string }) => a.action).slice(0, 2), ['admin.login', 'admin.2fa_setup']);
 
-  await call('POST', '/admin/couriers', { name: 'E2E Dash Van', email: 'e2e.dash.van@sahla.jo' }, dashboard);
-  const van = await prisma.user.findUniqueOrThrow({ where: { email: 'e2e.dash.van@sahla.jo' } });
+  await call('POST', '/admin/couriers', { name: 'E2E Dash Van', email: 'e2e.dash.van@madmoondeals.com' }, dashboard);
+  const van = await prisma.user.findUniqueOrThrow({ where: { email: 'e2e.dash.van@madmoondeals.com' } });
   const forVan = await call('GET', `/admin/actions?targetType=user&targetId=${van.id}`, undefined, dashboard);
   assert.deepEqual(
     forVan.body.map((a: { action: string; target: unknown; details: unknown }) => [a.action, a.target, a.details]),
-    [['courier.create', { type: 'user', id: van.id }, { email: 'e2e.dash.van@sahla.jo' }]],
+    [['courier.create', { type: 'user', id: van.id }, { email: 'e2e.dash.van@madmoondeals.com' }]],
   );
   await prisma.adminAction.deleteMany({ where: { targetId: van.id } });
   await prisma.user.delete({ where: { id: van.id } });

@@ -9,6 +9,8 @@ import { prisma } from '../../db';
 import { env } from '../../env';
 import { logger } from '../../lib/logger';
 import { sessionForToken } from '../auth/tokens';
+import { cookieToken } from '../auth/webSession';
+import { hasPage } from '../catalog/listingQuery';
 import type { Prisma } from '../../generated/prisma/client';
 import type { toApiBid } from './shapes';
 
@@ -80,6 +82,7 @@ const refuse = (socket: Duplex, status: number) => {
 function originAllowed(req: IncomingMessage) {
   const origin = req.headers.origin;
   if (!origin) return true;
+  if (env.WEB_ORIGIN && origin === env.WEB_ORIGIN) return true; // the customer website (W1.4)
   try {
     const { host } = new URL(origin);
     return host === req.headers.host || (!!env.PUBLIC_URL && host === new URL(env.PUBLIC_URL).host);
@@ -261,7 +264,11 @@ export function attachLive(server: Server, app: Express, options: Partial<LiveOp
       let sessionId: string | undefined;
       if (isAccount) {
         // Only in a header: an address ends up in logs.
-        const token = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
+        const header = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
+        // W1.4: a browser can't send that header, so the website's cookie counts, but only on a
+        // connection from the website's own pages: a page elsewhere can't listen in as the person.
+        const fromWebsite = !!env.WEB_ORIGIN && req.headers.origin === env.WEB_ORIGIN;
+        const token = header ?? (fromWebsite ? cookieToken(req as Request) : undefined);
         const session = token ? await sessionForToken(token) : undefined;
         if (!session) return refuse(socket, 401);
         if (session.user.suspended) return refuse(socket, 403);
@@ -270,7 +277,7 @@ export function attachLive(server: Server, app: Express, options: Partial<LiveOp
       } else {
         const listingId = auction![1];
         const listing = await prisma.listing.findUnique({ where: { id: listingId }, select: { saleType: true, status: true } });
-        if (!listing || listing.status === 'withdrawn' || listing.saleType !== 'auction') return refuse(socket, 404);
+        if (!hasPage(listing) || listing?.saleType !== 'auction') return refuse(socket, 404);
         room = { map: watchers, key: listingId };
       }
       if (stopped || !listening) return refuse(socket, 503);

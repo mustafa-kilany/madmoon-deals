@@ -19,14 +19,15 @@ Written so it is one setting away once the host is chosen (decision D4). Everyth
    | `NODE_ENV` | `production` |
    | `DATABASE_URL` | From the database. A user that isn't a superuser. |
    | `JWT_SECRET`, `ID_HASH_SECRET` | From step 3 |
-   | `PUBLIC_URL` | `https://api.sahla.jo` |
-   | `ADMIN_ORIGIN` | `https://admin.sahla.jo` |
+   | `PUBLIC_URL` | `https://api.madmoondeals.com` |
+   | `ADMIN_ORIGIN` | `https://admin.madmoondeals.com` |
+   | `WEB_ORIGIN` | `https://madmoondeals.com` (the customer website; required) |
    | `TRUST_PROXY` | `1` behind the host's load balancer (rate limits use the real address) |
    | `STORAGE` + `S3_*` + `FILES_PUBLIC_URL` | `docs/STORAGE.md` |
    | `MAIL_MODE=postmark`, `POSTMARK_SERVER_TOKEN`, `MAIL_FROM` | `docs/EMAIL.md` |
    | `SUPPORT_EMAIL`, `STAFF_EMAIL_DOMAIN` | The real ones |
    | `PUSH_MODE=fcm`, `FIREBASE_SERVICE_ACCOUNT` | The JSON itself (no files on most hosts) |
-   | `GEOCODER=google`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_VISION_API_KEY`, `GOOGLE_CLIENT_IDS` | Restricted keys |
+   | `GEOCODER=google`, `GOOGLE_MAPS_API_KEY`, `GOOGLE_CLIENT_IDS` | Restricted keys |
    | `SENTRY_DSN` | When there is a Sentry project |
    | `RELEASE` | The commit, if the host can set it: error reports then name the version |
 
@@ -44,7 +45,7 @@ Written so it is one setting away once the host is chosen (decision D4). Everyth
 ## The first admin
 
 ```
-npm run staff -- admin "Your Name" you@sahla.jo owner
+npm run staff -- admin "Your Name" you@madmoondeals.com owner
 ```
 Set the password with the emailed code, then the dashboard's first log-in shows the QR code. `npm run db:seed` refuses to run in production.
 
@@ -65,7 +66,7 @@ If either is wrong nothing breaks: the server notices it can't hear itself (`Liv
 One server is enough to launch: it held 2 000 live connections in the two-server test (`npm run balancer-test`, `docs/INTERNAL_READINESS_PLAN.md`). Several work too, since 2026-11-10:
 
 * **Rate limits** are counted in the database (`RateLimit` table, `lib/rateLimit.ts`), so every server counts together. Only the flood fence (3 000 requests a minute per address) is counted per server.
-* **Daily jobs** (money check, retention, risk check) run on one server only: the first to claim the day in `JobRun` runs it.
+* **Daily jobs** (money check, retention, risk check, quiet listings) run on one server only: the first to claim the day in `JobRun` runs it.
 * **Live connection limits** (`LIVE_MAX_CONNECTIONS`, 1 000 per address, 600 new a minute per address) are per server: two servers let one address hold twice as many. That's fine: they guard each server's memory.
 * **Background jobs** (pushes, emails sent after the answer, risk checks) wait in the `Job` table: any server runs each once, a failure is tried again 5 times, and a deploy or crash loses nothing. One that failed every try keeps its reason (`lastError`) for 30 days: `SELECT name, "lastError", "failedAt" FROM "Job" WHERE "failedAt" IS NOT NULL;`
 * **Daily jobs** also catch up: a server starting after the hour runs that day's if nobody did.

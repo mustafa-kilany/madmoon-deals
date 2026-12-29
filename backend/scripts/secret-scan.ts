@@ -9,7 +9,7 @@ const PATTERNS: [string, RegExp][] = [
   ['Private key', /-----BEGIN (?:RSA |EC |OPENSSH |)PRIVATE KEY-----/g],
   ['AWS key', /\bAKIA[0-9A-Z]{16}\b/g],
   ['Anthropic key', /\bsk-ant-[0-9A-Za-z_-]{20,}/g],
-  ['Madmoon Deals store key', /\bsahla_sk_[0-9A-Za-z_-]{30,}/g],
+  ['Madmoon Deals store key', /\b(?:madmoon|sahla)_sk_[0-9A-Za-z_-]{30,}/g],
   ['Postmark token', /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b(?=.*(?:POSTMARK|postmark))/gi],
   ['Database URL with a password', /postgres(?:ql)?:\/\/[^:\s"'`]+:(?!YOUR_PASSWORD|postgres@|build@|password@|PASSWORD@)[^@\s"'`]{4,}@(?!localhost:5432\/madmoon_?test|127\.0\.0\.1:1\/)[^\s"'`]+/g],
   ['JWT secret value', /JWT_SECRET\s*=\s*["']?(?!["']?\s*$)[A-Za-z0-9_-]{32,}/g],
@@ -24,9 +24,9 @@ const SAMPLES: Record<string, string> = {
   'Private key': '-----BEGIN ' + 'PRIVATE KEY-----',
   'AWS key': 'AKIA' + 'B'.repeat(16),
   'Anthropic key': 'sk-ant-' + 'b'.repeat(24),
-  'Madmoon Deals store key': 'sahla_sk_' + 'b'.repeat(32),
+  'Madmoon Deals store key': 'madmoon_sk_' + 'b'.repeat(32),
   'Postmark token': 'POSTMARK=' + ['aaaaaaaa', 'bbbb', 'cccc', 'dddd', 'eeeeeeeeeeee'].join('-') + ' postmark',
-  'Database URL with a password': 'postgresql://madmoon:' + 'hunter2hunter' + '@db.example.com/sahla',
+  'Database URL with a password': 'postgresql://madmoon:' + 'hunter2hunter' + '@db.example.com/madmoon',
   'JWT secret value': 'JWT_SECRET=' + 'q'.repeat(40),
   'Service account': '"type": "service_' + 'account"',
 };
@@ -37,7 +37,7 @@ for (const [kind, pattern] of PATTERNS) {
 // Port 1 on this PC is never a database: balancer-test.ts uses it to cut the live connection (check 9).
 // Only that address is let through, not the same password anywhere else.
 const dbUrl = PATTERNS.find(([kind]) => kind === 'Database URL with a password')![1];
-for (const [text, found] of [['postgresql://nobody:' + 'nothing@127.0.0.1:1/none', false], ['postgresql://nobody:' + 'nothing@127.0.0.1:5432/sahla', true]] as const) {
+for (const [text, found] of [['postgresql://nobody:' + 'nothing@127.0.0.1:1/none', false], ['postgresql://nobody:' + 'nothing@127.0.0.1:5432/madmoon', true]] as const) {
   dbUrl.lastIndex = 0;
   if (dbUrl.test(text) !== found) throw new Error(`The database pattern ${found ? 'misses' : 'flags'} ${text.replace(/:[^:@]+@/, ':***@')}`);
 }

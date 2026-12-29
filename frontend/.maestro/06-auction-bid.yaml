@@ -1,15 +1,15 @@
 # Part 1 of an auction on the real backend: bid, get outbid (scripts/rival-bids.js), see it without
 # reloading, bid again and lead. Part 2 is 07, after the auction ends:
 # in backend/, with the test database: npx tsx scripts/e2e-end-auction.ts auction-fashion
-appId: com.sahla
+appId: com.madmoondeals
 name: Bid, get outbid, bid again
 ---
 - runFlow: subflows/launch.yaml
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 - tapOn: "Home"

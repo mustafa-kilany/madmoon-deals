@@ -139,7 +139,7 @@ function ListingReports({ decide }: { decide: (d: Decision) => void }) {
               </div>
             </div>
             <p className="badges wrap">
-              {listing.reportHidden ? <Badge tone="red">Hidden by reports</Badge> : <Badge tone={tone}>{label}</Badge>}
+              {listing.reportHidden ? <Badge tone="red">Hidden</Badge> : <Badge tone={tone}>{label}</Badge>}
               <ReasonChips reasons={reasons} />
             </p>
             <ReportList reports={reports} />

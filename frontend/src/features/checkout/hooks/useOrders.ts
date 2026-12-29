@@ -52,10 +52,11 @@ export const useMySales = () =>
     refetchInterval: config.pollMs.orders,
   });
 
-export const useMyOrders = () =>
+export const useMyOrders = (enabled = true) =>
   useQuery({
     queryKey: queryKeys.orders,
     queryFn: ordersService.getMyOrders,
+    enabled,
     // Picks up "delivered" once the courier confirms the PIN.
     refetchInterval: config.pollMs.orders,
   });

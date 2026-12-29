@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+/* The phone app's colours and fonts, read from frontend/src/theme (see tailwind.config.ts). */
+@config '../tailwind.config.ts';
+
+/* The app's own font files (frontend/assets/fonts). Each family is named after the file, as in the
+   app, so font-heading-black is Cairo-Black and font-sans-bold is IBMPlexSansArabic-Bold. */
+@font-face { font-family: 'Cairo-SemiBold'; src: url('../../frontend/assets/fonts/Cairo-SemiBold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cairo-Bold'; src: url('../../frontend/assets/fonts/Cairo-Bold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cairo-ExtraBold'; src: url('../../frontend/assets/fonts/Cairo-ExtraBold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Cairo-Black'; src: url('../../frontend/assets/fonts/Cairo-Black.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-Regular'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-Medium'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-SemiBold'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'IBMPlexSansArabic-Bold'; src: url('../../frontend/assets/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype'); font-display: swap; }
+
+@layer base {
+  /* The app's screen background (RootNavigator contentStyle: colors.lightgray) and body text. */
+  body {
+    @apply bg-brand-lightgray text-brand-espresso font-sans-regular antialiased;
+  }
+
+  /* What the web adds to the app (DESIGN.md §2). Keyboard focus: a green ring on anything that can be
+     pressed or typed in; never removed without this. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-primary;
+  }
+
+  /* Tailwind 4 leaves buttons with the arrow: a hand, as on links. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  ::selection {
+    @apply bg-brand-muted text-brand-espresso;
+  }
+}
+
+/* Less motion when the person asked their device for it: spinners and moves become instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The frame (W3.1, DESIGN.md §8). The side menu slides in from the start edge in 200 ms (the right in
+   Arabic, the left in English) over the page dimmed in 150 ms; the page loading bar grows across. */
+@keyframes frame-menu-in {
+  from { transform: translateX(var(--frame-menu-from)); }
+}
+@keyframes frame-fade-in {
+  from { opacity: 0; }
+}
+@keyframes frame-loading {
+  from { inline-size: 0; }
+  to { inline-size: 90%; }
+}
+.frame-menu[open] {
+  --frame-menu-from: -100%;
+  animation: frame-menu-in 200ms ease-out;
+}
+[dir='rtl'] .frame-menu[open] {
+  --frame-menu-from: 100%;
+}
+.frame-menu[open]::backdrop {
+  animation: frame-fade-in 150ms ease-out;
+}
+.frame-loading {
+  animation: frame-loading 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+}
+
+/* Business Madmoon (W10, the owner 2026-12-18): its pages look firmer and more formal than the shop:
+   sharper corners and a heavier body font. Only inside the pages (business.tsx): the top bar, the strip
+   and the business bar keep the site's look. Round things (rounded-full: avatars, spinners) stay round. */
+.business-ui {
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+  font-family: 'IBMPlexSansArabic-Medium', system-ui, sans-serif;
+}
+.business-ui .font-sans-regular {
+  font-family: 'IBMPlexSansArabic-Medium', system-ui, sans-serif;
+}
+.business-ui .font-sans-medium {
+  font-family: 'IBMPlexSansArabic-SemiBold', system-ui, sans-serif;
+}

@@ -54,7 +54,7 @@ App (back in front) ─► GET /me → verified: true
 1. In `provider.ts`, write the `sanad` provider from MoDEE's documents: `authorizeUrl()` (their consent page
    with our client id, `state` and callback URL) and `exchange()` (code → national number + their reference).
    Put their client id / secret and URLs in `.env`, and add `live` to `SANAD_MODE`.
-2. Register `https://api.sahla.jo/v1/id-verification/sanad/callback` with MoDEE as the redirect URI.
+2. Register `https://api.madmoondeals.com/v1/id-verification/sanad/callback` with MoDEE as the redirect URI.
 3. Set `ID_HASH_SECRET` (`npm run secret`) once, and never change it.
 4. The app and `docs/API.md` need no change, unless MoDEE's flow differs (e.g. QR codes).
 

@@ -1,4 +1,4 @@
-// Seed catalog: the 8 categories people expect on a Jordanian marketplace
+// Seed catalog: the 21 categories people expect on a Jordanian marketplace
 // (mobiles first, gaming under Electronics, watches under Fashion), 4
 // fixed-price listings each, plus one demo auction per category (id
 // `auction-<category>`, built from one of that category's listings). Listing
@@ -20,6 +20,11 @@ import type {
 
 const unsplash = (photo: string) =>
   `https://images.unsplash.com/${photo}?w=400&h=400&fit=crop`;
+// The later categories' photos are StockSnap's (CC0), named by their id there.
+const photoUrl = (photo: string) =>
+  photo.startsWith('photo-')
+    ? unsplash(photo)
+    : `https://cdn.stocksnap.io/img-thumbs/960w/${photo}.jpg`;
 
 // Bundled category tiles (Metro needs each require written out).
 const categoryImages: Record<CategoryId, Category['image']> = {
@@ -31,6 +36,19 @@ const categoryImages: Record<CategoryId, Category['image']> = {
   fashion: require('../../../assets/images/categories/fashion.jpg'),
   kids: require('../../../assets/images/categories/kids.jpg'),
   hobbies: require('../../../assets/images/categories/hobbies.jpg'),
+  beauty: require('../../../assets/images/categories/beauty.jpg'),
+  pets: require('../../../assets/images/categories/pets.jpg'),
+  tools: require('../../../assets/images/categories/tools.jpg'),
+  collectibles: require('../../../assets/images/categories/collectibles.jpg'),
+  business: require('../../../assets/images/categories/business.jpg'),
+  computers: require('../../../assets/images/categories/computers.jpg'),
+  decor: require('../../../assets/images/categories/decor.jpg'),
+  events: require('../../../assets/images/categories/events.jpg'),
+  travel: require('../../../assets/images/categories/travel.jpg'),
+  stationery: require('../../../assets/images/categories/stationery.jpg'),
+  solar: require('../../../assets/images/categories/solar.jpg'),
+  medical: require('../../../assets/images/categories/medical.jpg'),
+  farm: require('../../../assets/images/categories/farm.jpg'),
 };
 
 export const categories: Category[] = categoryInfo.map(category => ({
@@ -97,7 +115,7 @@ const listings: Record<CategoryId, Seed[]> = {
       'آيفون 14 برو',
       'iPhone 14 Pro',
       520,
-      'photo-1695048133142-1a20484d2569',
+      'photo-1680687688158-e9165395ff00',
       'excellent',
       s.omar,
       'phones',
@@ -423,6 +441,533 @@ const listings: Record<CategoryId, Seed[]> = {
       'books',
     ),
   ],
+  beauty: [
+    seed(
+      'عطر ديور سوفاج 100 مل',
+      'Dior Sauvage EDT 100ml',
+      65,
+      'photo-1698877577733-65ae7dee328c',
+      'excellent',
+      s.khaled,
+      'perfumes',
+      'Dior',
+    ),
+    seed(
+      'سشوار شعر',
+      'Hair Dryer',
+      35,
+      'photo-1727364438136-6edc10ef0a52',
+      'good',
+      s.layla,
+      'hair-grooming',
+      'Philips',
+    ),
+    seed(
+      'مجموعة عناية بالبشرة',
+      'Skincare Set',
+      28,
+      'photo-1591130901921-3f0652bb3915',
+      'new',
+      s.noor,
+      'skincare-makeup',
+    ),
+    seed(
+      'جهاز قياس ضغط',
+      'Blood Pressure Monitor',
+      30,
+      'photo-1615486511484-92e172cc4fe0',
+      'excellent',
+      s.sami,
+      'health-devices',
+      'Omron',
+    ),
+  ],
+  pets: [
+    seed(
+      'سرير كلب كبير',
+      'Large Dog Bed',
+      25,
+      'photo-1598397678815-c5dc869035b8',
+      'good',
+      s.rania,
+      'beds-cages',
+    ),
+    seed(
+      'حوض أسماك 100 لتر',
+      'Aquarium 100L',
+      70,
+      'photo-1691387824643-227cc84127cf',
+      'good',
+      s.omar,
+      'aquariums',
+      'Juwel',
+    ),
+    seed(
+      'بيت وشجرة قطط',
+      'Cat Tree',
+      30,
+      'photo-1601758065893-25c11bfa69b5',
+      'excellent',
+      s.layla,
+      'pet-accessories',
+    ),
+    seed(
+      'قفص عصافير',
+      'Bird Cage',
+      20,
+      'photo-1592487547379-5cfadfada28d',
+      'good',
+      s.khaled,
+      'beds-cages',
+    ),
+  ],
+  tools: [
+    seed(
+      'دريل ماكيتا شحن',
+      'Makita Cordless Drill',
+      60,
+      'photo-1518709414768-a88981a4515d',
+      'excellent',
+      s.sami,
+      'power-tools',
+      'Makita',
+    ),
+    seed(
+      'صندوق عدة',
+      'Tool Box',
+      22,
+      'photo-1585569695919-db237e7cc455',
+      'good',
+      s.omar,
+      'hand-tools',
+    ),
+    seed(
+      'ماكينة قص عشب',
+      'Lawn Mower',
+      120,
+      'photo-1458245201577-fc8a130b8829',
+      'good',
+      s.noor,
+      'garden',
+      'Bosch',
+    ),
+    seed(
+      'عدة نجارة يدوية',
+      'Carpentry Hand Tools',
+      40,
+      'photo-1567361808960-dec9cb578182',
+      'good',
+      s.rania,
+      'hand-tools',
+    ),
+  ],
+  collectibles: [
+    seed(
+      'كاميرا كانون قديمة',
+      'Vintage Canon Camera',
+      85,
+      'photo-1603208234872-619ffa1209cb',
+      'good',
+      s.khaled,
+      'antiques',
+    ),
+    seed(
+      'مجموعة عملات قديمة',
+      'Old Coin Collection',
+      150,
+      'photo-1512075135822-67cdd9dd7314',
+      'good',
+      s.sami,
+      'coins-stamps',
+    ),
+    seed(
+      'لوحة زيتية',
+      'Oil Painting',
+      95,
+      'photo-1605845872108-b733db1f2663',
+      'excellent',
+      s.layla,
+      'art',
+    ),
+    seed(
+      'أسطوانات فينيل',
+      'Vinyl Records',
+      45,
+      'photo-1602848597941-0d3d3a2c1241',
+      'good',
+      s.omar,
+      'memorabilia',
+    ),
+  ],
+  business: [
+    seed(
+      'ماكينة قهوة إسبريسو',
+      'Espresso Machine',
+      380,
+      'photo-1620052087085-066a45b94877',
+      'excellent',
+      s.noor,
+      'restaurant',
+      'Breville',
+    ),
+    seed(
+      'طابعة HP ليزر ملونة',
+      'HP Color Laser Printer',
+      140,
+      'photo-1612815154858-60aa4c59eaa6',
+      'excellent',
+      s.khaled,
+      'office',
+      'HP',
+    ),
+    seed(
+      'كرسي مكتب',
+      'Office Chair',
+      55,
+      'photo-1580480095047-4aa43ab3bd1d',
+      'good',
+      s.rania,
+      'office',
+    ),
+    seed(
+      'آلة كاشير',
+      'Cash Register',
+      90,
+      'photo-1617188293897-c42f7a74a316',
+      'good',
+      s.sami,
+      'shop',
+      'Casio',
+    ),
+  ],
+  computers: [
+    seed(
+      'آي ماك 24 إنش',
+      'iMac 24-inch',
+      650,
+      'SLZRDLFT96',
+      'excellent',
+      s.omar,
+      'desktops',
+      'Apple',
+    ),
+    seed(
+      'شاشتين ديل 24 إنش',
+      'Two Dell 24-inch Monitors',
+      160,
+      'B4145FFE64',
+      'good',
+      s.sami,
+      'monitors',
+      'Dell',
+    ),
+    seed(
+      'كيبورد وماوس آبل لاسلكي',
+      'Apple Magic Keyboard & Mouse',
+      70,
+      'LXHALDQ0MC',
+      'excellent',
+      s.layla,
+      'peripherals',
+      'Apple',
+    ),
+    seed(
+      'سماعات مكتبية',
+      'Desktop Speakers',
+      35,
+      '3TJ6NCTIRT',
+      'good',
+      s.khaled,
+      'peripherals',
+      'Edifier',
+    ),
+  ],
+  decor: [
+    seed(
+      'طقم صحون وزبادي سيراميك',
+      'Ceramic Plates & Bowls Set',
+      30,
+      '7HN9BQ3KXE',
+      'excellent',
+      s.noor,
+      'tableware',
+      'Karaca',
+    ),
+    seed(
+      'إبريق شاي حديد',
+      'Cast Iron Teapot',
+      18,
+      '5811FEC469',
+      'excellent',
+      s.layla,
+      'kitchenware',
+    ),
+    seed(
+      'سجادة صالون كبيرة',
+      'Large Living Room Rug',
+      85,
+      '9ORZU6QN7S',
+      'good',
+      s.rania,
+      'rugs-curtains',
+      'IKEA',
+    ),
+    seed(
+      'مزهرية زجاج',
+      'Glass Vase',
+      15,
+      '5XCJE7CQY7',
+      'new',
+      s.omar,
+      'decorations',
+    ),
+  ],
+  events: [
+    seed(
+      'فستان عرس أبيض',
+      'White Wedding Dress',
+      400,
+      '121CFQQ5ZM',
+      'excellent',
+      s.rania,
+      'wedding-dresses',
+      'Pronovias',
+    ),
+    seed(
+      'فوانيس ورق للزينة',
+      'Paper Lanterns',
+      25,
+      '1VZO8DDCHZ',
+      'new',
+      s.noor,
+      'event-decor',
+    ),
+    seed(
+      'بالونات ملونة للحفلات (100 حبة)',
+      'Party Balloons (100 pack)',
+      8,
+      'DNWA3H3LCU',
+      'new',
+      s.sami,
+      'party-supplies',
+    ),
+    seed(
+      'علب هدايا مع شرائط',
+      'Gift Boxes with Ribbons',
+      12,
+      'RIJZFSTJNH',
+      'new',
+      s.layla,
+      'gifts',
+    ),
+  ],
+  travel: [
+    seed(
+      'شنطة سفر جلد كلاسيكية',
+      'Vintage Leather Suitcase',
+      45,
+      'XSIAE0X9G9',
+      'good',
+      s.omar,
+      'suitcases',
+    ),
+    seed(
+      'حقيبة سفر جلد',
+      'Leather Duffel Bag',
+      40,
+      'B3KGCPF50Y',
+      'excellent',
+      s.layla,
+      'suitcases',
+    ),
+    seed(
+      'حقيبة ظهر صفراء',
+      'Yellow Backpack',
+      22,
+      'LE23HHZVIF',
+      'excellent',
+      s.rania,
+      'backpacks',
+      'Fjällräven',
+    ),
+    seed(
+      'حقيبة ظهر للكاميرا',
+      'Camera Backpack',
+      35,
+      '4MT4167LN3',
+      'good',
+      s.sami,
+      'backpacks',
+      'Lowepro',
+    ),
+  ],
+  stationery: [
+    seed(
+      'آلة حاسبة كاسيو',
+      'Casio Calculator',
+      12,
+      'VVXW9WBTB8',
+      'good',
+      s.khaled,
+      'calculators',
+      'Casio',
+    ),
+    seed(
+      'علبة ألوان خشبية 24 لون',
+      '24 Coloured Pencils',
+      6,
+      'UYKW8TJK1Z',
+      'new',
+      s.noor,
+      'art-supplies',
+      'Faber-Castell',
+    ),
+    seed(
+      'فراشي رسم',
+      'Paint Brush Set',
+      10,
+      'Q1WF543QIR',
+      'new',
+      s.layla,
+      'art-supplies',
+      'Winsor & Newton',
+    ),
+    seed(
+      'دفتر ملاحظات جلد',
+      'Leather Notebook',
+      9,
+      '2H0QPGDVGZ',
+      'new',
+      s.rania,
+      'notebooks',
+      'Moleskine',
+    ),
+  ],
+  solar: [
+    seed(
+      'ألواح شمسية 550 واط (4 ألواح)',
+      '550W Solar Panels (set of 4)',
+      360,
+      'WVYUXNQBP8',
+      'good',
+      s.sami,
+      'solar-panels',
+      'Jinko',
+    ),
+    seed(
+      'ألواح شمسية 400 واط (6 ألواح)',
+      '400W Solar Panels (set of 6)',
+      420,
+      'VZK8YEAJDO',
+      'good',
+      s.omar,
+      'solar-panels',
+      'LONGi',
+    ),
+    seed(
+      'باور بانك 20000 ملي أمبير',
+      '20,000mAh Power Bank',
+      20,
+      'LPUWSQBPGV',
+      'excellent',
+      s.noor,
+      'portable-power',
+      'Xiaomi',
+    ),
+    seed(
+      'نظام طاقة شمسية منزلي 5 كيلو واط',
+      '5kW Home Solar System',
+      2200,
+      'GYLEJICBQT',
+      'good',
+      s.khaled,
+      'solar-panels',
+      'Huawei',
+    ),
+  ],
+  medical: [
+    seed(
+      'كرسي متحرك قابل للطي',
+      'Folding Wheelchair',
+      90,
+      '7LH1WLQAA6',
+      'excellent',
+      s.noor,
+      'wheelchairs',
+      'Invacare',
+    ),
+    seed(
+      'كرسي متحرك مع مخدة',
+      'Wheelchair with Cushion',
+      70,
+      'OQZYXPNK5H',
+      'good',
+      s.sami,
+      'wheelchairs',
+      'Drive Medical',
+    ),
+    seed(
+      'سماعة طبيب ليتمان',
+      'Littmann Stethoscope',
+      45,
+      'RAW1RLRTM7',
+      'excellent',
+      s.layla,
+      'clinic',
+      'Littmann',
+    ),
+    seed(
+      'سماعة طبية للأطفال',
+      'Paediatric Stethoscope',
+      35,
+      '9M1HWW2JFV',
+      'excellent',
+      s.omar,
+      'clinic',
+      'Littmann',
+    ),
+  ],
+  farm: [
+    seed(
+      'تراكتور زراعي قديم',
+      'Vintage Farm Tractor',
+      3500,
+      'ZPA56I9AW1',
+      'good',
+      s.khaled,
+      'tractors',
+      'Massey Ferguson',
+    ),
+    seed(
+      'عربة يد زراعية',
+      'Garden Wheelbarrow',
+      30,
+      'NSDVZHHF64',
+      'good',
+      s.rania,
+      'farm-tools',
+    ),
+    seed(
+      'خلايا نحل مع العدة',
+      'Beehives with Kit',
+      120,
+      'OMX3XLKJNU',
+      'good',
+      s.omar,
+      'beekeeping',
+      'Lyson',
+    ),
+    seed(
+      'تراكتور صغير',
+      'Small Tractor',
+      2800,
+      'FGB346J1FS',
+      'good',
+      s.sami,
+      'tractors',
+      'Ford',
+    ),
+  ],
 };
 
 /** Models of the seed listings that have one (by listing id). */
@@ -520,6 +1065,115 @@ const seedDescriptions: Record<string, string> = {
   'hobbies-3':
     'Collection of 25 English novels, mostly classics and bestsellers, all paperback. A few have pencil notes but every page is there. ' +
     'Selling as one bundle.',
+  'beauty-0':
+    'Dior Sauvage eau de toilette, 100ml bottle, about 80% left. Original, bought from a perfume shop in Abdali. ' +
+    'Selling because I got a new one as a gift. Comes with the box.',
+  'beauty-1':
+    'سشوار فيليبس قوته 2200 واط، ثلاث درجات حرارة وفيه هواء بارد. استعمال خفيف وشغال تمام، معه الفوهة الأصلية.',
+  'beauty-2':
+    'Skincare set, all sealed and unused: cleanser, toner, serum and moisturiser. Bought two by mistake, this is the extra one.',
+  'beauty-3':
+    'جهاز قياس ضغط أومرون أوتوماتيك على الذراع، دقيق وبيحفظ آخر القراءات. معه الكم والعلبة، استعمال أشهر قليلة.',
+  'pets-0':
+    'سرير كلب كبير مقاس 90 سم، القماش بينفك وبينغسل بالغسالة. مستعمل بس نظيف ومغسول، ما فيه شقوق.',
+  'pets-1':
+    'Juwel aquarium, 100 litres, with the cabinet, filter, heater and LED light. Everything works; selling as we are moving. ' +
+    'Fish not included.',
+  'pets-2':
+    'Cat tree about 120 cm tall with two beds, a hiding box and three scratching posts. Our cats barely used it, still firm.',
+  'pets-3':
+    'قفص عصافير حديد مع ثلاث مسكات ووعاء أكل وماء. القاعدة بتطلع للتنظيف بسهولة، حالته جيدة.',
+  'tools-0':
+    'Makita 18V cordless drill with two batteries, the charger and the case. Used for home jobs only, works perfectly.',
+  'tools-1':
+    'صندوق عدة كامل فيه مفكات ومفاتيح وكماشة وشاكوش ومتر. العدة كلها شغالة والصندوق قوي.',
+  'tools-2':
+    'Bosch electric lawn mower, 1400W with a 37 cm cut and the grass box. Serviced last spring, the blade was sharpened. ' +
+    'Selling because we moved to a flat.',
+  'tools-3':
+    'مجموعة عدة نجارة يدوية: إزاميل ومنشار ومسحاج ومطرقة خشب. عدة قديمة بس حديدها ممتاز ومسنّنة.',
+  'collectibles-0':
+    'Vintage Canon rangefinder camera from the 1970s, silver and black. The shutter fires and the lens is clean, light meter not tested. ' +
+    'A display piece or for film lovers.',
+  'collectibles-1':
+    'مجموعة عملات قديمة أردنية وعربية، أكثر من 60 قطعة من سنوات مختلفة، منها فلوس أردنية من الستينات. بتنباع مع بعض.',
+  'collectibles-2':
+    'Original oil painting on canvas, a landscape with trees, about 60 by 80 cm, in a wooden frame. Signed by a local artist.',
+  'collectibles-3':
+    'أسطوانات فينيل قديمة، حوالي 20 أسطوانة لفيروز وأم كلثوم وعبد الحليم. الأغلفة عليها آثار عمر بس الأسطوانات بتشتغل.',
+  'business-0':
+    'Breville espresso machine with built-in grinder, about a year old. Descaled regularly and makes great coffee. ' +
+    'Ideal for a small café or an office. Comes with the milk jug and tamper.',
+  'business-1':
+    'HP colour laser printer, prints, scans and copies over Wi-Fi. The toners are about half full. Used in a small office.',
+  'business-2':
+    'كرسي مكتب جلد بني بعجلات ومسند ظهر عالي، الارتفاع بيتعدل. مستعمل بحالة جيدة.',
+  'business-3':
+    'آلة كاشير كاسيو للمحلات مع درج النقود والمفتاح. بتطبع الإيصالات وشغالة تمام، سكّرنا المحل.',
+  'computers-0':
+    'iMac 24-inch M1 with 8GB RAM and 256GB SSD, in blue. Used at home for office work and photos, the screen is perfect. Comes with the original keyboard and mouse.',
+  'computers-1':
+    'شاشتين ديل 24 إنش فل اتش دي مع الستاندات والكوابل. كانوا على مكتب شغل، ما فيهم ولا بكسل ميت.',
+  'computers-2':
+    'Apple Magic Keyboard and Magic Mouse 2, both rechargeable. Light signs of use, everything works and pairs straight away.',
+  'computers-3':
+    'سماعات مكتبية خشب بصوت قوي ونظيف، بتشتغل على الكمبيوتر أو التلفزيون. معها كيبل الصوت.',
+  'decor-0':
+    'Set of 12 ceramic plates and bowls in mixed earthy colours. No chips or cracks, dishwasher safe.',
+  'decor-1':
+    'إبريق شاي حديد ثقيل بيحافظ على الحرارة، من جوا مطلي ومعه مصفاة. استعمال قليل.',
+  'decor-2':
+    'Large rug about 200 by 300 cm, grey and cream. Professionally cleaned last month, no stains or worn spots.',
+  'decor-3':
+    'مزهرية زجاج شفافة مربعة، ارتفاعها 20 سم تقريباً. جديدة ما انستعملت.',
+  'events-0':
+    'White wedding dress, size 38, with a lace top and a long tulle skirt. Worn once for a few hours and dry cleaned since.',
+  'events-1':
+    'فوانيس ورق حمراء للزينة، 10 حبات بأحجام مختلفة. مناسبة للأعراس والحفلات ورمضان.',
+  'events-2':
+    'Pack of 100 latex balloons in bright mixed colours, 12 inch. New and sealed, left over from a birthday.',
+  'events-3':
+    'علب هدايا كرتون مع شرائط ذهبية، 6 حبات. مناسبة لتوزيعات الأعراس والمواليد.',
+  'travel-0':
+    'Vintage brown leather suitcase with brass locks and the key. Inside lining is clean; a great display piece or for short trips.',
+  'travel-1':
+    'شنطة سفر جلد بني بتتسع لأسبوع، مع حزام كتف. الجلد طري وما فيها ولا شق.',
+  'travel-2':
+    'Yellow backpack, 16 litres, fits a 13-inch laptop. Used for one semester, clean with no tears.',
+  'travel-3':
+    'حقيبة ظهر للكاميرا والعدسات مع فواصل قابلة للتعديل وغطاء للمطر. استعمال خفيف.',
+  'stationery-0':
+    'Casio calculator, works perfectly and the buttons are all clear. Good for school and university.',
+  'stationery-1':
+    'علبة ألوان خشبية 24 لون، جديدة ومسكّرة. مناسبة للمدرسة والرسم.',
+  'stationery-2':
+    'Set of 6 paint brushes for oil and acrylic, different sizes. New, never used.',
+  'stationery-3':
+    'دفتر ملاحظات بغلاف جلد وورق مسطر، حجم A5. جديد بكرتونته.',
+  'solar-0':
+    'Four 550W mono solar panels, removed from a roof after two years. Tested at full output, no cracks in the glass.',
+  'solar-1':
+    'ستة ألواح شمسية 400 واط، كانوا على مزرعة، شغالين تمام والزجاج سليم. بتنباع مع بعض.',
+  'solar-2':
+    'Xiaomi 20,000mAh power bank with two USB ports and fast charging. Charges a phone about four times.',
+  'solar-3':
+    'نظام طاقة شمسية منزلي 5 كيلو واط كامل مع الإنفرتر والقواعد. بنفك من السطح لأنا رح ننقل.',
+  'medical-0':
+    'Folding wheelchair with removable footrests and brakes on both wheels. Used for two months after an operation, like new.',
+  'medical-1':
+    'كرسي متحرك مع مخدة طبية للجلوس. الكفرات سليمة والفرامل شغالة.',
+  'medical-2':
+    'Littmann Classic III stethoscope in navy, used through medical school. Clean, with spare ear tips.',
+  'medical-3':
+    'سماعة طبية ليتمان للأطفال، استعمال قليل بعيادة. مع العلبة الأصلية.',
+  'farm-0':
+    'Old Massey Ferguson tractor, starts and runs, used on a family farm in the Jordan Valley. Sold as it is.',
+  'farm-1':
+    'عربة يد حديد للمزرعة والحديقة، الكفر جديد. بتحمل لحد 100 كيلو.',
+  'farm-2':
+    'Three wooden beehives with frames, a smoker, a hive tool and a bee suit. The hives are empty and clean.',
+  'farm-3':
+    'تراكتور صغير فورد مناسب للمزارع الصغيرة والبساتين. الماتور ممتاز والكفرات جيدة.',
 };
 
 /** The shop test reports on the seed phones and electronics (photos bundled). */
@@ -607,6 +1261,30 @@ const auctions: Record<
   fashion: { index: 3, price: 210, minutes: 360, bids: 9, increment: 10 },
   kids: { index: 1, price: 25, minutes: 240, bids: 5, increment: 2 },
   hobbies: { index: 1, price: 60, minutes: 2400, bids: 6, increment: 5 },
+  beauty: { index: 0, price: 55, minutes: 300, bids: 7, increment: 2 },
+  pets: { index: 1, price: 50, minutes: 900, bids: 3, increment: 5 },
+  tools: { index: 0, price: 45, minutes: 720, bids: 5, increment: 2 },
+  collectibles: { index: 1, price: 120, minutes: 1800, bids: 11, increment: 5 },
+  business: { index: 0, price: 300, minutes: 1440, bids: 4, increment: 10 },
+  computers: { index: 0, price: 550, minutes: 50, bids: 6, increment: 10 },
+  decor: { index: 2, price: 60, minutes: 660, bids: 5, increment: 5 },
+  events: { index: 0, price: 300, minutes: 270, bids: 8, increment: 10 },
+  travel: { index: 1, price: 30, minutes: 780, bids: 4, increment: 2 },
+  stationery: { index: 0, price: 8, minutes: 330, bids: 3, increment: 1 },
+  solar: { index: 0, price: 300, minutes: 200, bids: 5, increment: 10 },
+  medical: { index: 0, price: 60, minutes: 1000, bids: 4, increment: 5 },
+  farm: { index: 2, price: 90, minutes: 1300, bids: 6, increment: 5 },
+};
+
+/**
+ * More photos on some demo auctions, so Home's cards have photos to page through (StockSnap ids, the
+ * same kind of thing as the cover).
+ */
+const auctionPhotos: Partial<Record<CategoryId, string[]>> = {
+  computers: ['QUU0AQABSN', 'YV7QRYE0KL'],
+  solar: ['EFYB8VJXNT', 'GYLEJICBQT'],
+  events: ['DEM8X1LW8D', 'HB1CUEWMRS'],
+  medical: ['M38DGA9LK7', 'N3CEZK5HJ5'],
 };
 
 /** Made-up but stable view counts, so "most viewed" has an order. */
@@ -621,7 +1299,7 @@ export function buildItems(startedAt: number): Item[] {
       category,
       title: l.title,
       priceFils: jod(l.price),
-      imageUrl: unsplash(l.photo),
+      imageUrl: photoUrl(l.photo),
       condition: l.condition,
       seller: l.seller,
       sellerId: `user-${l.seller.en.toLowerCase()}`,
@@ -652,6 +1330,12 @@ export function buildItems(startedAt: number): Item[] {
           'iPhone 14 Pro Max 256GB in deep purple. Battery health 92%, always used with a case and screen protector. ' +
           'No repairs; Face ID and the cameras work perfectly. Box and cable included.',
         testCertificate: certificateOf('auction-mobiles'),
+      }),
+      ...(auctionPhotos[category] && {
+        imageUrls: [
+          fixed[demo.index].imageUrl,
+          ...auctionPhotos[category].map(photoUrl),
+        ],
       }),
       priceFils: jod(demo.price),
       saleType: 'auction',

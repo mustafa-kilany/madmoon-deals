@@ -69,7 +69,7 @@ export function IdVerificationScreen({
       <ScrollView contentContainerClassName="grow justify-center gap-6 p-6">
         <View className="items-center gap-3">
           <View className="rounded-full bg-brand-lightgray p-6">
-            <Icon name="IdCard" size={48} color={colors.primary} />
+            <Icon name="IdCard" size={48} color={colors.primaryText} />
           </View>
           <Heading className="text-center text-2xl">
             {t('idVerification.title')}
@@ -80,7 +80,7 @@ export function IdVerificationScreen({
         </View>
 
         <View className="flex-row items-center justify-center gap-2">
-          <Icon name="Lock" size={16} color={colors.success} />
+          <Icon name="Lock" size={16} color={colors.primaryText} />
           <Text className="font-sans-bold text-xs text-brand-warmgray">
             {t('idVerification.secure')}
           </Text>
@@ -127,7 +127,7 @@ export function IdVerificationScreen({
         {start.isError && (
           <Text
             accessibilityRole="alert"
-            className="text-center font-sans-bold text-sm text-brand-danger"
+            className="text-center font-sans-bold text-sm text-brand-danger-text"
           >
             {t(errorMessageKey(start.error))}
           </Text>

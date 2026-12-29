@@ -1,0 +1,67 @@
+// Picking a proof photo: the seller crops it, backing out sends nothing, and a phone that
+// can't open the crop tool sends the whole photo.
+
+import { Dimensions, Platform } from 'react-native';
+import { openCropper } from 'react-native-image-crop-picker';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { pickCertificatePhoto } from '@/features/auth/photoCapture';
+
+jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn() }));
+jest.mock('react-native-image-crop-picker', () => ({ openCropper: jest.fn() }));
+
+const labels = { title: 'Crop', done: 'Use this', cancel: 'Cancel' };
+const crop = jest.mocked(openCropper);
+
+beforeEach(() => {
+  crop.mockReset();
+  jest.mocked(launchImageLibrary).mockResolvedValue({
+    assets: [{ uri: 'file:///whole.png', type: 'image/png', fileName: 'whole.png' }],
+  });
+});
+
+test('sends the cropped photo', async () => {
+  crop.mockResolvedValue({ path: '/cache/cut.jpg', mime: 'image/jpeg' } as never);
+  expect(await pickCertificatePhoto(labels)).toEqual({
+    uri: 'file:///cache/cut.jpg',
+    mimeType: 'image/jpeg',
+    fileName: 'whole.png',
+  });
+  expect(crop.mock.calls[0][0]).toMatchObject({
+    path: 'file:///whole.png',
+    freeStyleCropEnabled: true,
+  });
+});
+
+// Shrinking first and cropping after left a paper across half the photo too blurred to read.
+test.each([
+  ['ios', 390, 844, 3, 4096],
+  // Android's crop tool halves whatever is longer than the screen's diagonal: never more than that.
+  ['android', 360, 800, 2, 1754],
+  ['android', 412, 915, 2.625, 2634],
+  ['android', 1000, 2000, 3, 4096],
+] as const)('the crop tool gets as much of the photo as it can use: %s, %i x %i', async (os, width, height, scale, longest) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width, height, scale, fontScale: 1 });
+  crop.mockResolvedValue({ path: '/cache/cut.jpg', mime: 'image/jpeg' } as never);
+  await pickCertificatePhoto(labels);
+  expect(jest.mocked(launchImageLibrary).mock.lastCall?.[0]).toMatchObject({ maxWidth: longest, maxHeight: longest });
+  // Nor made smaller after it: a paper sent without cropping is looked at closer by the server.
+  expect(crop.mock.lastCall?.[0]).toMatchObject({ compressImageMaxWidth: longest, compressImageMaxHeight: longest });
+  jest.restoreAllMocks();
+});
+
+test('backing out of the crop sends nothing', async () => {
+  crop.mockRejectedValue({ code: 'E_PICKER_CANCELLED' });
+  expect(await pickCertificatePhoto(labels)).toBeNull();
+});
+
+test('without the crop tool (Android 10 and older), the whole photo goes', async () => {
+  crop.mockRejectedValue({ code: 'E_NO_LIBRARY_PERMISSION' });
+  expect(await pickCertificatePhoto(labels)).toMatchObject({ uri: 'file:///whole.png' });
+});
+
+test('no photo picked: the crop tool never opens', async () => {
+  jest.mocked(launchImageLibrary).mockResolvedValue({ didCancel: true });
+  expect(await pickCertificatePhoto(labels)).toBeNull();
+  expect(crop).not.toHaveBeenCalled();
+});

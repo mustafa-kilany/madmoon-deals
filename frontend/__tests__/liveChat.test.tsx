@@ -20,7 +20,7 @@ import {
 import { totalUnread } from '@/features/offers/hooks/useNegotiation';
 import { ChatsScreen } from '@/features/offers/screens/ChatsScreen';
 import { RECONNECTING_AFTER_MS } from '@/hooks/useReconnecting';
-import '@/i18n';
+import { changeLanguage } from '@/i18n';
 import type { ChatMessage, ChatThread } from '@/lib/types';
 import { useIsFocused } from '@react-navigation/native';
 import { tokenStorage } from '@/services/api/tokenStorage';
@@ -92,6 +92,9 @@ const setAppState = (value: string) =>
     configurable: true,
   });
 const realSocket = globalThis.WebSocket;
+
+// The app opens in Arabic; these tests read English.
+beforeAll(() => changeLanguage('en'));
 
 beforeEach(() => {
   FakeSocket.all = [];

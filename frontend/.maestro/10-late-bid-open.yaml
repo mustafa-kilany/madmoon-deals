@@ -1,14 +1,14 @@
 # A late bid adds time, part 1: open a live auction. Then run-all.cjs moves its end to 44 seconds away
 # (SOON), and 11 carries on from this same screen.
-appId: com.sahla
+appId: com.madmoondeals
 name: Open an auction that's about to end
 ---
 - runFlow: subflows/launch.yaml
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 - tapOn: "Home"
@@ -19,10 +19,12 @@ name: Open an auction that's about to end
 - extendedWaitUntil:
     visible: "Acoustic Guitar"
     timeout: 10000
-- tapOn:
-    text: "Acoustic Guitar"
-    below:
-      text: '\d+ results?'
+# Two listings have this name, one at a fixed price: only the auction's card has this button.
+- scrollUntilVisible:
+    element:
+      text: "Bid now"
+    centerElement: true
+- tapOn: "Bid now"
 - extendedWaitUntil:
     visible: "Current Highest Bid"
     timeout: 10000

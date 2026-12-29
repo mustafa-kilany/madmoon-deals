@@ -1,6 +1,7 @@
 import { prisma } from '../../db';
 import { ApiError } from '../../lib/errors';
 import { logger } from '../../lib/logger';
+import { hasPage } from '../catalog/listingQuery';
 import { pushAuctionWon, pushOutbid } from '../notifications/notify';
 import { isBlockedBetween, sellerSuspended } from '../safety/blocks';
 import { announceBid } from './live';
@@ -74,7 +75,7 @@ export async function placeBid(bidderId: string, listingId: string, amountFils: 
 /** GET /listings/:id/bids: newest (highest) first. */
 export async function listBids(listingId: string) {
   const listing = await prisma.listing.findUnique({ where: { id: listingId }, select: { status: true } });
-  if (!listing || listing.status === 'withdrawn') throw new ApiError(404, 'NOT_FOUND', `No listing ${listingId}`);
+  if (!hasPage(listing)) throw new ApiError(404, 'NOT_FOUND', `No listing ${listingId}`);
   return prisma.bid.findMany({
     where: { listingId },
     include: bidInclude,

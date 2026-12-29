@@ -20,7 +20,7 @@ export async function exportAccount(user: User, req: Request) {
     prisma.bid.findMany({ where: { bidderId: id }, orderBy: { createdAt: 'desc' }, take, select: { listingId: true, amountFils: true, createdAt: true } }),
     prisma.report.findMany({ where: { reporterId: id }, orderBy: { createdAt: 'desc' }, take, select: { targetType: true, targetId: true, reason: true, details: true, createdAt: true } }),
     prisma.block.findMany({ where: { blockerId: id }, select: { createdAt: true, blocked: { select: { name: true } } } }),
-    prisma.testCertificate.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take, select: { status: true, type: true, brand: true, model: true, shopName: true, testedAt: true, createdAt: true } }),
+    prisma.testCertificate.findMany({ where: { userId: id }, orderBy: { createdAt: 'desc' }, take, select: { kind: true, status: true, type: true, brand: true, model: true, shopName: true, testedAt: true, createdAt: true } }),
     prisma.idVerification.findMany({ where: { userId: id }, select: { provider: true, status: true, consentVersion: true, consentAt: true, createdAt: true, decidedAt: true } }),
     prisma.device.findMany({ where: { userId: id }, select: { platform: true, language: true, createdAt: true } }),
     prisma.supportMessage.findMany({ where: { thread: { userId: id } }, orderBy: { createdAt: 'desc' }, take, select: { fromSupport: true, text: true, orderId: true, createdAt: true } }),

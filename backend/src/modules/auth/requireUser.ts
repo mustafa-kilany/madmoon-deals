@@ -2,6 +2,7 @@ import type { Request, RequestHandler } from 'express';
 import type { User } from '../../generated/prisma/client';
 import { ApiError } from '../../lib/errors';
 import { sessionForToken } from './tokens';
+import { clearSessionCookie, cookieToken } from './webSession';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -19,10 +20,17 @@ declare global {
  */
 const bearer = (req: Request) => req.get('authorization')?.match(/^Bearer (\S+)$/)?.[1];
 
+/** The phone's header, or else the website's cookie (W1.2). Never used for the admin API. */
+const customerToken = (req: Request) => bearer(req) ?? cookieToken(req);
+
 export const requireUser: RequestHandler = async (req, res, next) => {
-  const token = bearer(req);
+  const token = customerToken(req);
   const session = token ? await sessionForToken(token) : undefined;
-  if (!session) throw new ApiError(401, 'UNAUTHORIZED', 'Not signed in');
+  if (!session) {
+    // A cookie whose session ended (log-out elsewhere, password reset, expiry): drop it.
+    if (!bearer(req) && cookieToken(req)) clearSessionCookie(res);
+    throw new ApiError(401, 'UNAUTHORIZED', 'Not signed in');
+  }
   // 403, not 401: a suspended user shouldn't be bounced in a sign-out loop.
   if (session.user.suspended)
     throw new ApiError(403, 'FORBIDDEN', 'This account is suspended');
@@ -33,7 +41,7 @@ export const requireUser: RequestHandler = async (req, res, next) => {
 
 /** Endpoints anyone can call: the caller's user id when a valid token is sent. */
 export async function optionalUserId(req: Request) {
-  const token = bearer(req);
+  const token = customerToken(req);
   return token ? (await sessionForToken(token))?.userId : undefined;
 }
 

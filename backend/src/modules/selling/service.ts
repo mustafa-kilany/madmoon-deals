@@ -1,3 +1,4 @@
+import { screenshotEnough } from '@/lib/deviceProof';
 import { prisma } from '../../db';
 import { Prisma, type User } from '../../generated/prisma/client';
 import { ApiError } from '../../lib/errors';
@@ -27,10 +28,14 @@ async function ownPhotos(userId: string, urls: string[]) {
   return { paths, uploadIds: uploads.map(u => u.id) };
 }
 
+const needsShopReport = () =>
+  invalid('testCertificateId: auctions, and prices from 300 JOD, need a shop certificate, not a screenshot');
+
 /**
  * Phones and electronics (requiresTestCertificate): a certificate from
  * POST /test-certificates that is the seller's, passed, on no other listing, and
- * checked for this type, brand and model (B4.5). Other types: none.
+ * checked for this type, brand and model (B4.5). A screenshot of the settings is
+ * enough only for a cheaper, fixed price (screenshotEnough). Other types: none.
  */
 async function certificateFor(sellerId: string, input: NewListing) {
   if (!findType(input.category, input.type)?.requiresTestCertificate) return undefined;
@@ -47,6 +52,7 @@ async function certificateFor(sellerId: string, input: NewListing) {
     (cert.model ?? undefined) === input.model;
   if (!cert || cert.userId !== sellerId || cert.status !== 'passed' || cert.listing || !sameDevice)
     throw invalid('testCertificateId: a passed test certificate for this device is required');
+  if (cert.kind === 'device_screenshot' && !screenshotEnough(input)) throw needsShopReport();
   return cert.id;
 }
 
@@ -56,6 +62,12 @@ export async function createListing(seller: User, input: NewListing) {
   const testCertificateId = await certificateFor(seller.id, input);
   const auction = input.saleType === 'auction';
   return prisma.$transaction(async tx => {
+    if (testCertificateId) {
+      // The server may be reading this photo right now (certificates/serverCheck.ts): its answer comes before or after, never between.
+      const [cert] = await tx.$queryRaw<{ status: string }[]>`
+        SELECT "status"::text FROM "TestCertificate" WHERE "id" = ${testCertificateId} FOR UPDATE`;
+      if (cert?.status !== 'passed') throw invalid('testCertificateId: a passed test certificate for this device is required');
+    }
     const listing = await tx.listing.create({
       data: {
         category: input.category,
@@ -142,6 +154,12 @@ export async function updateListing(
         ? 'priceFils: an auction with bids keeps its price'
         : 'An auction with bids can only change its pickup',
     );
+  // A listing proven by a screenshot can't be raised past what a screenshot is enough for.
+  if (patch.priceFils !== undefined && patch.priceFils > listing.priceFils && listing.testCertificateId) {
+    const proof = await prisma.testCertificate.findUnique({ where: { id: listing.testCertificateId }, select: { kind: true } });
+    if (proof?.kind === 'device_screenshot' && !screenshotEnough({ saleType: listing.saleType, priceFils: patch.priceFils }))
+      throw needsShopReport();
+  }
   const photos = imageUrls && (await editedPhotos(sellerId, listing.imageUrls, imageUrls));
   const titles = { titleAr: patch.titleAr ?? listing.titleAr, titleEn: patch.titleEn ?? listing.titleEn };
   return prisma.$transaction(async tx => {

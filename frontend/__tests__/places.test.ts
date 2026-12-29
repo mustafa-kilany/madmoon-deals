@@ -65,9 +65,29 @@ describe('Jordan places', () => {
     expect(nearestCity(cities, { lat: 32.051, lng: 35.913 })?.id).toBe(
       'amman-shafa-badran',
     );
-    expect(nearestCity(cities, { lat: 31.958, lng: 35.919 })?.id).toBe(
-      'amman-weibdeh',
-    );
+  });
+
+  test('well-known spots land in their own area', () => {
+    // Positions of the places themselves, from OpenStreetMap.
+    const spots: [string, number, number][] = [
+      ['amman', 31.9502, 35.9354], // Downtown
+      ['amman-weibdeh', 31.9557, 35.9279],
+      ['amman-abdali', 31.9593, 35.9187],
+      ['amman-khalda', 31.9901, 35.8448],
+      ['amman-abdoun', 31.9488, 35.8927],
+      ['amman-jubeiha', 32.0189, 35.8819],
+      ['amman-marj-al-hamam', 31.9017, 35.8517],
+      ['amman-naour', 31.8704, 35.8202],
+      ['balqa-dead-sea', 31.761, 35.5965],
+      ['irbid-huwwara', 32.5346, 35.8926],
+      ['zarqa-new-zarqa', 32.0881, 36.0964],
+      ['mafraq-zaatari', 32.3107, 36.3013],
+      ['shoubak', 30.52, 35.5384],
+      ['aqaba-tala-bay', 29.4092, 34.9798],
+    ];
+    expect(
+      spots.map(([, lat, lng]) => nearestCity(cities, { lat, lng })?.id),
+    ).toEqual(spots.map(([id]) => id));
   });
 
   test('listings carry their governorate but never coordinates', () => {

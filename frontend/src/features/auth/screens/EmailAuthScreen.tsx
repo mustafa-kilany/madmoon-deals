@@ -245,7 +245,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
                     accessibilityRole="button"
                     className="-mt-1 min-h-11 justify-center self-end"
                   >
-                    <Text className="font-sans-bold text-sm text-brand-primary">
+                    <Text className="font-sans-bold text-sm text-brand-primary-text">
                       {t('auth.forgotPassword')}
                     </Text>
                   </Pressable>
@@ -281,7 +281,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
                   accessibilityRole="button"
                   className="min-h-11 justify-center self-center"
                 >
-                  <Text className="font-sans-bold text-sm text-brand-primary">
+                  <Text className="font-sans-bold text-sm text-brand-primary-text">
                     {t('auth.resendOtp')}
                   </Text>
                 </Pressable>
@@ -292,7 +292,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
               {activeMutation.isError && (
                 <Text
                   accessibilityRole="alert"
-                  className="text-center font-sans-bold text-sm text-brand-danger"
+                  className="text-center font-sans-bold text-sm text-brand-danger-text"
                 >
                   {t(errorMessageKey(activeMutation.error))}
                 </Text>
@@ -317,7 +317,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
               {/* Debug builds only, so these words aren't in a release at all. */}
               {__DEV__ && step === 'credentials' && !isSignUp && config.mock.auth && (
                 <Text className="text-center text-xs text-brand-warmgray">
-                  Demo account: ahmad@sahla.jo / sahla1234
+                  Demo account: ahmad@madmoondeals.com / madmoon1234
                 </Text>
               )}
               {__DEV__ && step === 'otp' && (
@@ -342,7 +342,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
                       : 'auth.noAccountQuestion',
                   )}
                 </Text>
-                <Text className="font-sans-bold text-sm text-brand-primary">
+                <Text className="font-sans-bold text-sm text-brand-primary-text">
                   {t(
                     isSignUp
                       ? 'auth.haveAccountAction'
@@ -355,7 +355,7 @@ export function EmailAuthScreen({ route }: RootScreenProps<'EmailAuth'>) {
               {TRUST.map(item => (
                 <View key={item.icon} className="flex-1 items-center gap-1.5">
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-brand-success-soft">
-                    <Icon name={item.icon} size={18} color={colors.primary} />
+                    <Icon name={item.icon} size={18} color={colors.primaryText} />
                   </View>
                   <Text className="text-center font-sans-bold text-[11px] text-brand-warmgray">
                     {t(item.label)}

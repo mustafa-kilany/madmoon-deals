@@ -2,10 +2,14 @@
 // changes: catalog text is stored in both languages (`Localized`) instead of
 // being translated at creation time, and money is integer fils (1 JOD = 1000).
 
-import type { ImageSourcePropType } from 'react-native';
-import type { IconName } from '@/components/icons';
+// No React Native here: the backend and the website share this file (web-app/PLAN.md W0.4).
+import type { ProofKind } from './deviceProof';
+import type { IconName } from '@/components/icons/names';
 
 export type Lang = 'ar' | 'en';
+
+/** A picture: one bundled with the app (require(...) gives a number) or one at a web address. */
+export type ImageSource = number | { uri: string };
 
 /** Catalog text that comes with the data (titles, names), in both languages. */
 export type Localized = { ar: string; en: string };
@@ -18,13 +22,26 @@ export type CategoryId =
   | 'appliances'
   | 'fashion'
   | 'kids'
-  | 'hobbies';
+  | 'hobbies'
+  | 'beauty'
+  | 'pets'
+  | 'tools'
+  | 'collectibles'
+  | 'business'
+  | 'computers'
+  | 'decor'
+  | 'events'
+  | 'travel'
+  | 'stationery'
+  | 'solar'
+  | 'medical'
+  | 'farm';
 
 export type Category = {
   id: CategoryId;
   name: Localized;
   /** Square product photo used as the category tile (bundled). */
-  image: ImageSourcePropType;
+  image: ImageSource;
   /** Line icon shown if the image fails to load. */
   icon: IconName;
 };
@@ -116,12 +133,23 @@ export type Item = {
   refurbished?: { warrantyMonths: number };
   /** The shop's test report, on phones and electronics (ItemType.requiresTestCertificate). */
   testCertificate?: TestCertificate;
+  /** Instead of a report, on cheaper devices: the seller's settings screenshot, checked. */
+  deviceProof?: DeviceProof;
+};
+
+/** What a settings screenshot said, as buyers see it (never the screenshot itself). */
+export type DeviceProof = {
+  /** Brand and model. */
+  device: string;
+  specs: string[];
+  /** Epoch ms. */
+  checkedAt: number;
 };
 
 /** A shop's test report that passed the server's check, as buyers see it. */
 export type TestCertificate = {
   /** The photo of the stamped paper. */
-  image: ImageSourcePropType;
+  image: ImageSource;
   /** As read off the stamp / letterhead. */
   shopName: string;
   /** Epoch ms of the date printed on the report. */
@@ -144,6 +172,8 @@ export type CertificateProblem =
 export type CertificateCheck = {
   /** Sent as testCertificateId when the listing is published. */
   id: string;
+  /** Missing from servers before 2026-12-26: a shop's report. */
+  kind?: ProofKind;
   status: 'passed' | 'failed';
   /** Empty when passed. */
   problems: CertificateProblem[];
@@ -152,6 +182,11 @@ export type CertificateCheck = {
   /** Brand and model as written on the report. */
   device?: string;
   specs: string[];
+  /**
+   * The server hasn't read it yet: buyers see it once it has. The seller's computer did (website),
+   * or, without `device`, nobody did (the server was busy).
+   */
+  pending?: boolean;
 };
 
 export type AuthMethod = 'email' | 'google' | 'apple';
@@ -296,6 +331,11 @@ export type DeliveryDetails = {
   /** Street, building, floor, landmark. */
   address: string;
   notes?: string;
+  /**
+   * The exact place, when the buyer shared it ("Use my location"): saved with
+   * their address for next time, and opened in the driver's maps app.
+   */
+  spot?: Position;
 };
 
 /** A purchase. Amounts are computed by the server (mock: calculateCheckoutBreakdown). */

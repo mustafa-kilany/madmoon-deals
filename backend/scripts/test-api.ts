@@ -18,6 +18,7 @@ const env = {
   SANAD_MODE: 'fake',
   PAYMENT_MODE: 'fake',
   GEOCODER: 'fake',
+  OCR_MODE: 'fake',
   PUSH_MODE: 'fake',
   MAIL_MODE: 'console', // never real emails from the tests
   ADMIN_2FA: 'on', // the tests turn it off themselves where needed, whatever .env says

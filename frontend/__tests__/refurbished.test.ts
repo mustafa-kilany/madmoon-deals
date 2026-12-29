@@ -8,7 +8,7 @@ import {
   type RefurbishedImportRow,
 } from '@/lib/refurbishedImport';
 import type { ListingQuery } from '@/lib/types';
-import { listingParams } from '@/services/catalog/http';
+import { listingParams } from '@/services/catalog/dto';
 import { buildItems, categoryFilters, cities } from '@/services/mock/catalog';
 import { buildRefurbishedItems } from '@/services/mock/refurbished';
 

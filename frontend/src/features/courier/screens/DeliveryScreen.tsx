@@ -8,7 +8,6 @@
 import { useSecureScreen } from '@/lib/secureScreen';
 import { useState } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Linking,
   ScrollView,
@@ -17,6 +16,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/icons';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { StatusView } from '@/components/StatusView';
 import {
   Button,
@@ -96,10 +96,7 @@ export function DeliveryScreen({
           keyboardShouldPersistTaps="handled"
         >
           <Card className="flex-row items-center gap-3 p-3">
-            <Image
-              source={{ uri: delivery.itemImageUrl }}
-              className="h-16 w-16 rounded-xl"
-            />
+            <ItemPhoto uri={delivery.itemImageUrl} className="h-16 w-16 rounded-xl" />
             <Text className="flex-1 font-sans-bold" numberOfLines={2}>
               {localized(delivery.itemTitle)}
             </Text>
@@ -255,7 +252,7 @@ function ErrorText({ error }: { error: unknown }) {
   return (
     <Text
       accessibilityRole="alert"
-      className="text-center font-sans-bold text-sm text-brand-danger"
+      className="text-center font-sans-bold text-sm text-brand-danger-text"
     >
       {t(errorKey(error))}
     </Text>
@@ -290,7 +287,7 @@ function Stop({
         <Icon
           name={done ? 'Check' : icon}
           size={18}
-          color={done ? colors.success : colors.primary}
+          color={done ? colors.primaryText : colors.primaryText}
         />
         <Text className="font-sans-bold text-xs uppercase text-brand-warmgray">
           {title}
@@ -307,6 +304,11 @@ function Stop({
       )}
       {stop.notes && (
         <Text className="text-sm text-brand-warmgray">“{stop.notes}”</Text>
+      )}
+      {stop.spot && (
+        <Text className="font-sans-medium text-xs text-brand-primary-text">
+          {t('courier.exactSpot')}
+        </Text>
       )}
       {stop.phone.trim() !== '' && (
         <Ltr className="text-sm text-brand-warmgray">{stop.phone}</Ltr>

@@ -1,5 +1,6 @@
 // What the app needs from the catalog, whoever answers (mock or API).
 
+import type { ProofKind } from '@/lib/deviceProof';
 import type {
   Category,
   CertificateCheck,
@@ -59,8 +60,9 @@ export type ListingPatch = {
 /** The seller's phone and street address for the courier. */
 export type ListingPickup = { phone: string; address: string; notes?: string };
 
-/** The photo of a shop's test report and the device it should describe. */
+/** The photo of a shop's test report, or of the device's settings, and the device it should describe. */
 export type CertificateCheckInput = {
+  kind: ProofKind;
   photo: LocalPhoto;
   category: CategoryId;
   type: string;

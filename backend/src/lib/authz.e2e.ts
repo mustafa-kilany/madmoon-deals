@@ -15,7 +15,7 @@ import { hashKey } from '../modules/refurbished/storeKeys';
 
 const api = startApi();
 const { call, raw } = api;
-const EMAILS = ['authz.a@example.com', 'authz.b@example.com', 'e2e.authz.rider@sahla.jo', 'e2e.authz.rider2@sahla.jo', 'authz.admin@sahla.jo'];
+const EMAILS = ['authz.a@example.com', 'authz.b@example.com', 'e2e.authz.rider@madmoondeals.com', 'e2e.authz.rider2@madmoondeals.com', 'authz.admin@madmoondeals.com'];
 const LISTINGS = ['authz-a', 'authz-offer', 'authz-order', 'authz-delivery', 'authz-store-a', 'authz-store-b'];
 let a: Person, b: Person, rider: Person, rider2: Person, admin: Person;
 
@@ -45,10 +45,11 @@ const PUBLIC = new Set([
   'POST /admin/auth/login', 'POST /admin/auth/verify', // the second step checks its own 5-minute ticket
   'GET /legal', 'GET /legal/:doc',
   'GET /categories', 'GET /categories/filters', 'GET /cities', 'GET /listings', 'GET /listings/:id', 'POST /listings/:id/views',
-  'GET /listings/:id/bids',
+  'GET /listings/:id/bids', 'GET /sitemap/listings', // W1.6: ids of what anyone can browse
   // The bank's and Sanad's redirects land here in the phone's browser; they check the ref / state themselves.
-  'GET /payments/callback', 'GET /id-verification/sanad/callback',
+  'GET /payments/callback', 'GET /id-verification/sanad/callback', 'GET /payments/callback/:site', // W1.5: the same, for the website (only web-ar / web-en)
   'GET /payments/fake/bank/:ref', 'GET /payments/fake/bank/:ref/answer', // PAYMENT_MODE=fake only (never in production)
+  'GET /business/sanad/callback', // W10: Sanad for Business's redirect, the same (it checks its own state)
 ]);
 
 /** Customer endpoints with an id: what user B gets on user A's thing. Keep this complete. */
@@ -76,6 +77,12 @@ before(async () => {
 });
 after(async () => {
   api.close();
+  // W10: the business rows the two-company test made (companies outlive their accounts on purpose).
+  const companies = { user: { email: { in: [EMAILS[0], 'authz.third@example.com'] } } };
+  for (const file of await prisma.businessFile.findMany({ where: { company: companies } })) await privateStorage.remove(file.ref);
+  await prisma.businessFile.deleteMany({ where: { company: companies } });
+  await prisma.rfp.deleteMany({ where: { company: companies } });
+  await prisma.company.deleteMany({ where: companies });
   await prisma.store.deleteMany({ where: { id: { in: ['authz-store-1', 'authz-store-2'] } } });
   await cleanUp(LISTINGS, [...EMAILS, 'authz.third@example.com']);
   await prisma.$disconnect();
@@ -158,6 +165,39 @@ test('S2.1 user B on user A’s things: 403 or 404, and nothing changes', async 
     'POST /courier/deliveries/:orderId/picked-up': () => call('POST', `/courier/deliveries/${deliveryId}/picked-up`, rider2),
     'POST /courier/deliveries/:orderId/failed': () => call('POST', `/courier/deliveries/${deliveryId}/failed`, rider2, { reason: 'seller_unavailable' }),
   };
+  // W10 Business RFPs: A's company posts an RFP open only to one invited company; the third person's verified
+  // company is not that one, so A's RFP, its file, bids and contract are not there for it (404, nothing leaks).
+  const verify = async (who: { token: string }) => {
+    const start = await call('POST', '/business/verify', who, { consent: true });
+    assert.equal((await fetch(start.body.redirectUrl, { redirect: 'manual' })).status, 200);
+  };
+  await verify(a);
+  await verify(third);
+  const form = new FormData();
+  form.append('file', new Blob([new Uint8Array(Buffer.from('%PDF-1.4\n%%EOF\n'))]), 'RFP.pdf');
+  const file = await (await raw('/business/files', { method: 'POST', headers: { Authorization: `Bearer ${a.token}` }, body: form })).json();
+  const rfp = await call('POST', '/business/rfps', a, {
+    title: 'Office chairs', category: 'office', summary: 'Forty office chairs for the new floor.', deliveryPlace: 'Amman',
+    closesAt: new Date(Date.now() + 3 * 86_400_000).toISOString(), openToAll: false, invites: ['123456789'], fileIds: [file.id],
+  });
+  assert.equal(rfp.status, 201, JSON.stringify(rfp.body));
+  const rfpId = rfp.body.id as string;
+  const bidBody = { priceFils: 1_000_000, deliveryDays: 10, validUntil: new Date(Date.now() + 30 * 86_400_000).toISOString(), fileIds: [file.id] };
+  Object.assign(cases, {
+    'GET /business/files/:fileId': () => call('GET', `/business/files/${file.id}`, third),
+    'GET /business/rfps/:rfpId': () => call('GET', `/business/rfps/${rfpId}`, third),
+    'POST /business/rfps/:rfpId/questions': () => call('POST', `/business/rfps/${rfpId}/questions`, third, { question: 'Which colour?' }),
+    'POST /business/rfps/:rfpId/questions/:questionId/answer': () => call('POST', `/business/rfps/${rfpId}/questions/x/answer`, third, { answer: 'Black' }),
+    'PUT /business/rfps/:rfpId/bid': () => call('PUT', `/business/rfps/${rfpId}/bid`, third, bidBody),
+    'DELETE /business/rfps/:rfpId/bid': () => call('DELETE', `/business/rfps/${rfpId}/bid`, third),
+    'GET /business/rfps/:rfpId/bids': () => call('GET', `/business/rfps/${rfpId}/bids`, third),
+    'POST /business/rfps/:rfpId/bids/:bidId/shortlist': () => call('POST', `/business/rfps/${rfpId}/bids/x/shortlist`, third, { shortlisted: true }),
+    'POST /business/rfps/:rfpId/award': () => call('POST', `/business/rfps/${rfpId}/award`, third, { bidId: 'x', reason: 'Cheapest', contractFileId: file.id }),
+    'GET /business/rfps/:rfpId/contract': () => call('GET', `/business/rfps/${rfpId}/contract`, third),
+    'POST /business/rfps/:rfpId/contract/version': () => call('POST', `/business/rfps/${rfpId}/contract/version`, third, { fileId: file.id }),
+    'POST /business/rfps/:rfpId/contract/changes': () => call('POST', `/business/rfps/${rfpId}/contract/changes`, third, { note: 'Change it' }),
+    'POST /business/rfps/:rfpId/contract/sign': () => call('POST', `/business/rfps/${rfpId}/contract/sign`, third, { consent: true }),
+  });
   Object.assign(OWNED, cases);
   for (const [name, attempt] of Object.entries(cases)) {
     const r = await attempt();
@@ -171,6 +211,8 @@ test('S2.1 user B on user A’s things: 403 or 404, and nothing changes', async 
   assert.equal((await prisma.offer.findUniqueOrThrow({ where: { id: offerId } })).status, 'pending');
   assert.equal(await prisma.message.count({ where: { chatId, senderId: third.id } }), 0);
   assert.equal((await prisma.order.findUniqueOrThrow({ where: { id: deliveryId } })).courierStatus, 'to_pickup');
+  assert.equal(await prisma.rfpBid.count({ where: { rfpId } }), 0);
+  assert.equal(await prisma.rfpQuestion.count({ where: { rfpId } }), 0);
 
   // The right courier with someone else's order and a PIN: 404, no try used.
   assert.equal((await call('POST', '/courier/confirm-delivery', rider2, { orderId: deliveryId, pin })).status, 404);
@@ -259,7 +301,7 @@ test('S2.3 a seller never sees the buyer’s phone or address; a courier only du
 
 test('S2.5 a store’s key only touches its own store; a revoked key is dead', async () => {
   await prisma.store.createMany({ data: [{ id: 'authz-store-1', nameEn: 'One', nameAr: 'واحد' }, { id: 'authz-store-2', nameEn: 'Two', nameAr: 'اثنان' }] });
-  const secret = 'sahla_sk_authz-store-one-secret-key';
+  const secret = 'madmoon_sk_authz-store-one-secret-key';
   await prisma.storeApiKey.create({ data: { storeId: 'authz-store-1', keyHash: hashKey(secret), label: 'test' } });
   await newListing(a.id, 'authz-store-b', { sellerUserId: null, storeId: 'authz-store-2', sku: 'SKU-2', condition: 'refurbished_good' });
   const store = { token: secret };

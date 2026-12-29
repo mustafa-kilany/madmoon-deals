@@ -2,7 +2,7 @@
 // (docs/API.md → Catalog; the app's reference: queryListings() in frontend/src/lib/browsing.ts).
 
 import { z } from 'zod';
-import type { Prisma } from '../../generated/prisma/client';
+import type { ListingStatus, Prisma } from '../../generated/prisma/client';
 import { ApiError } from '../../lib/errors';
 import { searchWords } from './searchText';
 
@@ -55,6 +55,10 @@ export const listingQuery = z
 export type ListingQuery = z.infer<typeof listingQuery>;
 
 type Where = Prisma.ListingWhereInput;
+
+/** Listings with a page: on sale, or paid for and on the way. Sold ones are deleted (selling/listingEnd.ts), as withdrawn ones are. */
+export const hasPage = (listing: { status: ListingStatus } | null) => listing?.status === 'active' || listing?.status === 'reserved';
+export const withPage = { status: { in: ['active', 'reserved'] } } satisfies Where;
 
 /** On sale now: active, and auctions only until they end. */
 export const liveWhere = (now: Date): Where => ({

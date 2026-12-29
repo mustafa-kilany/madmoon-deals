@@ -19,7 +19,7 @@ import path from 'node:path';
 
 const api = startApi();
 const { call, raw } = api;
-const EMAILS = ['priv.known@example.com', 'priv.google@example.com', 'priv.gone@example.com', 'priv.other@example.com', 'priv.money@example.com', 'priv.bid@example.com', 'priv.rider@sahla.jo', 'priv.admin@sahla.jo', 'priv.late@example.com'];
+const EMAILS = ['priv.known@example.com', 'priv.google@example.com', 'priv.gone@example.com', 'priv.other@example.com', 'priv.money@example.com', 'priv.bid@example.com', 'priv.rider@madmoondeals.com', 'priv.admin@madmoondeals.com', 'priv.late@example.com'];
 const LISTINGS = ['priv-sold', 'priv-live', 'priv-bought', 'priv-owed', 'priv-held', 'priv-auction', 'priv-copy', 'priv-late'];
 let other: Person, rider: Person, admin: Person;
 
@@ -174,7 +174,8 @@ test('S1.9 a deleted account leaves no personal data in any table or on disk', a
   await prisma.testCertificate.create({ data: { userId: gone.id, status: 'passed', category: 'mobiles', type: 'phones', brand: 'Apple', photoUrl: original, ocrProvider: 'fake', ocrText: 'IMEI 356938035643809', specs: [] } });
 
   await newListing(other.id, 'priv-bought');
-  const bought = await call('POST', '/orders', gone, { listingId: 'priv-bought', delivery: { ...DELIVERY, name: MARKS.name, phone: MARKS.phone, address: MARKS.address, notes: MARKS.note } });
+  assert.equal((await call('POST', '/listings/priv-bought/views', gone)).status, 204); // what they looked at
+  const bought = await call('POST', '/orders', gone, { listingId: 'priv-bought', delivery: { ...DELIVERY, name: MARKS.name, phone: MARKS.phone, address: MARKS.address, notes: MARKS.note, spot: { lat: 31.98765, lng: 35.84123 } } });
   const paid = await call('POST', `/orders/${bought.body.id}/pay`, gone, { cardToken: 'saved' });
   await prisma.order.update({ where: { id: paid.body.id }, data: { courierId: rider.id, courierStatus: 'picked_up' } });
   assert.equal((await call('POST', '/courier/confirm-delivery', rider, { orderId: paid.body.id, pin: paid.body.pin })).status, 200);
@@ -210,6 +211,7 @@ test('S1.9 a deleted account leaves no personal data in any table or on disk', a
   const rows = await prisma.order.findMany({ where: { listingId: { in: ['priv-sold', 'priv-bought'] } } });
   assert.equal(rows.length, 2);
   assert.ok(rows.every(o => o.totalFils > 0));
+  assert.ok(rows.every(o => o.deliveryLat === null && o.deliveryLng === null), 'the exact place goes with the address');
   assert.equal((await call('GET', `/orders/${sold.id}`, other)).status, 200);
   assert.equal(await prisma.listing.count({ where: { id: 'priv-live' } }), 0, 'a listing nobody ordered goes completely');
   assert.equal((await call('GET', '/listings/priv-sold')).body.description ?? '', '');

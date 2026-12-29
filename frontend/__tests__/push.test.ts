@@ -85,6 +85,10 @@ test('each push type opens its screen', () => {
     name: 'AuctionBidding',
     params: { itemId: 'l1' },
   });
+  expect(routeForPush({ type: 'listing', id: 'l1' })).toEqual({
+    name: 'Product',
+    params: { itemId: 'l1' },
+  });
   expect(routeForPush({ type: 'order', id: 'SA-123456' })).toEqual({
     name: 'OrderTracking',
   });

@@ -1,0 +1,26 @@
+{
+  "include": ["src/**/*", "e2e/**/*", "*.ts", ".react-router/types/**/*"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2024"],
+    "types": ["node", "vite/client"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "rootDirs": [".", "./.react-router/types"],
+    "paths": {
+      "~/*": ["./src/*"],
+      "@app/*": ["../frontend/src/*"],
+      "@/*": ["../frontend/src/*"],
+      "@app-assets/*": ["../frontend/assets/*"],
+      "@tanstack/react-query": ["./node_modules/@tanstack/react-query"]
+    },
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  }
+}

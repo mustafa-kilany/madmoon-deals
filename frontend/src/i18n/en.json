@@ -127,7 +127,8 @@
     "phoneInvalid": "Enter a Jordanian mobile number, e.g. 0791234567",
     "addressRequired": "Enter the street, building and floor",
     "counterTooLow": "The counter price must be above the offer",
-    "passwordCommon": "That password is too common. Choose one that’s hard to guess."
+    "passwordCommon": "That password is too common. Choose one that’s hard to guess.",
+    "titleRequired": "Enter a title."
   },
   "idVerification": {
     "title": "Verify with Sanad",
@@ -283,7 +284,9 @@
   "search": {
     "label": "Search marketplace",
     "recent": "Recent searches",
-    "browseByCategory": "Browse by category"
+    "browseByCategory": "Browse by category",
+    "searchFor": "Search for \"{{query}}\"",
+    "category": "Category"
   },
   "auctions": {
     "live": "Live",
@@ -374,7 +377,24 @@
     "pickupPhoneError": "A Jordanian mobile number (077, 078, 079).",
     "pickupNotes": "Notes for the courier (optional)",
     "pickupNotesPlaceholder": "e.g. call when you arrive",
-    "pickupMissing": "Add where the courier picks the item up."
+    "stillNeeded": "Still needed: {{list}}.",
+    "listSeparator": ", ",
+    "need": {
+      "photos": "a photo",
+      "title": "a title",
+      "type": "the item type",
+      "description": "a description of {{min}}+ words",
+      "brand": "the brand",
+      "certificate": "a test certificate that passes",
+      "pickupAddress": "the pickup street and building",
+      "pickupPhone": "the pickup phone",
+      "price": "a price",
+      "startingBid": "a starting bid",
+      "increment": "a bid increment of 0.1 JOD or more",
+      "shopCertificate": "a certificate from a shop (from 300 JOD, and for auctions)"
+    },
+    "priceError": "Enter a price above 0.",
+    "incrementError": "Enter 0.1 JOD or more."
   },
   "certificate": {
     "title": "Shop test certificate",
@@ -384,6 +404,8 @@
     "brandFirst": "Choose the brand (and model) first: we check the report against them.",
     "checking": "Checking the certificate…",
     "passed": "Certificate accepted",
+    "received": "Photo received",
+    "checkedLater": "You can publish now. We check the photo within 24 hours. If it doesn't match, we hide the listing and tell you.",
     "failed": "We couldn't accept this certificate:",
     "stale": "You changed the device details. Check the certificate again.",
     "checkAgain": "Check again",
@@ -398,8 +420,35 @@
       "device_mismatch": "The brand or model on it doesn't match this listing.",
       "no_specs": "It doesn't list the device's specs (e.g. storage, RAM).",
       "too_old": "It's more than 30 days old.",
-      "already_used": "This certificate is already on another listing."
-    }
+      "already_used": "It's already used on another listing."
+    },
+    "proofTitle": "Proof of the device",
+    "proofExplain": "Show buyers it is what you say it is. We read the photo and check it matches the brand and model you chose.",
+    "kind": {
+      "device_screenshot": "Settings screenshot",
+      "shop_certificate": "Shop certificate"
+    },
+    "kindHint": {
+      "device_screenshot": "For a fixed price under 300 JOD",
+      "shop_certificate": "For any price, and auctions"
+    },
+    "needsShop": "From 300 JOD, and for auctions, a certificate from a shop is needed.",
+    "guide": {
+      "phone": "On that phone, open Settings, then “About phone” (iPhone: General, then About). The model and storage must show. Take a screenshot and add it here.",
+      "computer": "Windows: Settings, System, About. Mac: Apple menu, About This Mac. The model and memory must show. Add a screenshot, or a clear photo of the screen.",
+      "other": "Open the page in its settings that shows the model, and its storage or serial number. Add a screenshot, or a clear photo of the screen."
+    },
+    "crop": "Keep only the device details",
+    "screenshot": {
+      "add": "Add the screenshot",
+      "checking": "Reading the screenshot…",
+      "passed": "The details match",
+      "failed": "We couldn't accept this screenshot:",
+      "stale": "You changed the device details. Check the screenshot again."
+    },
+    "detailsChecked": "Device details checked",
+    "detailsCheckedHint": "From the device's own settings. Not tested by a shop.",
+    "cropDone": "Use this"
   },
   "offers": {
     "title": "Make an Offer",
@@ -477,12 +526,15 @@
     "bankCheck": "Your bank needs to confirm this payment. Finish on the page that opened, then come back to Madmoon Deals.",
     "locationPrompt": {
       "title": "Deliver to where you are?",
-      "body": "Share your location and we'll fill in your area and street. You can change anything that's wrong before you pay.",
+      "body": "Share your location and we'll fill in your area and street. We save the exact spot with your address, so the driver finds you and you don't have to share it again.",
       "use": "Use my location",
       "skip": "I'll type it myself"
     },
     "locatedStreet": "We filled in your area and street from your location. Add the building and floor, and fix anything that's wrong.",
     "locatedArea": "We found your area from your location. Type the street, building and floor.",
+    "spotSaved": "Your exact location is saved with this address. Only your driver sees it.",
+    "spotRemove": "Remove",
+    "spotRemoveLabel": "Remove the exact location",
     "locationOutside": "Your location doesn't seem to be in Jordan. Choose your area from the list."
   },
   "orders": {
@@ -529,6 +581,7 @@
     "noPickupYet": "The seller hasn’t added the pickup address yet. Contact Madmoon Deals support before going.",
     "call": "Call",
     "maps": "Open in Maps",
+    "exactSpot": "The buyer shared their exact location. Maps opens right there.",
     "pickedUp": "I Picked It Up",
     "handOver": "Hand over",
     "body": "Hand over the item and ask the buyer for their 4-digit PIN.",

@@ -2,11 +2,12 @@ MADMOON DEALS - HOW TO RUN THE APP FROM ZERO (Windows, Android emulator)
 =================================================================
 
 Type all commands in the VS Code terminal (PowerShell).
-The project has two parts, each in its own folder:
-    C:\Users\mustafa\Desktop\Sahla\Sahla\frontend   the app (run app commands here)
-    C:\Users\mustafa\Desktop\Sahla\Sahla\backend    the API (see backend\README.md)
-    C:\Users\mustafa\Desktop\Sahla\Sahla\admin      the admin dashboard website
-A new terminal starts in the Sahla folder, so for app commands first type:   cd frontend
+The project has four parts, each in its own folder:
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\frontend   the app (run app commands here)
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\backend    the API (see backend\README.md)
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\admin      the admin dashboard website
+    C:\Users\mustafa\Desktop\MadmoonDeals\MadmoonDeals\web-app    the customer website (see web-app\README.md)
+A new terminal starts in the MadmoonDeals folder, so for app commands first type:   cd frontend
 
 
 -----------------------------------------------------------------
@@ -40,8 +41,8 @@ PART 1 - ONE-TIME SETUP (only on a new computer)
    (On this PC it already exists: Medium_Phone_API_37.0)
 
 5. Get the code and install the packages:
-       git clone <repo-url>
-       cd Sahla\frontend
+       git clone <repo-url> MadmoonDeals
+       cd MadmoonDeals\frontend
        npm install
 
 6. Check everything works (optional):
@@ -73,7 +74,7 @@ PART 2 - EVERY DAY: START THE APP
 5. Only if you want to log in - VS Code terminal tab 3 - start the backend:
        cd backend
        npm run dev
-   Leave it open. Demo login: ahmad@sahla.jo / sahla1234 (run  npm run db:seed  once first).
+   Leave it open. Demo login: ahmad@madmoondeals.com / madmoon1234 (run  npm run db:seed  once first).
    Sign-up code on this PC: 123456.
    (Or the small fake server instead:  cd frontend  then  npm run contract-server .
    Run only one of the two: both use port 4000.)
@@ -85,10 +86,33 @@ That's it. When you save a code file, the app reloads by itself.
        npm install          (first time only)
        npm run dev
    Open http://localhost:5174 in your browser. The backend (step 5) must be running.
-   Demo admin: admin@sahla.jo / sahla1234 (after  npm run db:seed  in backend).
+   Demo admin: admin@madmoondeals.com / madmoon1234 (after  npm run db:seed  in backend).
    The first log-in shows a QR code: scan it with an authenticator app on your phone
    (Google Authenticator or Microsoft Authenticator), then type the 6-digit code it shows.
-   Lost the phone? In backend:  npm run staff -- reset-2fa admin@sahla.jo
+   Lost the phone? In backend:  npm run staff -- reset-2fa admin@madmoondeals.com
+
+7. Only if you want the CUSTOMER WEBSITE (madmoondeals.com) - another terminal:
+       cd web-app
+       npm install          (first time, and after pulling new code)
+       npm run dev
+   Open http://localhost:5175 in your browser: it opens in Arabic, /en for English.
+   The backend must allow it: backend\.env needs the line  WEB_ORIGIN=http://localhost:5175
+   (then stop and start  npm run dev  in backend). Without it, signing in and "Show more"
+   fail in the browser with a CORS error in the console.
+   The design kit (every piece of the website beside the app's screens), with  npm run dev  running:
+       http://localhost:5175/dev/kit/ar   (and /dev/kit/en)
+   Before saving work, the same checks GitHub runs:
+       npm run typecheck ; npm run lint ; npm test ; npm run build
+   The browser tests (they start their own API on port 4100 and website on port 5185,
+   on their own database, so your  npm run dev  windows can stay open):
+       npm run e2e                          all of them, on a built copy of the website
+       npm run e2e -- home                  only the tests in files named like "home"
+       npm run e2e -- --dev                 on the development server instead
+       npm run e2e -- --dev kit             the design kit page's own checks
+   The first time on this PC, install the test browser once:  npx playwright install chromium
+   Screenshots land in web-appe2eshots. If a run says a port is in use, an earlier run
+   is still going: close it, or restart VS Code.
+
 After you change babel.config.js, metro.config.js or tailwind.config.js,
 stop Metro (Ctrl+C) and start it with:   npm start -- --reset-cache
 
@@ -109,10 +133,10 @@ White screen / app frozen / emulator not responding
 Login says "No connection"
    The test server isn't running. Start it (Part 2, step 5).
    Or use the built-in fake backend: in frontend\src\config.ts set  auth: true
-   (the courier demo account courier@sahla.jo / sahla1234 only works this way).
+   (the courier demo account courier@madmoondeals.com / madmoon1234 only works this way).
 
 Build fails with a path that is too long (CMake / 260 characters)
-   Keep the project in a short folder path, e.g. C:\Users\<you>\Desktop\Sahla\Sahla
+   Keep the project in a short folder path, e.g. C:\Users\<you>\Desktop\MadmoonDeals\MadmoonDeals
 
 Strange errors after pulling new code
        cd frontend
@@ -131,7 +155,7 @@ USEFUL COMMANDS (app: in the frontend folder)
    npm run lint              check code style
 
 Android Studio: to open the Android project, open the folder  frontend\android
-(not the Sahla folder).
+(not the MadmoonDeals folder).
 
 More detail: DEVELOPMENT_GUIDE.md (section 6), docs/API.md (backend endpoints),
 backend\README.md (the API).

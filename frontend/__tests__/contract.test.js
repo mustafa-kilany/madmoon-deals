@@ -115,24 +115,24 @@ test('email sign-up → session; bad input → VALIDATION; duplicate → EMAIL_T
 
 test('log-in: wrong password is INVALID_CREDENTIALS and does not sign anyone out', async () => {
   const wrong = await failure(
-    api.logInWithEmail({ email: 'ahmad@sahla.jo', password: 'nope' }),
+    api.logInWithEmail({ email: 'ahmad@madmoondeals.com', password: 'nope' }),
   );
   expect([wrong.code, wrong.status]).toEqual(['INVALID_CREDENTIALS', 401]);
   expect(signedOut).not.toHaveBeenCalled();
 
   const { token, user } = await api.logInWithEmail({
-    email: ' AHMAD@sahla.jo ',
-    password: 'sahla1234',
+    email: ' AHMAD@madmoondeals.com ',
+    password: 'madmoon1234',
   });
   expect(user).toMatchObject({ name: 'Ahmad', card: { last4: '4242' } });
   tokenStorage.set(token);
-  expect((await api.getMe()).email).toBe('ahmad@sahla.jo');
+  expect((await api.getMe()).email).toBe('ahmad@madmoondeals.com');
 });
 
 test('profile, ID verification upload and card, with the session token', async () => {
   const { token } = await api.signUpWithEmail({
     name: 'Omar',
-    email: 'omar@sahla.jo',
+    email: 'omar@madmoondeals.com',
     password: 'longenough',
     code: '123456',
   });
@@ -163,8 +163,8 @@ test('profile, ID verification upload and card, with the session token', async (
 
 test('ID verification is Sanad only, and not switched on yet', async () => {
   const { token } = await api.logInWithEmail({
-    email: 'ahmad@sahla.jo',
-    password: 'sahla1234',
+    email: 'ahmad@madmoondeals.com',
+    password: 'madmoon1234',
   });
   tokenStorage.set(token);
   const refused = await failure(api.startIdVerification());
@@ -173,8 +173,8 @@ test('ID verification is Sanad only, and not switched on yet', async () => {
 
 test('log-out revokes the token; using it again signs the app out', async () => {
   const { token } = await api.logInWithEmail({
-    email: 'ahmad@sahla.jo',
-    password: 'sahla1234',
+    email: 'ahmad@madmoondeals.com',
+    password: 'madmoon1234',
   });
   tokenStorage.set(token);
   await api.logOut();
@@ -192,35 +192,35 @@ test('sign-up needs the emailed code; send-otp refuses a taken email', async () 
   const wrong = await failure(
     api.signUpWithEmail({
       name: 'Rami',
-      email: 'rami@sahla.jo',
+      email: 'rami@madmoondeals.com',
       password: 'longenough',
       code: '000000',
     }),
   );
   expect([wrong.code, wrong.status]).toEqual(['INVALID_CODE', 422]);
-  await api.sendOtp({ email: 'rami@sahla.jo' });
+  await api.sendOtp({ email: 'rami@madmoondeals.com' });
   // S1.3: the same answer for an email that has an account.
-  await api.sendOtp({ email: 'ahmad@sahla.jo' });
+  await api.sendOtp({ email: 'ahmad@madmoondeals.com' });
 });
 
 test('password reset: code + new password signs in and ends old sessions', async () => {
   await api.signUpWithEmail({
     name: 'Huda',
-    email: 'huda@sahla.jo',
+    email: 'huda@madmoondeals.com',
     password: 'oldpassword',
     code: '123456',
   });
   const old = await api.logInWithEmail({
-    email: 'huda@sahla.jo',
+    email: 'huda@madmoondeals.com',
     password: 'oldpassword',
   });
   // Same answer whether or not the account exists.
-  await api.forgotPassword({ email: 'huda@sahla.jo' });
-  await api.forgotPassword({ email: 'nobody@sahla.jo' });
+  await api.forgotPassword({ email: 'huda@madmoondeals.com' });
+  await api.forgotPassword({ email: 'nobody@madmoondeals.com' });
 
   const wrong = await failure(
     api.resetPassword({
-      email: 'huda@sahla.jo',
+      email: 'huda@madmoondeals.com',
       code: '999999',
       password: 'newpassword',
     }),
@@ -228,19 +228,19 @@ test('password reset: code + new password signs in and ends old sessions', async
   expect(wrong.code).toBe('INVALID_CODE');
 
   const session = await api.resetPassword({
-    email: 'huda@sahla.jo',
+    email: 'huda@madmoondeals.com',
     code: '123456',
     password: 'newpassword',
   });
-  expect(session.user.email).toBe('huda@sahla.jo');
+  expect(session.user.email).toBe('huda@madmoondeals.com');
   expect(
     (
       await failure(
-        api.logInWithEmail({ email: 'huda@sahla.jo', password: 'oldpassword' }),
+        api.logInWithEmail({ email: 'huda@madmoondeals.com', password: 'oldpassword' }),
       )
     ).code,
   ).toBe('INVALID_CREDENTIALS');
-  await api.logInWithEmail({ email: 'huda@sahla.jo', password: 'newpassword' });
+  await api.logInWithEmail({ email: 'huda@madmoondeals.com', password: 'newpassword' });
 
   tokenStorage.set(old.token);
   expect((await failure(api.getMe())).code).toBe('UNAUTHORIZED');
@@ -249,7 +249,7 @@ test('password reset: code + new password signs in and ends old sessions', async
 test('delete account: the token stops working and the email is free again', async () => {
   const { token } = await api.signUpWithEmail({
     name: 'Tala',
-    email: 'tala@sahla.jo',
+    email: 'tala@madmoondeals.com',
     password: 'longenough',
     code: '123456',
   });
@@ -260,9 +260,9 @@ test('delete account: the token stops working and the email is free again', asyn
   expect(
     (
       await failure(
-        api.logInWithEmail({ email: 'tala@sahla.jo', password: 'longenough' }),
+        api.logInWithEmail({ email: 'tala@madmoondeals.com', password: 'longenough' }),
       )
     ).code,
   ).toBe('INVALID_CREDENTIALS');
-  await api.sendOtp({ email: 'tala@sahla.jo' });
+  await api.sendOtp({ email: 'tala@madmoondeals.com' });
 });

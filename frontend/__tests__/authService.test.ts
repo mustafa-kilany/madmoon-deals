@@ -53,12 +53,12 @@ test('the same email cannot sign up twice', async () => {
 test('log-in checks the password; the demo account works', async () => {
   expect(
     await code(
-      auth.logInWithEmail({ email: 'ahmad@sahla.jo', password: 'nope' }),
+      auth.logInWithEmail({ email: 'ahmad@madmoondeals.com', password: 'nope' }),
     ),
   ).toBe('INVALID_CREDENTIALS');
   const session = await auth.logInWithEmail({
-    email: 'AHMAD@sahla.jo',
-    password: 'sahla1234',
+    email: 'AHMAD@madmoondeals.com',
+    password: 'madmoon1234',
   });
   expect(session.user.name).toBe('Ahmad');
   expect(session.user.card?.last4).toBe('4242');
@@ -120,40 +120,40 @@ test('sign-up refuses a wrong emailed code', async () => {
 });
 
 test('password reset changes the password and signs in', async () => {
-  await auth.forgotPassword({ email: 'ahmad@sahla.jo' });
+  await auth.forgotPassword({ email: 'ahmad@madmoondeals.com' });
   expect(
     await code(
       auth.resetPassword({
-        email: 'ahmad@sahla.jo',
+        email: 'ahmad@madmoondeals.com',
         code: '111111',
         password: 'newpassword',
       }),
     ),
   ).toBe('INVALID_CODE');
   const session = await auth.resetPassword({
-    email: 'ahmad@sahla.jo',
+    email: 'ahmad@madmoondeals.com',
     code: '123456',
     password: 'newpassword',
   });
   expect(session.user.name).toBe('Ahmad');
   expect(
     await code(
-      auth.logInWithEmail({ email: 'ahmad@sahla.jo', password: 'sahla1234' }),
+      auth.logInWithEmail({ email: 'ahmad@madmoondeals.com', password: 'madmoon1234' }),
     ),
   ).toBe('INVALID_CREDENTIALS');
 });
 
 test('a deleted account is gone, demo accounts included', async () => {
   const { token } = await auth.logInWithEmail({
-    email: 'ahmad@sahla.jo',
-    password: 'sahla1234',
+    email: 'ahmad@madmoondeals.com',
+    password: 'madmoon1234',
   });
   tokenStorage.set(token);
   await auth.deleteAccount();
   expect(await code(auth.getMe())).toBe('UNAUTHORIZED');
   expect(
     await code(
-      auth.logInWithEmail({ email: 'ahmad@sahla.jo', password: 'sahla1234' }),
+      auth.logInWithEmail({ email: 'ahmad@madmoondeals.com', password: 'madmoon1234' }),
     ),
   ).toBe('INVALID_CREDENTIALS');
 });

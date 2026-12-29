@@ -1,14 +1,14 @@
 # Part 2: the auction ended and Ahmad led. No push is needed: the win is on the Auctions tab and on
 # Profile, and he pays the winning price.
-appId: com.sahla
+appId: com.madmoondeals
 name: The winner finds the win and pays
 ---
 - runFlow: subflows/launch.yaml
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 # Signed in on the Profile tab: the win is at the top.

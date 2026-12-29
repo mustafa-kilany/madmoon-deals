@@ -12,9 +12,9 @@ import { adminToken } from './testing';
 let base = '';
 const server = app.listen(0);
 const ROLES = ['owner', 'operations', 'support', 'finance'] as const;
-const emailOf = (role: string) => `e2e.types.${role}@sahla.jo`;
-const NEW_ADMIN = 'e2e.types.new@sahla.jo';
-const NO_TYPE = 'e2e.types.none@sahla.jo';
+const emailOf = (role: string) => `e2e.types.${role}@madmoondeals.com`;
+const NEW_ADMIN = 'e2e.types.new@madmoondeals.com';
+const NO_TYPE = 'e2e.types.none@madmoondeals.com';
 const admins: Record<string, { id: string; token: string }> = {};
 
 const call = async (method: string, path: string, token: string, body?: unknown) => {
@@ -98,7 +98,7 @@ test('the owner adds an admin, changes the type, disables and enables; the audit
   assert.deepEqual([created.body.adminRole, created.body.twoFactor, created.body.active], ['support', false, true]);
   assert.equal((await call('POST', '/admin/admins', admins.owner.token, { name: 'Again', email: NEW_ADMIN, adminRole: 'finance' })).status, 409);
   assert.equal((await call('POST', '/admin/admins', admins.owner.token, { name: 'Outside', email: 'x@gmail.com', adminRole: 'finance' })).status, 422);
-  assert.equal((await call('POST', '/admin/admins', admins.support.token, { name: 'Nope', email: 'e2e.nope@sahla.jo', adminRole: 'owner' })).status, 403);
+  assert.equal((await call('POST', '/admin/admins', admins.support.token, { name: 'Nope', email: 'e2e.nope@madmoondeals.com', adminRole: 'owner' })).status, 403);
 
   const id = created.body.id;
   const changed = await call('POST', `/admin/admins/${id}/role`, admins.owner.token, { adminRole: 'finance' });
@@ -119,7 +119,7 @@ test('nobody changes themselves; owners manage other owners', async () => {
   assert.equal((await call('POST', `/admin/admins/${admins.owner.id}/role`, admins.owner.token, { adminRole: 'finance' })).status, 422);
   assert.equal((await call('POST', `/admin/admins/${admins.owner.id}/disable`, admins.owner.token)).status, 422);
   // Another owner may demote an owner (two owners: one stays); the demoted one loses the Admins page at once.
-  const second = await prisma.user.create({ data: { name: 'Owner Two', email: 'e2e.types.owner2@sahla.jo', role: 'admin', adminRole: 'owner' } });
+  const second = await prisma.user.create({ data: { name: 'Owner Two', email: 'e2e.types.owner2@madmoondeals.com', role: 'admin', adminRole: 'owner' } });
   try {
     assert.equal((await call('POST', `/admin/admins/${second.id}/role`, admins.owner.token, { adminRole: 'operations' })).status, 200);
     assert.equal((await call('GET', '/admin/admins', await adminToken(second.id))).status, 403);

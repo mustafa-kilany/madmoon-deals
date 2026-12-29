@@ -12,13 +12,14 @@ import { hashPassword } from '../auth/password';
 
 let base = '';
 const server = app.listen(0);
-const EMAILS = { customer: 'staffonly.customer@example.com', courier: 'e2e.staffonly.courier@sahla.jo' };
+const EMAILS = { customer: 'staffonly.customer@example.com', courier: 'e2e.staffonly.courier@madmoondeals.com' };
 const tokens = { customer: '', courier: '' };
 
 /** [method, path]: buying, selling, chats, uploads, safety, account extras. */
 const CUSTOMER_ONLY: [string, string][] = [
   ['GET', '/me/listings'],
   ['GET', '/me/auctions-won'],
+  ['GET', '/me/bids'],
   ['POST', '/listings'],
   ['PATCH', '/listings/any-id'],
   ['DELETE', '/listings/any-id'],

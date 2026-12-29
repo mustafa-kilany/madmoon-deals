@@ -12,6 +12,9 @@ import { app } from '../../app';
 import { prisma } from '../../db';
 import { categoryFilters } from '../../reference';
 
+/** The demo catalogue, the website's own categories included (services/mock/catalog.ts). */
+const DEMO_LISTINGS = 117;
+
 const now = Date.now();
 let pool: Item[] = [];
 let base = '';
@@ -118,7 +121,7 @@ async function same(query: Query) {
 
 test('same answers as the app’s queryListings: scope, format, refurbished', async () => {
   const all = await same({});
-  assert.equal(all.total, 52);
+  assert.equal(all.total, DEMO_LISTINGS);
   await same({ format: 'fixed' });
   await same({ format: 'auction', sort: 'ending_soon' });
   await same({ refurbished: true });
@@ -147,20 +150,22 @@ test('same answers: every filter and sort', async () => {
 });
 
 test('pages: every sort, 7 at a time, covers each listing exactly once in order', async () => {
-  for (const sort of ['recommended', 'price_asc', 'price_desc', 'ending_soon', 'most_bids', 'most_viewed']) {
+  const everyPage = async (sort: string, limit: string) => {
     const seen: Item[] = [];
     let cursor: string | null = null;
     do {
-      const params: URLSearchParams = new URLSearchParams({ sort, limit: '7', ...(cursor && { cursor }) });
+      const params: URLSearchParams = new URLSearchParams({ sort, limit, ...(cursor && { cursor }) });
       const { body } = await get(params);
       seen.push(...body.items);
       cursor = body.nextCursor;
     } while (cursor);
-    assert.equal(seen.length, 52, sort);
-    assert.equal(new Set(seen.map(i => i.id)).size, 52, `no repeats: ${sort}`);
-    const { body: one } = await get(new URLSearchParams({ sort, limit: '50' }));
-    const { body: rest } = await get(new URLSearchParams({ sort, limit: '50', cursor: one.nextCursor }));
-    assert.deepEqual(seen.map(i => i.id), [...one.items, ...rest.items].map((i: Item) => i.id), `order: ${sort}`);
+    return seen;
+  };
+  for (const sort of ['recommended', 'price_asc', 'price_desc', 'ending_soon', 'most_bids', 'most_viewed']) {
+    const seen = await everyPage(sort, '7');
+    assert.equal(seen.length, DEMO_LISTINGS, sort);
+    assert.equal(new Set(seen.map(i => i.id)).size, DEMO_LISTINGS, `no repeats: ${sort}`);
+    assert.deepEqual(seen.map(i => i.id), (await everyPage(sort, '50')).map(i => i.id), `order: ${sort}`);
   }
 });
 

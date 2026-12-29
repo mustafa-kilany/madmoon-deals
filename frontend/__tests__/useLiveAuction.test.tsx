@@ -2,7 +2,7 @@ import { act, render, renderHook, screen } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { config } from '@/config';
-import '@/i18n';
+import { changeLanguage } from '@/i18n';
 import { AuctionBiddingScreen } from '@/features/auctions/screens/AuctionBiddingScreen';
 import { useLiveAuction } from '@/features/auctions/hooks/useLiveAuction';
 import { RECONNECTING_AFTER_MS } from '@/hooks/useReconnecting';
@@ -55,6 +55,9 @@ const openSockets = () => FakeSocket.all.filter(s => !s.closed);
 
 let appStateListener: (state: AppStateStatus) => void = () => {};
 const realSocket = globalThis.WebSocket;
+
+// The app opens in Arabic; these tests read English.
+beforeAll(() => changeLanguage('en'));
 
 beforeEach(() => {
   jest.useFakeTimers();

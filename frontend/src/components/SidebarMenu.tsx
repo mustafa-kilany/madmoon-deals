@@ -142,15 +142,15 @@ export function SidebarMenu() {
           </Heading>
           {courier ? (
             <View className="mt-1 flex-row items-center gap-1">
-              <Icon name="Truck" size={16} color={colors.primary} />
-              <Text className="font-sans-bold text-sm text-brand-primary">
+              <Icon name="Truck" size={16} color={colors.primaryText} />
+              <Text className="font-sans-bold text-sm text-brand-primary-text">
                 {t('courier.role')}
               </Text>
             </View>
           ) : user?.verified ? (
             <View className="mt-1 flex-row items-center gap-1">
-              <Icon name="BadgeCheck" size={16} color={colors.success} />
-              <Text className="font-sans-bold text-sm text-brand-success">
+              <Icon name="BadgeCheck" size={16} color={colors.primaryText} />
+              <Text className="font-sans-bold text-sm text-brand-primary-text">
                 {t('sidebar.verifiedIdentity')}
               </Text>
             </View>
@@ -252,7 +252,7 @@ function MenuRow({
       className="flex-row items-center gap-3 rounded-xl p-4 active:bg-brand-lightgray"
     >
       <View className="h-10 w-10 items-center justify-center rounded-xl bg-brand-lightgray">
-        <Icon name={icon} size={20} color={colors.primary} />
+        <Icon name={icon} size={20} color={colors.primaryText} />
       </View>
       <Text className="font-sans-bold">{label}</Text>
     </Pressable>

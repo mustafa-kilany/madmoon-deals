@@ -6,7 +6,7 @@
 //
 //   ADMIN_URL   the preview's address (default http://localhost:5175)
 //   API_URL     the backend behind it, for creating the test admins (default http://localhost:4001)
-//   CHECK_2FA=1 only the QR-code check: the backend has ADMIN_2FA=on and admin@sahla.jo has no authenticator yet
+//   CHECK_2FA=1 only the QR-code check: the backend has ADMIN_2FA=on and admin@madmoondeals.com has no authenticator yet
 //   SHOTS       a folder for screenshots
 
 import { spawn } from 'node:child_process';
@@ -130,8 +130,8 @@ async function checkQrCode() {
       el.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
   };
-  await type('input[type="email"]', 'admin@sahla.jo');
-  await type('input[type="password"]', 'sahla1234');
+  await type('input[type="email"]', 'admin@madmoondeals.com');
+  await type('input[type="password"]', 'madmoon1234');
   await evaluate(`document.querySelector('form button[type="submit"], form button').click()`);
   for (let i = 0; i < 50 && !(await evaluate(`!!document.querySelector('img.qr')?.complete && document.querySelector('img.qr').naturalWidth > 0`)); i++) await sleep(100);
   const shown = await evaluate(`document.querySelector('img.qr')?.naturalWidth ?? 0`);
@@ -167,7 +167,7 @@ async function checkPages() {
   else console.log('PASS  a script from another site is blocked');
   issues = [];
 
-  const ownerToken = await adminLogin('admin@sahla.jo', 'sahla1234');
+  const ownerToken = await adminLogin('admin@madmoondeals.com', 'madmoon1234');
   const auth = { Authorization: `Bearer ${ownerToken}` };
   const orders = await (await fetch(`${API}/admin/orders?limit=5`, { headers: auth })).json();
   const users = await (await fetch(`${API}/admin/users?limit=5`, { headers: auth })).json();
@@ -193,7 +193,7 @@ async function checkPages() {
       type === 'owner'
         ? ownerToken
         : await (async () => {
-            const email = `check.${type}@sahla.jo`;
+            const email = `check.${type}@madmoondeals.com`;
             await post('/admin/admins', { name: `Check ${type}`, email, adminRole: type }, ownerToken);
             const reset = await post('/auth/reset-password', { email, password: 'check-pages-password-1', code: '123456' });
             if (!reset.ok) throw new Error(`Couldn't set up ${email}: ${await reset.text()}`);

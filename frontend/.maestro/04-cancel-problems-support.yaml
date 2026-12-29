@@ -5,15 +5,15 @@
 #    the buyer sees why it wasn't delivered;
 # 3. the buyer writes to support from that order.
 # Before running: `npm run db:seed` in backend/.
-appId: com.sahla
+appId: com.madmoondeals
 name: Cancel, problem at the door, delivery failed, support
 ---
 - runFlow: subflows/launch.yaml
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 # 1. Buy the office chair, then cancel before pickup
@@ -48,8 +48,8 @@ name: Cancel, problem at the door, delivery failed, support
 - runFlow:
     file: subflows/sign-in-courier.yaml
     env:
-      EMAIL: courier@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: courier@madmoondeals.com
+      PASSWORD: madmoon1234
 - extendedWaitUntil:
     visible: ${output.orderId}
     timeout: 35000
@@ -62,15 +62,19 @@ name: Cancel, problem at the door, delivery failed, support
 - tapOn: "Open menu"
 - tapOn: "Log Out"
 - extendedWaitUntil:
-    visible: "Welcome to Madmoon Deals"
+    visible: "Madmoon Deals"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible:
+      id: "notification-bell" # signed out: a guest has no bell
     timeout: 15000
 
 # At the door the buyer finds a defect: no PIN, a problem report instead
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - tapOn: "Home"
 - tapOn: "Open menu"
 - tapOn: "My Purchases"
@@ -108,8 +112,8 @@ name: Cancel, problem at the door, delivery failed, support
 - runFlow:
     file: subflows/sign-in-courier.yaml
     env:
-      EMAIL: courier@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: courier@madmoondeals.com
+      PASSWORD: madmoon1234
 - extendedWaitUntil:
     visible: ${output.orderId}
     timeout: 35000

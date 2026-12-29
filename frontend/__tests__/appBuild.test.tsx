@@ -68,5 +68,5 @@ test('the update screen says why and opens Google Play', async () => {
   await render(<UpdateRequiredScreen />);
   expect(screen.getByText('Time to update Madmoon Deals')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Update' }));
-  expect(open).toHaveBeenCalledWith('market://details?id=com.sahla');
+  expect(open).toHaveBeenCalledWith('market://details?id=com.madmoondeals');
 });

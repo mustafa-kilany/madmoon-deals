@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { Agent, request } from 'node:http';
 import { test } from 'node:test';
 
 test('SIGTERM finishes the request in progress, then exits with 0', { skip: process.platform === 'win32' ? 'SIGTERM needs Linux (CI runs it)' : false }, async () => {
@@ -16,6 +17,8 @@ test('SIGTERM finishes the request in progress, then exits with 0', { skip: proc
   server.stderr.on('data', chunk => (output += chunk));
   const exited = new Promise<number | null>(resolve => server.once('exit', resolve));
   const base = `http://127.0.0.1:${port}/v1`;
+  // Like a phone, it keeps its connection afterwards: the server must not wait the 2 minutes for it.
+  const phone = new Agent({ keepAlive: true });
   // The start of its output (where "Madmoon Deals backend on" belongs), stack traces cut short.
   const told = () => output.split('\n').map(line => line.replace(/"stack":"[^"]*"/, '"stack":"…"').slice(0, 300)).slice(0, 20).join('\n');
   try {
@@ -30,12 +33,23 @@ test('SIGTERM finishes the request in progress, then exits with 0', { skip: proc
       up = lastHealth.startsWith('200');
     }
     assert.ok(up, `the server didn't answer within 30 s (exit code ${server.exitCode}); the last health check got: ${lastHealth}. Its output:\n${told()}`);
-    const inProgress = fetch(`${base}/listings?limit=50`);
+    // A log-in whose second half is sent after the signal: certainly in progress, and its answer still needs
+    // the database. (A whole request sent just before the signal sometimes lost the race: CI, 2026-12-26.)
+    const body = JSON.stringify({ email: 'nobody@example.com', password: 'not-a-password' });
+    const login = request(`${base}/auth/login`, { method: 'POST', agent: phone, headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), Expect: '100-continue' } });
+    const answered = new Promise<number | undefined>((resolve, reject) => login.once('response', r => (r.resume(), resolve(r.statusCode))).once('error', reject));
+    const received = new Promise<void>(resolve => login.once('continue', resolve)); // the server has it
+    login.flushHeaders();
+    await Promise.race([received, answered]);
+    login.write(body.slice(0, 10));
     server.kill('SIGTERM');
-    assert.equal((await inProgress).status, 200, 'the request in progress got its answer');
+    while (!output.includes('Shutting down') && server.exitCode === null) await new Promise(resolve => setTimeout(resolve, 20));
+    login.end(body.slice(10));
+    assert.equal(await answered, 401, 'the request in progress got its answer');
     assert.equal(await exited, 0, `exit code. Its output:\n${told()}`);
     assert.equal(await fetch(`${base}/health`).then(() => 'up', () => 'down'), 'down');
   } finally {
+    phone.destroy();
     // A failed check must not leave it running: the test runner then waits for it for ever (CI, 2026-11-12).
     if (server.exitCode === null) server.kill('SIGKILL');
   }

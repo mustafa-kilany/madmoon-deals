@@ -2,10 +2,11 @@
 // to me, oldest first, then the ones I delivered today. Pull down to refresh;
 // it also re-asks the server every 30 s. The menu has only language and log out.
 
-import { FlatList, Image, Pressable, RefreshControl, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/icons';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { ItemPhoto } from '@/components/ItemPhoto';
 import { StatusView } from '@/components/StatusView';
 import { Card, Heading, Screen, Text } from '@/components/ui';
 import { useUser } from '@/features/auth/sessionStore';
@@ -141,10 +142,7 @@ function DeliveryRow({
           finished(delivery.status) ? 'opacity-60' : ''
         }`}
       >
-        <Image
-          source={{ uri: delivery.itemImageUrl }}
-          className="h-16 w-16 rounded-xl"
-        />
+        <ItemPhoto uri={delivery.itemImageUrl} className="h-16 w-16 rounded-xl" />
         <View className="flex-1 gap-1">
           <View className="flex-row items-center justify-between gap-2">
             <Heading className="text-base">{delivery.orderId}</Heading>

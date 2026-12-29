@@ -43,6 +43,8 @@ import {
   DESCRIPTION_MIN_WORDS,
   descriptionValid,
   needsTestCertificate,
+  TITLE_MAX,
+  titleValid,
 } from '@/lib/listing';
 import type {
   CategoryId,
@@ -54,9 +56,25 @@ import type {
 import type { RootScreenProps } from '@/navigation/types';
 import { toast } from '@/store/toastStore';
 import { colors } from '@/theme/colors';
+import { StillNeeded, type ListingNeed } from '../StillNeeded';
+import { screenshotEnough, type ProofKind } from '@/lib/deviceProof';
 import { TestCertificateField } from '../TestCertificateField';
 
 const conditions: Condition[] = ['new', 'excellent', 'good', 'loved'];
+/** POST /listings: a price is 1 fils to 1 000 000 JOD; a bid step 100 fils or more. */
+const MAX_PRICE_FILS = 1_000_000_000;
+const MIN_INCREMENT_FILS = 100;
+const toFils = (jodText: string) => Math.round(parseFloat(jodText) * 1000);
+
+/** Fields whose message shows once the seller has been there. */
+type Field =
+  | 'photos'
+  | 'title'
+  | 'description'
+  | 'pickupAddress'
+  | 'pickupPhone'
+  | 'price'
+  | 'increment';
 
 /** The pickup of the seller's last listing, so the next one starts filled in. */
 const LAST_PICKUP = 'sell.lastPickup';
@@ -68,8 +86,9 @@ function lastPickup(): { phone?: string; address?: string; notes?: string } {
   }
 }
 
-/** A test report photo and the device it was checked against. */
+/** A proof photo (shop's report or settings screenshot) and the device it was checked against. */
 type Certificate = {
+  kind: ProofKind;
   photo: LocalPhoto;
   /** Device key (deviceKey) at check time; the result counts only for it. */
   device: string;
@@ -107,13 +126,17 @@ export function AddListingScreen({
   const [incrementJod, setIncrementJod] = useState('1');
   const [durationDays, setDurationDays] = useState<'1' | '3' | '7'>('3');
   const [certificate, setCertificate] = useState<Certificate>();
+  const [proofKind, setProofKind] = useState<ProofKind>('device_screenshot');
   const [savedPickup] = useState(lastPickup);
   const [pickupPhone, setPickupPhone] = useState(savedPickup.phone ?? '');
   const [pickupAddress, setPickupAddress] = useState(savedPickup.address ?? '');
   const [pickupNotes, setPickupNotes] = useState(savedPickup.notes ?? '');
   const checkCertificate = useCheckTestCertificate();
-  // Field errors show after the first Publish attempt, not while typing.
-  const [showErrors, setShowErrors] = useState(false);
+  // A field's message shows once the seller has left it, not while typing.
+  const [touched, setTouched] = useState<ReadonlySet<Field>>(new Set());
+  const touch = (field: Field) =>
+    setTouched(prev => (prev.has(field) ? prev : new Set(prev).add(field)));
+  const shows = (field: Field) => touched.has(field);
 
   const isLoading = isCatLoading || isFiltersLoading || isCitiesLoading;
 
@@ -160,20 +183,49 @@ export function AddListingScreen({
     !!certificate && certificate.device !== deviceKey(device);
   const certificateOk =
     !needsCertificate ||
-    (certificate?.check?.status === 'passed' && !certificateStale);
+    (certificate?.check?.status === 'passed' &&
+      certificate.kind === proofKind &&
+      !certificateStale);
   const words = countWords(description);
   const descriptionOk = descriptionValid(description);
   const pickupPhoneOk = !!normalizeJordanMobile(pickupPhone);
   const pickupAddressLength = pickupAddress.trim().length;
   const pickupAddressOk =
     pickupAddressLength >= ADDRESS_MIN && pickupAddressLength <= ADDRESS_MAX;
+  const titleOk = titleValid(title);
+  const priceFils = toFils(saleType === 'fixed' ? priceJod : startingBidJod);
+  const priceOk = priceFils >= 1 && priceFils <= MAX_PRICE_FILS;
+  const incrementFils = toFils(incrementJod);
+  const incrementOk =
+    incrementFils >= MIN_INCREMENT_FILS && incrementFils <= MAX_PRICE_FILS;
+
+  // A screenshot isn't enough for this sale. Before there is a price, nobody is told off.
+  const needsShop =
+    needsCertificate &&
+    proofKind === 'device_screenshot' &&
+    (saleType === 'auction' || priceOk) &&
+    !screenshotEnough({ saleType, priceFils });
+
+  // Publish waits until nothing is missing; the line by it says what is.
+  const needs: ListingNeed[] = [];
+  if (!photos.length) needs.push('photos');
+  if (!titleOk) needs.push('title');
+  if (!descriptionOk) needs.push('description');
+  if (!typeInfo) needs.push('type');
+  if (needsCertificate && !device.brand) needs.push('brand');
+  if (needsShop) needs.push('shopCertificate');
+  else if (!certificateOk) needs.push('certificate');
+  if (!pickupAddressOk) needs.push('pickupAddress');
+  if (!pickupPhoneOk) needs.push('pickupPhone');
+  if (!priceOk) needs.push(saleType === 'fixed' ? 'price' : 'startingBid');
+  if (saleType === 'auction' && !incrementOk) needs.push('increment');
 
   const runCheck = (photo: LocalPhoto) => {
     if (!device.brand) return;
-    const checked = { photo, device: deviceKey(device) };
+    const checked = { kind: proofKind, photo, device: deviceKey(device) };
     setCertificate(checked);
     checkCertificate.mutate(
-      { photo, ...device, brand: device.brand },
+      { photo, kind: proofKind, ...device, brand: device.brand },
       {
         onSuccess: check =>
           // Only if no newer photo or check replaced this one meanwhile.
@@ -184,11 +236,23 @@ export function AddListingScreen({
 
   const handleAddCertificate = async () => {
     try {
-      const photo = await pickCertificatePhoto();
+      const photo = await pickCertificatePhoto({
+        title: t('certificate.crop'),
+        done: t('certificate.cropDone'),
+        cancel: t('common.cancel'),
+      });
       if (photo) runCheck(photo);
     } catch {
       toast.error(t('addListing.error'));
     }
+  };
+
+  // The other kind of proof needs another photo.
+  const changeProofKind = (kind: ProofKind) => {
+    if (kind === proofKind) return;
+    setProofKind(kind);
+    setCertificate(undefined);
+    checkCertificate.reset();
   };
 
   // Brands and models belong to the type, so a new type starts them over.
@@ -217,42 +281,12 @@ export function AddListingScreen({
   };
 
   const handleRemovePhoto = (index: number) => {
+    touch('photos');
     setPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = () => {
-    if (photos.length === 0) {
-      toast.error(t('addListing.photoRequired'));
-      return;
-    }
-    if (!title.trim()) {
-      toast.error(t('validation.nameRequired'));
-      return;
-    }
-    if (!descriptionOk) {
-      setShowErrors(true);
-      toast.error(
-        t('addListing.descriptionTooShort', { min: DESCRIPTION_MIN_WORDS }),
-      );
-      return;
-    }
-    if (!certificateOk) {
-      toast.error(t('certificate.missing'));
-      return;
-    }
-    if (!pickupPhoneOk || !pickupAddressOk) {
-      setShowErrors(true);
-      toast.error(t('addListing.pickupMissing'));
-      return;
-    }
-
-    const numericPrice = parseFloat(priceJod || startingBidJod || '0');
-    if (isNaN(numericPrice) || numericPrice <= 0) {
-      toast.error(t('addListing.error'));
-      return;
-    }
-
-    const priceFils = Math.round(numericPrice * 1000);
+    if (needs.length) return;
     const durationMs = parseInt(durationDays, 10) * 24 * 60 * 60 * 1000;
 
     createListing.mutate(
@@ -271,10 +305,7 @@ export function AddListingScreen({
         saleType,
         auctionEndsAt:
           saleType === 'auction' ? Date.now() + durationMs : undefined,
-        incrementFils:
-          saleType === 'auction'
-            ? Math.round((parseFloat(incrementJod) || 1) * 1000)
-            : undefined,
+        incrementFils: saleType === 'auction' ? incrementFils : undefined,
         pickup: {
           phone: pickupPhone.trim(),
           address: pickupAddress.trim(),
@@ -355,6 +386,11 @@ export function AddListingScreen({
               )}
             </View>
           </ScrollView>
+          {shows('photos') && !photos.length && (
+            <Text className="font-sans-bold text-xs text-brand-danger-text">
+              {t('addListing.photoRequired')}
+            </Text>
+          )}
         </View>
 
         {/* Title */}
@@ -362,7 +398,15 @@ export function AddListingScreen({
           label={t('addListing.title')}
           value={title}
           onChangeText={setTitle}
+          onBlur={() => touch('title')}
+          testID="listing-title"
+          maxLength={TITLE_MAX}
           placeholder={t('addListing.titlePlaceholder')}
+          error={
+            shows('title') && !titleOk
+              ? t('validation.titleRequired')
+              : undefined
+          }
         />
 
         {/* Grows as the seller types, then scrolls inside */}
@@ -370,6 +414,7 @@ export function AddListingScreen({
           label={t('addListing.description')}
           value={description}
           onChangeText={setDescription}
+          onBlur={() => touch('description')}
           testID="listing-description"
           placeholder={t('addListing.descriptionPlaceholder')}
           hint={
@@ -381,7 +426,7 @@ export function AddListingScreen({
               : t('addListing.descriptionHint')
           }
           error={
-            showErrors && !descriptionOk
+            shows('description') && !descriptionOk
               ? t('addListing.descriptionTooShort', {
                   min: DESCRIPTION_MIN_WORDS,
                 })
@@ -477,6 +522,10 @@ export function AddListingScreen({
 
         {needsCertificate && (
           <TestCertificateField
+            kind={proofKind}
+            onKind={changeProofKind}
+            type={activeType}
+            needsShop={needsShop}
             ready={!!device.brand}
             photo={certificate?.photo}
             check={certificate?.check}
@@ -514,10 +563,12 @@ export function AddListingScreen({
             label={t('addListing.pickupAddress')}
             value={pickupAddress}
             onChangeText={setPickupAddress}
+            onBlur={() => touch('pickupAddress')}
+            testID="listing-pickup-address"
             placeholder={t('addListing.pickupAddressPlaceholder')}
             maxLength={ADDRESS_MAX}
             error={
-              showErrors && !pickupAddressOk
+              shows('pickupAddress') && !pickupAddressOk
                 ? t('addListing.pickupAddressError')
                 : undefined
             }
@@ -526,11 +577,13 @@ export function AddListingScreen({
             label={t('addListing.pickupPhone')}
             value={pickupPhone}
             onChangeText={setPickupPhone}
+            onBlur={() => touch('pickupPhone')}
+            testID="listing-pickup-phone"
             placeholder="079 123 4567"
             keyboardType="phone-pad"
             ltr
             error={
-              showErrors && !pickupPhoneOk
+              shows('pickupPhone') && !pickupPhoneOk
                 ? t('addListing.pickupPhoneError')
                 : undefined
             }
@@ -587,9 +640,16 @@ export function AddListingScreen({
             label={t('addListing.priceJod')}
             value={priceJod}
             onChangeText={setPriceJod}
+            onBlur={() => touch('price')}
+            testID="listing-price"
             keyboardType="decimal-pad"
             placeholder="0.00"
             ltr
+            error={
+              shows('price') && !priceOk
+                ? t('addListing.priceError')
+                : undefined
+            }
           />
         ) : (
           <View className="gap-4">
@@ -597,17 +657,31 @@ export function AddListingScreen({
               label={t('addListing.startingBidJod')}
               value={startingBidJod}
               onChangeText={setStartingBidJod}
+              onBlur={() => touch('price')}
+              testID="listing-starting-bid"
               keyboardType="decimal-pad"
               placeholder="0.00"
               ltr
+              error={
+                shows('price') && !priceOk
+                  ? t('addListing.priceError')
+                  : undefined
+              }
             />
             <TextField
               label={t('addListing.minIncrementJod')}
               value={incrementJod}
               onChangeText={setIncrementJod}
+              onBlur={() => touch('increment')}
+              testID="listing-increment"
               keyboardType="decimal-pad"
               placeholder="1.00"
               ltr
+              error={
+                shows('increment') && !incrementOk
+                  ? t('addListing.incrementError')
+                  : undefined
+              }
             />
             <View className="gap-2">
               <Text className="font-sans-bold text-sm">
@@ -634,14 +708,18 @@ export function AddListingScreen({
           </View>
         )}
 
-        {/* Submit button */}
-        <Button
-          label={t('addListing.submit')}
-          onPress={handleSubmit}
-          loading={createListing.isPending}
-          size="lg"
-          className="mt-4"
-        />
+        {/* Submit: waits for a complete form, and says what is missing */}
+        <View className="mt-4 gap-2">
+          <Button
+            label={t('addListing.submit')}
+            onPress={handleSubmit}
+            disabled={needs.length > 0}
+            loading={createListing.isPending}
+            testID="listing-publish"
+            size="lg"
+          />
+          <StillNeeded needs={needs} />
+        </View>
       </ScrollView>
     </Screen>
   );

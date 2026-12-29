@@ -186,9 +186,24 @@ export type RiskFlag = {
   reviewedAt: string | null;
 };
 
+/** One thing the behaviour checker noticed: about 1 in `oneIn` accounts does it this much. */
+export type BehaviourReason = { kind: string; value: number; oneIn: number };
+
+export type Behaviour = {
+  state: 'learning' | 'watching' | 'on';
+  accounts: number;
+  accountsNeeded: number;
+  trainedAt: string | null;
+  countsFrom: string | null;
+  top: { user: Person & { createdAt: string }; score: number; reasons: BehaviourReason[]; updatedAt: string }[];
+};
+
 export type CertificateToCheck = {
   id: string;
-  listing: { id: string; title: string; imageUrl: string; priceFils: number; status: string } | null;
+  kind: 'shop_certificate' | 'device_screenshot';
+  listing: { id: string; title: string; imageUrl: string; priceFils: number; status: string; hidden: boolean } | null;
+  /** The seller's computer passed the photo and our server didn't: why not. */
+  serverProblems?: string[];
   seller: Person;
   /** What the seller chose when listing. */
   device: { category: string; type: string; brand: string; model: string | null };

@@ -21,15 +21,16 @@ Object.assign(process.env, {
   PORT: String(PORT),
   JWT_SECRET: secret(),
   ID_HASH_SECRET: secret(),
-  PUBLIC_URL: 'https://api.sahla.example',
-  ADMIN_ORIGIN: 'https://admin.sahla.example',
+  PUBLIC_URL: 'https://api.madmoondeals.example',
+  ADMIN_ORIGIN: 'https://admin.madmoondeals.example',
+  WEB_ORIGIN: 'https://madmoondeals.example',
   STORAGE: 's3',
   S3_ENDPOINT: 'http://127.0.0.1:9', // nothing there: uploads fail safely
   S3_ACCESS_KEY_ID: 'k',
   S3_SECRET_ACCESS_KEY: 's',
   S3_PUBLIC_BUCKET: 'pub',
   S3_PRIVATE_BUCKET: 'priv',
-  FILES_PUBLIC_URL: 'https://files.sahla.example',
+  FILES_PUBLIC_URL: 'https://files.madmoondeals.example',
   MAIL_MODE: 'postmark',
   POSTMARK_SERVER_TOKEN: 'none',
   DEV_EMAIL_CODE: '',
@@ -42,7 +43,7 @@ Object.assign(process.env, {
   GOOGLE_CLIENT_IDS: '',
   APPLE_CLIENT_IDS: '',
   GOOGLE_MAPS_API_KEY: '',
-  GOOGLE_VISION_API_KEY: '',
+  OCR_MODE: 'paddle', // production refuses the pretend reader
   ANTHROPIC_API_KEY: '',
   LOG_LEVEL: 'silent',
   SENTRY_DSN: '',
@@ -118,8 +119,8 @@ try {
   const hash = await hashPassword(password);
   const customer = await prisma.user.create({ data: { name: 'Customer', email: 'attack.customer@example.com', passwordHash: hash } });
   const victim = await prisma.user.create({ data: { name: 'Victim', email: 'attack.victim@example.com', passwordHash: hash } });
-  const courier = await prisma.user.create({ data: { name: 'Courier', email: 'attack.courier@sahla.jo', passwordHash: hash, role: 'courier' } });
-  const admin = await prisma.user.create({ data: { name: 'Admin', email: 'attack.admin@sahla.jo', passwordHash: hash, role: 'admin', adminRole: 'owner' } });
+  const courier = await prisma.user.create({ data: { name: 'Courier', email: 'attack.courier@madmoondeals.com', passwordHash: hash, role: 'courier' } });
+  const admin = await prisma.user.create({ data: { name: 'Admin', email: 'attack.admin@madmoondeals.com', passwordHash: hash, role: 'admin', adminRole: 'owner' } });
   const tokens = {
     customer: await issueToken(customer.id),
     courier: await issueToken(courier.id),
@@ -176,7 +177,7 @@ try {
     `${header('none')}.${payload({ sid: session.id })}.`,
     signed('', payload({ sid: session.id })),
     signed('secret', payload({ sid: session.id })),
-    signed('sahla', payload({ sid: session.id })),
+    signed('madmoon', payload({ sid: session.id })),
     tokens.admin.split('.').slice(0, 2).join('.') + '.',
     tokens.customer.replace(/\.[^.]+$/, `.${randomBytes(32).toString('base64url')}`),
   ];
@@ -192,7 +193,7 @@ try {
   expect(!evil.headers.get('access-control-allow-origin'), 'CORS allows another origin');
   const preflight = await call('OPTIONS', '/admin/orders', { headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' } });
   expect(!preflight.headers.get('access-control-allow-origin'), 'CORS preflight allows another origin');
-  const app2 = await call('GET', '/listings', { headers: { Origin: 'https://admin.sahla.example' } });
+  const app2 = await call('GET', '/listings', { headers: { Origin: 'https://admin.madmoondeals.example' } });
   expect(!app2.headers.get('access-control-allow-origin'), 'CORS on the app’s endpoints');
 
   // ── SQL injection, in search and every filter ──
@@ -211,6 +212,115 @@ try {
   // ── Private fields stay private ──
   const listing = await call('GET', '/listings/attack-listing');
   expect(listing.status === 200 && !listing.text.includes('0799999999') && !listing.text.includes('Hidden Street'), 'the pickup is in the listing');
+
+  // ── The website's cookie (W1.7, SECURITY_PLAN S12.7) ──
+  {
+    const WEB = process.env.WEB_ORIGIN!;
+    const { SESSION_COOKIE } = await import('../src/modules/auth/webSession');
+    const { default: WebSocket } = await import('ws');
+    const webUser = (n: number) => prisma.user.create({ data: { name: `Web ${n}`, email: `attack.web${n}@example.com`, passwordHash: hash } });
+    /** Signs in on the website's pages: the answer sets the cookie and carries no token. */
+    const signInOnWebsite = async (email: string) => {
+      const r = await call('POST', '/auth/login', { headers: { Origin: WEB }, body: JSON.stringify({ email, password }) });
+      const value = new RegExp(`${SESSION_COOKIE}=([^;]+)`).exec(r.headers.get('set-cookie') ?? '')?.[1];
+      expect(r.status === 200 && !!value, `website sign-in: ${r.status}`);
+      expect(!r.text.includes('"token"'), 'the website’s sign-in answer carries the token');
+      return `${SESSION_COOKIE}=${value}`;
+    };
+    const site = (cookie: string, more: Record<string, string> = {}) => ({ Cookie: cookie, Origin: WEB, 'X-Requested-With': 'madmoon-web', ...more });
+    const nameOf = async (id: string) => (await prisma.user.findUniqueOrThrow({ where: { id } })).name;
+
+    // Changes signed in by the cookie, from anywhere but the website's own pages.
+    const web = await webUser(1);
+    const cookie = await signInOnWebsite(web.email);
+    const rename = JSON.stringify({ name: 'Renamed By Attacker' });
+    const forgedChanges: [string, Record<string, string>, string?][] = [
+      ['no Origin', { Cookie: cookie, 'X-Requested-With': 'madmoon-web' }],
+      ['another site', site(cookie, { Origin: 'https://evil.example' })],
+      ['a look-alike', site(cookie, { Origin: `${WEB}.evil.example` })],
+      ['the http address', site(cookie, { Origin: WEB.replace('https:', 'http:') })],
+      ['Origin null', site(cookie, { Origin: 'null' })],
+      ['no X-Requested-With', { Cookie: cookie, Origin: WEB }],
+      ['the wrong X-Requested-With', site(cookie, { 'X-Requested-With': 'XMLHttpRequest' })],
+      ['a plain form post', { Cookie: cookie, Origin: 'https://evil.example', 'Content-Type': 'application/x-www-form-urlencoded' }, 'name=Renamed+By+Attacker'],
+      ['a plain form post from the website', { Cookie: cookie, Origin: WEB, 'Content-Type': 'application/x-www-form-urlencoded' }, 'name=Renamed+By+Attacker'],
+    ];
+    for (const [label, headers, body] of forgedChanges) {
+      const r = await call('PATCH', '/me', { headers, body: body ?? rename });
+      expect(r.status === 403, `a cookie change with ${label} → ${r.status}`);
+      clean(`cookie change with ${label}`, r);
+    }
+    for (const [label, headers] of forgedChanges.slice(0, 3))
+      expect((await call('POST', '/me/blocked', { headers, body: JSON.stringify({ userId: victim.id }) })).status === 403, `a cookie block with ${label} got through`);
+    expect((await nameOf(web.id)) === 'Web 1', 'a forged cookie change renamed the account');
+    // The real thing works (so the refusals above mean something), and the cookie never opens the dashboard.
+    expect((await call('PATCH', '/me', { headers: site(cookie), body: JSON.stringify({ name: 'Web One' }) })).status === 200, 'the website’s own change was refused');
+    expect((await call('GET', '/admin/me', { headers: site(cookie) })).status === 401, 'the website’s cookie opened the dashboard');
+
+    // The live socket: the cookie counts only from the website's pages.
+    const socketAnswer = (origin: string | undefined, withCookie: string) =>
+      new Promise<number>(resolve => {
+        const ws = new WebSocket(`ws://127.0.0.1:${PORT}/v1/me/live`, { headers: { Cookie: withCookie, 'X-Forwarded-For': nextAddress(), ...(origin && { Origin: origin }) } });
+        ws.on('open', () => {
+          ws.close();
+          resolve(101);
+        });
+        ws.on('unexpected-response', (_req, res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        });
+        ws.on('error', () => resolve(0));
+      });
+    expect((await socketAnswer(WEB, cookie)) === 101, 'the website’s own live connection was refused');
+    for (const origin of ['https://evil.example', `${WEB}.evil.example`, WEB.replace('https:', 'http:'), undefined]) {
+      const status = await socketAnswer(origin, cookie);
+      expect(status === 401 || status === 403, `the live socket took the cookie from ${origin ?? 'no origin'}: ${status}`);
+    }
+
+    // The cookie replayed after log-out, after a password reset, after the account is deleted.
+    const replay = async (label: string, old: string) => {
+      expect((await call('GET', '/me', { headers: { Cookie: old } })).status === 401, `the cookie still works after ${label}`);
+      expect((await call('PATCH', '/me', { headers: site(old), body: rename })).status === 401, `the cookie still changes things after ${label}`);
+      const status = await socketAnswer(WEB, old);
+      expect(status === 401 || status === 403, `the live socket took the cookie after ${label}: ${status}`);
+    };
+    expect((await call('POST', '/auth/logout', { headers: site(cookie) })).status === 204, 'website log-out');
+    await replay('log-out', cookie);
+
+    const resetUser = await webUser(2);
+    const resetCookie = await signInOnWebsite(resetUser.email);
+    const { createHmac } = await import('node:crypto');
+    const code = '493817';
+    await prisma.emailCode.create({
+      data: {
+        email: resetUser.email,
+        purpose: 'reset',
+        codeHash: createHmac('sha256', process.env.JWT_SECRET!).update(`reset:${resetUser.email}:${code}`).digest('hex'),
+        expiresAt: new Date(Date.now() + 600_000),
+      },
+    });
+    const reset = await call('POST', '/auth/reset-password', { body: JSON.stringify({ email: resetUser.email, code, password: 'a-brand-new-password-2' }) });
+    expect(reset.status === 200, `password reset on the phone: ${reset.status} ${reset.text.slice(0, 120)}`);
+    await replay('a password reset', resetCookie);
+
+    const gone = await webUser(3);
+    const goneCookie = await signInOnWebsite(gone.email);
+    expect((await call('DELETE', '/me', { headers: site(goneCookie) })).status === 204, 'deleting the account from the website');
+    await replay('the account was deleted', goneCookie);
+
+    // W1.5: the ways back after the bank and Sanad only ever lead to the website's own pages.
+    const MARKERS = ['web-fr', 'web', 'WEB-AR', 'web-ar.', 'web-ar%2F..%2F..%2Fevil', 'web-ar@evil.example', '%2F%2Fevil.example', 'https:%2F%2Fevil.example', 'evil.example', '..%2F..%2F', '%00'];
+    for (const marker of MARKERS) {
+      const r = await call('GET', `/payments/callback/${marker}?ref=x`);
+      // 404, or 422 for a NUL byte (refused before any route); never a redirect.
+      expect((r.status === 404 || r.status === 422) && !r.headers.get('location'), `/payments/callback/${marker} → ${r.status} ${r.headers.get('location') ?? ''}`);
+      clean(`/payments/callback/${marker}`, r);
+      const sanad = await call('GET', `/id-verification/sanad/callback?code=x&state=${encodeURIComponent(`abc.${decodeURIComponent(marker.replace('%00', ''))}`)}`);
+      const location = sanad.headers.get('location');
+      expect(!location || location.startsWith(`${WEB}/`), `the Sanad callback with ${marker} sends the browser to ${location}`);
+      clean(`Sanad callback with ${marker}`, sanad);
+    }
+  }
 
   // ── Log-in floods hit the limit ──
   const statuses: number[] = [];

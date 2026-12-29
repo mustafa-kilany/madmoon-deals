@@ -97,14 +97,14 @@ export function Select<T extends string>({
                   <Text
                     className={`flex-1 text-sm ${
                       active
-                        ? 'font-sans-bold text-brand-primary'
+                        ? 'font-sans-bold text-brand-primary-text'
                         : 'font-sans-medium'
                     }`}
                   >
                     {option.label}
                   </Text>
                   {active && (
-                    <Icon name="Check" size={18} color={colors.primary} />
+                    <Icon name="Check" size={18} color={colors.primaryText} />
                   )}
                 </Pressable>
               );

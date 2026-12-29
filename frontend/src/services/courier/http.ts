@@ -1,27 +1,9 @@
 // The courier's deliveries from the Madmoon Deals API (docs/API.md → Couriers).
 
-import type { Delivery, DeliveryFailure, OrderProblem } from '@/lib/types';
 import { api } from '../api/client';
-import { fromIso, fromIsoMaybe, type Dated } from '../api/wire';
-import { toOrder, toProblem, type OrderDto } from '../orders/http';
+import { toOrder, type OrderDto } from '../orders/dto';
+import { toDelivery, type DeliveryDto } from './dto';
 import type { CourierService } from './types';
-
-type DeliveryDto = Omit<
-  Dated<Delivery, 'assignedAt' | 'pickedUpAt' | 'deliveredAt'>,
-  'buyerIssue' | 'failed'
-> & {
-  buyerIssue?: Omit<OrderProblem, 'at'> & { at: string };
-  failed?: Omit<DeliveryFailure, 'at'> & { at: string };
-};
-
-const toDelivery = (d: DeliveryDto): Delivery => ({
-  ...d,
-  assignedAt: fromIso(d.assignedAt),
-  pickedUpAt: fromIsoMaybe(d.pickedUpAt),
-  deliveredAt: fromIsoMaybe(d.deliveredAt),
-  buyerIssue: toProblem<OrderProblem>(d.buyerIssue),
-  failed: toProblem<DeliveryFailure>(d.failed),
-});
 
 export const httpCourierService: CourierService = {
   getDeliveries: async () =>

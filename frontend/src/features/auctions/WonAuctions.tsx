@@ -26,7 +26,7 @@ export function WonAuctions() {
           onPress={() => navigation.navigate('AuctionBidding', { itemId: item.id })}
         >
           <Card className="gap-1 border border-brand-primary p-3">
-            <Text className="font-sans-bold text-sm text-brand-primary">{t('auctionBidding.wonBanner')}</Text>
+            <Text className="font-sans-bold text-sm text-brand-primary-text">{t('auctionBidding.wonBanner')}</Text>
             <Text numberOfLines={1} className="text-sm">{localized(item.title)}</Text>
             <Price fils={item.priceFils} className="text-base" />
           </Card>

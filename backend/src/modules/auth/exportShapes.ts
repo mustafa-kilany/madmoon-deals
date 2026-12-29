@@ -1,4 +1,5 @@
 import type { Listing, Order } from '../../generated/prisma/client';
+import { spotOf } from '../orders/delivery';
 
 export const LIMIT_PER_KIND = 2000;
 
@@ -25,7 +26,7 @@ export const orderCopy = (o: Order, side: 'buyer' | 'seller') => ({
     buyerProtectionFils: o.buyerProtectionFils,
     deliveryFils: o.deliveryFils,
     totalFils: o.totalFils,
-    delivery: { name: o.deliveryName, phone: o.deliveryPhone, cityId: o.deliveryCityId, address: o.deliveryAddress, notes: o.deliveryNotes },
+    delivery: { name: o.deliveryName, phone: o.deliveryPhone, cityId: o.deliveryCityId, address: o.deliveryAddress, notes: o.deliveryNotes, ...spotOf(o) },
   }),
   ...(side === 'seller' && { pickup: { name: o.pickupName, phone: o.pickupPhone, cityId: o.pickupCityId, address: o.pickupAddress, notes: o.pickupNotes } }),
   createdAt: o.createdAt,

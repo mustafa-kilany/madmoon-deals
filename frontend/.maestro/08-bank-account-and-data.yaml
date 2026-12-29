@@ -1,13 +1,13 @@
 # The seller's bank account (S3.7) and a copy of one's data (S8.4).
-appId: com.sahla
+appId: com.madmoondeals
 name: Bank account, download my data
 ---
 - runFlow: subflows/launch.yaml
 - runFlow:
     file: subflows/sign-in.yaml
     env:
-      EMAIL: ahmad@sahla.jo
-      PASSWORD: sahla1234
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
 - runFlow: subflows/accept-terms.yaml
 
 - scrollUntilVisible:
@@ -45,7 +45,7 @@ name: Bank account, download my data
     id: "payout-holder"
 - tapOn:
     id: "payout-password"
-- inputText: "sahla1234"
+- inputText: "madmoon1234"
 - hideKeyboard
 - tapOn:
     id: "payout-save"
@@ -71,7 +71,7 @@ name: Bank account, download my data
 - hideKeyboard
 - tapOn:
     id: "payout-password"
-- inputText: "sahla1234"
+- inputText: "madmoon1234"
 - hideKeyboard
 - tapOn:
     id: "payout-save"

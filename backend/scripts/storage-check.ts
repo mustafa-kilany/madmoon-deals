@@ -10,7 +10,7 @@ if (env.STORAGE !== 's3') {
 }
 
 const name = `storage-check/${Date.now()}.jpg`;
-const content = Buffer.from(`sahla storage check ${name}`);
+const content = Buffer.from(`madmoon storage check ${name}`);
 let failed = 0;
 const check = (label: string, ok: boolean, detail = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `: ${detail}` : ''}`);
@@ -35,7 +35,8 @@ check('a private file isn’t reachable from the public address', !viaCdn.ok, St
 
 await storage.remove(publicRef);
 await privateStorage.remove(privateRef);
-check('deleted files are gone', (await privateStorage.read(privateRef)) === undefined && !(await fetch(publicUrl, { cache: 'no-store' })).ok);
+// Asked under another address: Cloudflare answers the first one from its own copy for up to a day (lib/storage.ts).
+check('deleted files are gone', (await privateStorage.read(privateRef)) === undefined && !(await fetch(`${publicUrl}?deleted`)).ok);
 
 console.log(failed ? `${failed} problems.` : 'Storage is ready.');
 process.exit(failed ? 1 : 0);

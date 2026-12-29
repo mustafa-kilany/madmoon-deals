@@ -81,7 +81,7 @@ export async function sessionForToken(token: string, scope: SessionScope = 'app'
 
 // The admin log-in's first step (password right) → a 5-minute ticket for the
 // second (the authenticator code). It opens nothing else: no session behind it.
-const CHALLENGE_AUDIENCE = 'sahla-admin-2fa';
+const CHALLENGE_AUDIENCE = 'madmoon-admin-2fa';
 
 export const signChallenge = (userId: string) =>
   new SignJWT({})

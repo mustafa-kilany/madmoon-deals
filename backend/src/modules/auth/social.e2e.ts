@@ -20,7 +20,7 @@ Object.assign(process.env, {
   GOOGLE_JWKS_URL: keysUrl,
   APPLE_JWKS_URL: keysUrl,
   GOOGLE_CLIENT_IDS: 'android-client.apps.googleusercontent.com, ios-client.apps.googleusercontent.com',
-  APPLE_CLIENT_IDS: 'jo.sahla.app',
+  APPLE_CLIENT_IDS: 'com.madmoondeals',
 });
 // After the settings above: the app reads them when it loads.
 const { app } = await import('../../app');
@@ -39,7 +39,7 @@ after(async () => {
       OR: [
         { googleId: { not: null } },
         { appleId: { not: null } },
-        { email: { in: ['link@example.com', 'e2e.social.courier@sahla.jo'] } },
+        { email: { in: ['link@example.com', 'e2e.social.courier@madmoondeals.com'] } },
       ],
     },
   });
@@ -47,7 +47,7 @@ after(async () => {
 });
 
 const ISSUER = { google: 'https://accounts.google.com', apple: 'https://appleid.apple.com' };
-const AUDIENCE = { google: 'android-client.apps.googleusercontent.com', apple: 'jo.sahla.app' };
+const AUDIENCE = { google: 'android-client.apps.googleusercontent.com', apple: 'com.madmoondeals' };
 
 function idToken(
   who: 'google' | 'apple',
@@ -144,9 +144,9 @@ test('Apple: hidden relay emails work; the name can come from the app', async ()
 });
 
 test('staff emails can’t sign in or up with Google / Apple', async () => {
-  const newStaff = await signIn('google', await idToken('google', 'g-444', { email: 'someone@sahla.jo', email_verified: true }));
+  const newStaff = await signIn('google', await idToken('google', 'g-444', { email: 'someone@madmoondeals.com', email_verified: true }));
   assert.deepEqual([newStaff.status, newStaff.body.error.code], [422, 'VALIDATION']);
-  await createCourier({ name: 'E2E Social Courier', email: 'e2e.social.courier@sahla.jo' });
-  const courier = await signIn('google', await idToken('google', 'g-555', { email: 'e2e.social.courier@sahla.jo', email_verified: true }));
+  await createCourier({ name: 'E2E Social Courier', email: 'e2e.social.courier@madmoondeals.com' });
+  const courier = await signIn('google', await idToken('google', 'g-555', { email: 'e2e.social.courier@madmoondeals.com', email_verified: true }));
   assert.deepEqual([courier.status, courier.body.error.code], [403, 'FORBIDDEN']);
 });

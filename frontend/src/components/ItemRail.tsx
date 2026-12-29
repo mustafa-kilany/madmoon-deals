@@ -67,7 +67,7 @@ export function ItemRail({
               </Text>
               <Price
                 fils={item.priceFils}
-                className={`mt-0.5 text-brand-primary ${s.price}`}
+                className={`mt-0.5 text-brand-primary-text ${s.price}`}
                 unitClassName={s.unit}
               />
             </View>

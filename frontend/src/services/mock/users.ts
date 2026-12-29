@@ -1,5 +1,5 @@
 // Seed accounts for the mock backend. Sign in with the demo account to see a
-// filled-in profile: ahmad@sahla.jo / sahla1234. Courier: courier@sahla.jo.
+// filled-in profile: ahmad@madmoondeals.com / madmoon1234. Courier: courier@madmoondeals.com.
 
 import type { User } from '@/lib/types';
 
@@ -17,8 +17,8 @@ export type MockAccount = User & { password?: string };
 export const demoAccount: MockAccount = {
   id: 'user-demo',
   name: 'Ahmad',
-  email: 'ahmad@sahla.jo',
-  password: 'sahla1234',
+  email: 'ahmad@madmoondeals.com',
+  password: 'madmoon1234',
   method: 'email',
   verified: false,
   cityId: 'amman',
@@ -26,12 +26,12 @@ export const demoAccount: MockAccount = {
   card: { brand: 'visa', last4: '4242' },
 };
 
-/** Demo courier: courier@sahla.jo / sahla1234. Sees "Confirm a delivery". */
+/** Demo courier: courier@madmoondeals.com / madmoon1234. Sees "Confirm a delivery". */
 export const courierAccount: MockAccount = {
   id: 'user-courier',
   name: 'Khaled',
-  email: 'courier@sahla.jo',
-  password: 'sahla1234',
+  email: 'courier@madmoondeals.com',
+  password: 'madmoon1234',
   method: 'email',
   verified: true,
   cityId: 'amman',

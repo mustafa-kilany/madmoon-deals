@@ -12,8 +12,8 @@ Express 5 + TypeScript, PostgreSQL through Prisma. What's next: [`docs/BACKEND_P
    If the password has symbols like `$ @ # / : %`, URL-encode them (`$` → `%24`, `@` → `%40`).
    Then run `npm run secret` and paste the result after `JWT_SECRET=`.
 3. **Packages:** `npm install` (in this folder).
-4. **Database tables:** `npm run db:migrate` (creates the `sahla` database if needed, then the tables).
-5. **Demo accounts:** `npm run db:seed` → `ahmad@sahla.jo` and `courier@sahla.jo`, password `sahla1234`.
+4. **Database tables:** `npm run db:migrate` (creates the `madmoon` database if needed, then the tables).
+5. **Demo accounts:** `npm run db:seed` → `ahmad@madmoondeals.com` and `courier@madmoondeals.com`, password `madmoon1234`.
 6. **Run:** `npm run dev`, then open http://localhost:4000/v1/health. It should show
    `{"ok":true,"database":"connected"}`.
 
@@ -47,7 +47,7 @@ Express 5 + TypeScript, PostgreSQL through Prisma. What's next: [`docs/BACKEND_P
 | `npm run test:api` | End-to-end tests over HTTP (`src/**/*.e2e.ts`) on a separate `madmoon_test` database |
 | `npm run db:seed` | Add the demo accounts (development only) |
 | `npm run secret` | Print a new random `JWT_SECRET` |
-| `npm run staff -- courier "Name" name@sahla.jo` | Create a courier account (staff email domain) and email the invite code; also `admin "Name" email`, `disable <email>`, `list` |
+| `npm run staff -- courier "Name" name@madmoondeals.com` | Create a courier account (staff email domain) and email the invite code; also `admin "Name" email`, `disable <email>`, `list` |
 | `npm run load-check` | Time `GET /listings` with 10 000 fake listings in `madmoon_test` |
 | `npm run store -- <command>` | Refurbished stores: `create`, `key`, `revoke`, `list`, `import` ([docs/REFURBISHED.md](docs/REFURBISHED.md)) |
 

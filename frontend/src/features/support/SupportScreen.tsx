@@ -81,8 +81,8 @@ export function SupportScreen({ route }: RootScreenProps<'Support'>) {
                 accessibilityRole="link"
                 className="mt-1 min-h-11 flex-row items-center gap-2"
               >
-                <Icon name="Mail" size={18} color={colors.primary} />
-                <Ltr testID="support-email" className="font-sans-bold text-sm text-brand-primary">
+                <Icon name="Mail" size={18} color={colors.primaryText} />
+                <Ltr testID="support-email" className="font-sans-bold text-sm text-brand-primary-text">
                   {data.email}
                 </Ltr>
               </Pressable>
@@ -103,7 +103,7 @@ export function SupportScreen({ route }: RootScreenProps<'Support'>) {
                   className={`max-w-[80%] rounded-2xl p-4 shadow-sm ${
                     m.fromSupport
                       ? 'border border-brand-border bg-brand-surface'
-                      : 'bg-brand-primary'
+                      : 'bg-brand-primary-text'
                   }`}
                 >
                   <Text

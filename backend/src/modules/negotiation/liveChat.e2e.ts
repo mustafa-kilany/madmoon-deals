@@ -11,7 +11,7 @@ import { post } from './chats';
 import { attachLive } from './live';
 
 const api = startApi();
-const EMAILS = ['livechat.seller@example.com', 'livechat.buyer@example.com', 'livechat.other@example.com', 'livechat.rider@example.com', 'e2e.livechat.support@sahla.jo'];
+const EMAILS = ['livechat.seller@example.com', 'livechat.buyer@example.com', 'livechat.other@example.com', 'livechat.rider@example.com', 'e2e.livechat.support@madmoondeals.com'];
 const LISTINGS = ['livechat-one', 'livechat-two'];
 
 let seller: Person;

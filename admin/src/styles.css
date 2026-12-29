@@ -937,3 +937,14 @@ rect.is-active {
     grid-template-columns: 1fr;
   }
 }
+
+/* Suspicious accounts: the behaviour checker and its reasons */
+.behaviour {
+  margin-bottom: 16px;
+}
+.signals .reasons {
+  margin: 4px 0 0 44px;
+}
+.behaviour .reasons {
+  margin-left: 0;
+}

@@ -1,9 +1,9 @@
 // Staff accounts from the terminal, until the admin dashboard (B8) has a page for it.
 //
-//   npm run staff -- courier "Omar Courier" omar@sahla.jo   creates it and emails the invite code
-//   npm run staff -- admin "Mustafa" mustafa@sahla.jo [owner|operations|support|finance]   an admin (default owner)
-//   npm run staff -- reset-2fa mustafa@sahla.jo               lost authenticator app: set up again at next log-in
-//   npm run staff -- disable omar@sahla.jo                    stops them signing in
+//   npm run staff -- courier "Omar Courier" omar@madmoondeals.com   creates it and emails the invite code
+//   npm run staff -- admin "Mustafa" mustafa@madmoondeals.com [owner|operations|support|finance]   an admin (default owner)
+//   npm run staff -- reset-2fa mustafa@madmoondeals.com               lost authenticator app: set up again at next log-in
+//   npm run staff -- disable omar@madmoondeals.com                    stops them signing in
 //   npm run staff -- list
 //
 // The courier then opens the app → Log in → "Forgot password", enters their email

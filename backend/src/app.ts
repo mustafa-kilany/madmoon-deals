@@ -15,6 +15,7 @@ import { statsRoutes } from './modules/admin/stats';
 import { adminStoreRoutes } from './modules/admin/stores';
 import { adminUsersRoutes } from './modules/admin/users';
 import { authRoutes } from './modules/auth/routes';
+import { businessRoutes } from './modules/business/routes';
 import { certificateRoutes } from './modules/certificates/routes';
 import { courierRoutes } from './modules/courier/routes';
 import { geocodeRoutes } from './modules/geocode/routes';
@@ -36,6 +37,7 @@ import { staffRoutes } from './modules/staff/routes';
 import { supportRoutes } from './modules/support/routes';
 import { uploadRoutes } from './modules/uploads/routes';
 import { uploadDir } from './lib/storage';
+import { refuseForgedRequests } from './modules/auth/webSession';
 import { env } from './env';
 import { categoryImageDir, demoCertificateDir } from './reference';
 
@@ -64,6 +66,25 @@ app.use('/v1/admin', (req, res, next) => {
   next();
 });
 
+// W1.1 (web-app/PLAN.md): the customer website may call the customer API from a browser, with the
+// session cookie (credentials). Only that one origin, never the admin API, never '*'.
+app.use('/v1', (req, res, next) => {
+  if (!env.WEB_ORIGIN || req.path === '/admin' || req.path.startsWith('/admin/')) return next();
+  res.vary('Origin'); // a cache must never hand the website's answer to another origin, or the reverse
+  if (req.get('origin') !== env.WEB_ORIGIN) return next();
+  res.set({
+    'Access-Control-Allow-Origin': env.WEB_ORIGIN,
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Device-Id, X-Requested-With',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+    'Access-Control-Max-Age': '600',
+  });
+  if (req.method === 'OPTIONS') return void res.status(204).end();
+  next();
+});
+// W1.3: changes signed in by the website's cookie only from the website itself.
+app.use('/v1', refuseForgedRequests);
+
 // Files this server hosts (moves to a CDN with photo storage, BACKEND_PLAN B3).
 app.use('/static/categories', express.static(categoryImageDir, { maxAge: '7d' }));
 // Uploaded photos, when they are on this server's disk (development). Names are random. Production: the public bucket.
@@ -78,6 +99,8 @@ app.use(refuseNulBytes);
 // F3: a fence for floods, far above any person (a shared mobile-carrier address carries many people).
 // Counted in each server's memory, unlike the budgets (lib/rateLimit.ts SharedStore): a database write
 // on every request would cost more than letting two servers each allow 3 000 a minute.
+// W1.8: the website's server renders every visitor's pages from ONE address: public reads (listings,
+// categories, cities) get no lower per-address limit. catalog/publicReads.e2e.ts fails if they do.
 app.use(
   '/v1',
   rateLimit({
@@ -133,6 +156,7 @@ v1.use(supportRoutes);
 v1.use(refurbishedRoutes);
 v1.use(uploadRoutes);
 v1.use(identityRoutes);
+v1.use(businessRoutes);
 
 app.use('/v1', v1);
 app.use(notFound);

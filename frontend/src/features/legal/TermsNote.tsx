@@ -13,7 +13,7 @@ export function TermsNote({ className = '' }: { className?: string }) {
     <Text
       accessibilityRole="link"
       onPress={() => navigation.navigate('Legal', { doc })}
-      className="font-sans-bold text-xs text-brand-primary underline"
+      className="font-sans-bold text-xs text-brand-primary-text underline"
     >
       {label}
     </Text>

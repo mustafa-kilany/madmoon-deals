@@ -1,10 +1,11 @@
-import sharp from 'sharp';
+import sharp, { type JpegOptions, type Region } from 'sharp';
 import { ApiError } from '../../lib/errors';
 
 // Every uploaded photo goes through here (docs/API.md → POST /uploads/listing-photo):
 // the real file type is read from its bytes, not its name; it's turned upright
 // (camera orientation) and re-encoded, which drops every bit of EXIF data
 // (camera GPS position included); it's resized; thumbnails are cropped square.
+// A JPEG has no see-through parts: a cut-out's are white, not the black they'd turn into.
 
 const ACCEPTED = new Set(['jpeg', 'png', 'webp']);
 const MIN_BYTES = 1024;
@@ -28,18 +29,29 @@ export async function checkImage(data: Buffer, field: string) {
   return meta;
 }
 
-/** Upright JPEG, longest side at most `maxSide` px, no metadata. */
-export const fullSize = (data: Buffer, maxSide: number) =>
-  sharp(data)
-    .rotate()
-    .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toBuffer();
+/** A photo cut off on its way (a lost connection) has a good header, so only drawing it finds out. */
+const drawn = (image: Promise<Buffer>) =>
+  image.catch(() => {
+    throw unusable('photo', 'damaged or cut short');
+  });
+
+/** Upright JPEG, longest side at most `maxSide` px, no metadata. `part`: only this much of the upright photo. */
+export const fullSize = (data: Buffer, maxSide: number, jpeg: JpegOptions = { quality: 82 }, part?: Region) =>
+  drawn(
+    (part ? sharp(data).rotate().extract(part) : sharp(data).rotate())
+      .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true })
+      .flatten({ background: '#fff' })
+      .jpeg({ ...jpeg, mozjpeg: true })
+      .toBuffer(),
+  );
 
 /** Upright square JPEG of `side` px, centre-cropped, no metadata. */
 export const square = (data: Buffer, side: number) =>
-  sharp(data)
-    .rotate()
-    .resize(side, side, { fit: 'cover' })
-    .jpeg({ quality: 78, mozjpeg: true })
-    .toBuffer();
+  drawn(
+    sharp(data)
+      .rotate()
+      .resize(side, side, { fit: 'cover' })
+      .flatten({ background: '#fff' })
+      .jpeg({ quality: 78, mozjpeg: true })
+      .toBuffer(),
+  );

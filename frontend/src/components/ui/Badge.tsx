@@ -12,12 +12,12 @@ const toneClasses: Record<
 > = {
   success: {
     box: 'bg-brand-success-soft',
-    text: 'text-brand-success',
+    text: 'text-brand-primary-text',
     dot: 'bg-brand-success',
   },
   info: {
     box: 'bg-brand-info-soft',
-    text: 'text-brand-info',
+    text: 'text-brand-info-text',
     dot: 'bg-brand-info',
   },
   warning: {
@@ -27,7 +27,7 @@ const toneClasses: Record<
   },
   danger: {
     box: 'bg-brand-danger-soft',
-    text: 'text-brand-danger',
+    text: 'text-brand-danger-text',
     dot: 'bg-brand-danger',
   },
   neutral: {

@@ -38,7 +38,7 @@ The full list of rules, with a log line for each, is `SECURITY_PLAN.md`. The des
 
 | Control | What is there | Proof | Status |
 |---|---|---|---|
-| HTTPS only | A release build calls `https://api.sahla.jo/v1`; plain `http` is off in the release manifest. **The domain is not registered yet** (B3), so a release build has nothing to reach until then | `frontend/src/config.ts`; `check:apk` | 🟡 |
+| HTTPS only | A release build calls `https://api.madmoondeals.com/v1`; plain `http` is off in the release manifest. **The domain is not registered yet** (B3), so a release build has nothing to reach until then | `frontend/src/config.ts`; `check:apk` | 🟡 |
 | Time limits | 15 seconds a request, 60 seconds an upload | `config.ts` `requestTimeoutMs`, `uploadTimeoutMs` | ✅ |
 | TLS version | Set by the host's load balancer, not by the app | Part C of `NEXT_STEPS.md` | ⬜ check on the host |
 
@@ -119,7 +119,7 @@ The draft this file came from was right on most points. These six are corrected 
 
 1. **IBANs are encrypted, not hashed.** A hash couldn't be read back to pay the seller.
 2. **The profile edit drops extra fields; it doesn't use `.pick` or `.strict()`.** The effect is the same, and a test now shows it. The listing edit is `.strict()`.
-3. **CORS allows `ADMIN_ORIGIN`, a setting**, not a fixed `https://admin.sahla.jo`. It isn't set yet.
+3. **CORS allows `ADMIN_ORIGIN`, a setting**, not a fixed `https://admin.madmoondeals.com`. It isn't set yet.
 4. **Release signing and Play App Signing are not done**: no upload key, no Play account.
 5. **"Card entry tokenized in the provider's SDK"**: there is no provider yet. What exists today is the server refusing card numbers.
 6. **"Compliant" for payments and the law** is more than can be said: the review's payment findings are open, and nobody outside has assessed it.

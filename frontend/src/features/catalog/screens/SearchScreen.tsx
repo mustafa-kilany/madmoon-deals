@@ -1,9 +1,16 @@
 // Full-screen search (prototype SearchScreen): field with clear button;
-// recent searches and category shortcuts while empty, live results in a
-// ListingBrowser once something is typed.
+// recent searches and category shortcuts while empty, suggestions while typing
+// (lib/searchSuggestions), and the results in a ListingBrowser once a suggestion
+// is chosen or the search key is pressed.
 
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { CategoryImage } from '@/components/CategoryImage';
@@ -11,22 +18,100 @@ import { Icon } from '@/components/icons';
 import { ListingBrowser } from '@/components/ListingBrowser';
 import { StatusView } from '@/components/StatusView';
 import { Heading, Screen, Text, TextField } from '@/components/ui';
-import { useLocalized } from '@/i18n';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useLang, useLocalized } from '@/i18n';
+import { emptyFilters } from '@/lib/browsing';
+import { searchSuggestions, type SearchSuggestion } from '@/lib/searchSuggestions';
 import type { RootScreenProps } from '@/navigation/types';
 import { colors } from '@/theme/colors';
-import { useCatalogMeta } from '../hooks/useCatalog';
+import { useCatalogMeta, useListings } from '../hooks/useCatalog';
 import { useHistoryStore } from '../historyStore';
 
 export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
   const { t } = useTranslation();
   const localized = useLocalized();
+  const lang = useLang();
   const [query, setQuery] = useState('');
+  /** Chosen or searched for: show the results instead of suggestions. */
+  const [submitted, setSubmitted] = useState(false);
   const recentSearches = useHistoryStore(s => s.recentSearches);
   const addRecentSearch = useHistoryStore(s => s.addRecentSearch);
   const { categories, categoryFilters, isLoading, isError, refetch } =
     useCatalogMeta();
 
   const trimmed = query.trim();
+
+  // The same request the results start with, so they are usually ready when asked for.
+  const typed = useDebouncedValue(trimmed);
+  const matches = useListings(
+    {
+      q: typed,
+      format: 'all',
+      refurbished: false,
+      filters: emptyFilters(),
+      sort: 'recommended',
+    },
+    !!typed && !submitted,
+  );
+  const settled = typed === trimmed && !matches.isPlaceholderData;
+  const fresh = settled && matches.isSuccess;
+  const suggestions =
+    submitted || !categoryFilters
+      ? []
+      : searchSuggestions({
+          query: trimmed,
+          lang,
+          recentSearches,
+          categories,
+          categoryFilters,
+          items: matches.items,
+          facets: matches.facets,
+          fresh,
+        });
+  // Nothing to suggest: go straight to the results, which say so (or show the error).
+  const showSuggestions =
+    !submitted &&
+    (suggestions.length > 0 || !(fresh || (settled && matches.isError)));
+
+  const type = (text: string) => {
+    setQuery(text);
+    setSubmitted(false);
+  };
+  const search = (text: string) => {
+    if (!text.trim()) return;
+    setQuery(text);
+    setSubmitted(true);
+    addRecentSearch(text);
+    Keyboard.dismiss();
+  };
+  const choose = ({ text, categoryId }: SearchSuggestion) =>
+    categoryId
+      ? navigation.navigate('Category', { categoryId })
+      : search(text);
+
+  const row = (
+    key: string,
+    icon: 'Search' | 'Clock' | 'Grid',
+    text: string,
+    onPress: () => void,
+    note?: string,
+  ) => (
+    <Pressable
+      key={key}
+      onPress={onPress}
+      accessibilityRole="button"
+      className="min-h-14 flex-row items-center gap-3 border-b border-brand-border px-5 py-3 active:bg-brand-lightgray"
+    >
+      <Icon name={icon} size={20} color={colors.warmgray} />
+      <Text
+        className="flex-1 font-sans-bold text-base leading-7"
+        numberOfLines={2}
+      >
+        {text}
+      </Text>
+      {note && <Text className="text-xs text-brand-warmgray">{note}</Text>}
+    </Pressable>
+  );
 
   const header = (
     <>
@@ -35,9 +120,8 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
         className="flex-1"
         variant="muted"
         value={query}
-        onChangeText={setQuery}
-        onBlur={() => addRecentSearch(query)}
-        onSubmitEditing={() => addRecentSearch(query)}
+        onChangeText={type}
+        onSubmitEditing={() => search(query)}
         autoFocus
         returnKeyType="search"
         accessibilityLabel={t('search.label')}
@@ -46,7 +130,7 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
         trailing={
           query ? (
             <Pressable
-              onPress={() => setQuery('')}
+              onPress={() => type('')}
               accessibilityRole="button"
               accessibilityLabel={t('common.clear')}
               hitSlop={8}
@@ -68,6 +152,31 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
         ) : (
           <StatusView status="loading" />
         )
+      ) : trimmed && showSuggestions ? (
+        <ScrollView keyboardShouldPersistTaps="handled">
+          {row(
+            'typed',
+            'Search',
+            t('search.searchFor', { query: trimmed }),
+            () => search(trimmed),
+          )}
+          {suggestions.map(s =>
+            row(
+              s.key,
+              s.kind === 'recent'
+                ? 'Clock'
+                : s.kind === 'category'
+                ? 'Grid'
+                : 'Search',
+              s.text,
+              () => choose(s),
+              s.kind === 'category' ? t('search.category') : undefined,
+            ),
+          )}
+          {suggestions.length === 0 && (
+            <ActivityIndicator className="m-6" color={colors.primary} />
+          )}
+        </ScrollView>
       ) : trimmed ? (
         <ListingBrowser
           scope="search"
@@ -88,7 +197,7 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
                 {recentSearches.map(s => (
                   <Pressable
                     key={s}
-                    onPress={() => setQuery(s)}
+                    onPress={() => search(s)}
                     accessibilityRole="button"
                     className="flex-row items-center gap-2 rounded-full border border-brand-border bg-brand-surface px-3 py-2"
                   >

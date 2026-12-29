@@ -2,6 +2,7 @@ import { prisma } from '../../db';
 import { daily } from '../../lib/jobs';
 import { logger } from '../../lib/logger';
 import { privateStorage, storage } from '../../lib/storage';
+import { clearSoldListings, removeListingPhotos } from '../selling/listingEnd';
 
 // SECURITY_PLAN S8.3: how long personal data stays, the numbers the privacy policy
 // promises ("How long we keep it", frontend/src/legal). A lawyer reviews them before
@@ -18,7 +19,7 @@ export const KEEP_DAYS = {
   certificateOriginal: 180,
   /** A certificate no listing used (failed, or the form was abandoned). */
   unusedCertificate: 30,
-  /** A withdrawn listing's photos. */
+  /** A withdrawn listing's photos. A sold one's go at once (selling/listingEnd.ts). */
   withdrawnPhotos: 180,
   /** A chat after its last message, once the item is sold or withdrawn. */
   chat: 365,
@@ -57,6 +58,8 @@ export async function runRetention(now = Date.now()) {
         deliveryPhone: '',
         deliveryAddress: '',
         deliveryNotes: null,
+        deliveryLat: null,
+        deliveryLng: null,
         pickupPhone: null,
         pickupAddress: null,
         pickupNotes: null,
@@ -77,6 +80,8 @@ export async function runRetention(now = Date.now()) {
     })
   ).count;
 
+  done.soldListings = await clearSoldListings();
+
   // Originals: the file goes first, then the row forgets it and the text read off it.
   const finishedListing = { status: { in: ['sold', 'withdrawn'] as ('sold' | 'withdrawn')[] }, updatedAt: { lt: ago(KEEP_DAYS.certificateOriginal) } };
   const certificates = await prisma.testCertificate.findMany({
@@ -84,16 +89,15 @@ export async function runRetention(now = Date.now()) {
       photoUrl: { not: '' },
       OR: [{ listing: finishedListing }, { listing: null, createdAt: { lt: ago(KEEP_DAYS.unusedCertificate) } }],
     },
-    select: { id: true, photoUrl: true, blurredUrl: true, listing: { select: { id: true } } },
+    select: { id: true, photoUrl: true, blurredUrl: true },
     take: BATCH,
   });
   for (const certificate of certificates) {
     await privateStorage.remove(certificate.photoUrl);
-    // A sold listing still shows the blurred copy; an unused certificate has no use for one.
-    if (!certificate.listing && certificate.blurredUrl) await storage.remove(certificate.blurredUrl);
+    if (certificate.blurredUrl) await storage.remove(certificate.blurredUrl);
     await prisma.testCertificate.update({
       where: { id: certificate.id },
-      data: { photoUrl: '', ocrText: '', shopPhone: null, ...(!certificate.listing && { blurredUrl: null }) },
+      data: { photoUrl: '', ocrText: '', shopPhone: null, blurredUrl: null },
     });
   }
   done.certificates = certificates.length;
@@ -104,9 +108,7 @@ export async function runRetention(now = Date.now()) {
     take: BATCH,
   });
   for (const listing of withdrawn) {
-    const uploads = await prisma.upload.findMany({ where: { url: { in: listing.imageUrls } }, select: { id: true, url: true, thumbUrl: true } });
-    for (const url of new Set([...listing.imageUrls, ...uploads.flatMap(u => (u.thumbUrl ? [u.thumbUrl] : []))])) await storage.remove(url);
-    await prisma.upload.deleteMany({ where: { id: { in: uploads.map(u => u.id) } } });
+    await removeListingPhotos(listing.imageUrls);
     await prisma.listing.update({ where: { id: listing.id }, data: { imageUrls: [], pickupPhone: null, pickupAddress: null, pickupNotes: null } });
   }
   done.withdrawnListings = withdrawn.length;

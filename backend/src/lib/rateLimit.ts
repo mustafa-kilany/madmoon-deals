@@ -6,7 +6,8 @@ import { env } from '../env';
 import { logger } from './logger';
 
 // Rate limits for signed-in endpoints (SECURITY_PLAN S0.1–S0.2): per user, and
-// per IP as a second fence (one person, many accounts).
+// per IP as a second fence (one person, many accounts). Never on public reads: the website's server
+// asks for every visitor from one address (W1.8, catalog/publicReads.e2e.ts).
 
 /**
  * S0.9: counts kept in the database, so every server counts together (in memory, two servers would
@@ -98,7 +99,7 @@ export const LIMITS = {
   // S0.1: card testing. 5 card tries an hour per person, 20 per IP.
   pay: perUser('pay', { limit: 5, minutes: HOUR, ipLimit: 20, message: 'Too many payment attempts: try again in an hour' }),
   card: perUser('card', { limit: 5, minutes: HOUR, ipLimit: 20, message: 'Too many card attempts: try again in an hour' }),
-  // S0.2: paid services (Google Vision reads each certificate photo).
+  // S0.2: heavy work (the server reads each certificate photo itself).
   certificate: perUser('certificate', { limit: 10, minutes: DAY, message: 'Too many certificate checks today' }),
   listingPhoto: perUser('listing-photo', { limit: 60, minutes: HOUR, message: 'Too many photos: try again later' }),
   avatar: perUser('avatar', { limit: 10, minutes: HOUR, message: 'Too many profile pictures: try again later' }),

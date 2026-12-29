@@ -20,9 +20,9 @@ const server = app.listen(0);
 const EMAILS = [
   'problem.seller@example.com',
   'problem.buyer@example.com',
-  'e2e.problem.admin@sahla.jo',
-  'e2e.problem.rider@sahla.jo',
-  'e2e.problem.rider2@sahla.jo',
+  'e2e.problem.admin@madmoondeals.com',
+  'e2e.problem.rider@madmoondeals.com',
+  'e2e.problem.rider2@madmoondeals.com',
 ];
 const ROLES = [undefined, undefined, 'admin', 'courier', 'courier'] as const;
 const people: { id: string; token: string; phone: string }[] = [];

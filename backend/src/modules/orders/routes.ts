@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ApiError } from '../../lib/errors';
 import { publicUrl } from '../../lib/publicUrl';
+import { webReturnFor } from '../../lib/webReturn';
 import { currentUser, requireCustomer } from '../auth/requireUser';
 import { deliveryDetails } from './delivery';
 import { createOrder, getOrder, listMyOrders, listMySales } from './orders';
@@ -33,7 +34,9 @@ orderRoutes.post('/orders/:id/pay', ...requireCustomer, ...LIMITS.pay, async (re
   const me = currentUser(res.locals);
   const token = cardToken === 'saved' ? me.cardToken : cardToken;
   if (!token) throw new ApiError(422, 'VALIDATION', 'cardToken: no saved card on this account');
-  const returnUrl = publicUrl(req, '/v1/payments/callback');
+  // W1.5: from the website, the bank sends the buyer back through a callback that ends on the website.
+  const site = webReturnFor(req);
+  const returnUrl = publicUrl(req, site ? `/v1/payments/callback/${site}` : '/v1/payments/callback');
   const order = await payOrder(me.id, req.params.id as string, token, returnUrl);
   res.json(toApiOrder(order, req));
 });

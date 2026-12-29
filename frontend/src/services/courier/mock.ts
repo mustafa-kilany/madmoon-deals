@@ -1,5 +1,5 @@
 // The courier's deliveries answered by the in-app mock backend. The mock has
-// one courier (courier@sahla.jo), so every paid mock order is theirs. Same
+// one courier (courier@madmoondeals.com), so every paid mock order is theirs. Same
 // rules as the API: courier accounts only, picked up once, the buyer's PIN
 // completes the order, five wrong PINs lock it.
 

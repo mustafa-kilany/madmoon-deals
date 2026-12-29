@@ -34,7 +34,7 @@ const nominatim: Geocoder = {
   async street({ lat, lng }, lang) {
     const url = new URL('/reverse', env.NOMINATIM_URL);
     url.search = new URLSearchParams({ format: 'jsonv2', lat: String(lat), lon: String(lng), zoom: '17', 'accept-language': lang }).toString();
-    const r = await fetch(url, { headers: { 'User-Agent': 'Madmoon Deals marketplace (https://sahla.jo)' }, signal: AbortSignal.timeout(4000) });
+    const r = await fetch(url, { headers: { 'User-Agent': 'Madmoon Deals marketplace (https://madmoondeals.com)' }, signal: AbortSignal.timeout(4000) });
     if (!r.ok) throw new Error(`Nominatim answered ${r.status}`);
     const address = ((await r.json()) as { address?: NominatimAddress }).address ?? {};
     const parts = [address.road, address.neighbourhood ?? address.quarter ?? address.suburb ?? address.city_district];
@@ -47,6 +47,8 @@ type GoogleResult = { address_components?: GoogleComponent[] };
 
 // Google's placeholder for a road with no name, in either language.
 const UNNAMED = /^(unnamed road|طريق بدون اسم|طريق غير مسمى)$/i;
+// A road's number ("35", "7009100") is no street name to a driver.
+const ONLY_NUMBERS = /^[\p{N}\p{P}\s]+$/u;
 
 /**
  * "street, neighbourhood" from Google's reverse-geocoding results (best match
@@ -60,7 +62,7 @@ export function streetFromGoogle(results: GoogleResult[], lang: Lang): string {
     components
       .filter(c => types.some(t => c.types.includes(t)))
       .map(c => clean(c.long_name))
-      .find(name => name && !UNNAMED.test(name));
+      .find(name => name && !UNNAMED.test(name) && !ONLY_NUMBERS.test(name));
   const parts = [named(['route']), named(['neighborhood', 'sublocality_level_1', 'sublocality'])];
   return [...new Set(parts.filter(Boolean))].join(lang === 'ar' ? '، ' : ', ');
 }

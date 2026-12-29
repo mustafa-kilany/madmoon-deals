@@ -15,11 +15,13 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-test('GET /categories: the 8 categories with image URLs this server serves', async () => {
+test('GET /categories: the 21 categories with image URLs this server serves', async () => {
   const categories = await (await fetch(`${base}/v1/categories`)).json();
   assert.deepEqual(
     categories.map((c: { id: string }) => c.id),
-    ['mobiles', 'electronics', 'vehicles', 'furniture', 'appliances', 'fashion', 'kids', 'hobbies'],
+    ['mobiles', 'electronics', 'vehicles', 'furniture', 'appliances', 'fashion', 'kids', 'hobbies',
+      'beauty', 'pets', 'tools', 'collectibles', 'business',
+      'computers', 'decor', 'events', 'travel', 'stationery', 'solar', 'medical', 'farm'],
   );
   assert.deepEqual(Object.keys(categories[0]).sort(), ['icon', 'id', 'imageUrl', 'name']);
   assert.equal(categories[0].name.ar, 'موبايلات وتابلت');

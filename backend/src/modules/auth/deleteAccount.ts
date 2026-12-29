@@ -66,7 +66,7 @@ export async function deleteAccount(user: User) {
     await tx.report.deleteMany({
       where: { OR: [{ targetType: 'user', targetId: userId }, { targetType: 'listing', targetId: { in: listingIds } }] },
     });
-    await tx.listingView.deleteMany({ where: { viewerKey: userId } });
+    await tx.listingView.deleteMany({ where: { viewerKey: `user:${userId}` } });
     // Background jobs about them (a push, a risk check, an email): nobody is left to tell, and they hold the id.
     await tx.$executeRaw`DELETE FROM "Job" WHERE "args"::text LIKE ${`%"${userId}"%`} OR "key" LIKE ${`%${userId}%`}`;
     if (user.email) await tx.$executeRaw`DELETE FROM "Job" WHERE "args"::text LIKE ${`%"${user.email}"%`} OR "key" LIKE ${`%${user.email}%`}`;
@@ -78,7 +78,7 @@ export async function deleteAccount(user: User) {
     // Finished orders stay for the accounts, without who or where. The other side keeps the item and the amounts.
     await tx.order.updateMany({
       where: { buyerId: userId },
-      data: { deliveryName: '', deliveryPhone: '', deliveryAddress: '', deliveryNotes: null, cancelNote: null, itemIssueNote: null },
+      data: { deliveryName: '', deliveryPhone: '', deliveryAddress: '', deliveryNotes: null, deliveryLat: null, deliveryLng: null, cancelNote: null, itemIssueNote: null },
     });
     await tx.order.updateMany({
       where: { sellerUserId: userId },

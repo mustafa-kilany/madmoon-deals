@@ -28,7 +28,7 @@ type ButtonProps = {
 };
 
 const containerByVariant: Record<Variant, string> = {
-  primary: 'bg-brand-primary shadow-lg shadow-brand-primary/20',
+  primary: 'bg-brand-primary-text shadow-lg shadow-brand-primary/20',
   secondary: 'bg-brand-surface border-2 border-brand-border',
 };
 
@@ -81,7 +81,7 @@ export function Button({
             <Icon
               name={icon}
               size={size === 'lg' ? 24 : 20}
-              color={variant === 'primary' ? colors.onPrimary : colors.primary}
+              color={variant === 'primary' ? colors.onPrimary : colors.primaryText}
             />
           )
         )}

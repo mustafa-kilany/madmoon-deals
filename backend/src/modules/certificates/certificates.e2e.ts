@@ -123,6 +123,73 @@ test('each problem the reader can find', async () => {
   assert.deepEqual([passed.body.status, passed.body.shopName, passed.body.specs], ['passed', 'مركز النور للخلويات', ['256GB', 'Battery 88%']]);
 });
 
+test('a stamp over the date: read again without its ink, and the IMEI only the first reading saw is still blurred', async () => {
+  const imei = '356789012345678';
+  const box = [{ x: 200, y: 200 }, { x: 600, y: 200 }, { x: 600, y: 260 }, { x: 200, y: 260 }];
+  // The page fills the photo: nothing to look at closer.
+  const edges = [{ x: 20, y: 20 }, { x: 1380, y: 20 }, { x: 1380, y: 980 }, { x: 20, y: 980 }].map(at => ({ text: '-', confidence: 0.95, box: [at] }));
+  const looks: boolean[] = [];
+  const reader: OcrProvider = {
+    name: 'scripted',
+    read: async (_image, { withoutInk = false } = {}) => {
+      looks.push(withoutInk);
+      return withoutInk
+        ? { provider: 'scripted', text: report(), words: [], confidence: 0.95 }
+        : { provider: 'scripted', text: `${report({ date: '' })}\nIMEI ${imei}`, words: [...edges, { text: imei, confidence: 0.95, box }], confidence: 0.95 };
+    },
+  };
+  useOcrForTests(() => reader);
+  const r = await check(await paper(25));
+  assert.deepEqual([r.body.status, r.body.problems, looks], ['passed', [], [false, true]]);
+  const row = await prisma.testCertificate.findUniqueOrThrow({ where: { id: r.body.id } });
+  assert.equal(row.serialHashes.length, 1);
+  const copy = path.join(uploadDir, 'certificates', path.basename(row.blurredUrl!));
+  const spread = async (left: number, top: number) => {
+    const piece = await sharp(copy).extract({ left, top, width: 300, height: 40 }).toBuffer();
+    return (await sharp(piece).stats()).channels[0].stdev;
+  };
+  assert.ok((await spread(250, 210)) < (await spread(250, 600)) / 2, 'the IMEI is blurred, the rest is not');
+
+  // Fine the first time: no second look.
+  looks.length = 0;
+  useOcrForTests(() => ({ ...reader, read: async () => (looks.push(false), { provider: 'scripted', text: report(), words: [], confidence: 0.95 }) }));
+  assert.equal((await check(await paper(26))).body.status, 'passed');
+  assert.deepEqual(looks, [false]);
+});
+
+test('a paper photographed from far away: read again closer, from the photo as it was sent; the IMEI only that reading saw is blurred', async () => {
+  const imei = '356789012345679';
+  const word = (text: string, left: number, top: number, right: number, bottom: number) => ({
+    text, confidence: 0.95, box: [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }],
+  });
+  const looks: { width: number; withoutInk: boolean }[] = [];
+  useOcrForTests(() => ({
+    name: 'scripted',
+    read: async (image, { withoutInk = false } = {}) => {
+      const { width } = await sharp(image).metadata();
+      looks.push({ width, withoutInk });
+      // The whole photo, 2000 px wide: the paper is its middle, 800 to 1200 across and 600 to 900 down.
+      if (width === 2000) return { provider: 'scripted', text: report({ device: '' }), words: [word('a', 800, 600, 900, 620), word('b', 1100, 880, 1200, 900)], confidence: 0.95 };
+      return { provider: 'scripted', text: `${report()}\nIMEI ${imei}`, words: [word(imei, 0.4 * width, 0.45 * width, 0.6 * width, 0.5 * width)], confidence: 0.95 };
+    },
+  }));
+  const photo = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: '#fff', noise: { type: 'gaussian', mean: 128, sigma: 50 } } }).jpeg().toBuffer();
+  const r = await check(photo);
+  assert.deepEqual([r.body.status, r.body.problems], ['passed', []]);
+  assert.deepEqual(looks.map(l => l.withoutInk), [false, false], 'the closer look was enough');
+  // 400 px of the small copy, with room around it, are over 1000 px of the photo as sent.
+  assert.ok(looks[1].width > 1000 && looks[1].width < 1400, `the closer look was ${looks[1].width} px wide`);
+
+  const row = await prisma.testCertificate.findUniqueOrThrow({ where: { id: r.body.id } });
+  const copy = path.join(uploadDir, 'certificates', path.basename(row.blurredUrl!));
+  const spread = async (left: number, top: number) => {
+    const piece = await sharp(copy).extract({ left, top, width: 60, height: 14 }).toBuffer();
+    return (await sharp(piece).stats()).channels[0].stdev;
+  };
+  // The closer look is 1200 × 900 px of the photo, from 700 across and 525 down on the small copy: the IMEI is at 940 to 1060, 795 to 825 there.
+  assert.ok((await spread(970, 803)) < (await spread(970, 900)) / 2, 'the IMEI is blurred where it is on the whole photo');
+});
+
 test('already_used: the same photo or IMEI on another listing', async () => {
   useOcrForTests(fakeOcr);
   const photo = await paper(30);
@@ -157,12 +224,45 @@ test('already_used: the same photo or IMEI on another listing', async () => {
   assert.deepEqual((await check(await paper(33))).body.problems, ['already_used']);
 });
 
+test('a screenshot of the settings: no shop or date needed, private, and staff look at the unclear ones', async () => {
+  const SCREEN = { ...IPHONE, kind: 'device_screenshot' };
+  const about = (serial = 'F2LXK9QWJ8') => `About\nModel Name iPhone 14 Pro\nSerial Number ${serial}\nCapacity 128 GB`;
+  const shot = async (text: string, seed: number, confidence = 0.97) => {
+    useOcrForTests(() => reads(text, confidence));
+    const { status, body } = await check(await paper(seed), SCREEN);
+    assert.equal(status, 201);
+    return { body, row: await prisma.testCertificate.findUniqueOrThrow({ where: { id: body.id } }) };
+  };
+
+  const clear = await shot(about(), 60);
+  assert.deepEqual([clear.body.kind, clear.body.status, clear.body.problems], ['device_screenshot', 'passed', []]);
+  assert.deepEqual([clear.body.device, clear.body.specs], ['Apple iPhone 14 Pro', ['128GB']]);
+  assert.equal(clear.row.blurredUrl, null, 'settings can show a phone number: no copy for buyers');
+  assert.match(clear.row.photoUrl, /^private:/);
+  assert.equal(clear.row.stampChecked, true, 'clear, with a serial number: nobody has to look');
+
+  assert.equal((await shot(about('F2LXK9QWJ9'), 61, 0.8)).row.stampChecked, false, 'not so clear: staff look');
+  assert.equal((await shot('About\nModel Name iPhone 14 Pro\nCapacity 128 GB', 62)).row.stampChecked, false, 'no serial: staff look');
+
+  assert.deepEqual((await shot(about(), 63, 0.6)).body.problems, ['unreadable'], 'blurry');
+  assert.deepEqual((await shot(about().replace('Pro', 'Pro Max'), 64)).body.problems, ['device_mismatch']);
+  assert.deepEqual((await shot('About phone\nModel Name iPhone 14 Pro', 65)).body.problems, ['no_specs']);
+
+  // Older apps send no kind: the shop's rules, so a screenshot isn't enough.
+  useOcrForTests(() => reads(about()));
+  const old = await check(await paper(66));
+  assert.deepEqual([old.body.kind, old.body.status], ['shop_certificate', 'failed']);
+  assert.equal((await check(await paper(67), { ...IPHONE, kind: 'selfie' })).status, 422);
+});
+
 test('bad requests are 422 VALIDATION', async () => {
   useOcrForTests(fakeOcr);
   const photo = await paper(40);
   const bad: [string, Buffer | null, Record<string, string>][] = [
     ['no photo', null, IPHONE],
     ['not a photo', Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(4096, 1)]), IPHONE],
+    ['a photo cut in half', photo.subarray(0, photo.length >> 1), IPHONE],
+    ['a zero byte in the brand', photo, { ...IPHONE, brand: 'App\u0000le' }],
     ['a type without certificates', photo, { category: 'furniture', type: 'tables', brand: 'IKEA' }],
     ['unknown type', photo, { ...IPHONE, type: 'drones' }],
     ['no brand', photo, { category: 'mobiles', type: 'phones', brand: '' }],

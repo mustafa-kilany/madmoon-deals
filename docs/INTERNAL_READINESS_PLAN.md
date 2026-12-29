@@ -89,7 +89,7 @@ No item is ✅ until its own test exists. Each phase must then pass gates 1–3;
 
 ## Not in this plan (needs an outside account)
 
-Domain `sahla.jo` · Postmark · payment provider (D2) · hosting (D4) · R2 bucket · Google Vision · Sentry project ·
+Domain `madmoondeals.com` · Postmark · payment provider (D2) · hosting (D4) · R2 bucket · Sentry project ·
 MoDEE / Sanad · Play Console · Apple Developer · regenerating the Maps key and restricting the Firebase key.
 **The owner still has to:** create the upload key, give the real support email, and have a lawyer read the legal text.
 
@@ -122,7 +122,7 @@ Stage 1 of `LOAD_BALANCER_TEST_PLAN.md`, on this PC: two servers (4201, 4202, `T
 | G3, `check:mutations` | 70 protections on the server, 43 in the app (a one-off script for the app's side): all caught, after closing the gaps that found. |
 | G7, load | About 510 requests a second with live connections on. **On/off comparison: no difference**, measured while another program had halved the PC's speed. |
 | G1 + G2, three runs in a row | Backend 36 unit + 245 end-to-end (1 skipped, Linux only), app 262, types clean, lint 0 errors |
-| G4 and G7 | `check:attack` 17 615 checks, 0 problems (Express routes only: the WebSockets have their own tests). Release APK, secrets, backup drill, audits: clean. |
+| G4 and G7 | `check:attack` 17 615 checks, 0 problems (Express routes only: the WebSockets have their own tests). **2026-11-30 (W1.7): 18 497 checks, 0 problems**, now with the website's cookie: forged changes, the cookie replayed after log-out, a password reset and deletion, the live socket from other sites, and the ways back after the bank and Sanad. Release APK, secrets, backup drill, audits: clean. |
 
 **Auctions extend:** a bid in the last 45 seconds adds 45 seconds, up to 5 minutes after the end the seller set. Maestro 10 and 11 show it on a watching person's screen, and that Place Bid stays in reach without scrolling (the first version of the explanatory note pushed it off the screen; only the phone run caught that).
 

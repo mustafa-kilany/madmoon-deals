@@ -18,8 +18,8 @@ before(async () => {
   await prisma.user.create({
     data: {
       name: 'Ahmad',
-      email: 'ahmad@sahla.jo',
-      passwordHash: await hashPassword('sahla1234'),
+      email: 'ahmad@madmoondeals.com',
+      passwordHash: await hashPassword('madmoon1234'),
       cardBrand: 'visa',
       cardLast4: '4242',
     },
@@ -76,22 +76,22 @@ test('email sign-up → session with a JWT; bad input → VALIDATION; duplicate 
 
 test('log-in: wrong password is INVALID_CREDENTIALS; email is trimmed and lower-cased', async () => {
   assert.deepEqual(
-    code(await call('POST', '/auth/login', { email: 'ahmad@sahla.jo', password: 'nope' })),
+    code(await call('POST', '/auth/login', { email: 'ahmad@madmoondeals.com', password: 'nope' })),
     [401, 'INVALID_CREDENTIALS'],
   );
   assert.deepEqual(
     code(await call('POST', '/auth/login', { email: 'nobody@example.com', password: 'whatever1' })),
     [401, 'INVALID_CREDENTIALS'],
   );
-  const r = await call('POST', '/auth/login', { email: ' AHMAD@sahla.jo ', password: 'sahla1234' });
+  const r = await call('POST', '/auth/login', { email: ' AHMAD@madmoondeals.com ', password: 'madmoon1234' });
   assert.equal(r.status, 200);
   assert.deepEqual(r.body.user.card, { brand: 'visa', last4: '4242' });
   const me = await call('GET', '/me', undefined, r.body.token);
-  assert.equal(me.body.email, 'ahmad@sahla.jo');
+  assert.equal(me.body.email, 'ahmad@madmoondeals.com');
 });
 
 test('profile: name and city; an unknown city is VALIDATION', async () => {
-  const { body } = await call('POST', '/auth/login', { email: 'ahmad@sahla.jo', password: 'sahla1234' });
+  const { body } = await call('POST', '/auth/login', { email: 'ahmad@madmoondeals.com', password: 'madmoon1234' });
   const r = await call('PATCH', '/me', { cityId: 'irbid', name: ' Ahmad K ' }, body.token);
   assert.equal(r.body.cityId, 'irbid');
   assert.equal(r.body.name, 'Ahmad K');
@@ -101,8 +101,8 @@ test('profile: name and city; an unknown city is VALIDATION', async () => {
 // API3:2023 (mass assignment): the profile edit changes the name and city, nothing the
 // server or an admin owns, whatever else the body carries.
 test('profile: role, verified, suspended, email, password and payout fields in the body change nothing', async () => {
-  const { body } = await call('POST', '/auth/login', { email: 'ahmad@sahla.jo', password: 'sahla1234' });
-  const before = await prisma.user.findUniqueOrThrow({ where: { email: 'ahmad@sahla.jo' } });
+  const { body } = await call('POST', '/auth/login', { email: 'ahmad@madmoondeals.com', password: 'madmoon1234' });
+  const before = await prisma.user.findUniqueOrThrow({ where: { email: 'ahmad@madmoondeals.com' } });
   const r = await call('PATCH', '/me', {
     name: 'Ahmad M',
     role: 'admin',
@@ -125,7 +125,7 @@ test('profile: role, verified, suspended, email, password and payout fields in t
 
 test('tokens: missing, forged, or logged out → 401', async () => {
   assert.deepEqual(code(await call('GET', '/me')), [401, 'UNAUTHORIZED']);
-  const { body } = await call('POST', '/auth/login', { email: 'ahmad@sahla.jo', password: 'sahla1234' });
+  const { body } = await call('POST', '/auth/login', { email: 'ahmad@madmoondeals.com', password: 'madmoon1234' });
   const [header, payload] = body.token.split('.');
   assert.deepEqual(code(await call('GET', '/me', undefined, `${header}.${payload}.forged`)), [401, 'UNAUTHORIZED']);
 

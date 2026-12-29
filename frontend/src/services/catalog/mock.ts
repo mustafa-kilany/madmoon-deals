@@ -1,7 +1,8 @@
 import { queryListings } from '@/lib/browsing';
+import { screenshotEnough } from '@/lib/deviceProof';
 import { descriptionValid, needsTestCertificate } from '@/lib/listing';
 import { nearestCity } from '@/lib/places';
-import type { CertificateCheck, Item, TestCertificate } from '@/lib/types';
+import type { CertificateCheck, Item, DeviceProof, TestCertificate } from '@/lib/types';
 import { ApiError } from '../api/errors';
 import { categories, categoryFilters, cities } from '../mock/catalog';
 import { mockLatency } from '../mock/delay';
@@ -41,6 +42,9 @@ const mockSpecs: Record<string, string> = {
   cameras: '24MP',
 };
 
+/** A sold listing is deleted: no page, not in Saved, not in My listings. */
+const hasPage = (item: Item) => item.status !== 'sold';
+
 /** What browsing shows: for sale, and not from someone the caller blocked. */
 const browsable = (item: Item) =>
   item.status === 'active' && !blocked.has(item.sellerId);
@@ -60,8 +64,8 @@ export const mockCatalogService: CatalogService = {
   },
   searchListings: async (query, cursor) => {
     await mockLatency();
-    // Saved and recently viewed (ids) still show sold items, with their status.
-    const pool = query.ids ? allItems() : allItems().filter(browsable);
+    // Saved and recently viewed (ids) still show reserved items, with their status.
+    const pool = allItems().filter(query.ids ? hasPage : browsable);
     const page = queryListings(
       pool,
       query,
@@ -73,7 +77,9 @@ export const mockCatalogService: CatalogService = {
   },
   getItem: async id => {
     await mockLatency();
-    return publicItem(findItem(id));
+    const item = findItem(id);
+    if (!hasPage(item)) throw new ApiError('NOT_FOUND', 'No such listing', 404);
+    return publicItem(item);
   },
   recordView: async id => {
     await mockLatency();
@@ -89,7 +95,7 @@ export const mockCatalogService: CatalogService = {
     // New objects each time, like a real response: Query compares by
     // reference, so returning the mutated originals never redraws the list.
     return userListings
-      .filter(item => item.sellerId === me().id)
+      .filter(item => item.sellerId === me().id && hasPage(item))
       .map(item => publicItem(item));
   },
   // The phone's own file stands in for the uploaded copy.
@@ -97,7 +103,7 @@ export const mockCatalogService: CatalogService = {
     await mockLatency();
     return photo.uri;
   },
-  checkTestCertificate: async ({ photo, type, brand, model }) => {
+  checkTestCertificate: async ({ photo, kind, type, brand, model }) => {
     // Reading the photo (OCR) takes the real server a few seconds.
     await mockLatency();
     await mockLatency();
@@ -105,10 +111,13 @@ export const mockCatalogService: CatalogService = {
     // The mock can't read photos: it "reads" the device the seller chose.
     const check: CertificateCheck = {
       id: nextId('cert'),
+      kind,
       status: 'passed',
       problems: [],
-      shopName: 'Smart Fix Mobile',
-      testedAt: Date.now() - 24 * 60 * 60 * 1000,
+      ...(kind === 'shop_certificate' && {
+        shopName: 'Smart Fix Mobile',
+        testedAt: Date.now() - 24 * 60 * 60 * 1000,
+      }),
       device: [brand, model].filter(Boolean).join(' '),
       specs: [mockSpecs[type] ?? 'All tests OK'],
     };
@@ -134,6 +143,7 @@ export const mockCatalogService: CatalogService = {
       t => t.id === input.type,
     );
     let testCertificate: TestCertificate | undefined;
+    let deviceProof: DeviceProof | undefined;
     if (needsTestCertificate(type)) {
       const cert = certificates.get(input.testCertificateId ?? '');
       const sameDevice =
@@ -152,13 +162,23 @@ export const mockCatalogService: CatalogService = {
           'A passed test certificate for this device is required',
           422,
         );
+      const screenshot = cert.check.kind === 'device_screenshot';
+      if (screenshot && !screenshotEnough(input))
+        throw new ApiError('VALIDATION', 'A shop certificate is needed', 422);
       cert.usedBy = id;
-      testCertificate = {
-        image: { uri: cert.imageUri },
-        shopName: cert.check.shopName ?? '',
-        testedAt: cert.check.testedAt ?? Date.now(),
-        specs: cert.check.specs,
-      };
+      if (screenshot)
+        deviceProof = {
+          device: cert.check.device ?? '',
+          specs: cert.check.specs,
+          checkedAt: Date.now(),
+        };
+      else
+        testCertificate = {
+          image: { uri: cert.imageUri },
+          shopName: cert.check.shopName ?? '',
+          testedAt: cert.check.testedAt ?? Date.now(),
+          specs: cert.check.specs,
+        };
     }
     const newItem: Item = {
       id,
@@ -170,6 +190,7 @@ export const mockCatalogService: CatalogService = {
       condition: input.condition,
       description: input.description.trim(),
       testCertificate,
+      deviceProof,
       seller: { ar: seller.name, en: seller.name },
       sellerId: seller.id,
       status: 'active',

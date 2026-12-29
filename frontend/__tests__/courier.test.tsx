@@ -105,7 +105,8 @@ describe('courier service (mock)', () => {
 
     const done = await courier.confirmDelivery(orderId, pin);
     expect(done.status).toBe('completed');
-    expect((await catalog.getItem('kids-0')).status).toBe('sold');
+    // Sold: the listing is deleted.
+    await expect(catalog.getItem('kids-0')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     // Delivered today: still in the list, marked delivered.
     expect(
       (await courier.getDeliveries()).find(d => d.orderId === orderId)?.status,
@@ -157,6 +158,13 @@ describe('courier links', () => {
     expect(decodeURIComponent(url.split('query=')[1])).toBe(
       'Mecca St, Building 12, 3rd floor, Khalda, Amman, Jordan',
     );
+    // The buyer shared the exact place: Maps opens right there.
+    const spot = { lat: 31.98765, lng: 35.84123 };
+    expect(
+      decodeURIComponent(
+        mapsUrl({ ...delivery, spot }, 'Khalda, Amman').split('query=')[1],
+      ),
+    ).toBe('31.98765,35.84123');
     // No address yet (pickup not given): just the area.
     expect(
       decodeURIComponent(
