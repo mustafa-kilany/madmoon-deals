@@ -234,10 +234,10 @@ function ActiveChatView({
     return new Set(latest.values());
   }, [messages]);
 
-  const handleSend = () => {
-    if (!text.trim()) return;
+  const handleSend = (message: string) => {
+    if (!message.trim()) return;
     sendMessage.mutate(
-      { chatId: thread.id, text: text.trim() },
+      { chatId: thread.id, text: message.trim() },
       {
         onSuccess: () => setText(''),
         onError: error => toast.error(t(errorMessageKey(error))),
@@ -344,14 +344,15 @@ function ActiveChatView({
             value={text}
             onChangeText={setText}
             placeholder={t('chats.typeMessage')}
-            onSubmitEditing={handleSend}
+            // The text that comes with Enter: after fast typing, `text` can still miss the last letters.
+            onSubmitEditing={e => handleSend(e.nativeEvent.text)}
             variant="muted"
           />
           <Button
             label={t('chats.send')}
             size="sm"
             loading={sendMessage.isPending}
-            onPress={handleSend}
+            onPress={() => handleSend(text)}
           />
         </View>
       </KeyboardAvoidingView>
