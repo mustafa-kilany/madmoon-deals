@@ -4,20 +4,75 @@ name: iPhone tests
 on:
   push:
     branches: [ios-test]
-    paths: ['.github/workflows/ios-flows.yml', 'frontend/ios-test/**', 'frontend/.maestro/**', 'frontend/src/**']
 concurrency:
   group: ios-flows-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
-  actions: read
 
 env:
-  APP_RUN: '52465725546'
   APP_NAME: app-static
 
 jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - id: app
+        uses: actions/cache@v4
+        with:
+          path: frontend/ios/app.tgz
+          key: ios-app-${{ hashFiles('frontend/ios/**', 'frontend/package-lock.json') }}
+      - uses: actions/setup-node@v4
+        if: steps.app.outputs.cache-hit != 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: frontend
+      # A stand-in with made-up values: the real file comes from the Firebase console.
+      - name: Stand-in Firebase settings
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: frontend/ios/MadmoonDeals
+        run: |
+          P=GoogleService-Info.plist
+          plutil -create xml1 $P
+          plutil -insert API_KEY -string "$(printf 'A%038d' 0)" $P
+          plutil -insert GOOGLE_APP_ID -string "1:123456789012:ios:0123456789abcdef012345" $P
+          plutil -insert GCM_SENDER_ID -string "123456789012" $P
+          plutil -insert PROJECT_ID -string "ios-test" $P
+          plutil -insert BUNDLE_ID -string "com.madmoondeals" $P
+          plutil -insert PLIST_VERSION -string "1" $P
+      - name: Pods
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: frontend/ios
+        run: pod install 2>&1 | tail -60
+      - name: Build
+        if: steps.app.outputs.cache-hit != 'true'
+        working-directory: frontend/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace MadmoonDeals.xcworkspace -scheme MadmoonDeals -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 \
+            || { grep -nE "error:|Undefined symbol|ld: |BUILD FAILED" build.log | sort -u -k2 | head -60; exit 1; }
+          tail -3 build.log
+          tar -czf app.tgz -C build/Build/Products/Debug-iphonesimulator MadmoonDeals.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: app-static
+          path: |
+            frontend/ios/app.tgz
+            frontend/ios/build.log
+            frontend/ios/Podfile.lock
+          retention-days: 3
+
   flows:
+    needs: build
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
@@ -42,8 +97,6 @@ jobs:
         with:
           name: ${{ env.APP_NAME }}
           path: app
-          run-id: ${{ env.APP_RUN }}
-          github-token: ${{ github.token }}
       # Independent parts side by side.
       - name: Packages, database, test tool, simulator
         run: |
