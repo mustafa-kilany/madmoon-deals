@@ -47,6 +47,7 @@ export const pickAvatarPhoto = async (): Promise<LocalPhoto | null> =>
 async function cropped(
   photo: LocalPhoto,
   labels: { title: string; done: string; cancel: string },
+  size: { width?: number; height?: number } = {},
 ): Promise<LocalPhoto | null> {
   const longest = longestSide();
   try {
@@ -59,6 +60,11 @@ async function cropped(
       compressImageMaxWidth: longest,
       compressImageMaxHeight: longest,
       compressImageQuality: 0.85,
+      // An iPhone squeezes the cut photo into this size, 200 x 200 unless told, and starts with its shape.
+      ...(Platform.OS === 'ios' && {
+        width: size.width ?? longest,
+        height: size.height ?? longest,
+      }),
       cropperToolbarTitle: labels.title,
       cropperChooseText: labels.done,
       cropperCancelText: labels.cancel,
@@ -90,17 +96,15 @@ export const pickCertificatePhoto = async (labels: {
   cancel: string;
 }): Promise<LocalPhoto | null> => {
   const longest = longestSide();
-  const photo = toPhoto(
-    await launchImageLibrary({
-      mediaType: 'photo',
-      selectionLimit: 1,
-      quality: 0.9,
-      maxWidth: longest,
-      maxHeight: longest,
-    }),
-    'test-certificate.jpg',
-  );
-  return photo && cropped(photo, labels);
+  const result = await launchImageLibrary({
+    mediaType: 'photo',
+    selectionLimit: 1,
+    quality: 0.9,
+    maxWidth: longest,
+    maxHeight: longest,
+  });
+  const photo = toPhoto(result, 'test-certificate.jpg');
+  return photo && cropped(photo, labels, result.assets?.[0]);
 };
 
 export const pickListingPhoto = async (): Promise<LocalPhoto | null> =>
