@@ -3,7 +3,7 @@
 // (lib/searchSuggestions), and the results in a ListingBrowser once a suggestion
 // is chosen or the search key is pressed.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -34,6 +34,11 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
   const [query, setQuery] = useState('');
   /** Chosen or searched for: show the results instead of suggestions. */
   const [submitted, setSubmitted] = useState(false);
+  /**
+   * Is the field being typed in? When Enter closes the keyboard, an iPhone can report the text once more
+   * (its autocorrect). That is not typing, and took the page back from the results to the suggestions.
+   */
+  const typing = useRef(true);
   const recentSearches = useHistoryStore(s => s.recentSearches);
   const addRecentSearch = useHistoryStore(s => s.addRecentSearch);
   const { categories, categoryFilters, isLoading, isError, refetch } =
@@ -79,6 +84,7 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
   };
   const search = (text: string) => {
     if (!text.trim()) return;
+    typing.current = false;
     setQuery(text);
     setSubmitted(true);
     addRecentSearch(text);
@@ -120,7 +126,12 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
         className="flex-1"
         variant="muted"
         value={query}
-        onChangeText={type}
+        onChangeText={text => {
+          if (typing.current) type(text);
+        }}
+        onFocus={() => {
+          typing.current = true;
+        }}
         onSubmitEditing={() => search(query)}
         autoFocus
         returnKeyType="search"

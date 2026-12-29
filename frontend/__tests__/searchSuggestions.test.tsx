@@ -179,10 +179,26 @@ describe('SearchScreen', () => {
     await type('ipho');
     await fireEvent(field(), 'submitEditing');
     expect(screen.getByText('results: ipho')).toBeTruthy();
+    await fireEvent(field(), 'focus');
     await type('iph');
     expect(screen.queryByText(/^results:/)).toBeNull();
     await fireEvent.press(screen.getByText('Search for "iph"'));
     expect(screen.getByText('results: iph')).toBeTruthy();
+  });
+
+  // Found on the iPhone tests: Enter closed the keyboard, and the suggestions stayed.
+  test('text the iPhone reports after Enter, as the keyboard closes, does not undo the search', async () => {
+    await show();
+    await type('ipho');
+    await fireEvent(field(), 'submitEditing');
+    await type('ipho');
+    await type('phone'); // autocorrected
+    expect(screen.getByText('results: ipho')).toBeTruthy();
+    expect(field().props.value).toBe('ipho');
+    // The X still empties it.
+    await fireEvent.press(screen.getByLabelText('Clear'));
+    expect(screen.queryByText(/^results:/)).toBeNull();
+    expect(field().props.value).toBe('');
   });
 
   test('a category opens its page', async () => {
