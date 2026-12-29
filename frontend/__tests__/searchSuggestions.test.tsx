@@ -142,6 +142,9 @@ describe('SearchScreen', () => {
     });
   };
 
+  const enter = (text: string) =>
+    fireEvent(field(), 'submitEditing', { nativeEvent: { text } });
+
   beforeEach(async () => {
     jest.useFakeTimers();
     navigate.mockClear();
@@ -177,7 +180,7 @@ describe('SearchScreen', () => {
   test('the search key and the first row search for what was typed; typing again suggests again', async () => {
     await show();
     await type('ipho');
-    await fireEvent(field(), 'submitEditing');
+    await enter('ipho');
     expect(screen.getByText('results: ipho')).toBeTruthy();
     await fireEvent(field(), 'focus');
     await type('iph');
@@ -186,11 +189,10 @@ describe('SearchScreen', () => {
     expect(screen.getByText('results: iph')).toBeTruthy();
   });
 
-  // Found on the iPhone tests: Enter closed the keyboard, and the suggestions stayed.
   test('text the iPhone reports after Enter, as the keyboard closes, does not undo the search', async () => {
     await show();
     await type('ipho');
-    await fireEvent(field(), 'submitEditing');
+    await enter('ipho');
     await type('ipho');
     await type('phone'); // autocorrected
     expect(screen.getByText('results: ipho')).toBeTruthy();
@@ -199,6 +201,19 @@ describe('SearchScreen', () => {
     await fireEvent.press(screen.getByLabelText('Clear'));
     expect(screen.queryByText(/^results:/)).toBeNull();
     expect(field().props.value).toBe('');
+  });
+
+  // Found on the iPhone tests: Enter closed the keyboard, and the suggestions stayed. A busy phone hands
+  // over the typing and Enter together, before the page is drawn again with the text.
+  test('Enter right after fast typing searches for all of it', async () => {
+    await show();
+    const { onChangeText, onSubmitEditing } = field().props;
+    await act(async () => {
+      onChangeText('ipho');
+      onSubmitEditing({ nativeEvent: { text: 'ipho' } });
+    });
+    expect(screen.getByText('results: ipho')).toBeTruthy();
+    expect(useHistoryStore.getState().recentSearches).toEqual(['ipho']);
   });
 
   test('a category opens its page', async () => {
