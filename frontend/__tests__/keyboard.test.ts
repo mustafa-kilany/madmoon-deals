@@ -1,21 +1,27 @@
 // An iPhone's keyboard covers the page (Android makes room by itself): every page with a field moves up, with
 // KeyboardAvoidingView or the ScrollView's automaticallyAdjustKeyboardInsets. Found on checkout, where it hid Pay.
 
-import fs from 'fs';
-import path from 'path';
+export {}; // its own names, apart from appSecurity.test.ts
 
-const src = path.join(__dirname, '../src');
-const files = (fs.readdirSync(src, { recursive: true }) as string[]).filter(f => /(Screen|Sheet)\.tsx$/.test(f));
+const { readFileSync, readdirSync } = jest.requireActual('fs') as {
+  readFileSync: (file: string, encoding: 'utf8') => string;
+  readdirSync: (dir: string, options: { withFileTypes: true }) => { name: string; isDirectory(): boolean }[];
+};
+
+const walk = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? walk(`${dir}/${entry.name}`) : /(Screen|Sheet)\.tsx$/.test(entry.name) ? [`${dir}/${entry.name}`] : [],
+  );
 // Its field is at the top of the page, above any keyboard.
-const FIELD_AT_THE_TOP = ['SearchScreen.tsx'];
+const FIELD_AT_THE_TOP = /\/SearchScreen\.tsx$/;
 
 test('no page with a field is hidden behind the keyboard', () => {
-  const withFields = files.filter(f => /<TextField\b/.test(fs.readFileSync(path.join(src, f), 'utf8')));
-  expect(withFields.length).toBeGreaterThan(10);
-  const hidden = withFields.filter(
-    f =>
-      !FIELD_AT_THE_TOP.includes(path.basename(f)) &&
-      !/<KeyboardAvoidingView|automaticallyAdjustKeyboardInsets/.test(fs.readFileSync(path.join(src, f), 'utf8')),
+  const pages = walk('src')
+    .map(file => ({ file, text: readFileSync(file, 'utf8') }))
+    .filter(({ text }) => /<TextField\b/.test(text));
+  expect(pages.length).toBeGreaterThan(10);
+  const hidden = pages.filter(
+    ({ file, text }) => !FIELD_AT_THE_TOP.test(file) && !/<KeyboardAvoidingView|automaticallyAdjustKeyboardInsets/.test(text),
   );
-  expect(hidden).toEqual([]);
+  expect(hidden.map(({ file }) => file)).toEqual([]);
 });
