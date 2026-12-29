@@ -43,7 +43,7 @@ for (const f of files) {
   // At the end of the page, below the driver's two addresses.
   s = s.replace('- assertVisible:\n    id: "delivery-mark-failed"\n', '- scrollUntilVisible:\n    element:\n      id: "delivery-mark-failed"\n- scroll\n');
   // A field's title has the same words as the field: the field is the one below it.
-  for (const field of ['Your Offer (JOD)', 'Your Bid (JOD)', 'Details (optional)', 'Price (JOD)', 'Phone for the courier', 'Street and building', 'Delivery PIN', 'Brand (optional)', 'Model (optional)'])
+  for (const field of ['Your Offer (JOD)', 'Your Bid (JOD)', 'Details (optional)', 'Price (JOD)', 'Phone for the courier', 'Street and building', 'Brand (optional)', 'Model (optional)'])
     s = s.replace(`- tapOn: "${field}"\n`, `- scrollUntilVisible:\n    element: "${field}"\n${field === 'Price (JOD)' ? '- scroll\n' : '    centerElement: true\n'}- tapOn:\n    text: "${field}"\n    below: "${field}"\n`);
   s = s.replace(/^- tapOn: "Place Bid"$/gm, '- scrollUntilVisible:\n    element: "Place Bid"\n    centerElement: true\n- tapOn: "Place Bid"');
   // An iPhone reads a whole card as one text.
@@ -85,6 +85,13 @@ for (const f of files) {
   if (f.startsWith('08-')) s = s.replace(/- tapOn: "Back"\n- assertVisible: "Profile & Settings"\s*$/, '- tapOn:\n    point: "50%,20%"\n- extendedWaitUntil:\n    visible:\n      id: "profile-export"\n    timeout: 10000\n- assertVisible: "Profile & Settings"\n');
   // The test tool needs a minute or two to start on GitHub's Macs: the auction ends later (SOON_SECONDS), so wait longer.
   if (f.startsWith('11-')) s = s.replace('timeout: 30000', 'timeout: 170000');
+  // Return logs in, as it does for a person: the button is under the keyboard.
+  s = s.replace(/^(- inputText: \$\{PASSWORD\}\n)- hideKeyboard(?:|:\n    optional: true)\n- tapOn: "LOG IN"\n/m, '$1- pressKey: Enter\n');
+  // Maestro closes an iPhone's keyboard with a short swipe in the middle of the page, which can press what is there.
+  // A longer note keeps the keyboard; the page moves up for it. And the chosen reason is still the chosen one.
+  s = s.replace(/^(- inputText: "The door hinge is broken"\n)- hideKeyboard(?:|:\n    optional: true)\n/m, '$1- assertVisible:\n    text: "The item has a defect"\n    selected: true\n');
+  // The page moves back as the keyboard closes, and the first tap can miss.
+  s = s.replace(/^- tapOn: "\+25 JOD"$/gm, '- tapOn: "+25 JOD"\n- runFlow:\n    when:\n      notVisible: "(235|325)"\n    commands:\n      - tapOn: "+25 JOD"');
   if (f.endsWith('pick-first-photo.yaml')) s = PICK;
   fs.writeFileSync(`${to}/${f}`, s);
 }
