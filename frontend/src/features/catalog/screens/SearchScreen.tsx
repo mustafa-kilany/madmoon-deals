@@ -238,7 +238,7 @@ export function SearchScreen({ navigation }: RootScreenProps<'Search'>) {
                   <View className="h-11 w-11 overflow-hidden rounded-lg border border-brand-border bg-brand-surface">
                     <CategoryImage category={category} />
                   </View>
-                  <Text className="font-sans-bold">
+                  <Text className="flex-1 font-sans-bold">
                     {localized(category.name)}
                   </Text>
                 </Pressable>
