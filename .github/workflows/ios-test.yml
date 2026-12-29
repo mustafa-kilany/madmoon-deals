@@ -4,6 +4,7 @@ name: iPhone app
 on:
   push:
     branches: [ios-test]
+    paths: ['frontend/ios/**', 'frontend/package-lock.json'] # the app's own part; its screens come from the code server
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        linkage: [static, dynamic]
+        linkage: [static] # dynamic: the photo picker does not link
     env:
       IOS_LINKAGE: ${{ matrix.linkage }}
     steps:

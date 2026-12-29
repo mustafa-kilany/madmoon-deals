@@ -76,3 +76,4 @@ yarn-error.log
 
 # Contract server test uploads
 tools/contract-server/uploads/
+.maestro-ios/

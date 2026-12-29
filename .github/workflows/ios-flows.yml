@@ -1,0 +1,96 @@
+# TEMPORARY, only on the ios-test branch: runs the built iPhone app (ios-test.yml) on simulated iPhones, each with its
+# own backend and database on the same machine. Everything here is made up for the test; no secret is used.
+name: iPhone tests
+on:
+  push:
+    branches: [ios-test]
+    paths: ['.github/workflows/ios-flows.yml', 'frontend/ios-test/**', 'frontend/.maestro/**', 'frontend/src/**']
+concurrency:
+  group: ios-flows-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+
+env:
+  APP_RUN: '52465725546'
+  APP_NAME: app-static
+
+jobs:
+  flows:
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: browse-sell-account, flows: '01-browse-as-guest 03-sell-an-item 08-bank-account-and-data' }
+          - { name: buy-problems, flows: '02-buy-and-deliver 04-cancel-problems-support' }
+          - { name: offers-auction, flows: '05-offer-counter-chat 06-auction-bid END 07-auction-win-pay' }
+          - { name: chat-latebid-inbox-place, flows: '09-live-chat-unread 10-late-bid-open SOON 11-late-bid-extends 12-notification-inbox 14-saved-location' }
+          - { name: photo-reading, flows: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}
+          path: app
+          run-id: ${{ env.APP_RUN }}
+          github-token: ${{ github.token }}
+      # Independent parts side by side.
+      - name: Packages, database, test tool, simulator
+        run: |
+          (cd frontend && npm ci) > npm-front.log 2>&1 & A=$!
+          (cd backend && npm ci) > npm-back.log 2>&1 & B=$!
+          (brew install postgresql@18 && brew services start postgresql@18) > pg.log 2>&1 & C=$!
+          (curl -fsSL https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.11.0/maestro.zip -o m.zip && unzip -q m.zip -d "$HOME") > maestro.log 2>&1 & D=$!
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | {k: .key, d: .value[]} | select(.d.name == "iPhone 17")] | sort_by(.k) | last | .d.udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          for p in "$A npm-front" "$B npm-back" "$C pg" "$D maestro"; do set -- $p; wait $1 || { echo "FAILED: $2"; tail -30 $2.log; exit 1; }; done
+          xcrun simctl bootstatus "$UDID" -b | tail -1
+          tar -xzf app/app.tgz && xcrun simctl install "$UDID" MadmoonDeals.app
+          echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+      # Debug builds call 10.0.2.2, the Android emulator's name for this machine. Only on this machine, never committed.
+      - name: Settings for this machine
+        run: |
+          sed -i '' 's#http://10.0.2.2:4000/v1#http://localhost:4000/v1#' frontend/src/config.ts
+          PG=$(brew --prefix postgresql@18)/bin; $PG/psql -d postgres -c "create role postgres superuser login password 'postgres'" -c "create database madmoon_e2e_test owner postgres"
+          printf 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/madmoon_e2e_test"\nJWT_SECRET=ci-only-secret-not-used-anywhere-else-0123456789\nPUSH_MODE=off\nMAIL_MODE=console\n' > backend/.env
+          node frontend/ios-test/convert.cjs
+      - name: App code server
+        working-directory: frontend
+        run: |
+          nohup npx react-native start --port 8081 > ../metro.log 2>&1 &
+          for i in $(seq 1 60); do curl -s http://localhost:8081/status | grep -q running && break; sleep 1; done
+          curl -s -o bundle.js -w 'bundle %{http_code} %{size_download} bytes %{time_total}s\n' 'http://localhost:8081/index.bundle?platform=ios&dev=true&lazy=true&minify=false&app=com.madmoondeals'
+          head -c 600 bundle.js | grep -i '"type":"' || true
+      - name: App tests
+        if: matrix.flows != ''
+        working-directory: frontend
+        env: { MAESTRO_DIR: .maestro-ios, MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+        run: node .maestro/run-all.cjs ${{ matrix.flows }}
+      - name: Photo reading, with the real reader
+        if: matrix.name == 'photo-reading'
+        env: { MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+        run: bash frontend/ios-test/proofs.sh
+      - name: What the phone showed
+        if: always()
+        run: xcrun simctl io "$UDID" screenshot last-screen.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ matrix.name }}
+          path: |
+            ~/.maestro/tests
+            *.log
+            *.png
+            frontend/*.png
+          retention-days: 3

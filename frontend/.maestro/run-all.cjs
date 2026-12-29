@@ -41,7 +41,7 @@ let server = spawn('npx', ['tsx', 'src/server.ts'], { cwd: backend, env, shell: 
 const stop = () => {
   try {
     if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
-    else server.kill();
+    else execFileSync("pkill", ["-f", "src/server.ts"]);
   } catch {
     /* already gone */
   }
@@ -80,7 +80,7 @@ const healthy = async () => {
       continue;
     }
     const started = Date.now();
-    const r = spawnSync('maestro', ['test', '-e', `API=http://localhost:${PORT}`, `.maestro/${flow}.yaml`], { cwd: front, shell: true, encoding: 'utf8', env: { ...process.env, PATH: maestroPath }, maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnSync('maestro', ['test', '-e', `API=http://localhost:${PORT}`, `${process.env.MAESTRO_DIR ?? ".maestro"}/${flow}.yaml`], { cwd: front, shell: true, encoding: 'utf8', env: { ...process.env, PATH: maestroPath }, maxBuffer: 64 * 1024 * 1024 });
     results.push(r.status === 0);
     console.log(`${r.status === 0 ? 'PASS' : 'FAIL'}  ${flow}  ${Math.round((Date.now() - started) / 1000)} s`);
     if (r.status !== 0) console.log((r.stdout + r.stderr).split('\n').filter(line => /FAILED|Assertion is|Error:|\.maestro.tests/.test(line)).slice(0, 8).join('\n'));

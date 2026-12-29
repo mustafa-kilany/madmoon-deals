@@ -1,0 +1,46 @@
+# One device paper, read by the real reader. BRAND, FIND, MODEL: what the seller picks. EXPECT: what the card must say.
+appId: com.madmoondeals
+name: Proof photo
+---
+- runFlow: ../.maestro-ios/subflows/launch.yaml
+- runFlow:
+    file: ../.maestro-ios/subflows/sign-in.yaml
+    env:
+      EMAIL: ahmad@madmoondeals.com
+      PASSWORD: madmoon1234
+- runFlow: ../.maestro-ios/subflows/accept-terms.yaml
+- tapOn: "Sell"
+- scrollUntilVisible:
+    element:
+        text: "Brand (optional)"
+- tapOn: "Brand (optional).*"
+- tapOn: "Search"
+- inputText: ${FIND_BRAND}
+- tapOn: ${BRAND}
+- scrollUntilVisible:
+    element:
+        text: "Model (optional)"
+- tapOn: "Model (optional).*"
+- tapOn: "Search"
+- inputText: ${FIND}
+- tapOn: ${MODEL}
+- scrollUntilVisible:
+    element:
+        id: "proof-shop_certificate"
+- tapOn:
+    id: "proof-shop_certificate"
+- scrollUntilVisible:
+    element:
+        text: "Add certificate photo"
+- tapOn: "Add certificate photo"
+- runFlow: ../.maestro-ios/subflows/pick-first-photo.yaml
+- extendedWaitUntil:
+    visible: "Use this"
+    timeout: 20000
+- takeScreenshot: ${"crop-" + NAME}
+- tapOn: "Use this"
+- extendedWaitUntil:
+    visible: "(Certificate accepted|We couldn.t accept.*|No connection.*|Something went wrong.*)"
+    timeout: 90000
+- takeScreenshot: ${"card-" + NAME}
+- assertVisible: ${EXPECT}
