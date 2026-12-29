@@ -13,14 +13,18 @@ name: Proof photo
 - scrollUntilVisible:
     element:
         text: "Brand (optional)"
-- tapOn: "Brand (optional)"
+- tapOn:
+    text: "Brand (optional)"
+    below: "Brand (optional)"
 - tapOn: "Search"
 - inputText: ${FIND_BRAND}
 - tapOn: ${BRAND}
 - scrollUntilVisible:
     element:
         text: "Model (optional)"
-- tapOn: "Model (optional)"
+- tapOn:
+    text: "Model (optional)"
+    below: "Model (optional)"
 - tapOn: "Search"
 - inputText: ${FIND}
 - tapOn: ${MODEL}
