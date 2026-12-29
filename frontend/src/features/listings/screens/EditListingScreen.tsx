@@ -224,7 +224,12 @@ function EditForm({
             <Text className="font-sans-bold text-sm">
               {t('addListing.photos')}
             </Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              // Room for the X buttons, which stick out: the row cuts off what is outside it.
+              contentContainerClassName="pe-2 pt-2"
+            >
               <View className="flex-row items-center gap-3">
                 {photos.map((photo, i) => (
                   <View key={uriOf(photo) + i} className="relative h-20 w-20">

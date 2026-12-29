@@ -410,6 +410,20 @@ describe('Edit form: Save follows the same rule', () => {
     expect(screen.getAllByLabelText(/^Remove photo/)).toHaveLength(had + 2);
   });
 
+  // A photo's X sticks out of it by 6 points, and a scrolling row cuts off what is outside (seen on an iPhone).
+  it('the photo row leaves room for the X buttons, on both forms', async () => {
+    for (const form of [
+      <AddListingScreen key="add" {...props('AddListing')} />,
+      <EditListingScreen key="edit" {...props('EditListing', { itemId: 'l1' })} />,
+    ]) {
+      const view = await wrap(form);
+      expect(JSON.stringify(view.toJSON())).toContain(
+        '"contentContainerClassName":"pe-2 pt-2"',
+      );
+      await view.unmount();
+    }
+  });
+
   it('an empty title disables Save and says "Enter a title."', async () => {
     await wrap(<EditListingScreen {...props('EditListing', { itemId: 'l1' })} />);
     await fireEvent.changeText(screen.getByTestId('edit-title'), '');
