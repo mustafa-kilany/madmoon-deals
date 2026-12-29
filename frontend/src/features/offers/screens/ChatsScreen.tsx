@@ -3,7 +3,7 @@
 // seller answers a pending offer (accept, counter, reject), the buyer answers
 // a counter (accept, reject), and only the buyer checks out. The newest
 // message about an offer carries its buttons. The header menu reports or
-// blocks the other person.
+// blocks the other person. Guests see a sign-in prompt.
 
 import {
   useEffect,
@@ -44,6 +44,7 @@ import {
 } from '@/components/ui';
 import { UnreadBadge } from '@/components/UnreadBadge';
 import { config } from '@/config';
+import { startAuth } from '@/features/auth/authFlow';
 import { useUser } from '@/features/auth/sessionStore';
 import { useLang, useLocalized } from '@/i18n';
 import { formatJOD, jod } from '@/lib/money';
@@ -63,6 +64,36 @@ import {
 } from '../hooks/useNegotiation';
 
 export function ChatsScreen() {
+  const { t } = useTranslation();
+  const user = useUser();
+
+  // A guest has no chats to load: asking the server for them only brings up its error page.
+  if (!user)
+    return (
+      <Screen
+        header={<Heading className="text-2xl">{t('chats.title')}</Heading>}
+      >
+        <View className="flex-1 items-center justify-center gap-4 p-6">
+          <Icon name="Chat" size={56} color={`${colors.warmgray}80`} />
+          <Text className="text-center font-sans-bold">
+            {t('chats.signInPrompt')}
+          </Text>
+          <Button
+            className="px-8"
+            size="sm"
+            label={t('sidebar.signIn')}
+            onPress={() =>
+              startAuth({ name: 'Tabs', params: { screen: 'Chats' } })
+            }
+          />
+        </View>
+      </Screen>
+    );
+
+  return <SignedInChats />;
+}
+
+function SignedInChats() {
   const { t } = useTranslation();
   const localized = useLocalized();
   // Changes arrive over the live connection; the polls catch whatever it can't carry. A tab stays

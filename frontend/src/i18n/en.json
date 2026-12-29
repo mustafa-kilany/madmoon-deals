@@ -493,6 +493,7 @@
   },
   "chats": {
     "title": "Messages & Offers",
+    "signInPrompt": "Sign in to chat with buyers and sellers",
     "emptyTitle": "No messages yet",
     "emptyBody": "Offers and conversations with buyers and sellers will appear here.",
     "typeMessage": "Type a message...",
