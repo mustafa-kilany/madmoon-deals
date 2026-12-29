@@ -19,6 +19,16 @@ for (const f of files) {
   let s = fs.readFileSync(`${to}/${f}`, 'utf8').replace(/\r\n/g, '\n');
   // No Back button on an iPhone: the page's own arrow.
   s = s.replace(/^( *)- back$/gm, '$1- tapOn: "Back"');
+  // The iPhone's screen is shorter: bring things to its middle, above the keyboard.
+  s = s.replace(/^( *)- scrollUntilVisible:.*\n(?:\1  +.*\n)+/gm, (block, pad) => /centerElement|direction: UP/.test(block) ? block : block.replace(/\n/, '\n' + pad + '    centerElement: true\n'));
+  // A field's title has the same words as the field: the field is the one below it.
+  for (const field of ['Your Offer (JOD)', 'Your Bid (JOD)', 'Details (optional)', 'Price (JOD)', 'Phone for the courier', 'Street and building', 'Delivery PIN'])
+    s = s.replace(`- tapOn: "${field}"\n`, `- scrollUntilVisible:\n    element: "${field}"\n    centerElement: true\n- tapOn:\n    text: "${field}"\n    below: "${field}"\n`);
+  s = s.replace(/^- tapOn: "Place Bid"$/gm, '- scrollUntilVisible:\n    element: "Place Bid"\n    centerElement: true\n- tapOn: "Place Bid"');
+  // One line of text: the keyboard's own return key closes it.
+  s = s.replace(/^( *- inputText: "(?:.* St, .*|JO\d.*|\d{19})"\n *)- hideKeyboard$/gm, '$1- pressKey: Enter');
+  // The photo is already in the library (ios-flows.yml).
+  s = s.replace(/^- addMedia:\n(?: +- .*\n)+/m, '');
   // Maestro can't always close an iPhone's keyboard: not what these flows are about.
   s = s.replace(/^( *)- hideKeyboard$/gm, '$1- hideKeyboard:\n$1    optional: true');
   // The crop tool's own button (its text comes from the app).

@@ -10,7 +10,7 @@ paper() { # name, photo, format, brand search, brand, model search, model, expec
   local file="$RUNNER_TEMP/$1.$3"
   if [ "$3" = heic ]; then sips -s format heic "$2" --out "$file" > /dev/null; else cp "$2" "$file"; fi
   # A new date, so it is the newest photo on the phone.
-  touch "$file"; xcrun simctl addmedia "$UDID" "$file"; sleep 2
+  touch "$file"; bash frontend/ios-test/add-photo.sh "$file" || { echo "FAIL  $1 (the simulator did not take the photo)"; bad=1; return; }; sleep 2
   if maestro --device "$UDID" test -e NAME="$1" -e FIND_BRAND="$4" -e BRAND="$5" -e FIND="$6" -e MODEL="$7" -e EXPECT="$8" frontend/ios-test/proof.yaml > "proof-$1.log" 2>&1; then echo "PASS  $1"; else echo "FAIL  $1"; grep -E "FAILED|Assertion|Error" "proof-$1.log" | head -5; bad=1; fi
 }
 P=frontend/ios-test

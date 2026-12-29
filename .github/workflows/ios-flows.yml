@@ -121,7 +121,7 @@ jobs:
         run: |
           (cd frontend && npm ci) > npm-front.log 2>&1 & A=$!
           (cd backend && npm ci) > npm-back.log 2>&1 & B=$!
-          (brew install postgresql@18 && brew services start postgresql@18) > pg.log 2>&1 & C=$!
+          (brew install postgresql@18 || { sleep 20; brew install postgresql@18; }; brew services start postgresql@18) > pg.log 2>&1 & C=$!
           (curl -fsSL https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.11.0/maestro.zip -o m.zip && unzip -q m.zip -d "$HOME") > maestro.log 2>&1 & D=$!
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | {k: .key, d: .value[]} | select(.d.name == "iPhone 17")] | sort_by(.k) | last | .d.udid')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
@@ -130,6 +130,12 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b | tail -1
           tar -xzf app/app.tgz && xcrun simctl install "$UDID" MadmoonDeals.app
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
+      # The first photo added to a new simulator can hang: open Photos once, then add it with a time limit.
+      - name: Photo library
+        run: |
+          xcrun simctl launch "$UDID" com.apple.mobileslideshow || true
+          sleep 15; xcrun simctl io "$UDID" screenshot photos-app.png || true; xcrun simctl terminate "$UDID" com.apple.mobileslideshow || true
+          bash frontend/ios-test/add-photo.sh frontend/.maestro/media/listing-photo.jpg
       # Debug builds call 10.0.2.2, the Android emulator's name for this machine. Only on this machine, never committed.
       - name: Settings for this machine
         run: |
