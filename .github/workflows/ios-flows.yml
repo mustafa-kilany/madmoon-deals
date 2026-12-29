@@ -176,7 +176,7 @@ jobs:
       - name: App tests
         if: matrix.flows != ''
         working-directory: frontend
-        env: { MAESTRO_DIR: .maestro-ios, SERVER_LOG: ../server.log, MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
+        env: { MAESTRO_DIR: .maestro-ios, SERVER_LOG: ../server.log, SOON_SECONDS: '160', MAESTRO_CLI_NO_ANALYTICS: '1', MAESTRO_DRIVER_STARTUP_TIMEOUT: '180000' }
         run: node .maestro/run-all.cjs ${{ matrix.flows }}
       - name: Photo reading, with the real reader
         if: matrix.name == 'photo-reading'

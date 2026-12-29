@@ -73,7 +73,7 @@ const healthy = async () => {
       continue;
     }
     if (flow === 'SOON') {
-      console.log(inBackend(['tsx', 'scripts/e2e-end-auction.ts', 'auction-hobbies', '44']).trim().split('\n').pop());
+      console.log(inBackend(['tsx', 'scripts/e2e-end-auction.ts', 'auction-hobbies', process.env.SOON_SECONDS ?? '44']).trim().split('\n').pop());
       continue;
     }
     if (flow === 'END') {

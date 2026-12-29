@@ -62,7 +62,10 @@ for (const f of files) {
   const EN = '- tapOn: "التبديل إلى الإنجليزية"';
   const HOME = '- extendedWaitUntil:\n    visible: "Search for anything..."\n    timeout: ';
   if (f.endsWith('launch.yaml')) s = s.slice(0, s.indexOf(EN)) + EN + '\n' + HOME + '30000\n    optional: true\n- runFlow:\n    when:\n      visible: "التبديل إلى الإنجليزية"\n    commands:\n      ' + EN + '\n' + HOME + '60000\n';
-  // The simulated iPhone freezes for a moment now and then, and loses what was typed then.
+  // When the iPhone falls behind for a moment, React Native can lose letters typed meanwhile (known, iPhone only):
+  // type them again, as a person would.
+  s = s.replace(/^( *)- inputText: (.+)\n *- pressKey: Enter( #.*)?$/gm, (line, pad, text) =>
+    [`- inputText: ${text}`, '- runFlow:', '    when:', `      notVisible: ${text}`, '    commands:', '      - eraseText', `      - inputText: ${text}`, '- pressKey: Enter'].map(l => pad + l).join('\n'));
   s = s.replace('- inputText: ${EMAIL}', '- inputText: ${EMAIL}\n- runFlow:\n    when:\n      notVisible: ${EMAIL}\n    commands:\n      - eraseText\n      - inputText: ${EMAIL}');
   // Number keyboards: the app's own Done button closes them.
   s = s.replace(/^( *)(- inputText: (?:"\d{1,10}"|\$\{output\.pin\})\n *)- hideKeyboard$/gm, '$1$2- tapOn: "Done"');
@@ -75,9 +78,13 @@ for (const f of files) {
   // The crop tool's own button (its text comes from the app).
   s = s.replace(/^- extendedWaitUntil:\n    visible:\n      id: ".*menu_crop"\n    timeout: 10000\n- tapOn:\n    id: ".*menu_crop"$/m, '- extendedWaitUntil:\n    visible: "Use this"\n    timeout: 15000\n- tapOn: "Use this"');
   // Apple offers to save the password after a log-in, over the app.
-  s = s.replace(/^- tapOn: "LOG IN"$/m, '- tapOn: "LOG IN"\n- extendedWaitUntil:\n    visible: "(Save Password.*|Profile & Settings|I accept|My Deliveries)"\n    timeout: 60000\n- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 25000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true');
+  s = s.replace(/^- tapOn: "LOG IN"$/m, '- tapOn: "LOG IN"\n- extendedWaitUntil:\n    visible: "(Save Password.*|Profile & Settings|I accept|My Deliveries|No connection.*)"\n    timeout: 60000\n- runFlow: # the test server took longer than the app waits (15 s)\n    when:\n      visible: "No connection.*"\n    commands:\n      - tapOn: "LOG IN"\n      - extendedWaitUntil:\n          visible: "(Save Password.*|Profile & Settings|I accept|My Deliveries)"\n          timeout: 60000\n- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 25000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true');
   // And after the password for a bank account.
   s = s.replace(/^(- extendedWaitUntil:\n    visible:\n      id: "payout-(?:current|held)")/gm, '- extendedWaitUntil:\n    visible: "Save Password.*"\n    timeout: 15000\n    optional: true\n- tapOn:\n    text: "Not Now"\n    optional: true\n$1');
+  // Apple's share window has no Back: a tap beside it closes it.
+  if (f.startsWith('08-')) s = s.replace(/- tapOn: "Back"\n- assertVisible: "Profile & Settings"\s*$/, '- tapOn:\n    point: "50%,20%"\n- extendedWaitUntil:\n    visible:\n      id: "profile-export"\n    timeout: 10000\n- assertVisible: "Profile & Settings"\n');
+  // The test tool needs a minute or two to start on GitHub's Macs: the auction ends later (SOON_SECONDS), so wait longer.
+  if (f.startsWith('11-')) s = s.replace('timeout: 30000', 'timeout: 170000');
   if (f.endsWith('pick-first-photo.yaml')) s = PICK;
   fs.writeFileSync(`${to}/${f}`, s);
 }
