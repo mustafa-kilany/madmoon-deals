@@ -14,18 +14,28 @@ import type { LocalPhoto } from '@/lib/types';
 /** The picker failed (no camera, no storage access…), not a cancel. */
 export class PhotoCaptureError extends Error {}
 
-function toPhoto(result: ImagePickerResponse, fallbackName: string) {
-  if (result.didCancel) return null;
+function toPhotos(
+  result: ImagePickerResponse,
+  fallbackName: string,
+): LocalPhoto[] {
+  if (result.didCancel) return [];
   if (result.errorCode)
     throw new PhotoCaptureError(result.errorMessage ?? result.errorCode);
-  const asset = result.assets?.[0];
-  if (!asset?.uri) return null;
-  return {
-    uri: asset.uri,
-    mimeType: asset.type ?? 'image/jpeg',
-    fileName: asset.fileName ?? fallbackName,
-  } satisfies LocalPhoto;
+  return (result.assets ?? []).flatMap(asset =>
+    asset.uri
+      ? [
+          {
+            uri: asset.uri,
+            mimeType: asset.type ?? 'image/jpeg',
+            fileName: asset.fileName ?? fallbackName,
+          },
+        ]
+      : [],
+  );
 }
+
+const toPhoto = (result: ImagePickerResponse, fallbackName: string) =>
+  toPhotos(result, fallbackName)[0] ?? null;
 
 export const pickAvatarPhoto = async (): Promise<LocalPhoto | null> =>
   toPhoto(
@@ -107,14 +117,17 @@ export const pickCertificatePhoto = async (labels: {
   return photo && cropped(photo, labels, result.assets?.[0]);
 };
 
-export const pickListingPhoto = async (): Promise<LocalPhoto | null> =>
-  toPhoto(
-    await launchImageLibrary({
-      mediaType: 'photo',
-      selectionLimit: 1,
-      quality: 0.8,
-      maxWidth: 1200,
-      maxHeight: 1200,
-    }),
-    'listing.jpg',
-  );
+/** Up to `limit` photos in one go; none if the seller backs out. */
+export const pickListingPhotos = async (
+  limit: number,
+): Promise<LocalPhoto[]> => {
+  const result = await launchImageLibrary({
+    mediaType: 'photo',
+    selectionLimit: limit,
+    quality: 0.8,
+    maxWidth: 1200,
+    maxHeight: 1200,
+  });
+  // Some older Android pickers don't know the limit.
+  return toPhotos(result, 'listing.jpg').slice(0, limit);
+};

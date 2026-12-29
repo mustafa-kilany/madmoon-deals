@@ -21,6 +21,7 @@ import {
 } from '@/features/catalog/hooks/useCatalog';
 import { AddListingScreen } from '@/features/listings/screens/AddListingScreen';
 import { EditListingScreen } from '@/features/listings/screens/EditListingScreen';
+import { pickListingPhotos } from '@/features/auth/photoCapture';
 import { changeLanguage } from '@/i18n';
 import type { Item } from '@/lib/types';
 import type { RootScreenProps } from '@/navigation/types';
@@ -36,11 +37,9 @@ jest.mock('@/features/catalog/hooks/useCatalog', () => ({
   useWithdrawListing: jest.fn(),
 }));
 jest.mock('@/features/auth/photoCapture', () => ({
-  pickListingPhoto: jest.fn(async () => ({
-    uri: 'file:///photo.jpg',
-    type: 'image/jpeg',
-    name: 'photo.jpg',
-  })),
+  pickListingPhotos: jest.fn(async () => [
+    { uri: 'file:///photo.jpg', type: 'image/jpeg', name: 'photo.jpg' },
+  ]),
   pickCertificatePhoto: jest.fn(async () => ({
     uri: 'file:///report.jpg',
     type: 'image/jpeg',
@@ -178,6 +177,26 @@ describe('Sell form: Publish waits for a complete form', () => {
     );
     // Nothing touched yet: no red messages.
     expect(screen.queryByText('Enter a title.')).toBeNull();
+  });
+
+  it('takes several photos at once, up to five in all', async () => {
+    const some = (n: number, from: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        uri: `file:///${from + i}.jpg`,
+        mimeType: 'image/jpeg',
+        fileName: 'a.jpg',
+      }));
+    await wrap(<AddListingScreen {...props('AddListing')} />);
+    jest.mocked(pickListingPhotos).mockResolvedValueOnce(some(3, 0));
+    await fireEvent.press(screen.getByLabelText('Add Photo'));
+    expect(pickListingPhotos).toHaveBeenLastCalledWith(5);
+    expect(screen.getAllByLabelText(/^Remove photo/)).toHaveLength(3);
+    // Room for two more.
+    jest.mocked(pickListingPhotos).mockResolvedValueOnce(some(2, 3));
+    await fireEvent.press(screen.getByLabelText('Add Photo'));
+    expect(pickListingPhotos).toHaveBeenLastCalledWith(2);
+    expect(screen.getAllByLabelText(/^Remove photo/)).toHaveLength(5);
+    expect(screen.queryByLabelText('Add Photo')).toBeNull();
   });
 
   it('is enabled when everything is filled in, and publishes it', async () => {
@@ -377,6 +396,18 @@ describe('Edit form: Save follows the same rule', () => {
     await wrap(<EditListingScreen {...props('EditListing', { itemId: 'l1' })} />);
     expect(save()).toBeEnabled();
     expect(stillNeeded()).toBeNull();
+  });
+
+  it('takes several photos at once too, as many as there is room for', async () => {
+    await wrap(<EditListingScreen {...props('EditListing', { itemId: 'l1' })} />);
+    const had = screen.getAllByLabelText(/^Remove photo/).length;
+    jest.mocked(pickListingPhotos).mockResolvedValueOnce([
+      { uri: 'file:///1.jpg', mimeType: 'image/jpeg', fileName: '1.jpg' },
+      { uri: 'file:///2.jpg', mimeType: 'image/jpeg', fileName: '2.jpg' },
+    ]);
+    await fireEvent.press(screen.getByLabelText('Add Photo'));
+    expect(pickListingPhotos).toHaveBeenLastCalledWith(5 - had);
+    expect(screen.getAllByLabelText(/^Remove photo/)).toHaveLength(had + 2);
   });
 
   it('an empty title disables Save and says "Enter a title."', async () => {

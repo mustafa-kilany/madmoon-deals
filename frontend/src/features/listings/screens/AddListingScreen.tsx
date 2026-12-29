@@ -26,7 +26,7 @@ import {
 } from '@/components/ui';
 import {
   pickCertificatePhoto,
-  pickListingPhoto,
+  pickListingPhotos,
 } from '@/features/auth/photoCapture';
 import { useUser } from '@/features/auth/sessionStore';
 import {
@@ -273,8 +273,8 @@ export function AddListingScreen({
   const handleAddPhoto = async () => {
     if (photos.length >= 5) return;
     try {
-      const photo = await pickListingPhoto();
-      if (photo) setPhotos(prev => [...prev, photo]);
+      const picked = await pickListingPhotos(5 - photos.length);
+      setPhotos(prev => [...prev, ...picked].slice(0, 5));
     } catch {
       toast.error(t('addListing.error'));
     }

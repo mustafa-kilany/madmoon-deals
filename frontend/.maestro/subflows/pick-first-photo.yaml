@@ -8,7 +8,7 @@ appId: com.madmoondeals
 - tapOn:
     text: "Photo taken on.*"
     index: 0
-# Newer pickers wait for "Done" even with a single photo allowed.
+# Newer pickers wait for "Done" even with a single photo allowed; with several, "Add (1)" or "Done".
 - tapOn:
-    text: "Done"
+    text: "(Done|Add [(].*[)])"
     optional: true
