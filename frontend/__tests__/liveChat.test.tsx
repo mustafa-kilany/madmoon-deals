@@ -12,6 +12,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomNav } from '@/components/BottomNav';
 import { UnreadBadge } from '@/components/UnreadBadge';
+import { useAuthFlowStore } from '@/features/auth/authFlow';
 import { useUser } from '@/features/auth/sessionStore';
 import {
   useLiveAccount,
@@ -361,6 +362,40 @@ describe('unread numbers', () => {
     });
     await waitFor(() => expect(service.getChatMessages).toHaveBeenCalled());
   };
+
+  test('a guest is asked to sign in and comes back to the chats, no error page', async () => {
+    jest.mocked(useUser).mockReturnValue(null as never);
+    service.getChatThreads.mockRejectedValue(new Error('UNAUTHORIZED'));
+    const view = await chats();
+    expect(
+      screen.getByText('Sign in to chat with buyers and sellers'),
+    ).toBeTruthy();
+    expect(service.getChatThreads).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Sign Up / Log In'));
+    });
+    expect(useAuthFlowStore.getState().pending).toEqual({
+      name: 'Tabs',
+      params: { screen: 'Chats' },
+    });
+
+    // Signed in: the same page now shows the chats.
+    service.getChatThreads.mockResolvedValue([thread(0)]);
+    jest.mocked(useUser).mockReturnValue({ id: 'me', name: 'Me' } as never);
+    await act(async () => {
+      view.rerender(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <QueryClientProvider client={queryClient}>
+            <ChatsScreen key="signed-in" />
+          </QueryClientProvider>
+        </SafeAreaProvider>,
+      );
+    });
+    await waitFor(() => expect(screen.getByText('Sara')).toBeTruthy());
+    useAuthFlowStore.getState().setPending(null);
+    await view.unmount();
+  });
 
   test('the list shows each chat’s number', async () => {
     service.getChatThreads.mockResolvedValue([thread(4)]);
