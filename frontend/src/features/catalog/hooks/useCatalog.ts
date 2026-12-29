@@ -102,6 +102,20 @@ export function useRefurbishedSummary() {
   };
 }
 
+/** What the store's page starts with (its ListingBrowser, nothing chosen yet). */
+const REFURBISHED_STORE_QUERY: ListingQuery = {
+  q: '',
+  refurbished: true,
+  format: 'all',
+  sort: 'recommended',
+  filters: emptyFilters(),
+};
+
+/** Home asks for the store's first page ahead of the tap, so it opens with its listings. */
+export const usePreloadRefurbished = (enabled: boolean) => {
+  useListings(REFURBISHED_STORE_QUERY, enabled);
+};
+
 /** Just the number of matches (Filters sheet's "Show N results"). */
 export function useListingTotal(query: ListingQuery) {
   const { data } = useQuery({
