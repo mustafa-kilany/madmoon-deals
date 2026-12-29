@@ -4,7 +4,7 @@
 import { Dimensions, Platform } from 'react-native';
 import { openCropper } from 'react-native-image-crop-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { pickCertificatePhoto } from '@/features/auth/photoCapture';
+import { pickCertificatePhoto, pickListingPhotos } from '@/features/auth/photoCapture';
 
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn() }));
 jest.mock('react-native-image-crop-picker', () => ({ openCropper: jest.fn() }));
@@ -30,6 +30,18 @@ test('sends the cropped photo', async () => {
     path: 'file:///whole.png',
     freeStyleCropEnabled: true,
   });
+});
+
+// The owner, 2026-12-29: one photo at a time was slow work for a listing with five.
+test('the sale’s photos are picked together, never more than there is room for', async () => {
+  const assets = ['a', 'b', 'c', 'd'].map(n => ({ uri: `file:///${n}.jpg`, type: 'image/jpeg', fileName: `${n}.jpg` }));
+  jest.mocked(launchImageLibrary).mockResolvedValue({ assets });
+  expect((await pickListingPhotos(4)).map(p => p.uri)).toEqual(assets.map(a => a.uri));
+  expect(jest.mocked(launchImageLibrary).mock.lastCall?.[0]).toMatchObject({ mediaType: 'photo', selectionLimit: 4 });
+  // An older Android's picker lets people choose more than asked.
+  expect(await pickListingPhotos(2)).toHaveLength(2);
+  jest.mocked(launchImageLibrary).mockResolvedValue({ didCancel: true });
+  expect(await pickListingPhotos(5)).toEqual([]);
 });
 
 // Shrinking first and cropping after left a paper across half the photo too blurred to read.

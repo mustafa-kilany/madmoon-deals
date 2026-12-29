@@ -18,7 +18,7 @@ import {
   Text,
   TextField,
 } from '@/components/ui';
-import { pickListingPhoto } from '@/features/auth/photoCapture';
+import { pickListingPhotos } from '@/features/auth/photoCapture';
 import {
   useItem,
   useUpdateListing,
@@ -150,8 +150,8 @@ function EditForm({
 
   const addPhoto = async () => {
     try {
-      const photo = await pickListingPhoto();
-      if (photo) setPhotos(prev => [...prev, photo].slice(0, MAX_PHOTOS));
+      const picked = await pickListingPhotos(MAX_PHOTOS - photos.length);
+      setPhotos(prev => [...prev, ...picked].slice(0, MAX_PHOTOS));
     } catch {
       toast.error(t('addListing.error'));
     }
