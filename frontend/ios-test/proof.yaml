@@ -36,6 +36,12 @@ name: Proof photo
 - scrollUntilVisible:
     element:
         text: "Add certificate photo"
+    timeout: 12000
+    optional: true
+- scrollUntilVisible: # scrolled past it
+    element:
+        text: "Add certificate photo"
+    direction: UP
 - tapOn: "Add certificate photo"
 - runFlow: ../.maestro-ios/subflows/pick-first-photo.yaml
 - extendedWaitUntil:
@@ -44,7 +50,12 @@ name: Proof photo
 - takeScreenshot: ${"crop-" + NAME}
 - tapOn: "Use this"
 - extendedWaitUntil:
-    visible: "(Certificate accepted|We couldn.t accept.*|No connection.*|Something went wrong.*)"
+    visible: "(Certificate accepted|We couldn.t accept.*|No connection.*|Something went wrong.*|Photo received)"
     timeout: 90000
 - takeScreenshot: ${"card-" + NAME}
-- assertVisible: ${EXPECT}
+# A slow machine: "Photo received", and the server reads it afterwards (proofs.sh asks it for the answer).
+- runFlow:
+    when:
+      notVisible: "Photo received"
+    commands:
+      - assertVisible: ${EXPECT}

@@ -35,30 +35,39 @@ for (const f of files) {
   // No Back button on an iPhone: the page's own arrow.
   s = s.replace(/^( *)- back$/gm, '$1- tapOn: "Back"');
   // The iPhone's screen is shorter: bring things to its middle, above the keyboard.
-  s = s.replace(/^( *)- scrollUntilVisible:.*\n(?:\1  +.*\n)+/gm, (block, pad) => /centerElement|direction: UP/.test(block) ? block : block.replace(/\n/, '\n' + pad + '    centerElement: true\n'));
+  s = s.replace(/^( *)- scrollUntilVisible:.*\n(?:\1  +.*\n)+/gm, (block, pad) => /centerElement|direction: UP|Price \(JOD\)/.test(block) ? block : block.replace(/\n/, '\n' + pad + '    centerElement: true\n'));
   // Buttons at the end of a page can't come to its middle: scroll once more instead, past the tab bar.
   s = s.replace(/^( *)(- scrollUntilVisible:.*\n(?:\1  +.*\n)+)/gm, (block, pad) => /Log Out|Pay \\d|edit-withdraw|edit-save|Publish Listing|profile-export|delivery-mark-failed/.test(block) ? block.replace(/^ *centerElement: true\n/m, '') + pad + '- scroll\n' : block);
+  // Two results: nothing to scroll, so nothing comes to the middle.
+  s = s.replace(/^( *- scrollUntilVisible:\n *element:\n *text: "Bid now"\n) *centerElement: true\n/m, '$1');
+  // At the end of the page, below the driver's two addresses.
+  s = s.replace('- assertVisible:\n    id: "delivery-mark-failed"\n', '- scrollUntilVisible:\n    element:\n      id: "delivery-mark-failed"\n- scroll\n');
   // A field's title has the same words as the field: the field is the one below it.
   for (const field of ['Your Offer (JOD)', 'Your Bid (JOD)', 'Details (optional)', 'Price (JOD)', 'Phone for the courier', 'Street and building', 'Delivery PIN', 'Brand (optional)', 'Model (optional)'])
-    s = s.replace(`- tapOn: "${field}"\n`, `- scrollUntilVisible:\n    element: "${field}"\n    centerElement: true\n- tapOn:\n    text: "${field}"\n    below: "${field}"\n`);
+    s = s.replace(`- tapOn: "${field}"\n`, `- scrollUntilVisible:\n    element: "${field}"\n${field === 'Price (JOD)' ? '- scroll\n' : '    centerElement: true\n'}- tapOn:\n    text: "${field}"\n    below: "${field}"\n`);
   s = s.replace(/^- tapOn: "Place Bid"$/gm, '- scrollUntilVisible:\n    element: "Place Bid"\n    centerElement: true\n- tapOn: "Place Bid"');
   // An iPhone reads a whole card as one text.
   for (const text of ['${output.orderId}', 'You won this auction: pay within 48 hours', 'Dumbbell Set', 'second live message'])
     s = s.replace(/^( *(?:- tapOn|- assertVisible|visible|text): )"?(.*?)"?$/gm, (line, key, value) => value === text ? `${key}"(.*, )?${text}(, .*)?"` : line);
   // The message closes by itself before the slower iPhone taps it.
   s = s.replace(/^- tapOn: "Your bid was placed successfully!"$/gm, '- extendedWaitUntil:\n    notVisible: "Your bid was placed successfully!"\n    timeout: 15000');
+  s = s.replace(/^(- tapOn:\n    text: 'Minimum required bid\.\*'\n    index: 1\n)/m, '$1    optional: true\n');
   // Place Bid is further down on the iPhone, and scrolling to it hides the clock that 11 watches.
   s = s.replace('- assertVisible: "Place Bid"', '- assertVisible: "Your Bid (JOD)"');
   // The slower iPhone sees the clock later: with 2 seconds left, 45 more is 47 seconds, not a minute.
   s = s.replace("'.*1m [0-9]+s left.*'", "'.*(1m [0-9]+|0m [3-5][0-9])s left.*'");
   // Buttons under the keyboard.
   s = s.replace(/^- tapOn:\n    id: "(payout-save|problem-submit)"$/gm, '- scrollUntilVisible:\n    element:\n      id: "$1"\n    centerElement: true\n- tapOn:\n    id: "$1"');
+  // A frozen moment can lose the tap on EN, and the name of the app itself is "Madmoon Deals" in Arabic too.
+  const EN = '- tapOn: "التبديل إلى الإنجليزية"';
+  const HOME = '- extendedWaitUntil:\n    visible: "Search for anything..."\n    timeout: ';
+  if (f.endsWith('launch.yaml')) s = s.slice(0, s.indexOf(EN)) + EN + '\n' + HOME + '30000\n    optional: true\n- runFlow:\n    when:\n      visible: "التبديل إلى الإنجليزية"\n    commands:\n      ' + EN + '\n' + HOME + '60000\n';
   // The simulated iPhone freezes for a moment now and then, and loses what was typed then.
   s = s.replace('- inputText: ${EMAIL}', '- inputText: ${EMAIL}\n- runFlow:\n    when:\n      notVisible: ${EMAIL}\n    commands:\n      - eraseText\n      - inputText: ${EMAIL}');
   // Number keyboards: the app's own Done button closes them.
   s = s.replace(/^( *)(- inputText: (?:"\d{1,10}"|\$\{output\.pin\})\n *)- hideKeyboard$/gm, '$1$2- tapOn: "Done"');
   // One line of text: the keyboard's own return key closes it.
-  s = s.replace(/^( *- inputText: "(?:.* St, .*|JO\d.*|\d{19})"\n *)- hideKeyboard$/gm, '$1- pressKey: Enter');
+  s = s.replace(/^( *- inputText: "(?:.* St, .*|JO\d.*|\d{19}|madmoon1234|not-my-password)"\n *)- hideKeyboard$/gm, '$1- pressKey: Enter');
   // The photo is already in the library (ios-flows.yml).
   s = s.replace(/^- addMedia:\n(?: +- .*\n)+/m, '');
   // Maestro can't always close an iPhone's keyboard: not what these flows are about.

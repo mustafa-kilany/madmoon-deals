@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  APP_NAME: app-static
+  APP_NAME: app-release
 
 jobs:
   # The app's own checks, and proof that the start-up test notices the old order.
@@ -33,6 +33,29 @@ jobs:
           git show 888d5dd:frontend/index.js > index.js
           if npx jest startUp; then echo "it did not notice"; exit 1; fi
 
+  # The app's own code as in a normal (release) build: a debug build is several times slower on these machines.
+  js:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      # A release build calls the live server. These tests never may: only on this machine, never committed.
+      - name: Call the test machine's server
+        run: |
+          sed -i 's#https\?://[^/]*/v1#http://localhost:4000/v1#g' src/config.ts
+          grep -n "localhost:4000/v1" src/config.ts
+      - run: |
+          mkdir -p out
+          npx react-native bundle --platform ios --dev false --minify false --entry-file index.js --bundle-output out/main.js --assets-dest out
+          grep -q "localhost:4000/v1" out/main.js
+          if grep -n "api\.madmoondeals\.com" out/main.js; then echo "the live server is still in the app"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: app-js, path: frontend/out, retention-days: 3 }
+
   build:
     runs-on: macos-26
     timeout-minutes: 60
@@ -42,7 +65,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: frontend/ios/app.tgz
-          key: ios-app-${{ hashFiles('frontend/ios/**', 'frontend/package-lock.json') }}
+          key: ios-release-${{ hashFiles('frontend/ios/**', 'frontend/package-lock.json') }}
       - uses: actions/setup-node@v4
         if: steps.app.outputs.cache-hit != 'true'
         with:
@@ -74,16 +97,18 @@ jobs:
         working-directory: frontend/ios
         run: |
           set -o pipefail
-          xcodebuild -workspace MadmoonDeals.xcworkspace -scheme MadmoonDeals -configuration Debug \
+          export SKIP_BUNDLING=1 # the app's code comes from the job above
+          xcodebuild -workspace MadmoonDeals.xcworkspace -scheme MadmoonDeals -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO > build.log 2>&1 \
             || { grep -nE "error:|Undefined symbol|ld: |BUILD FAILED" build.log | sort -u -k2 | head -60; exit 1; }
           tail -3 build.log
-          tar -czf app.tgz -C build/Build/Products/Debug-iphonesimulator MadmoonDeals.app
+          cp Pods/hermes-engine/destroot/bin/hermesc build/Build/Products/Release-iphonesimulator/ # the compiler that fits this app
+          tar -czf app.tgz -C build/Build/Products/Release-iphonesimulator MadmoonDeals.app hermesc
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: app-static
+          name: ${{ env.APP_NAME }}
           path: |
             frontend/ios/app.tgz
             frontend/ios/build.log
@@ -91,7 +116,7 @@ jobs:
           retention-days: 3
 
   flows:
-    needs: build
+    needs: [build, js]
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
@@ -110,25 +135,31 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: |
-            frontend/package-lock.json
             backend/package-lock.json
       - uses: actions/download-artifact@v4
         with:
           name: ${{ env.APP_NAME }}
           path: app
+      - uses: actions/download-artifact@v4
+        with: { name: app-js, path: app-js }
       # Independent parts side by side.
       - name: Packages, database, test tool, simulator
         run: |
-          (cd frontend && npm ci) > npm-front.log 2>&1 & A=$!
           (cd backend && npm ci) > npm-back.log 2>&1 & B=$!
           (brew install postgresql@18 || { sleep 20; brew install postgresql@18; }; brew services start postgresql@18) > pg.log 2>&1 & C=$!
           (curl -fsSL https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.11.0/maestro.zip -o m.zip && unzip -q m.zip -d "$HOME") > maestro.log 2>&1 & D=$!
           UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-26")) | {k: .key, d: .value[]} | select(.d.name == "iPhone 17")] | sort_by(.k) | last | .d.udid')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
-          for p in "$A npm-front" "$B npm-back" "$C pg" "$D maestro"; do set -- $p; wait $1 || { echo "FAILED: $2"; tail -30 $2.log; exit 1; }; done
+          for p in "$B npm-back" "$C pg" "$D maestro"; do set -- $p; wait $1 || { echo "FAILED: $2"; tail -30 $2.log; exit 1; }; done
           xcrun simctl bootstatus "$UDID" -b | tail -1
-          tar -xzf app/app.tgz && xcrun simctl install "$UDID" MadmoonDeals.app
+          tar -xzf app/app.tgz
+          ./hermesc -emit-binary -max-diagnostic-width=80 -O -w -out MadmoonDeals.app/main.jsbundle app-js/main.js && rm app-js/main.js && cp -R app-js/. MadmoonDeals.app/
+          # Twice sure: these tests never call the live server.
+          grep -aq "localhost:4000/v1" MadmoonDeals.app/main.jsbundle
+          if grep -aq "api\.madmoondeals\.com" MadmoonDeals.app/main.jsbundle; then echo "the live server is still in the app"; exit 1; fi
+          codesign --force --sign - --preserve-metadata=entitlements MadmoonDeals.app
+          xcrun simctl install "$UDID" MadmoonDeals.app
           echo "$HOME/maestro/bin" >> "$GITHUB_PATH"
       # The first photo added to a new simulator can hang: open Photos once, then add it with a time limit.
       - name: Photo library
@@ -137,20 +168,11 @@ jobs:
           xcrun simctl launch "$UDID" com.apple.mobileslideshow || true
           sleep 15; xcrun simctl io "$UDID" screenshot photos-app.png || true; xcrun simctl terminate "$UDID" com.apple.mobileslideshow || true
           bash frontend/ios-test/add-photo.sh frontend/.maestro/media/listing-photo.jpg
-      # Debug builds call 10.0.2.2, the Android emulator's name for this machine. Only on this machine, never committed.
       - name: Settings for this machine
         run: |
-          sed -i '' 's#http://10.0.2.2:4000/v1#http://localhost:4000/v1#' frontend/src/config.ts
           PG=$(brew --prefix postgresql@18)/bin; $PG/psql -d postgres -c "create role postgres superuser login password 'postgres'" -c "create database madmoon_e2e_test owner postgres"
           printf 'DATABASE_URL="postgresql://postgres:postgres@localhost:5432/madmoon_e2e_test"\nJWT_SECRET=%s\nPUSH_MODE=off\nMAIL_MODE=console\n' "$(openssl rand -hex 32)" > backend/.env
           node frontend/ios-test/convert.cjs
-      - name: App code server
-        working-directory: frontend
-        run: |
-          nohup npx react-native start --port 8081 > ../metro.log 2>&1 &
-          for i in $(seq 1 60); do curl -s http://localhost:8081/status | grep -q running && break; sleep 1; done
-          curl -s -o bundle.js -w 'bundle %{http_code} %{size_download} bytes %{time_total}s\n' 'http://localhost:8081/index.bundle?platform=ios&dev=true&lazy=true&minify=false&app=com.madmoondeals'
-          head -c 600 bundle.js | grep -i '"type":"' || true
       - name: App tests
         if: matrix.flows != ''
         working-directory: frontend
