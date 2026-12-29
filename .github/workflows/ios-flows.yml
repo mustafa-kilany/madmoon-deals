@@ -14,6 +14,25 @@ env:
   APP_NAME: app-static
 
 jobs:
+  # The app's own checks, and proof that the start-up test notices the old order.
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: The start-up test fails on the old order
+        run: |
+          git show 888d5dd:frontend/index.js > index.js
+          if npx jest startUp; then echo "it did not notice"; exit 1; fi
+
   build:
     runs-on: macos-26
     timeout-minutes: 60
