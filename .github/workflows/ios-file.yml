@@ -1,0 +1,70 @@
+# Builds the app as a file for the owner's own iPhone, on GitHub's Mac. It is not signed: Sideloadly signs it on the
+# owner's PC with their own Apple account. It calls the live server, like the Android release build.
+# Runs on request (Actions, iPhone file, Run workflow) and on pull requests that change the iPhone project.
+name: iPhone file
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['frontend/ios/**', '.github/workflows/ios-file.yml']
+concurrency:
+  group: ios-file-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  file:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      # A stand-in with made-up values: the real file comes from the Firebase console. Notifications don't work with it.
+      - name: Stand-in Firebase settings
+        working-directory: frontend/ios/MadmoonDeals
+        run: |
+          P=GoogleService-Info.plist
+          plutil -create xml1 $P
+          plutil -insert API_KEY -string "$(printf 'A%038d' 0)" $P
+          plutil -insert GOOGLE_APP_ID -string "1:123456789012:ios:0123456789abcdef012345" $P
+          plutil -insert GCM_SENDER_ID -string "123456789012" $P
+          plutil -insert PROJECT_ID -string "stand-in" $P
+          plutil -insert BUNDLE_ID -string "com.madmoondeals" $P
+          plutil -insert PLIST_VERSION -string "1" $P
+      - name: Pods
+        working-directory: frontend/ios
+        run: |
+          echo "export NODE_BINARY=$(command -v node)" > .xcode.env.local
+          set -o pipefail; pod install 2>&1 | tail -20
+      - name: Build
+        working-directory: frontend/ios
+        run: |
+          xcodebuild -workspace MadmoonDeals.xcworkspace -scheme MadmoonDeals -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > build.log 2>&1 \
+            || { grep -nE "error:|Undefined symbol|ld: |BUILD FAILED" build.log | sort -u -k2 | head -60; exit 1; }
+          tail -3 build.log
+      - name: The file, checked
+        working-directory: frontend/ios
+        run: |
+          mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/MadmoonDeals.app Payload/
+          A=Payload/MadmoonDeals.app
+          lipo -archs $A/MadmoonDeals | grep -qx arm64
+          xcrun vtool -show-build $A/MadmoonDeals | grep -E "platform|minos"
+          xcrun vtool -show-build $A/MadmoonDeals | grep -q "platform IOS$"
+          test -s $A/main.jsbundle && test -s $A/GoogleService-Info.plist
+          grep -aq "https://api\.madmoondeals\.com/v1" $A/main.jsbundle
+          if grep -aq "localhost:4000" $A/main.jsbundle; then echo "a test server is in the app"; exit 1; fi
+          for f in Cairo-Black.ttf IBMPlexSansArabic-Regular.ttf; do test -s $A/$f; done
+          plutil -p $A/Info.plist | grep -E "CFBundleIdentifier|ShortVersion|MinimumOSVersion|UsageDescription"
+          ls $A/Frameworks 2>/dev/null || echo "no separate frameworks"
+          zip -qry MadmoonDeals.ipa Payload
+          ls -l MadmoonDeals.ipa; shasum -a 256 MadmoonDeals.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: MadmoonDeals-iPhone, path: frontend/ios/MadmoonDeals.ipa, retention-days: 3, if-no-files-found: error }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: build-log, path: frontend/ios/build.log, retention-days: 3 }
