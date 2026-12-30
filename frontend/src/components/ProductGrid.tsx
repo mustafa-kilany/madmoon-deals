@@ -1,17 +1,22 @@
 // 2-column grid of ProductCards on FlashList, which recycles card views as
 // you scroll instead of creating new ones (smooth on long result lists).
+// Only the cards on and just below the screen load their photos; photosAhead
+// fetches the ones you are scrolling towards.
 // Spacing is padding on each cell: FlashList has no column gap. Lazy loading:
 // `onEndReached` fires near the bottom, `loadingMore` shows a footer spinner.
 
 import type { ReactElement } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
+import { usePhotosAhead } from '@/components/photosAhead';
 import { ProductCard } from '@/components/ProductCard';
 import type { Item } from '@/lib/types';
 import { colors } from '@/theme/colors';
 
 /** p-5 around the grid (prototype value). */
 const EDGE = 20;
+/** A card counts as on the screen as soon as any of it is, however briefly. */
+const ANY_PART = { itemVisiblePercentThreshold: 1, minimumViewTime: 0 };
 /** gap-3 in browsers, gap-4 on Saved (prototype values). */
 const GAP = { 'gap-3': 12, 'gap-4': 16 };
 
@@ -34,11 +39,14 @@ export function ProductGrid({
   loadingMore = false,
 }: ProductGridProps) {
   const space = GAP[gap];
+  const onViewableItemsChanged = usePhotosAhead(items);
   return (
     <FlashList
       data={items}
       keyExtractor={item => item.id}
       numColumns={2}
+      onViewableItemsChanged={onViewableItemsChanged}
+      viewabilityConfig={ANY_PART}
       // Auction cards are taller (Bid now button): recycle like with like.
       getItemType={item => item.saleType}
       renderItem={({ item, index }) => (

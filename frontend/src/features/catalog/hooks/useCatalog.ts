@@ -2,6 +2,7 @@
 // (useListings) or one by one (useItem); the catalog is never downloaded whole.
 // `useCatalogMeta` bundles the small lookup tables browsing screens need.
 
+import { useEffect } from 'react';
 import {
   type InfiniteData,
   keepPreviousData,
@@ -9,6 +10,7 @@ import {
   useMutation,
   useQuery,
 } from '@tanstack/react-query';
+import { preloadPhotos } from '@/components/Photo';
 import { emptyFilters, validPriceRange } from '@/lib/browsing';
 import type {
   Category,
@@ -112,9 +114,17 @@ const REFURBISHED_STORE_QUERY: ListingQuery = {
   filters: emptyFilters(),
 };
 
-/** Home asks for the store's first page ahead of the tap, so it opens with its listings. */
+/** The cards on the store's first screen. */
+const FIRST_CARDS = 6;
+
+/** Home asks for the store's first page ahead of the tap, so it opens with its listings and their photos. */
 export const usePreloadRefurbished = (enabled: boolean) => {
-  useListings(REFURBISHED_STORE_QUERY, enabled);
+  const { data } = useListings(REFURBISHED_STORE_QUERY, enabled);
+  const first = data?.pages[0];
+  useEffect(() => {
+    if (first)
+      preloadPhotos(first.items.slice(0, FIRST_CARDS).map(i => i.imageUrl));
+  }, [first]);
 };
 
 /** Just the number of matches (Filters sheet's "Show N results"). */

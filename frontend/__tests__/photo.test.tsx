@@ -4,10 +4,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import { StyleSheet } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ProductCard } from '@/components/ProductCard';
-import { useListings } from '@/features/catalog/hooks/useCatalog';
+import { ProductGrid } from '@/components/ProductGrid';
+import { useListings, usePreloadRefurbished } from '@/features/catalog/hooks/useCatalog';
 import { ProductScreen } from '@/features/catalog/screens/ProductScreen';
 import { changeLanguage } from '@/i18n';
 import { emptyFilters } from '@/lib/browsing';
@@ -29,6 +30,14 @@ jest.mock('react-native-reanimated', () => {
   const mock = jest.requireActual('react-native-reanimated/mock');
   return { ...mock, useSharedValue: (value: unknown) => useRef({ value }).current };
 });
+// FlashList doesn't run in tests: this one hands over what it was given.
+let mockList: { onViewableItemsChanged: (now: { viewableItems: { index: number }[] }) => void };
+jest.mock('@shopify/flash-list', () => ({
+  FlashList: (props: typeof mockList) => {
+    mockList = props;
+    return null;
+  },
+}));
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ canGoBack: () => true, goBack: jest.fn(), navigate: jest.fn() }),
@@ -109,4 +118,38 @@ test('a listing that is gone still says so, although a list has it', async () =>
   await render(wrap(page(a.id)));
   await waitFor(() => expect(screen.getByText('This listing is no longer available.')).toBeTruthy(), { timeout: 5000 });
   expect(screen.queryByTestId('photo')).toBeNull();
+});
+
+test('Home fetches the photos on the Refurbished page’s first screen', async () => {
+  const items = Array.from({ length: 9 }, (_, i) => ({ ...a, id: 'r' + i, imageUrl: 'https://photos.test/r' + i + '.jpg' }));
+  jest.spyOn(catalog, 'searchListings').mockResolvedValue({ items, total: 9, nextCursor: null } as never);
+  const prefetch = jest.spyOn(Image, 'prefetch').mockRejectedValue(new Error('no signal')); // must not matter
+  const Home = () => {
+    usePreloadRefurbished(true);
+    return null;
+  };
+  await render(wrap(<Home />));
+  await waitFor(() => expect(prefetch.mock.calls.map(([uri]) => uri)).toEqual(items.slice(0, 6).map(i => i.imageUrl)));
+});
+
+test('a list fetches the photos you are scrolling towards: more when fast, none when still or going up', async () => {
+  const items = Array.from({ length: 60 }, (_, i) => ({ ...a, id: 's' + i, imageUrl: 'https://photos.test/s' + i + '.jpg' }));
+  const prefetch = jest.spyOn(Image, 'prefetch').mockResolvedValue(true);
+  let now = 1_000_000;
+  jest.spyOn(Date, 'now').mockImplementation(() => now);
+  await render(wrap(<ProductGrid items={items} />));
+  /** `last` is the last card on the screen; gives the numbers of the photos asked for. */
+  const scrollTo = (last: number, afterMs: number) => {
+    now += afterMs;
+    prefetch.mockClear();
+    mockList.onViewableItemsChanged({ viewableItems: [last - 3, last - 2, last - 1, last].map(index => ({ index })) });
+    return prefetch.mock.calls.map(([uri]) => Number(uri.match(/s(\d+)\.jpg/)![1]));
+  };
+  expect(scrollTo(3, 0)).toEqual([]); // just opened: only what is on the screen
+  expect(scrollTo(5, 2000)).toEqual([6, 7, 8, 9]); // slowly down: two rows
+  expect(scrollTo(11, 1000)).toEqual([12, 13, 14, 15, 16, 17, 18, 19, 20]); // faster: more
+  expect(scrollTo(31, 500)).toHaveLength(12); // a fling: never more than six rows
+  expect(scrollTo(31, 1000)).toEqual([]); // standing still
+  expect(scrollTo(21, 500)).toEqual([]); // back up
+  expect(scrollTo(59, 500)).toEqual([]); // the end of the list
 });
