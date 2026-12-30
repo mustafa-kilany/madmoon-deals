@@ -6,13 +6,18 @@ require Pod::Executable.execute_command('node', ['-p',
   )', __dir__]).strip
 
 platform :ios, min_ios_version_supported
+
+# Firebase as ordinary pods, linked statically: Google sign-in is a pod too, and both use the same Google parts.
+# IOS_LINKAGE=dynamic takes Firebase's other way (Swift packages).
+linkage = ENV['IOS_LINKAGE'] || 'static'
+if linkage == 'static'
+  $RNFirebaseDisableSPM = true
+  $RNFirebaseAsStaticFramework = true
+end
 prepare_react_native_project!
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+use_frameworks! :linkage => linkage.to_sym
 
 target 'MadmoonDeals' do
   config = use_native_modules!
