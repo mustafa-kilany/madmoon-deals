@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { CityPicker } from '@/components/CityPicker';
 import { Icon, type IconName } from '@/components/icons';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import {
   Badge,
@@ -273,9 +274,9 @@ function SignedInProfile({ user }: { user: User }) {
                   accessibilityLabel={localized(item.title)}
                   className="w-[30%] overflow-hidden rounded-xl bg-brand-surface shadow-sm"
                 >
-                  <Image
-                    source={{ uri: item.imageUrl }}
-                    className="aspect-square w-full"
+                  <Photo
+                    uri={item.imageUrl}
+                    className="aspect-square w-full bg-brand-lightgray"
                   />
                   {item.status !== 'active' && (
                     <Badge

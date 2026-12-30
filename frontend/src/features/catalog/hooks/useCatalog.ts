@@ -3,6 +3,7 @@
 // `useCatalogMeta` bundles the small lookup tables browsing screens need.
 
 import {
+  type InfiniteData,
   keepPreviousData,
   useInfiniteQuery,
   useMutation,
@@ -128,15 +129,38 @@ export function useListingTotal(query: ListingQuery) {
   return validPriceRange(query.filters) ? data : 0;
 }
 
-/** `pollMs`: keep refreshing while open, this often. */
+/** The listing as a list on this phone has it: the server sends the same there as on the item's own page. */
+const itemInLists = (id: string) => {
+  for (const [, data] of queryClient.getQueriesData<
+    InfiniteData<{ items: Item[] }> | Item[]
+  >({ queryKey: queryKeys.items })) {
+    const items = Array.isArray(data)
+      ? data
+      : data?.pages?.flatMap(p => p.items);
+    const item = items?.find(i => i.id === id);
+    if (item) return item;
+  }
+};
+
+/**
+ * `pollMs`: keep refreshing while open, this often. `fromList`: show the listing as the tapped card had it
+ * while it loads, instead of a spinner.
+ */
 export const useItem = (
   id: string | undefined,
-  { pollMs }: { pollMs?: (item: Item | undefined) => number | false } = {},
+  {
+    pollMs,
+    fromList = false,
+  }: {
+    pollMs?: (item: Item | undefined) => number | false;
+    fromList?: boolean;
+  } = {},
 ) =>
   useQuery({
     queryKey: queryKeys.item(id ?? ''),
     queryFn: () => catalogService.getItem(id!),
     enabled: !!id,
+    placeholderData: fromList ? () => itemInLists(id ?? '') : undefined,
     refetchInterval: pollMs ? query => pollMs(query.state.data) : false,
   });
 

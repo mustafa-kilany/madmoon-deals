@@ -15,6 +15,7 @@ import { BackButton } from '@/components/BackButton';
 import { ConditionTag } from '@/components/ConditionTag';
 import { Icon, type IconName } from '@/components/icons';
 import { ItemRail } from '@/components/ItemRail';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import { ReadMoreText } from '@/components/ReadMoreText';
 import { StatusView } from '@/components/StatusView';
@@ -55,7 +56,7 @@ export function ProductScreen({
     isError,
     error,
     refetch,
-  } = useItem(route.params.itemId);
+  } = useItem(route.params.itemId, { fromList: true });
 
   if (isError && !isNotFound(error))
     return <StatusView status="error" onRetry={refetch} />;
@@ -79,6 +80,8 @@ function ProductDetail({ item }: { item: Item }) {
   const saved = useIsFavorite(item.id);
   const toggleFavorite = useToggleFavorite();
   const [selected, setSelected] = useState(0);
+  // What the big photo fades in over: the card's small cover, then the photo that was open.
+  const [behind, setBehind] = useState(item.imageUrl);
   const requireAuth = useRequireAuth();
   const navigation = useNavigation();
   const user = useUser();
@@ -115,10 +118,9 @@ function ProductDetail({ item }: { item: Item }) {
     <View className="flex-1 bg-brand-lightgray">
       <ScrollView contentContainerClassName="pb-5">
         <View className="aspect-square w-full bg-brand-espresso">
-          <Image
-            source={{ uri: gallery[selected] }}
-            className="h-full w-full"
-            resizeMode="cover"
+          <Photo
+            uri={gallery[selected]}
+            behind={behind}
             accessibilityLabel={title}
           />
         </View>
@@ -126,19 +128,19 @@ function ProductDetail({ item }: { item: Item }) {
           {gallery.map((uri, i) => (
             <Pressable
               key={`${i}-${uri}`}
-              onPress={() => setSelected(i)}
+              onPress={() => {
+                if (i === selected) return;
+                setBehind(gallery[selected]);
+                setSelected(i);
+              }}
               accessibilityRole="button"
               accessibilityLabel={t('product.photo', { index: i + 1 })}
               accessibilityState={{ selected: i === selected }}
-              className={`h-16 w-16 overflow-hidden rounded-xl border-2 shadow-sm ${
+              className={`h-16 w-16 overflow-hidden rounded-xl border-2 bg-brand-lightgray shadow-sm ${
                 i === selected ? 'border-brand-primary' : 'border-brand-surface'
               }`}
             >
-              <Image
-                source={{ uri }}
-                className="h-full w-full"
-                resizeMode="cover"
-              />
+              <Photo uri={uri} testID="gallery-thumb" />
             </Pressable>
           ))}
         </View>
