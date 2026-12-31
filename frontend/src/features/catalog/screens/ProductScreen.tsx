@@ -21,11 +21,11 @@ import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { ConditionTag } from '@/components/ConditionTag';
+import { DescriptionCard } from '@/components/DescriptionCard';
 import { Icon, type IconName } from '@/components/icons';
 import { ItemRail } from '@/components/ItemRail';
 import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
-import { ReadMoreText } from '@/components/ReadMoreText';
 import { StatusView } from '@/components/StatusView';
 import { Badge, Button, Card, Heading, Text } from '@/components/ui';
 import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
@@ -279,20 +279,7 @@ function ProductDetail({ item }: { item: Item }) {
             )}
           </Card>
 
-          {item.description && (
-            // A framed box of its own with dark words: grey on the page, it was easy to miss.
-            <Card className="border border-brand-border p-5">
-              <View className="mb-3 border-b border-brand-border pb-3">
-                <Heading className="text-lg">
-                  {t('product.description')}
-                </Heading>
-              </View>
-              <ReadMoreText
-                text={item.description}
-                className="font-sans-medium text-base leading-relaxed text-brand-espresso"
-              />
-            </Card>
-          )}
+          {item.description && <DescriptionCard text={item.description} />}
 
           {!isMine && (
             <Pressable
