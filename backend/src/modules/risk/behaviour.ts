@@ -2,7 +2,6 @@
 // Counts, dates and prices: never chat text, names, emails, phone numbers or places.
 
 import { prisma } from '../../db';
-import { categoryFilters } from '../../reference';
 import { UNPAID_WIN_MS } from '../selling/service';
 
 const DAY = 86_400_000;
@@ -37,10 +36,15 @@ export type Behaviour = {
   cardsRefused: number;
 };
 
-/** Only these are compared on price: two phones of one model are alike, two cars of one model are not. */
-const DEVICES = Object.entries(categoryFilters).flatMap(([category, { types }]) =>
-  types.filter(t => t.requiresTestCertificate).map(t => `${category}/${t.id}`),
-);
+/**
+ * Only these are compared on price: two phones of one model are alike, two cars of one model are not.
+ * Its own list, not the types that need proof (requiresTestCertificate): a console needs none since
+ * 2026-12-31, and one far too cheap is all the more worth a look.
+ */
+const DEVICES = [
+  ...['phones', 'tablets', 'smartwatches'].map(type => `mobiles/${type}`),
+  ...['laptops', 'gaming', 'tvs', 'cameras', 'audio'].map(type => `electronics/${type}`),
+];
 
 /** These accounts, or with `null` every account that did something in the window. Staff are never looked at. */
 export async function readBehaviour(ids: string[] | null, now = new Date()): Promise<Behaviour[]> {

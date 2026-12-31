@@ -94,15 +94,15 @@ refuses staff-domain emails; customer endpoints answer `FORBIDDEN` for couriers.
 * **Every listing has a description of at least 10 words** (max 2000 characters). `Item.description`
   is no longer optional; `POST /listings` and the refurbished import reject a missing or shorter one
   (`VALIDATION`). Give existing listings without one a description before deploying (or hide them).
-* **Phones and electronics need a shop test certificate.** Item types with
-  `requiresTestCertificate: true` in `GET /categories/filters` (today: phones, tablets, smartwatches,
-  laptops, gaming, TVs, cameras, audio) can only be listed with a photo of a shop's stamped test report
+* **Phones and laptops need proof of the device.** Item types with
+  `requiresTestCertificate: true` in `GET /categories/filters` (phones and laptops only, since 2026-12-31)
+  can only be listed with a photo of a shop's stamped test report, or a settings screenshot under 300 JOD,
   that the server has read (OCR) and checked: `POST /listings` takes `testCertificateId` and rejects
   those types without a passed one (`VALIDATION`).
 
 **New**
 * `POST /test-certificates`: upload the report photo; the server reads it and checks the stamp, the
-  shop, the device, the specs and the date (see [Shop test certificates](#shop-test-certificates-phones--electronics)).
+  shop, the device, the specs and the date (see [Proof of the device](#proof-of-the-device-shop-test-certificates-and-settings-screenshots-phones--laptops)).
 * `Item.testCertificate`: the passed report on the listing (photo, shop, date, specs). Buyers see it.
 * `GET /geocode/reverse`: the street at the buyer's GPS position, so checkout can fill in the delivery
   address (see [Phase 6](#phase-6-checkout-orders--escrow)). The coordinates of
@@ -486,7 +486,7 @@ Jordan first; models newest first).
         name: Localized;
         brands?: string[];                   // most popular first; [] or missing = no brand picker
         models?: { [brand: string]: string[] }; // phones, tablets, laptops, consoles, cameras, cars, …
-        requiresTestCertificate?: boolean;   // listing one needs a shop test certificate (electronics)
+        requiresTestCertificate?: boolean;   // listing one needs proof of the device (phones, laptops)
       }[];
       brands: string[];                      // every type's brands, de-duplicated
     }
@@ -495,8 +495,8 @@ Jordan first; models newest first).
 * Brands and models are suggestions, not a closed list: a seller may type one that isn't listed,
   so `POST /listings` accepts any `brand` / `model` string (trim it, max ~60 chars).
 * `requiresTestCertificate` is the switch for the test certificate rule, so the list of types can
-  change without an app update. Today (`src/services/mock/catalog.ts`, `testedTypes`): mobiles →
-  phones, tablets, smartwatches; electronics → laptops, gaming, tvs, cameras, audio.
+  change without an app update. Today (`src/services/mock/filters.ts`, `testedTypes`): mobiles →
+  phones; electronics → laptops. For every other type the app and the website don't show the proof boxes.
 
 #### 2b. `PUT /admin/categories/:id/image` *(admin)*
 An admin replaces a category's picture (the dashboard, BACKEND_PLAN B3.8). `multipart/form-data` with field
@@ -648,7 +648,7 @@ the listing with the returned URLs.
     other types. The listing gets `testCertificate` and the certificate is used up.
   * **Response (201):** `Item`
 
-#### Proof of the device: shop test certificates and settings screenshots (phones & electronics)
+#### Proof of the device: shop test certificates and settings screenshots (phones & laptops)
 
 Two kinds of proof go through the same endpoint (`kind`):
 
@@ -662,8 +662,8 @@ more, are `VALIDATION` (422). Its possible `problems`: `unreadable`, `device_mis
 `already_used`. Staff look at the ones that aren't clear or show no serial number.
 
 
-Sellers of phones, laptops, consoles and other electronics a shop can test must show a **test report
-from a phone or electronics shop**: a paper with the shop's stamp that names the device (brand, model)
+Sellers of phones and laptops must show a **test report from a phone or computer shop** (or, for a fixed
+price under 300 JOD, the screenshot above): a paper with the shop's stamp that names the device (brand, model)
 and its specifications. The app has the seller photograph it after choosing the brand and model, sends
 it here, and shows the result; Publish stays blocked until it passes. If the seller then changes the
 type, brand or model, the app asks them to check it again.

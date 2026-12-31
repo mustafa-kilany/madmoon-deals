@@ -80,6 +80,7 @@ const filters = {
         brands: ['Samsung'],
         requiresTestCertificate: true,
       },
+      { id: 'tablets', name: name('Tablets'), brands: ['Samsung'] },
     ],
     brands: ['Samsung'],
   },
@@ -333,6 +334,28 @@ describe('Sell form: Publish waits for a complete form', () => {
     expect(createMutate.mock.calls[0][0]).toMatchObject({
       testCertificateId: 'cert-1',
     });
+  });
+
+  it('the proof boxes are there for a phone, and gone for a type that needs none', async () => {
+    await fillSofa();
+    expect(screen.queryByText('Proof of the device')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Category'));
+    await fireEvent.press(screen.getByText('Mobiles'));
+    expect(screen.getByText('Proof of the device')).toBeTruthy();
+    expect(screen.getByTestId('proof-device_screenshot')).toBeTruthy();
+    expect(screen.getByTestId('proof-shop_certificate')).toBeTruthy();
+    expect(publish()).toBeDisabled();
+
+    await fireEvent.press(screen.getByLabelText('Item Type'));
+    await fireEvent.press(screen.getByText('Tablets'));
+    expect(screen.queryByText('Proof of the device')).toBeNull();
+    expect(screen.queryByTestId('proof-device_screenshot')).toBeNull();
+    expect(screen.queryByTestId('proof-shop_certificate')).toBeNull();
+    // No proof and no brand asked for: it can go up as it is.
+    expect(stillNeeded()).toBeNull();
+    await fireEvent.press(publish());
+    expect(createMutate.mock.calls[0][0]).toMatchObject({ type: 'tablets' });
+    expect(createMutate.mock.calls[0][0].testCertificateId).toBeUndefined();
   });
 
   it('a photo the busy server hasn’t read yet: received, and it can be published', async () => {

@@ -1,7 +1,7 @@
 // Add listing screen (Phase 4): multi-field form for listing photos, title,
 // description (required, 10+ words; shown to buyers on the item page),
 // category & item type, condition, brand & model (searchable lists for the
-// chosen type), a shop's test certificate for phones and electronics, city
+// chosen type), proof of the device for phones and laptops, city
 // location, and sale format (fixed price vs. live auction).
 
 import { useState } from 'react';

@@ -1,5 +1,5 @@
 // The app's frontend/src/features/listings/TestCertificateField.tsx in a browser (PLAN.md W6.2): for
-// phones and electronics, the photo of a shop's stamped test report. This computer or the server reads it and says
+// phones and laptops, the photo of a shop's stamped test report. This computer or the server reads it and says
 // whether it passes for the brand and model chosen; Publish waits for a pass. The same parts as the app:
 // the title with Required, the explanation, a dashed "Add certificate photo" (off until a brand is
 // chosen), then the photo beside the result: checking, accepted (shop, date, device and specs), not

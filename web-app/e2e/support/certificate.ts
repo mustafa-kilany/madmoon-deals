@@ -3,18 +3,18 @@
 // only has to be a real, new picture: the server refuses a photo it has seen on another listing
 // (already_used, by its look), so every test draws its own.
 //
-// Listings go into Electronics → Gaming: it needs a report, and no other spec counts that category
-// (browse counts Mobiles live).
+// Listings go into Electronics → Laptops: with phones the only type that needs a report, and no other
+// spec counts that category (browse counts Mobiles live).
 import { randomBytes } from 'node:crypto';
 import { crc32, deflateSync } from 'node:zlib';
 import type { Locator, Page } from '@playwright/test';
 import { expect } from './fixtures';
 
 export const CATEGORY = 'electronics';
-export const TYPE = 'gaming';
+export const TYPE = 'laptops';
 /** Passes with the development reader. */
-export const PASSING = { brand: 'Sony', model: 'PlayStation 5 Pro' };
-export const OTHER_MODEL = 'PlayStation 5 Slim';
+export const PASSING = { brand: 'Dell', model: 'XPS 13' };
+export const OTHER_MODEL = 'XPS 15';
 
 /** A new paper-coloured PNG with a pattern of its own (360 × 480), as { name, mimeType, buffer }. */
 export function reportPhoto() {
@@ -64,7 +64,7 @@ export async function pick(page: Page, label: string, value: string) {
 /** The shop's report instead of the settings screenshot the form starts with. */
 export const chooseShopReport = (page: Page, t: (key: string) => string) => page.getByText(t('certificate.kind.shop_certificate'), { exact: true }).click();
 
-/** Electronics → Gaming, then the brand and model. */
+/** Electronics → Laptops, then the brand and model. */
 export async function chooseDevice(page: Page, t: (key: string) => string, device: { brand: string; model: string }) {
   await page.getByRole('combobox', { name: t('addListing.category') }).selectOption(CATEGORY);
   await page.getByRole('combobox', { name: t('addListing.itemType') }).selectOption(TYPE);
