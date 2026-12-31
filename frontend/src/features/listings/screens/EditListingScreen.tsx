@@ -18,7 +18,7 @@ import {
   Text,
   TextField,
 } from '@/components/ui';
-import { pickListingPhoto } from '@/features/auth/photoCapture';
+import { pickListingPhotos } from '@/features/auth/photoCapture';
 import {
   useItem,
   useUpdateListing,
@@ -150,8 +150,8 @@ function EditForm({
 
   const addPhoto = async () => {
     try {
-      const photo = await pickListingPhoto();
-      if (photo) setPhotos(prev => [...prev, photo].slice(0, MAX_PHOTOS));
+      const picked = await pickListingPhotos(MAX_PHOTOS - photos.length);
+      setPhotos(prev => [...prev, ...picked].slice(0, MAX_PHOTOS));
     } catch {
       toast.error(t('addListing.error'));
     }
@@ -212,6 +212,7 @@ function EditForm({
     <ScrollView
       contentContainerClassName="gap-5 p-5"
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
     >
       {locked ? (
         <Text className="rounded-xl bg-brand-warning-soft p-3 text-sm text-brand-warning-text">
@@ -223,7 +224,12 @@ function EditForm({
             <Text className="font-sans-bold text-sm">
               {t('addListing.photos')}
             </Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              // Room for the X buttons, which stick out: the row cuts off what is outside it.
+              contentContainerClassName="pe-2 pt-2"
+            >
               <View className="flex-row items-center gap-3">
                 {photos.map((photo, i) => (
                   <View key={uriOf(photo) + i} className="relative h-20 w-20">

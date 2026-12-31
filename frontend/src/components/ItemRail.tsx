@@ -1,7 +1,8 @@
 // Horizontal row of small listing cards: "Recently Viewed" on Home (lg) and
 // "Similar items" on the product page (sm).
 
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import { Text } from '@/components/ui';
 import { useOpenItem } from '@/features/catalog/hooks/useOpenItem';
@@ -54,12 +55,7 @@ export function ItemRail({
             className={`${s.card} overflow-hidden rounded-2xl bg-brand-surface shadow-sm active:scale-[0.98]`}
           >
             <View className="aspect-square w-full bg-brand-lightgray">
-              <Image
-                source={{ uri: item.imageUrl }}
-                className="h-full w-full"
-                resizeMode="cover"
-                accessibilityIgnoresInvertColors
-              />
+              <Photo uri={item.imageUrl} />
             </View>
             <View className={s.body}>
               <Text className={`font-sans-bold ${s.title}`} numberOfLines={1}>

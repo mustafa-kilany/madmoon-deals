@@ -1,7 +1,7 @@
 // UI kit components: what the user sees and can press, including what a
 // screen reader announces (role, label, state).
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { changeLanguage } from '@/i18n';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ItemPhoto } from '@/components/ItemPhoto';
@@ -75,6 +75,18 @@ test('TextField: label, typing, and the error message', async () => {
   await fireEvent.changeText(screen.getByLabelText('Email Address'), 'a@b.co');
   expect(onChangeText).toHaveBeenCalledWith('a@b.co');
   expect(screen.getByText('Enter a valid email')).toBeOnTheScreen();
+});
+
+test('TextField: a number keyboard gets a Done button, in both languages; a text keyboard has its own key', async () => {
+  const done = () => screen.getByLabelText('Price').props.inputAccessoryViewButtonLabel;
+  await render(<TextField label="Price" keyboardType="decimal-pad" />);
+  expect(done()).toBe('Done');
+  await act(async () => {
+    await changeLanguage('ar');
+  });
+  expect(done()).toBe('تم');
+  await screen.rerender(<TextField label="Price" keyboardType="email-address" />);
+  expect(done()).toBeUndefined();
 });
 
 test('TextField: hint and character count; an error replaces the hint', async () => {

@@ -9,6 +9,7 @@ import { CategoryImage } from '@/components/CategoryImage';
 import { Icon } from '@/components/icons';
 import { MadmoonMark } from '@/components/MadmoonLogo';
 import { ItemRail } from '@/components/ItemRail';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import { StatusView } from '@/components/StatusView';
 import { Heading, Screen, Text } from '@/components/ui';
@@ -26,6 +27,7 @@ import {
   useCatalogMeta,
   useItemsByIds,
   useListings,
+  usePreloadRefurbished,
   useRefurbishedSummary,
 } from '../hooks/useCatalog';
 import { useOpenItem } from '../hooks/useOpenItem';
@@ -173,6 +175,7 @@ function RefurbishedBanner() {
   const lang = useLang();
   const { total, fromFils, brands, maxWarrantyMonths } =
     useRefurbishedSummary();
+  usePreloadRefurbished(total > 0);
   if (!total || fromFils === undefined) return null;
   const price = formatJOD(fromFils, lang);
 
@@ -251,12 +254,7 @@ function FeaturedAuction({ item }: { item: Item }) {
 
       <View className="overflow-hidden rounded-2xl bg-brand-espresso shadow-lg">
         <View className="aspect-[16/10] w-full">
-          <Image
-            source={{ uri: item.imageUrl }}
-            className="h-full w-full opacity-80"
-            resizeMode="cover"
-            accessibilityIgnoresInvertColors
-          />
+          <Photo uri={item.imageUrl} className="h-full w-full opacity-80" />
           <View className="absolute start-3 top-3 rounded-full bg-brand-primary-text px-3 py-1 shadow-md">
             <Text className="font-sans-bold text-xs text-brand-on-primary">
               {t('home.hotBid')}

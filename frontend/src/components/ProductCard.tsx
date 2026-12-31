@@ -4,10 +4,11 @@
 // refurbished listings), and Bid now for auctions.
 
 import { memo } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ConditionTag } from '@/components/ConditionTag';
 import { Icon } from '@/components/icons';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import { TimeLeft } from '@/components/TimeLeft';
 import { Heading, Text } from '@/components/ui';
@@ -47,12 +48,7 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
         className="grow"
       >
         <View className="aspect-square w-full bg-brand-lightgray">
-          <Image
-            source={{ uri: item.imageUrl }}
-            className="h-full w-full"
-            resizeMode="cover"
-            accessibilityIgnoresInvertColors
-          />
+          <Photo uri={item.imageUrl} />
           {item.verified && (
             <View className="absolute start-2 top-2 flex-row items-center gap-1 rounded-full bg-brand-primary-text px-2 py-1 shadow-sm">
               <Icon name="BadgeCheck" size={12} color={colors.onPrimary} />

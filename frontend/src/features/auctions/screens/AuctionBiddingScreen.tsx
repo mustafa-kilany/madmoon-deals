@@ -6,12 +6,13 @@
 
 import { useIsFocused } from '@react-navigation/native';
 import { useState } from 'react';
-import { Image, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { ConditionTag } from '@/components/ConditionTag';
 import { Icon } from '@/components/icons';
 import { ItemRail } from '@/components/ItemRail';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import { ReconnectingBanner } from '@/components/ReconnectingBanner';
 import { StatusView } from '@/components/StatusView';
@@ -164,14 +165,11 @@ export function AuctionBiddingScreen({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {/* Item Image with Timer */}
         <View className="relative aspect-square w-full overflow-hidden rounded-2xl bg-brand-surface shadow-sm">
-          <Image
-            source={{ uri: item.imageUrl }}
-            className="h-full w-full"
-            resizeMode="cover"
-          />
+          <Photo uri={item.imageUrl} />
           {auction && (
             <View className="absolute bottom-3 end-3 start-3 flex-row items-center gap-2 rounded-xl bg-brand-espresso/90 px-4 py-3">
               <Icon name="Clock" size={18} color={colors.onPrimary} />

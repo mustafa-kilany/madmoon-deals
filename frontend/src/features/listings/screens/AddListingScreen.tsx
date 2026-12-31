@@ -26,7 +26,7 @@ import {
 } from '@/components/ui';
 import {
   pickCertificatePhoto,
-  pickListingPhoto,
+  pickListingPhotos,
 } from '@/features/auth/photoCapture';
 import { useUser } from '@/features/auth/sessionStore';
 import {
@@ -273,8 +273,8 @@ export function AddListingScreen({
   const handleAddPhoto = async () => {
     if (photos.length >= 5) return;
     try {
-      const photo = await pickListingPhoto();
-      if (photo) setPhotos(prev => [...prev, photo]);
+      const picked = await pickListingPhotos(5 - photos.length);
+      setPhotos(prev => [...prev, ...picked].slice(0, 5));
     } catch {
       toast.error(t('addListing.error'));
     }
@@ -344,13 +344,19 @@ export function AddListingScreen({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {/* Photos section */}
         <View className="gap-2">
           <Text className="font-sans-bold text-sm">
             {t('addListing.photos')}
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            // Room for the X buttons, which stick out: the row cuts off what is outside it.
+            contentContainerClassName="pe-2 pt-2"
+          >
             <View className="flex-row items-center gap-3">
               {photos.map((photo, i) => (
                 <View key={photo.uri + i} className="relative h-20 w-20">

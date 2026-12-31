@@ -12,6 +12,7 @@ import { AppState, type AppStateStatus } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomNav } from '@/components/BottomNav';
 import { UnreadBadge } from '@/components/UnreadBadge';
+import { useAuthFlowStore } from '@/features/auth/authFlow';
 import { useUser } from '@/features/auth/sessionStore';
 import {
   useLiveAccount,
@@ -362,6 +363,40 @@ describe('unread numbers', () => {
     await waitFor(() => expect(service.getChatMessages).toHaveBeenCalled());
   };
 
+  test('a guest is asked to sign in and comes back to the chats, no error page', async () => {
+    jest.mocked(useUser).mockReturnValue(null as never);
+    service.getChatThreads.mockRejectedValue(new Error('UNAUTHORIZED'));
+    const view = await chats();
+    expect(
+      screen.getByText('Sign in to chat with buyers and sellers'),
+    ).toBeTruthy();
+    expect(service.getChatThreads).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Sign Up / Log In'));
+    });
+    expect(useAuthFlowStore.getState().pending).toEqual({
+      name: 'Tabs',
+      params: { screen: 'Chats' },
+    });
+
+    // Signed in: the same page now shows the chats.
+    service.getChatThreads.mockResolvedValue([thread(0)]);
+    jest.mocked(useUser).mockReturnValue({ id: 'me', name: 'Me' } as never);
+    await act(async () => {
+      view.rerender(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <QueryClientProvider client={queryClient}>
+            <ChatsScreen key="signed-in" />
+          </QueryClientProvider>
+        </SafeAreaProvider>,
+      );
+    });
+    await waitFor(() => expect(screen.getByText('Sara')).toBeTruthy());
+    useAuthFlowStore.getState().setPending(null);
+    await view.unmount();
+  });
+
   test('the list shows each chat’s number', async () => {
     service.getChatThreads.mockResolvedValue([thread(4)]);
     const view = await chats();
@@ -388,6 +423,38 @@ describe('unread numbers', () => {
       ).toBe(0),
     );
     expect(service.markChatRead).toHaveBeenCalledTimes(1);
+    await view.unmount();
+  });
+
+  // A busy phone hands over the typing and Enter together, before the page is drawn again with the text.
+  test('Enter right after fast typing sends the whole message', async () => {
+    service.getChatThreads.mockResolvedValue([thread(0)]);
+    service.getChatMessages.mockResolvedValue([message('m1')]);
+    service.sendMessage.mockResolvedValue(undefined as never);
+    const view = await chats();
+    await openChat();
+    const field = () => screen.getByPlaceholderText('Type a message...');
+    await fireEvent.changeText(field(), 'Is it still');
+    const { onChangeText, onSubmitEditing } = field().props;
+    await act(async () => {
+      onChangeText('Is it still for sale?');
+      onSubmitEditing({ nativeEvent: { text: 'Is it still for sale?' } });
+    });
+    await waitFor(() =>
+      expect(service.sendMessage).toHaveBeenCalledWith({
+        chatId: 'c1',
+        text: 'Is it still for sale?',
+      }),
+    );
+    // The button sends what is in the box.
+    await fireEvent.changeText(field(), 'Hello');
+    await fireEvent.press(screen.getByText('Send'));
+    await waitFor(() =>
+      expect(service.sendMessage).toHaveBeenLastCalledWith({
+        chatId: 'c1',
+        text: 'Hello',
+      }),
+    );
     await view.unmount();
   });
 

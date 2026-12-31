@@ -3,9 +3,10 @@
 // and submits offer to the seller.
 
 import { useState } from 'react';
-import { Image, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
+import { Photo } from '@/components/Photo';
 import { Price } from '@/components/Price';
 import { StatusView } from '@/components/StatusView';
 import {
@@ -84,12 +85,13 @@ export function MakeOfferScreen({
       <ScrollView
         contentContainerClassName="gap-6 p-5 pb-10"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {/* Item summary card */}
         <Card className="flex-row items-center gap-4 p-3">
-          <Image
-            source={{ uri: item.imageUrl }}
-            className="h-20 w-20 rounded-xl"
+          <Photo
+            uri={item.imageUrl}
+            className="h-20 w-20 rounded-xl bg-brand-lightgray"
           />
           <View className="flex-1">
             <Heading className="text-base" numberOfLines={1}>

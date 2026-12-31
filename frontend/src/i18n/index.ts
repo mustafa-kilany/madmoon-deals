@@ -31,25 +31,28 @@ const RESTART_GUARD_KEY = 'direction-restart';
 /**
  * Point the native layout direction at `lang` and restart if it doesn't match
  * yet. Called once at startup (index.js) and whenever the language changes.
+ * True if the app is restarting.
  */
-export function applyDirection(lang: Lang): void {
+export function applyDirection(lang: Lang): boolean {
   const rtl = lang === 'ar';
   if (I18nManager.isRTL === rtl) {
     storage.remove(RESTART_GUARD_KEY);
-    return;
+    return false;
   }
   // allowRTL(false) is needed too: otherwise an Arabic device stays RTL in English.
   I18nManager.allowRTL(rtl);
   I18nManager.forceRTL(rtl);
-  if (storage.getString(RESTART_GUARD_KEY) === lang) return;
+  if (storage.getString(RESTART_GUARD_KEY) === lang) return false;
   storage.set(RESTART_GUARD_KEY, lang);
   RNRestart.restart();
+  return true;
 }
 
 export function changeLanguage(lang: Lang): void {
   useSettingsStore.getState().setLang(lang);
-  i18n.changeLanguage(lang);
-  applyDirection(lang);
+  // Restarting: the app comes back in the new language. Changing the words now as well showed them
+  // for a moment on a page still laid out for the old one.
+  if (!applyDirection(lang)) i18n.changeLanguage(lang);
 }
 
 export const useLang = (): Lang => useSettingsStore(s => s.lang);

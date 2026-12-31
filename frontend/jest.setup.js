@@ -40,10 +40,15 @@ jest.mock('react-native-reanimated', () =>
   require('react-native-reanimated/mock'),
 );
 
-// Switching to Arabic restarts the app for RTL layout; tests just carry on.
+// Switching to Arabic restarts the app for RTL layout; tests just carry on, in the new language.
 jest.mock('react-native-restart', () => ({
   __esModule: true,
-  default: { restart: jest.fn() },
+  default: {
+    restart: () =>
+      require('./src/i18n').default.changeLanguage(
+        require('./src/store/settingsStore').useSettingsStore.getState().lang,
+      ),
+  },
 }));
 
 // Geolocation is native; the GPS → address logic is tested without it.

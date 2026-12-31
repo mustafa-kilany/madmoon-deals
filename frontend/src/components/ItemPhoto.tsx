@@ -2,8 +2,9 @@
 // deleted once it is delivered, so a box icon takes their place, never an empty square.
 
 import { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { Icon } from '@/components/icons';
+import { Photo } from '@/components/Photo';
 import { colors } from '@/theme/colors';
 
 type Props = {
@@ -26,11 +27,11 @@ export function ItemPhoto({ uri, className, iconSize = 24 }: Props) {
       </View>
     );
   return (
-    <Image
+    <Photo
       testID="item-photo"
-      source={{ uri }}
+      uri={uri}
       onError={() => setFailedUri(uri)}
-      className={className}
+      className={`bg-brand-lightgray ${className}`}
     />
   );
 }

@@ -4,6 +4,7 @@
 // leading/trailing slots (search icon, clear button) sit inside the field.
 
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   I18nManager,
   StyleSheet,
@@ -13,6 +14,9 @@ import {
 } from 'react-native';
 import { colors } from '@/theme/colors';
 import { Text } from './Text';
+
+/** An iPhone's number keyboards have no key that closes them. */
+const NUMBER_KEYBOARDS = ['number-pad', 'decimal-pad', 'phone-pad'];
 
 type TextFieldProps = Omit<TextInputProps, 'className'> & {
   label?: string;
@@ -52,6 +56,7 @@ export function TextField({
   style,
   ...props
 }: TextFieldProps) {
+  const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const form = variant === 'form';
   const border = error
@@ -77,6 +82,12 @@ export function TextField({
         <TextInput
           accessibilityLabel={props.accessibilityLabel ?? label}
           placeholderTextColor={colors.warmgray}
+          // iPhone only: a bar above the keyboard with this button. Without it the keyboard stays over Send Offer.
+          inputAccessoryViewButtonLabel={
+            NUMBER_KEYBOARDS.includes(props.keyboardType ?? '')
+              ? t('common.done')
+              : undefined
+          }
           className={`w-full rounded-xl border-2 font-sans-bold text-brand-espresso ${size} ${background} ${border} ${startPad} ${endPad}`}
           style={[ltr ? styles.ltr : styles.start, style]}
           onFocus={e => {
