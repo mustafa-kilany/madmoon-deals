@@ -46,7 +46,7 @@ export function LiveAuctionCard({ item, className = '' }: Props) {
             <Icon name="Clock" size={16} />
             <TimeLeft endsAt={item.auction.endsAt} suffix={false} className="font-sans-bold text-sm text-brand-on-primary" />
           </span>
-          <span className="absolute bottom-3 end-3 flex flex-col items-end rounded-xl bg-brand-surface px-3 py-1 shadow-md">
+          <span className="absolute bottom-3 end-3 flex flex-col items-center rounded-xl bg-brand-surface px-3 py-1.5 shadow-md">
             <Text as="span" className="font-sans-bold text-[10px] leading-tight text-brand-warmgray">
               {t('card.currentBid')}
             </Text>
