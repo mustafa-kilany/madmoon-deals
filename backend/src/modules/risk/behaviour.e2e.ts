@@ -91,6 +91,12 @@ test('prices: a device against the usual price of its model, from five sellers; 
   assert.equal(Math.round((await seen(bait)).priceBelow * 100), 70);
   assert.equal((await seen(P + 'usual0')).priceBelow, 1 - 390 / 395);
   assert.equal((await seen(cars)).priceBelow, 0);
+  // A console needs no proof when it's listed, so a price too good to be true matters all the more.
+  const console5 = { category: 'electronics', type: 'gaming', brand: 'Sony', model: 'BHV 5' };
+  for (let i = 0; i < 4; i++) await listing(P + `usual${i}`, { ...console5, priceFils: 380_000 });
+  const consoles = await user('consoles');
+  await listing(consoles, { ...console5, priceFils: 95_000 });
+  assert.equal((await seen(consoles)).priceBelow, 0.75);
 });
 
 test('listings in one day; sellers written to in one day, each once', async () => {
