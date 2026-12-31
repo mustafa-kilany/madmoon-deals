@@ -84,19 +84,25 @@ export const ProductCard = memo(function ProductCard({ item }: { item: Item }) {
           </Heading>
           <View className="mt-1 flex-row items-center gap-1.5">
             <ConditionTag condition={item.condition} />
-            {!auction && (
-              // Refurbished: grade and seller share the row (both shrink), as
-              // in the prototype; otherwise the seller takes what's left.
+            {!auction && !item.refurbished && (
               <Text
-                className={`font-sans-bold text-xs text-brand-warmgray ${
-                  item.refurbished ? 'shrink' : 'flex-1'
-                }`}
+                className="flex-1 font-sans-bold text-xs text-brand-warmgray"
                 numberOfLines={1}
               >
                 {t('card.by', { name: localized(item.seller) })}
               </Text>
             )}
           </View>
+          {/* A refurbished grade fills the row ("Refurbished - Excellent"): beside it the seller was cut off
+              at the card's edge, so they get the line below. */}
+          {!auction && item.refurbished && (
+            <Text
+              className="mt-1 font-sans-bold text-xs text-brand-warmgray"
+              numberOfLines={1}
+            >
+              {t('card.by', { name: localized(item.seller) })}
+            </Text>
+          )}
           <Text className="mt-3 font-sans-bold text-xs text-brand-warmgray">
             {auction ? t('card.currentBid') : t('card.buyNow')}
           </Text>

@@ -218,6 +218,16 @@ describe('ProductCard', () => {
     renderIn('en', <ProductCard item={item({ condition: 'refurbished_good', refurbished: { warrantyMonths: 12 } })} />);
     expect(screen.getByText(en('card.warranty', { months: 12 }))).toBeTruthy();
   });
+
+  it('certified refurbished: the seller is under the grade, not squeezed beside it; any other, beside it', () => {
+    const rowOf = (condition: 'refurbished_good' | 'good') => screen.getByText(en(`condition.${condition}`)).parentElement!;
+    renderIn('en', <ProductCard item={item({ condition: 'refurbished_good', refurbished: { warrantyMonths: 12 } })} />);
+    expect(screen.getAllByText(/^by /)).toHaveLength(1);
+    expect(within(rowOf('refurbished_good')).queryByText(/^by /)).toBeNull();
+    cleanup();
+    renderIn('en', <ProductCard item={item({ condition: 'good' })} />);
+    expect(within(rowOf('good')).getByText(/^by /)).toBeTruthy();
+  });
 });
 
 describe('ProductGrid', () => {
