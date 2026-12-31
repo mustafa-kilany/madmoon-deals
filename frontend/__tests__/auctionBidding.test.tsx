@@ -35,6 +35,7 @@ const item = {
   seller: name('Seller'),
   sellerId: 'user-seller',
   condition: 'good',
+  description: 'Two lenses and the box, bought new last year, no scratches.',
   imageUrl: 'https://example.com/a.jpg',
   priceFils: 100_000,
   status: 'active',
@@ -56,8 +57,8 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-const bid = async (text: string) => {
-  await render(
+const open = () =>
+  render(
     <SafeAreaProvider
       initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}
     >
@@ -66,6 +67,8 @@ const bid = async (text: string) => {
       />
     </SafeAreaProvider>,
   );
+const bid = async (text: string) => {
+  await open();
   await fireEvent.changeText(screen.getByPlaceholderText('101'), text);
   await fireEvent.press(screen.getByText('Place Bid'));
 };
@@ -76,6 +79,14 @@ test.each(['abc', '', '50'])('"%s" asks for the minimum bid', async text => {
   expect(errors.mock.calls[0][0]).toMatch(/^Minimum required bid: /);
   expect(errors.mock.calls[0][0]).toContain('101');
   expect(mutate).not.toHaveBeenCalled();
+});
+
+test('what the seller wrote can be read before bidding: under Place Bid, above the bids', async () => {
+  await open();
+  const page = JSON.stringify(screen.toJSON());
+  const at = (words: string) => page.indexOf(words);
+  expect(at('Two lenses and the box')).toBeGreaterThan(at('Place Bid'));
+  expect(at('Two lenses and the box')).toBeLessThan(at('Bid History'));
 });
 
 test('a bid at the minimum is sent', async () => {

@@ -1,7 +1,7 @@
-// The seller on a listing, as the app's ProductScreen: the picture, the name with the Verified tick, the
-// rating line, and Chat (which starts an offer, as in the app) when the listing is on sale and isn't yours.
-// The picture, the rating and the review count are the app's own fixed ones until real seller profiles
-// exist (the app's SELLER_AVATAR, "4.9", product.reviews).
+// The seller on a listing, as the app's ProductScreen: a plain figure (no picture of the seller comes with a
+// listing), the name with the Verified tick, the rating line, and Chat (which starts an offer, as in the app)
+// when the listing is on sale and isn't yours. The rating and the review count are the app's own fixed ones
+// until real seller profiles exist ("4.9", product.reviews).
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { Item } from '@app/lib/types';
@@ -11,8 +11,6 @@ import { Ltr } from '~/components/ui/Ltr';
 import { useLocalized } from '~/hooks/useLang';
 import { useListingActions } from './BuyBar';
 
-// The app's seller photo (the same for every seller until real profiles exist).
-const SELLER_AVATAR = 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop';
 const RATING = '4.9';
 
 export function SellerCard({ item }: { item: Item }) {
@@ -21,8 +19,8 @@ export function SellerCard({ item }: { item: Item }) {
   const actions = useListingActions(item);
   return (
     <Card className="flex items-center gap-3 p-3">
-      <div className="size-11 shrink-0 overflow-hidden rounded-full bg-brand-muted">
-        <img src={SELLER_AVATAR} alt="" width={44} height={44} loading="lazy" className="size-full object-cover" />
+      <div data-testid="seller-picture" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-muted">
+        <Icon name="Profile" size={24} className="text-brand-warmgray" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1">

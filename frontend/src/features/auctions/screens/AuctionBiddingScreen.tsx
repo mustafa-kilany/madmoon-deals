@@ -1,7 +1,7 @@
 // Live auction detail & bidding screen (Phase 5): photo gallery, live countdown,
 // current bid, minimum increment, quick-add buttons (+5, +10, +25 JOD),
-// custom bid input, bid history list, and similar items (same kind of item,
-// most viewed first). Sellers can't bid on their own
+// custom bid input, the description, bid history list, and similar items (same
+// kind of item, most viewed first). Sellers can't bid on their own
 // auction; once it ends, the winner (auction.winnerId) pays like a buyer.
 
 import { useIsFocused } from '@react-navigation/native';
@@ -10,6 +10,7 @@ import { ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BackButton } from '@/components/BackButton';
 import { ConditionTag } from '@/components/ConditionTag';
+import { DescriptionCard } from '@/components/DescriptionCard';
 import { Icon } from '@/components/icons';
 import { ItemRail } from '@/components/ItemRail';
 import { Photo } from '@/components/Photo';
@@ -287,6 +288,8 @@ export function AuctionBiddingScreen({
             {t('auctionBidding.extensionNote')}
           </Text>
         )}
+
+        {item.description && <DescriptionCard text={item.description} />}
 
         {/* Bid History List */}
         <View className="gap-3 pt-2">

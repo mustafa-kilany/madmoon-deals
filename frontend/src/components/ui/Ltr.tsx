@@ -5,7 +5,8 @@
 //   <Text>{t('checkout.total')}: {ltr(formatJOD(total, lang))}</Text>
 //   <Ltr className="font-heading-black text-2xl">4829</Ltr>
 
-import { Text as RNText, StyleSheet, type TextProps } from 'react-native';
+import { StyleSheet, type TextProps } from 'react-native';
+import { LevelText } from './LevelText';
 
 const LRI = '⁦';
 const PDI = '⁩';
@@ -13,8 +14,8 @@ const PDI = '⁩';
 export const ltr = (value: string | number): string => `${LRI}${value}${PDI}`;
 
 /**
- * Inline LTR run. Built on React Native's Text (not ui/Text) so that, nested
- * inside other text, it inherits the surrounding font and color.
+ * Inline LTR run. Built on LevelText (not ui/Text) so that, nested inside other
+ * text, it inherits the surrounding font and color.
  */
 export function Ltr({ children, style, ...props }: TextProps) {
   const content =
@@ -22,9 +23,9 @@ export function Ltr({ children, style, ...props }: TextProps) {
       ? ltr(children)
       : children;
   return (
-    <RNText style={[styles.ltr, style]} {...props}>
+    <LevelText style={[styles.ltr, style]} {...props}>
       {content}
-    </RNText>
+    </LevelText>
   );
 }
 

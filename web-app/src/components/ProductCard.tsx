@@ -78,12 +78,16 @@ export const ProductCard = memo(function ProductCard({ item, browsePhotos = fals
           <h3 dir="auto" className="truncate font-heading-black text-sm text-brand-espresso">{title}</h3>
           <div className="mt-1 flex items-center gap-1.5">
             <ConditionTag condition={item.condition} />
-            {!auction && (
-              <span className={`truncate font-sans-bold text-xs text-brand-warmgray ${item.refurbished ? 'shrink' : 'flex-1'}`}>
+            {!auction && !item.refurbished && (
+              <span className="flex-1 truncate font-sans-bold text-xs text-brand-warmgray">
                 {t('card.by', { name: localized(item.seller) })}
               </span>
             )}
           </div>
+          {/* A refurbished grade fills the row, so the seller gets the line below, as in the app. */}
+          {!auction && item.refurbished && (
+            <p className="mt-1 truncate font-sans-bold text-xs text-brand-warmgray">{t('card.by', { name: localized(item.seller) })}</p>
+          )}
           <p className="mt-3 font-sans-bold text-xs text-brand-warmgray">{auction ? t('card.currentBid') : t('card.buyNow')}</p>
           <Price fils={item.priceFils} className="text-lg" />
           {item.refurbished && !auction ? (

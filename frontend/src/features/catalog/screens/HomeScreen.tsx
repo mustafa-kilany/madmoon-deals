@@ -268,7 +268,7 @@ function FeaturedAuction({ item }: { item: Item }) {
               className="font-sans-bold text-sm text-brand-on-primary"
             />
           </View>
-          <View className="absolute bottom-3 end-3 items-end rounded-xl bg-brand-surface px-3 py-1 shadow-md">
+          <View className="absolute bottom-3 end-3 items-center rounded-xl bg-brand-surface px-3 py-1.5 shadow-md">
             <Text className="font-sans-bold text-[10px] leading-tight text-brand-warmgray">
               {t('card.currentBid')}
             </Text>
