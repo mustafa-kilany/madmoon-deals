@@ -2,6 +2,8 @@
 // full length and runs out of the box (the owner's iPhone, 2026-12-29: "Mobiles & Tablets").
 
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { registerCSS } from 'react-native-css-interop/test';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SearchScreen } from '@/features/catalog/screens/SearchScreen';
 import { changeLanguage } from '@/i18n';
@@ -23,6 +25,9 @@ jest.mock('@/components/ListingBrowser', () => ({ ListingBrowser: () => null }))
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 
+// The class as Tailwind writes it: the texts are checked by the style they end up with.
+beforeAll(() => registerCSS('.flex-1 { flex: 1 1 0% }'));
+
 test.each(['en', 'ar'] as const)('every category name stays in its box: %s', async lang => {
   await changeLanguage(lang);
   await render(
@@ -32,5 +37,5 @@ test.each(['en', 'ar'] as const)('every category name stays in its box: %s', asy
   );
   expect(categories.length).toBeGreaterThan(5);
   for (const c of categories)
-    expect(screen.getByText(c.name[lang]).props.className.split(' ')).toContain('flex-1');
+    expect(StyleSheet.flatten(screen.getByText(c.name[lang]).props.style)).toMatchObject({ flexGrow: 1, flexShrink: 1 });
 });
