@@ -98,6 +98,8 @@ export function SidebarMenu() {
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   const panelStyle = useAnimatedStyle(() => ({
+    // Closed, it waits just off the screen: its shadow reached back in, a grey band down the edge of every page.
+    opacity: progress.value === 0 ? 0 : 1,
     transform: [{ translateX: (1 - progress.value) * hiddenX }],
   }));
 
@@ -122,7 +124,10 @@ export function SidebarMenu() {
         />
       </Animated.View>
 
-      <Animated.View style={[styles.panel, { width }, panelStyle]}>
+      <Animated.View
+        testID="sidebar-panel"
+        style={[styles.panel, { width }, panelStyle]}
+      >
         <View
           className="border-b border-brand-border bg-brand-lightgray px-6 pb-6"
           style={{ paddingTop: insets.top + 24 }}
