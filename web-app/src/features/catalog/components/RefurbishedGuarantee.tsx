@@ -19,7 +19,8 @@ export function RefurbishedGuarantee({ brand, warrantyMonths }: { brand?: string
       <ul className="mt-3 flex gap-2">
         {points.map(([icon, label]) => (
           <li key={icon} className="flex flex-1 flex-col gap-1.5 rounded-xl bg-brand-surface/10 p-2.5">
-            <Icon name={icon} size={16} className="text-brand-primary-text" />
+            {/* White, like the words: the dark green can't be seen on this dark box. */}
+            <Icon name={icon} size={16} className="text-brand-on-primary" />
             <span className="font-sans-bold text-xs leading-tight text-brand-on-primary">{label}</span>
           </li>
         ))}

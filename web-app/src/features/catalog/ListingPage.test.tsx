@@ -69,6 +69,22 @@ describe('the listing page', () => {
     expect(screen.getByRole('img', { name: 'Kia Cerato 2019' })).toBeTruthy();
   });
 
+  it('the description stands out: dark words in a framed box', () => {
+    renderIn('en', <ListingDetail item={item} />, { path: '/en/listing/vehicles-3' });
+    const words = screen.getByText(item.description);
+    expect(words.className).toContain('text-brand-espresso');
+    expect(words.closest('section')!.className).toContain('border-brand-border');
+    expect(words.closest('section')!.className).toContain('bg-brand-surface');
+  });
+
+  it('the seller has no made-up photo, and the brand guarantee’s icons can be seen on their dark box', () => {
+    renderIn('en', <ListingDetail item={{ ...item, condition: 'refurbished_good', refurbished: { warrantyMonths: 12 } }} />, { path: '/en/listing/vehicles-3' });
+    expect(screen.getByTestId('seller-picture').querySelector('img')).toBeNull();
+    expect(screen.getByTestId('seller-picture').querySelector('svg')).toBeTruthy();
+    const point = screen.getByText(en('refurbished.fullyTested')).closest('li')!;
+    expect(point.querySelector('svg')!.getAttribute('class')).toContain('text-brand-on-primary');
+  });
+
   it("a guest's Make an offer, Pay now and Chat go to sign-in and come back to this listing", () => {
     renderIn('en', <ListingDetail item={item} />, { path: '/en/listing/vehicles-3' });
     const signIn = '/en/account/sign-in?next=%2Fen%2Flisting%2Fvehicles-3';

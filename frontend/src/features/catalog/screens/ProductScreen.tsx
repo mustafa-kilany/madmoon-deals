@@ -7,7 +7,15 @@
 // own listings and reserved / sold ones show a note instead of the buy bar.
 
 import { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Share, View } from 'react-native';
+import {
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  Share,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
@@ -38,9 +46,10 @@ import { colors } from '@/theme/colors';
 import { useItem } from '../hooks/useCatalog';
 import { useSimilarItems } from '../hooks/useSimilarItems';
 
-// Prototype's seller photo (same for every seller until real profiles exist).
-const SELLER_AVATAR =
-  'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop';
+/** The buttons over the photo (a 40 px circle), with 12 px above and below. */
+const BUTTON_ROW = 40 + 2 * 12;
+/** How far the small photos climb onto the big one (-mt-8). */
+const THUMBS_OVERLAP = 32;
 
 const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.code === 'NOT_FOUND';
@@ -77,6 +86,11 @@ function ProductDetail({ item }: { item: Item }) {
   const lang = useLang();
   const localized = useLocalized();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  // Once the photo (as tall as the screen is wide) has gone up, the words pass under the clock and the
+  // buttons: from there on the buttons stand on a white bar.
+  const [pastPhoto, setPastPhoto] = useState(false);
+  const barFrom = width - THUMBS_OVERLAP - (insets.top + BUTTON_ROW);
   const saved = useIsFavorite(item.id);
   const toggleFavorite = useToggleFavorite();
   const [selected, setSelected] = useState(0);
@@ -116,7 +130,12 @@ function ProductDetail({ item }: { item: Item }) {
 
   return (
     <View className="flex-1 bg-brand-lightgray">
-      <ScrollView contentContainerClassName="pb-5">
+      <ScrollView
+        testID="product-page"
+        contentContainerClassName="pb-5"
+        onScroll={e => setPastPhoto(e.nativeEvent.contentOffset.y > barFrom)}
+        scrollEventThrottle={16}
+      >
         <View className="aspect-square w-full bg-brand-espresso">
           <Photo
             uri={gallery[selected]}
@@ -223,11 +242,12 @@ function ProductDetail({ item }: { item: Item }) {
           </View>
 
           <Card className="flex-row items-center gap-3 p-3">
-            <View className="h-11 w-11 overflow-hidden rounded-full bg-brand-muted">
-              <Image
-                source={{ uri: SELLER_AVATAR }}
-                className="h-full w-full"
-              />
+            {/* No picture of the seller comes with a listing: the same figure as a guest's in the menu. */}
+            <View
+              testID="seller-picture"
+              className="h-11 w-11 items-center justify-center rounded-full bg-brand-muted"
+            >
+              <Icon name="Profile" size={24} color={colors.warmgray} />
             </View>
             <View className="flex-1">
               <View className="flex-row items-center gap-1">
@@ -260,15 +280,18 @@ function ProductDetail({ item }: { item: Item }) {
           </Card>
 
           {item.description && (
-            <View>
-              <Heading className="mb-2 text-base">
-                {t('product.description')}
-              </Heading>
+            // A framed box of its own with dark words: grey on the page, it was easy to miss.
+            <Card className="border border-brand-border p-5">
+              <View className="mb-3 border-b border-brand-border pb-3">
+                <Heading className="text-lg">
+                  {t('product.description')}
+                </Heading>
+              </View>
               <ReadMoreText
                 text={item.description}
-                className="font-sans-medium text-sm leading-relaxed text-brand-warmgray"
+                className="font-sans-medium text-base leading-relaxed text-brand-espresso"
               />
-            </View>
+            </Card>
           )}
 
           {!isMine && (
@@ -302,8 +325,15 @@ function ProductDetail({ item }: { item: Item }) {
       </ScrollView>
 
       <View
-        className="absolute inset-x-0 top-0 flex-row items-center justify-between px-5"
-        style={{ paddingTop: insets.top + 12 }}
+        testID="product-bar"
+        // Clear, it lets a finger through to the photo between the buttons.
+        pointerEvents={pastPhoto ? 'auto' : 'box-none'}
+        className="absolute inset-x-0 top-0 flex-row items-center justify-between border-b px-5 pb-3"
+        style={{
+          paddingTop: insets.top + 12,
+          backgroundColor: pastPhoto ? colors.surface : 'transparent',
+          borderBottomColor: pastPhoto ? colors.border : 'transparent',
+        }}
       >
         <BackButton variant="floating" />
         <View className="flex-row items-center gap-2">
@@ -501,7 +531,8 @@ function RefurbishedGuarantee({
             key={icon}
             className="flex-1 gap-1.5 rounded-xl bg-brand-surface/10 p-2.5"
           >
-            <Icon name={icon} size={16} color={colors.primaryText} />
+            {/* White, like the words: the dark green can't be seen on this dark box. */}
+            <Icon name={icon} size={16} color={colors.onPrimary} />
             <Text className="font-sans-bold text-xs leading-tight text-brand-on-primary">
               {label}
             </Text>

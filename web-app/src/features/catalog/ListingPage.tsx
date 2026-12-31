@@ -177,12 +177,13 @@ export function ListingDetail({ item }: { item: Item }) {
       {/* Start column again on a computer: the description, then similar items. */}
       <div className="flex flex-col gap-5 px-5 pb-5 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:px-0">
         {item.description && (
-          <section>
-            <Heading level={2} className="mb-2 text-base">
+          // A framed box of its own, as on an auction's page.
+          <Card as="section" className="border border-brand-border p-5 lg:p-7">
+            <Heading level={2} className="mb-3 border-b border-brand-border pb-3 text-lg lg:text-xl">
               {t('product.description')}
             </Heading>
-            <ReadMoreText text={item.description} className="font-sans-medium text-sm leading-relaxed text-brand-warmgray" />
-          </section>
+            <ReadMoreText text={item.description} className="font-sans-medium text-base leading-relaxed text-brand-espresso" />
+          </Card>
         )}
         {reportLink('flex lg:hidden')}
       </div>
