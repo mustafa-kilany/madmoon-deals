@@ -26,6 +26,6 @@ export const descriptionValid = (text: string | undefined) =>
   countWords(text) >= DESCRIPTION_MIN_WORDS &&
   text.trim().length <= DESCRIPTION_MAX;
 
-/** Phones, laptops, consoles…: the seller adds a shop's test certificate. */
+/** Phones and laptops: the seller adds proof of the device (deviceProof.ts). */
 export const needsTestCertificate = (type: ItemType | undefined) =>
   !!type?.requiresTestCertificate;

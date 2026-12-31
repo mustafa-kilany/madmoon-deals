@@ -1,4 +1,4 @@
-// The proof of a device (a settings screenshot or a shop's test report) for phones and electronics (PLAN.md W6.2), as the app's AddListingScreen and
+// The proof of a device (a settings screenshot or a shop's test report) for phones and laptops (PLAN.md W6.2), as the app's AddListingScreen and
 // TestCertificateField do it: the seller photographs the stamped report after choosing the brand (and
 // model); the server reads it (POST /test-certificates) and says whether it passes for that device. The
 // result counts only for the device it was checked against: change the type, brand or model and it has

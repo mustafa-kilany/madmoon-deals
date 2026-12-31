@@ -400,7 +400,7 @@
   "certificate": {
     "title": "Shop test certificate",
     "required": "Required",
-    "explain": "Phones and electronics need a test report from a phone or electronics shop. Take a photo of the paper: it must have the shop's stamp and show this device's brand, model and specs, dated within the last 30 days.",
+    "explain": "Phones and laptops need a test report from a phone or computer shop. Take a photo of the paper: it must have the shop's stamp and show this device's brand, model and specs, dated within the last 30 days.",
     "add": "Add certificate photo",
     "brandFirst": "Choose the brand (and model) first: we check the report against them.",
     "checking": "Checking the certificate…",

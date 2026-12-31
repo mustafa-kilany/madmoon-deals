@@ -264,6 +264,7 @@ test('bad requests are 422 VALIDATION', async () => {
     ['a photo cut in half', photo.subarray(0, photo.length >> 1), IPHONE],
     ['a zero byte in the brand', photo, { ...IPHONE, brand: 'App\u0000le' }],
     ['a type without certificates', photo, { category: 'furniture', type: 'tables', brand: 'IKEA' }],
+    ['a tablet: only phones and laptops have them', photo, { ...IPHONE, type: 'tablets', model: 'iPad Air' }],
     ['unknown type', photo, { ...IPHONE, type: 'drones' }],
     ['no brand', photo, { category: 'mobiles', type: 'phones', brand: '' }],
   ];

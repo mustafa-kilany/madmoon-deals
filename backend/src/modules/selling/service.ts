@@ -32,7 +32,7 @@ const needsShopReport = () =>
   invalid('testCertificateId: auctions, and prices from 300 JOD, need a shop certificate, not a screenshot');
 
 /**
- * Phones and electronics (requiresTestCertificate): a certificate from
+ * Phones and laptops (requiresTestCertificate): a certificate from
  * POST /test-certificates that is the seller's, passed, on no other listing, and
  * checked for this type, brand and model (B4.5). A screenshot of the settings is
  * enough only for a cheaper, fixed price (screenshotEnough). Other types: none.

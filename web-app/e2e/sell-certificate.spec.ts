@@ -1,14 +1,14 @@
 // W6.2: the shop's test report on the sell form (PLAN.md W6.2, the app's TestCertificateField), against the
 // backend's development reader (fakeOcr.ts). Each test signs up a customer of its own through the API and
-// lists into Electronics → Gaming (support/certificate.ts says why).
+// lists into Electronics → Laptops (support/certificate.ts says why).
 import { signUpNewCustomer } from './support/accounts';
 import { API_URL, expect, test } from './support/fixtures';
 import { ADDRESS, PHONE, addPhotos, photo, photosUploaded } from './support/sell';
 import { CATEGORY, OTHER_MODEL, PASSING, TYPE, addReport, chooseDevice, chooseShopReport, pick } from './support/certificate';
 import type { Page } from '@playwright/test';
 
-const DESCRIPTION = 'A PlayStation console in its box, two controllers, every port works, no scratches on top.';
-const uniqueTitle = (lang: string) => `Console ${lang} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const DESCRIPTION = 'A laptop in its box with the charger, every port works, no scratches on the lid or screen.';
+const uniqueTitle = (lang: string) => `Laptop ${lang} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /** Every part but the device and the report. */
 async function fillTheRest(page: Page, t: (key: string) => string, title: string) {
@@ -90,6 +90,39 @@ test('a passing report unlocks Publish, and the new listing carries it', async (
   const id = decodeURIComponent(new URL(page.url()).pathname.split('/').pop()!);
   const item = (await (await page.request.get(`${API_URL}/listings/${id}`)).json()) as { testCertificate?: { specs: string[] } };
   expect(item.testCertificate?.specs).toEqual(check.specs);
+});
+
+// The owner's rule (2026-12-31).
+test('only a phone or a laptop asks for proof: for anything else the boxes are gone', async ({ page, lang, open, t, shot, baseURL }, testInfo) => {
+  test.skip(!['phone-ar', 'computer-en'].includes(testInfo.project.name), 'a phone in Arabic and a computer in English');
+  await signUpNewCustomer(page, baseURL!, 'No Proof');
+  await open(`/${lang}/sell`);
+  const proof = page.locator('#sell-certificate');
+  const missing = page.locator('#sell-missing');
+  const choose = async (category: string, type: string) => {
+    await page.getByRole('combobox', { name: t('addListing.category') }).selectOption(category);
+    await page.getByRole('combobox', { name: t('addListing.itemType') }).selectOption(type);
+  };
+  // Mobiles → Phones, the form's first choice.
+  await expect(proof).toBeVisible();
+  for (const [category, type] of [['mobiles', 'tablets'], ['mobiles', 'smartwatches'], ['electronics', 'gaming'], ['electronics', 'tvs'], ['vehicles', 'cars']] as const) {
+    await choose(category, type);
+    await expect(proof, type).toHaveCount(0);
+    await expect(missing, type).not.toContainText(t('certificate.proofTitle'));
+    await expect(missing, type).not.toContainText(t('web.sell.partBrand'));
+  }
+  await shot('W6.2-sell-no-proof');
+  await choose('electronics', 'laptops');
+  await expect(proof).toBeVisible();
+  await expect(missing).toContainText(t('certificate.proofTitle'));
+  // A tablet without a brand or a proof goes up.
+  await choose('mobiles', 'tablets');
+  const title = uniqueTitle(lang);
+  await fillTheRest(page, t, title);
+  await expect(missing).toHaveCount(0);
+  await page.getByRole('button', { name: t('addListing.submit') }).click();
+  await expect(page).toHaveURL(new RegExp(`/${lang}/listing/[^/]+$`));
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 });
 
 test('a photo the busy server hasn’t read yet: received, not “it matches”, and it can be published', async ({ page, lang, open, t, shot, baseURL }) => {

@@ -278,7 +278,7 @@ erDiagram
 | **Store** | ✅ B0 | A brand's official refurbished store; its id is the listings' `sellerId`. | — |
 | **StoreApiKey** | ✅ B0 | Keys a brand's system imports with. Shown once, stored hashed, can be revoked. | `keyHash` unique |
 | **RefurbishedImport** | ✅ B0 | One row per import run (dashboard history). | `(storeId, createdAt)` |
-| **TestCertificate** | ✅ table, endpoint B4 | A checked photo of a shop's test report. A listing of a phone / electronics type needs a `passed` one; each is used by one listing only. | `userId`, `imageHash` |
+| **TestCertificate** | ✅ table, endpoint B4 | A checked photo of a shop's test report. A listing of a phone or a laptop needs a `passed` one; each is used by one listing only. | `userId`, `imageHash` |
 | **ListingView** | ✅ B2.5 | Counts a viewer once a day; `Listing.views` is the total. | primary key `(listingId, viewerKey, day)` |
 | **Category** | ✅ B3.7 | Only the categories whose picture an admin changed. Names, icons and item types stay in the shared reference files; `Listing.category` is the id, not a foreign key. | — |
 | **Upload** | ✅ B3 | Every uploaded photo. `POST /listings` accepts only listing photos from here; unused ones are deleted after a day. | `userId`, `(kind, usedAt, createdAt)`, `url` unique |
@@ -524,7 +524,7 @@ exists. Log-out deletes the row; password reset deletes all of the user's rows. 
 dashboard with the password and then a code checked against `User.totpSecret` → a `Session` with scope
 `admin` and an `AdminAction` row.
 
-**Selling.** Photos → `Upload`. Phones and electronics → `TestCertificate` (OCR). `POST /listings`
+**Selling.** Photos → `Upload`. Phones and laptops → `TestCertificate` (OCR). `POST /listings`
 creates the `Listing` with `searchText`, `sellerVerified` and the certificate. Brands' stock arrives
 through `StoreApiKey` → `RefurbishedImport` → `Listing` (with `storeId`, `sku`).
 

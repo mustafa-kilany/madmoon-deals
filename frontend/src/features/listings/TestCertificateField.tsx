@@ -1,4 +1,4 @@
-// Sell form section for phones and electronics: a screenshot of the device's own
+// Sell form section for phones and laptops: a screenshot of the device's own
 // settings, or the photo of a shop's test report (stamped). Either names the device
 // and its specs. The server reads it (OCR) and says whether it passes; the listing
 // can't be published until it does, for the brand and model now chosen.

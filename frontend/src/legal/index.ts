@@ -15,9 +15,10 @@ export const LEGAL_VERSIONS = [
   '2026-11-09',
   '2026-12-26',
   '2026-12-27',
+  '2026-12-31',
 ] as const;
 /** The version people accept at sign-up (stored with the account). */
-export const LEGAL_VERSION = '2026-12-27' satisfies (typeof LEGAL_VERSIONS)[number];
+export const LEGAL_VERSION = '2026-12-31' satisfies (typeof LEGAL_VERSIONS)[number];
 
 /**
  * Whether someone must accept this version first: they accepted an older one, or none. Not when they accepted
@@ -109,8 +110,8 @@ export const termsOfUse: LegalDoc = {
     s(
       'Listing an item',
       'نشر إعلان',
-      'List only items you own and may sell, in Jordan, described honestly with real photos, at least ten words and the right condition. Phones and electronics need a recent test certificate from a shop. Illegal, stolen, counterfeit, dangerous or prohibited items are not allowed. Give a pickup phone and address where our driver can collect the item; buyers never see them. Brand-new stock is not sold on Madmoon Deals. A listing with no activity for 2 months is taken down: we tell you a week before, and opening it keeps it up.',
-      'انشر فقط منتجات تملكها ويحق لك بيعها داخل الأردن، بوصف صادق وصور حقيقية وعشر كلمات على الأقل وحالة صحيحة. تحتاج الهواتف والإلكترونيات إلى شهادة فحص حديثة من محل. يُمنع نشر المنتجات غير القانونية أو المسروقة أو المقلّدة أو الخطرة أو المحظورة. أعطِ رقم هاتف وعنوان استلام يمكن لسائقنا الاستلام منه؛ لا يراهما المشترون أبداً. لا تُباع المنتجات الجديدة غير المستعملة على مضمون ديلز. يُزال الإعلان الذي يبقى شهرين دون أي نشاط: نُعلمك قبل أسبوع، ويكفي أن تفتحه ليبقى معروضاً.',
+      'List only items you own and may sell, in Jordan, described honestly with real photos, at least ten words and the right condition. Phones and laptops need proof of the device: a recent test certificate from a shop or, for a fixed price under 300 JOD, a screenshot of the device’s settings. Illegal, stolen, counterfeit, dangerous or prohibited items are not allowed. Give a pickup phone and address where our driver can collect the item; buyers never see them. Brand-new stock is not sold on Madmoon Deals. A listing with no activity for 2 months is taken down: we tell you a week before, and opening it keeps it up.',
+      'انشر فقط منتجات تملكها ويحق لك بيعها داخل الأردن، بوصف صادق وصور حقيقية وعشر كلمات على الأقل وحالة صحيحة. تحتاج الهواتف واللابتوبات إلى إثبات للجهاز: شهادة فحص حديثة من محل، أو لقطة شاشة لإعدادات الجهاز إذا كان السعر ثابتاً وأقل من 300 دينار. يُمنع نشر المنتجات غير القانونية أو المسروقة أو المقلّدة أو الخطرة أو المحظورة. أعطِ رقم هاتف وعنوان استلام يمكن لسائقنا الاستلام منه؛ لا يراهما المشترون أبداً. لا تُباع المنتجات الجديدة غير المستعملة على مضمون ديلز. يُزال الإعلان الذي يبقى شهرين دون أي نشاط: نُعلمك قبل أسبوع، ويكفي أن تفتحه ليبقى معروضاً.',
     ),
     s(
       'Offers and auctions',

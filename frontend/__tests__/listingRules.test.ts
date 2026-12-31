@@ -1,5 +1,5 @@
-// Listing rules: descriptions of 10+ words, shop test certificates on phones
-// and electronics (POST /test-certificates → POST /listings), and the street
+// Listing rules: descriptions of 10+ words, proof of the device for phones and
+// laptops (POST /test-certificates → POST /listings), and the street
 // lookup for the delivery address (GET /geocode/reverse).
 
 import { addressAt } from '../src/features/checkout/hooks/useDeliveryLocation';
@@ -83,15 +83,18 @@ describe('descriptions', () => {
 });
 
 describe('shop test certificates', () => {
-  test('phones and electronics need one; accessories, cars and clothes do not', () => {
-    expect(needsTestCertificate(typeOf('mobiles', 'phones'))).toBe(true);
-    expect(needsTestCertificate(typeOf('electronics', 'laptops'))).toBe(true);
-    expect(needsTestCertificate(typeOf('mobiles', 'accessories'))).toBe(false);
-    expect(needsTestCertificate(typeOf('vehicles', 'cars'))).toBe(false);
-    expect(needsTestCertificate(typeOf('fashion', 'men'))).toBe(false);
+  // The owner's rule (2026-12-31).
+  test('phones and laptops need one, and nothing else in any category', () => {
+    const needed = Object.entries(categoryFilters).flatMap(
+      ([category, { types }]) =>
+        types
+          .filter(type => needsTestCertificate(type))
+          .map(type => `${category}/${type.id}`),
+    );
+    expect(needed).toEqual(['mobiles/phones', 'electronics/laptops']);
   });
 
-  test('every seed phone and electronics listing carries one, except brand stores', () => {
+  test('every seed phone and laptop listing carries one, except brand stores', () => {
     const tested = seed.filter(
       item =>
         !item.refurbished &&

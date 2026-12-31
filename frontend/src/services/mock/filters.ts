@@ -124,10 +124,13 @@ const itemType = (id: string, ar: string, en: string): ItemType => ({
   name: { ar, en },
 });
 
-/** Electronics a shop can test: listing one needs a test certificate. */
+/**
+ * Listing one needs proof of the device: a shop's test certificate, or a screenshot of
+ * its settings (lib/deviceProof.ts). Phones and laptops only (the owner, 2026-12-31).
+ */
 const testedTypes: Partial<Record<CategoryId, string[]>> = {
-  mobiles: ['phones', 'tablets', 'smartwatches'],
-  electronics: ['laptops', 'gaming', 'tvs', 'cameras', 'audio'],
+  mobiles: ['phones'],
+  electronics: ['laptops'],
 };
 
 /**

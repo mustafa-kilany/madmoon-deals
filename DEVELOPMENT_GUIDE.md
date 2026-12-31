@@ -46,13 +46,13 @@ Tone: warm, local, trustworthy.
 | 2b | Auctions tab (live auctions, search, category chips) | `AuctionsScreen.tsx` | No |
 | 2c | Certified Refurbished store (brand-store listings with warranty; type chips, Shop by brand). Stock is imported, never listed in the app: `POST /admin/refurbished/import` (docs/API.md) | `RefurbishedScreen.tsx` | No |
 | 3 | Category (+ filter sheet) | `CategoryScreen.tsx`, `FilterSheet.tsx` | No |
-| 4 | Product detail (+ the shop test certificate on phones / electronics) | `ProductDetail.tsx` | No |
+| 4 | Product detail (+ the shop test certificate on phones / laptops) | `ProductDetail.tsx` | No |
 | 5 | Saved items | `SavedItems.tsx` | No (local) |
 | 6 | Auth (choose method) | `AuthScreen.tsx` | — |
 | 7 | Email auth | `EmailAuth.tsx` | — |
 | 8 | ID verification | `IDVerification.tsx` | — |
 | 9 | Profile | `Profile.tsx` | Yes |
-| 10 | Add listing: description of 10+ words required; phones and electronics need a shop test certificate photo, checked by the server (OCR) via `POST /test-certificates` | `AddListing.tsx` | Yes |
+| 10 | Add listing: description of 10+ words required; phones and laptops need a shop test certificate photo or a settings screenshot, checked by the server (OCR) via `POST /test-certificates` | `AddListing.tsx` | Yes |
 | 11 | Make offer | `MakeOffer.tsx` | Yes |
 | 12 | Secure chat | `SecureChat.tsx` | Yes |
 | 13 | Auction detail + bidding | `AuctionBidding.tsx` | To bid |

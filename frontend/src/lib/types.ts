@@ -54,7 +54,7 @@ export type ItemType = {
   brands?: string[];
   /** Models per brand, where buyers search by model (phones, cars, …). */
   models?: Record<string, string[]>;
-  /** Electronics a shop can test: listing one needs a test certificate. */
+  /** Phones and laptops: listing one needs proof of the device (lib/deviceProof.ts). */
   requiresTestCertificate?: boolean;
 };
 
@@ -131,7 +131,7 @@ export type Item = {
    * Certified Refurbished store). 0 months = brand-inspected, no warranty.
    */
   refurbished?: { warrantyMonths: number };
-  /** The shop's test report, on phones and electronics (ItemType.requiresTestCertificate). */
+  /** The shop's test report, on phones and laptops (ItemType.requiresTestCertificate). */
   testCertificate?: TestCertificate;
   /** Instead of a report, on cheaper devices: the seller's settings screenshot, checked. */
   deviceProof?: DeviceProof;

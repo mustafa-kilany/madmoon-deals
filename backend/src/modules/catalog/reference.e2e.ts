@@ -33,12 +33,13 @@ test('GET /categories: the 21 categories with image URLs this server serves', as
 test('GET /categories/filters: types, brands, models, certificate switch', async () => {
   const filters = await (await fetch(`${base}/v1/categories/filters`)).json();
   const phones = filters.mobiles.types.find((t: { id: string }) => t.id === 'phones');
-  assert.equal(phones.requiresTestCertificate, true);
   assert.ok(phones.brands.includes('Apple'));
   assert.ok(phones.models.Apple.includes('iPhone 14 Pro'));
   assert.ok(filters.mobiles.brands.length > 10);
-  const fridges = filters.appliances.types.find((t: { id: string }) => t.id === 'fridges');
-  assert.equal(fridges.requiresTestCertificate, undefined);
+  // The owner's rule (2026-12-31): phones and laptops, nothing else. The app and the website show the proof boxes by this.
+  const proven = Object.entries(filters as Record<string, { types: { id: string; requiresTestCertificate?: boolean }[] }>)
+    .flatMap(([category, { types }]) => types.filter(t => t.requiresTestCertificate).map(t => `${category}/${t.id}`));
+  assert.deepEqual(proven, ['mobiles/phones', 'electronics/laptops']);
 });
 
 test('GET /cities: 170 areas with governorate and centre', async () => {

@@ -1,9 +1,9 @@
 # Certificate OCR: our own reader
 
-Sellers of phones and electronics must upload a **shop test certificate**: a stamped paper from a
-phone/electronics shop that names the device and its specs. Publish stays blocked until it passes
+Sellers of phones and laptops must upload a **shop test certificate**: a stamped paper from a
+phone/computer shop that names the device and its specs. Publish stays blocked until it passes
 (`POST /test-certificates` → `testCertificateId` on `POST /listings`; rules in
-[`docs/API.md`](../../docs/API.md#shop-test-certificates-phones--electronics)).
+[`docs/API.md`](../../docs/API.md#proof-of-the-device-shop-test-certificates-and-settings-screenshots-phones--laptops)).
 
 The server needs three things from the photo:
 

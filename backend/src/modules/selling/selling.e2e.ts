@@ -215,7 +215,7 @@ test('DELETE withdraws: gone from search, the page and My listings; not once pai
   assert.deepEqual([refused.status, refused.body.error.code], [409, 'OPEN_ORDERS']);
 });
 
-// B4.5: phones and electronics need a passed shop test certificate for the same device.
+// B4.5: phones and laptops need a passed shop test certificate for the same device.
 const IPHONE = { category: 'mobiles', type: 'phones', brand: 'Apple', model: 'iPhone 14 Pro' };
 let paperSeed = 0;
 const certificate = async (device: Record<string, string> = IPHONE, token = tokens[0]) => {
@@ -260,15 +260,28 @@ test('a phone needs a passed certificate for the same device; buyers see its blu
 test('the certificate must be the seller’s, passed, and for this type, brand and model', async () => {
   const theirs = await certificate(IPHONE, tokens[1]);
   const otherModel = await certificate({ ...IPHONE, model: 'iPhone 13' });
-  const tablet = await certificate({ ...IPHONE, type: 'tablets', model: 'iPad Air' });
+  const laptop = await certificate({ ...IPHONE, category: 'electronics', type: 'laptops' });
+  assert.equal(laptop.status, 'passed');
   const failed = await certificate();
   await prisma.testCertificate.update({ where: { id: failed.id }, data: { status: 'failed', problems: ['no_specs'] } });
-  for (const [name, id] of [['someone else’s', theirs.id], ['another model', otherModel.id], ['another type', tablet.id], ['failed', failed.id], ['made up', 'nope']]) {
+  for (const [name, id] of [['someone else’s', theirs.id], ['another model', otherModel.id], ['another type', laptop.id], ['failed', failed.id], ['made up', 'nope']]) {
     const r = await call('POST', '/listings', await phone({ testCertificateId: id }));
     assert.deepEqual([r.status, r.body.error?.code], [422, 'VALIDATION'], name);
   }
   // Types without certificates ignore the field.
   assert.equal((await call('POST', '/listings', await sofa({ testCertificateId: 'nope' }))).status, 201);
+});
+
+// The owner's rule (2026-12-31): phones and laptops, nothing else.
+test('a laptop needs a certificate too; a tablet, a watch, a console or a camera needs none', async () => {
+  const laptop = await call('POST', '/listings', await phone({ category: 'electronics', type: 'laptops', brand: 'Dell', model: 'XPS 13' }));
+  assert.deepEqual([laptop.status, laptop.body.error?.code], [422, 'VALIDATION']);
+  assert.match(laptop.body.error.message, /^testCertificateId/);
+  for (const [category, type, brand] of [['mobiles', 'tablets', 'Apple'], ['mobiles', 'smartwatches', 'Apple'], ['electronics', 'gaming', 'Sony'], ['electronics', 'cameras', 'Canon']]) {
+    const r = await call('POST', '/listings', await phone({ category, type, brand, model: undefined }));
+    assert.equal(r.status, 201, `${type}: ${JSON.stringify(r.body)}`);
+    assert.deepEqual([r.body.testCertificate, r.body.deviceProof], [undefined, undefined], type);
+  }
 });
 
 // The owner's rule (2026-12-26): a screenshot of the settings is enough under 300 JOD.
