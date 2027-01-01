@@ -63,8 +63,8 @@ jobs:
           ls $A/Frameworks 2>/dev/null || echo "no separate frameworks"
           zip -qry MadmoonDeals.ipa Payload
           ls -l MadmoonDeals.ipa; shasum -a 256 MadmoonDeals.ipa
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: MadmoonDeals-iPhone, path: frontend/ios/MadmoonDeals.ipa, retention-days: 3, if-no-files-found: error }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: build-log, path: frontend/ios/build.log, retention-days: 3 }
