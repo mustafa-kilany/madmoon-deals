@@ -158,7 +158,7 @@ export function AuctionBiddingScreen({
         <>
           <BackButton />
           <Heading className="text-xl">{t('auctionBidding.title')}</Heading>
-          <Badge label={t('auctions.live')} tone="success" dot />
+          <Badge label={t('auctions.live')} tone="success" dot className="self-center" />
         </>
       }
     >

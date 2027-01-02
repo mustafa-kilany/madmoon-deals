@@ -90,7 +90,7 @@ export function TestCertificateField({
         <Text className="font-sans-bold text-sm">
           {t('certificate.proofTitle')}
         </Text>
-        <Badge label={t('certificate.required')} tone="warning" />
+        <Badge label={t('certificate.required')} tone="warning" className="self-center" />
       </View>
       <Text className="font-sans-medium text-xs leading-relaxed text-brand-warmgray">
         {t('certificate.proofExplain')}

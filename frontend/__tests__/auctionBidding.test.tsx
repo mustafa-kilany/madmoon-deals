@@ -129,3 +129,8 @@ describe('a guest', () => {
     expect(mutate).toHaveBeenCalledWith({ itemId: item.id, amountFils: 150_000 }, expect.anything());
   });
 });
+
+test('"Live" is level with the page’s title', async () => {
+  await open();
+  expect(screen.getByText('Live').parent!.props.className.match(/self-\w+/g)).toEqual(['self-center']);
+});
