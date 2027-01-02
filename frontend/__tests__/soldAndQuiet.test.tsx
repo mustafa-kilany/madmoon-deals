@@ -90,6 +90,7 @@ describe('opening a listing', () => {
 
 it('Saved forgets a listing that sold', async () => {
   const kept = await catalog.getItem('furniture-1');
+  useSessionStore.setState({ user: { ...demoAccount } });
   useFavoritesStore.setState({ ids: ['sold-and-deleted', kept.id] });
   await show(
     <SavedScreen

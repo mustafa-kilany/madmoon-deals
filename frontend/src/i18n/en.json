@@ -85,7 +85,7 @@
   },
   "auth": {
     "or": "OR",
-    "subtitle": "Browse as a guest — but you need an account to buy or sell.",
+    "subtitle": "Browse as a guest — but you need an account to save items, bid, buy or sell.",
     "continueWithGoogle": "Continue with Google",
     "continueWithApple": "Continue with Apple",
     "continueWithEmail": "Continue with Email",
@@ -309,6 +309,7 @@
     "returns": "14-day returns"
   },
   "saved": {
+    "signInPrompt": "Log in or sign up to save items and find them here",
     "emptyTitle": "No saved items yet",
     "emptyBody": "Tap the heart on anything you like.",
     "startBrowsing": "Start Browsing"
