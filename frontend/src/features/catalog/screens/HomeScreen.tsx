@@ -252,7 +252,14 @@ function FeaturedAuction({ item }: { item: Item }) {
         </Pressable>
       </View>
 
-      <View className="overflow-hidden rounded-2xl bg-brand-espresso shadow-lg">
+      {/* The whole card opens the auction. Screen readers skip this layer: they read the price and the time
+          left one by one, and open it with the button. */}
+      <Pressable
+        onPress={() => openItem(item)}
+        accessible={false}
+        focusable={false}
+        className="overflow-hidden rounded-2xl bg-brand-espresso shadow-lg active:scale-[0.99]"
+      >
         <View className="aspect-[16/10] w-full">
           <Photo uri={item.imageUrl} className="h-full w-full opacity-80" />
           <View className="absolute start-3 top-3 rounded-full bg-brand-primary-text px-3 py-1 shadow-md">
@@ -295,7 +302,7 @@ function FeaturedAuction({ item }: { item: Item }) {
             </Text>
           </Pressable>
         </View>
-      </View>
+      </Pressable>
     </View>
   );
 }
