@@ -29,7 +29,7 @@ export function AuctionsScreen() {
           <View className="flex-1">
             <View className="flex-row items-center gap-2">
               <Heading className="text-2xl">{t('screens.auctions')}</Heading>
-              <Badge label={t('auctions.live')} tone="success" dot />
+              <Badge label={t('auctions.live')} tone="success" dot className="self-center" />
             </View>
             <Text className="mt-1 text-sm text-brand-warmgray">
               {t('auctions.tagline')}

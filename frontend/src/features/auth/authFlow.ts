@@ -1,5 +1,5 @@
 // Sign-in gating (DEVELOPMENT_GUIDE §3.4). A guest who tries to buy, bid,
-// chat or sell is sent to sign in, and lands where they were going once
+// chat, sell or save is sent to sign in, and lands where they were going once
 // they're in (prototype requireAuth / pendingAction / finishAuth).
 
 import { CommonActions } from '@react-navigation/native';
@@ -23,9 +23,12 @@ const AUTH_ROUTES: string[] = [
   'IdVerification',
 ];
 
+/** What happens once signed in: a page opens, or something is done on the page they were on. */
+type AfterAuth = AppRoute | (() => void) | null;
+
 type AuthFlowState = {
-  pending: AppRoute | null;
-  setPending: (route: AppRoute | null) => void;
+  pending: AfterAuth;
+  setPending: (then: AfterAuth) => void;
 };
 
 export const useAuthFlowStore = create<AuthFlowState>()(set => ({
@@ -39,15 +42,15 @@ export const go = ({ name, params }: AppRoute) => {
   }
 };
 
-/** Start sign-in, remembering where to continue afterwards. */
-export function startAuth(then: AppRoute | null) {
+/** Start sign-in, remembering how to continue afterwards; null = back to the same page. */
+export function startAuth(then: AfterAuth) {
   useAuthFlowStore.getState().setPending(then);
   if (navigationRef.isReady()) {
     navigationRef.navigate('Auth');
   }
 }
 
-/** Close the sign-in screens and continue to the pending route, if any. */
+/** Close the sign-in screens and continue with what was pending, if anything. */
 export function leaveAuth() {
   const { pending, setPending } = useAuthFlowStore.getState();
   setPending(null);
@@ -60,6 +63,7 @@ export function leaveAuth() {
         index: routes.length - 1,
       });
     });
-    if (pending) go(pending);
+    if (typeof pending === 'function') pending();
+    else if (pending) go(pending);
   }
 }

@@ -37,11 +37,14 @@ const toneClasses: Record<
   },
 };
 
+const HAS_SELF = /(^|\s)self-/;
+
 type BadgeProps = {
   label: string;
   tone?: BadgeTone;
   /** Leading status dot, as on the Auctions "Live" badge. */
   dot?: boolean;
+  /** Beside other things in a row: self-center. Without a self-* class it keeps to the start of its column. */
   className?: string;
 };
 
@@ -52,9 +55,10 @@ export function Badge({
   className = '',
 }: BadgeProps) {
   const c = toneClasses[tone];
+  const self = HAS_SELF.test(className) ? '' : 'self-start';
   return (
     <View
-      className={`flex-row items-center gap-1.5 self-start rounded-full px-2 py-1 ${c.box} ${className}`}
+      className={`flex-row items-center gap-1.5 rounded-full px-2 py-1 ${self} ${c.box} ${className}`}
     >
       {dot && <View className={`h-1.5 w-1.5 rounded-full ${c.dot}`} />}
       <Text className={`font-sans-bold text-xs ${c.text}`}>{label}</Text>

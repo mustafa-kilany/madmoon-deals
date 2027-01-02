@@ -13,5 +13,5 @@ const STATUS = {
 
 export function DeliveryStatus({ status }: { status: CourierStatus }) {
   const { t } = useTranslation();
-  return <Badge label={t(STATUS[status].key)} tone={STATUS[status].tone} />;
+  return <Badge label={t(STATUS[status].key)} tone={STATUS[status].tone} className="self-center" />;
 }

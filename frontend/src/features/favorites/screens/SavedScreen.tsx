@@ -1,5 +1,5 @@
 // Saved items (prototype SavedItems): grid of favourited listings, or an
-// empty state that sends the user back to browsing.
+// empty state that sends the user back to browsing. Guests sign in or up first.
 
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -9,12 +9,47 @@ import { Icon } from '@/components/icons';
 import { ProductGrid } from '@/components/ProductGrid';
 import { StatusView } from '@/components/StatusView';
 import { Button, Heading, Screen, Text } from '@/components/ui';
+import { startAuth } from '@/features/auth/authFlow';
+import { useUser } from '@/features/auth/sessionStore';
 import { useItemsByIds } from '@/features/catalog/hooks/useCatalog';
 import type { RootScreenProps } from '@/navigation/types';
 import { colors } from '@/theme/colors';
 import { useFavoritesStore } from '../store';
 
-export function SavedScreen({ navigation }: RootScreenProps<'Saved'>) {
+export function SavedScreen(props: RootScreenProps<'Saved'>) {
+  const { t } = useTranslation();
+  const user = useUser();
+
+  if (!user)
+    return (
+      <Screen
+        headerBorder
+        header={
+          <>
+            <BackButton />
+            <Heading className="flex-1 text-xl">{t('screens.saved')}</Heading>
+          </>
+        }
+      >
+        <View className="flex-1 items-center justify-center gap-4 p-6">
+          <Icon name="Heart" size={56} color={`${colors.warmgray}80`} />
+          <Text className="text-center font-sans-bold">
+            {t('saved.signInPrompt')}
+          </Text>
+          <Button
+            className="px-8"
+            size="sm"
+            label={t('sidebar.signIn')}
+            onPress={() => startAuth({ name: 'Saved' })}
+          />
+        </View>
+      </Screen>
+    );
+
+  return <SignedInSaved {...props} />;
+}
+
+function SignedInSaved({ navigation }: RootScreenProps<'Saved'>) {
   const { t } = useTranslation();
   const ids = useFavoritesStore(s => s.ids);
   // Only the saved listings are fetched, in the order they were saved.
