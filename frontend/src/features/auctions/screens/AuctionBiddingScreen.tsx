@@ -1,8 +1,9 @@
 // Live auction detail & bidding screen (Phase 5): photo gallery, live countdown,
 // current bid, minimum increment, quick-add buttons (+5, +10, +25 JOD),
 // custom bid input, the description, bid history list, and similar items (same
-// kind of item, most viewed first). Sellers can't bid on their own
-// auction; once it ends, the winner (auction.winnerId) pays like a buyer.
+// kind of item, most viewed first). Guests sign in or up before they can bid.
+// Sellers can't bid on their own auction; once it ends, the winner
+// (auction.winnerId) pays like a buyer.
 
 import { useIsFocused } from '@react-navigation/native';
 import { useState } from 'react';
@@ -30,6 +31,7 @@ import {
 import { TimeLeft } from '@/components/TimeLeft';
 import { config } from '@/config';
 import { useLiveAuction } from '@/features/auctions/hooks/useLiveAuction';
+import { startAuth } from '@/features/auth/authFlow';
 import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
 import { useUser } from '@/features/auth/sessionStore';
 import { useItem } from '@/features/catalog/hooks/useCatalog';
@@ -122,6 +124,9 @@ export function AuctionBiddingScreen({
   };
 
   const handlePlaceBid = () => {
+    // Back on this page afterwards, with the amount still in the box: a bid is money, so it isn't sent by itself.
+    if (!user) return startAuth(null);
+
     // Not a number, or too low: either way the bidder needs the minimum.
     const amountFils = Math.round(parseFloat(bidJod) * 1000);
     if (isNaN(amountFils) || amountFils < minRequiredFils) {
